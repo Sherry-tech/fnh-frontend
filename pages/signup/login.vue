@@ -1,16 +1,28 @@
 <template>
   <div class="flex flex-row flex-wrap gap-8 pt-10">
-    <BaseLoginInput name="email" label="Email" type="email" placeholder="Enter Email" required></BaseLoginInput>
-    <BaseLoginInput name="password" label="Password" type="password" placeholder="Enter password" required></BaseLoginInput>
+    <BaseLoginInput
+      name="email"
+      type="email"
+      :label="$t('signup.emailInputLabel')"
+      :placeholder="$t('signup.emailInputPlaceholder')"
+      required
+    ></BaseLoginInput>
+    <BaseLoginInput
+      name="password"
+      type="password"
+      :label="$t('signup.passwordInputLabel')"
+      :placeholder="$t('signup.passwordInputPlaceholder')"
+      required
+    ></BaseLoginInput>
 
     <div class="mt-6 w-full">
-      <NuxtLink external to="http://abcd.com" target="_blank" class="mb-2 block w-full text-right text-sm underline">Forgot password</NuxtLink>
-      <BaseButton size="small" class="block w-full" @click="login">Login</BaseButton>
+      <NuxtLink external to="http://abcd.com" target="_blank" class="mb-2 block w-full text-right text-sm underline">{{
+        $t('signup.forgotPasswordButton')
+      }}</NuxtLink>
+      <BaseButton size="small" class="block w-full" @click="login">{{ $t('signup.loginButton') }}</BaseButton>
     </div>
 
-    <p class="w-full text-center text-sm">
-      New here? <NuxtLink to="/signup/newAccount" class="text-secondary">Create new account</NuxtLink>
-    </p>
+    <p class="w-full text-center text-sm">{{$t('signup.newHere')}} <NuxtLink to="/signup/newAccount" class="text-secondary">{{$t('signup.createAccountButton')}}</NuxtLink></p>
   </div>
 </template>
 
@@ -28,7 +40,6 @@ let { meta, validate } = useForm({
     }),
   ),
 })
-
 
 let login = async () => {
   const { valid, values } = await validate()

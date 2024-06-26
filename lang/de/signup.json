@@ -1,0 +1,12 @@
+{
+  "welcomeText": "Willkommen",
+  "loginButton": "Anmelden",
+  "newAccountButton": "Neues Konto",
+  "forgotPasswordButton": "Passwort vergessen",
+  "emailInputLabel": "E-Mail",
+  "emailInputPlaceholder": "E-Mail eingeben",
+  "passwordInputLabel": "Passwort",
+  "passwordInputPlaceholder": "Passwort eingeben",
+  "newHere": "Neu hier?",
+  "createAccountButton": "Neues Konto erstellen"
+}

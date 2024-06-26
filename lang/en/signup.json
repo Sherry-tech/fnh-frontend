@@ -1,0 +1,12 @@
+{
+  "welcomeText": "Welcome",
+  "loginButton": "Login",
+  "newAccountButton": "New Account",
+  "forgotPasswordButton": "Forgot password",
+  "emailInputLabel": "Email",
+  "emailInputPlaceholder": "Enter email",
+  "passwordInputLabel": "Password",
+  "passwordInputPlaceholder": "Enter Password",
+  "newHere": "New here?",
+  "createAccountButton": "Create new account"
+}

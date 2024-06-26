@@ -6,24 +6,21 @@
 
     <h1
       class="after:clip-login absolute w-full pt-16 text-center text-8xl font-normal text-primary-500 after:absolute after:left-0 after:top-0 after:w-full after:pt-16 after:text-center after:text-white after:content-[attr(data-text)]"
-      data-text="Welcome"
+      :data-text="$t('signup.welcomeText')"
     >
-      Welcome
+      {{ $t('signup.welcomeText') }}
     </h1>
 
     <div class="z-10 col-start-9 col-end-11 content-center justify-stretch">
       <div class="flex flex-row gap-8">
-        <NuxtLink
-          class="w-1/2 border-b-2 border-surface-700 text-surface-700"
-          activeClass="!border-secondary !text-secondary"
-          to="/signup/login"
-          >Login</NuxtLink
-        >
+        <NuxtLink class="w-1/2 border-b-2 border-surface-700 text-surface-700" activeClass="!border-secondary !text-secondary" to="/signup/login">{{
+          $t('signup.loginButton')
+        }}</NuxtLink>
         <NuxtLink
           class="w-1/2 border-b-2 border-surface-700 text-surface-700"
           activeClass="!border-secondary !text-secondary"
           to="/signup/newAccount"
-          >New Account</NuxtLink
+          >{{ $t('signup.newAccountButton') }}</NuxtLink
         >
       </div>
       <NuxtPage />

@@ -33,16 +33,33 @@ export default defineNuxtConfig({
     'prerender:routes'({ routes }) {
       routes.clear() // Do not generate any routes (except the defaults)
     },
-    // 'pages:extend'(pages) {
-    //   pages.push({
-    //     name: 'ci-signup',
-    //     path: '/:id/singup',
-    //     file: '~/pages/signup.vue',
-    //   })
-    // },
   },
   piniaPersistedstate: {
     storage: 'localStorage',
+  },
+  i18n: {
+    // https://phrase.com/blog/posts/nuxt-js-tutorial-i18n/
+    // https://github.com/nuxt-modules/i18n/issues/2145
+    // https://github.com/nuxt-modules/i18n/issues/2950
+    locales: [
+      {
+        code: 'en',
+        iso: 'en-US',
+        name: 'English',
+        file: 'en/en.ts',
+      },
+      {
+        code: 'de',
+        iso: 'de-DE',
+        name: 'German',
+        file: 'de/de.ts',
+      },
+    ],
+    // lazy: true,
+    langDir: 'lang',
+    strategy: 'no_prefix',
+    defaultLocale: 'en',
+    vueI18n: './i18n.config.ts', // Reference the Vue I18n config file
   },
   tailwindcss: {
     cssPath: '@/assets/scss/tailwind.scss',

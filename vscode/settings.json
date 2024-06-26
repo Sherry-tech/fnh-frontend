@@ -1,6 +1,0 @@
-// vscode/settings.json
-{
-  "vue.autoInsert.dotValue": true,
-  "files.associations": { "*.css": "tailwindcss" },
-  "editor.quickSuggestions": { "strings": true }
-}

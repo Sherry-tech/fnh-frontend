@@ -1,10 +1,10 @@
 <template>
   <div class="bg-surface-50 border-t">
-    <div v-if="showFooter">
+    <div>
       <div class="container mx-auto px-4">
         <div class="flex flex-wrap justify-center mb-6">
           <div class="w-full md:w-1/3 p-3">
-            <div v-if="!companyInfo || !companyInfo.corporateIdentityStyle">
+            <div v-if="!companyInfo || !companyInfo?.corporateIdentityStyle">
               <h6 class="text-lg font-bold">
                 {{ $t('Company') }}
               </h6>
@@ -53,7 +53,7 @@
               </h6>
               <div>
                 <!-- <router-link
-                  v-if="!companyInfo || !companyInfo.corporateIdentityStyle"
+                  v-if="!companyInfo || !companyInfo?.corporateIdentityStyle"
                   class="text-gray-800 block"
                   :to="{ name: 'imprint' }"
                   >{{ $t('Imprint') }}</router-link
@@ -61,13 +61,13 @@
                 <a
                   class="text-gray-800 block"
                   target="_blank"
-                  :href="companyInfo.companyImprints || '/imprint'"
+                  :href="companyInfo?.companyImprints || '/imprint'"
                   >{{ $t('Imprint') }}</a
                 >
               </div>
               <div>
                 <!-- <router-link
-                  v-if="!companyInfo || !companyInfo.corporateIdentityStyle"
+                  v-if="!companyInfo || !companyInfo?.corporateIdentityStyle"
                   class="text-gray-800 block"
                   :to="{ name: 'privacy-policy' }"
                   >{{ $t('Privacy Policy') }}</router-link
@@ -76,19 +76,19 @@
                   v-else-if="isShowroomView"
                   class="text-gray-800 block"
                   target="_blank"
-                  :href="companyInfo.showRoomPrivacyTerms || 'https://metru.io/privacy-policy'"
+                  :href="companyInfo?.showRoomPrivacyTerms || 'https://metru.io/privacy-policy'"
                   >{{ $t('Privacy Policy') }}</a
                 > -->
                 <a
                   class="text-gray-800 block"
                   target="_blank"
-                  :href="companyInfo.companyPrivacy || '/privacy-policy'"
+                  :href="companyInfo?.companyPrivacy || '/privacy-policy'"
                   >{{ $t('Privacy Policy') }}</a
                 >
               </div>
               <div>
                 <!-- <router-link
-                  v-if="!companyInfo || !companyInfo.corporateIdentityStyle"
+                  v-if="!companyInfo || !companyInfo?.corporateIdentityStyle"
                   class="text-gray-800 block"
                   :to="{ name: 'terms-and-conditions' }"
                   >{{ $t('Terms & Conditions') }}</router-link
@@ -98,21 +98,21 @@
                   class="text-gray-800 block"
                   target="_blank"
                   :href="
-                    companyInfo.showRoomBusinessTerms || 'https://metru.io/terms-and-conditions'
+                    companyInfo?.showRoomBusinessTerms || 'https://metru.io/terms-and-conditions'
                   "
                   >{{ $t('Terms & Conditions') }}</a
                 > -->
                 <a
                   class="text-gray-800 block"
                   target="_blank"
-                  :href="companyInfo.companyTermsCondition || '/terms-and-conditions'"
+                  :href="companyInfo?.companyTermsCondition || '/terms-and-conditions'"
                   >{{ $t('Terms & Conditions') }}</a
                 >
               </div>
             </div>
           </div>
           <div class="w-full md:w-1/3 p-3">
-            <div v-if="!companyInfo || !companyInfo.corporateIdentityStyle">
+            <div v-if="!companyInfo || !companyInfo?.corporateIdentityStyle">
               <h6 class="text-lg font-bold">
                 {{ $t('Studios') }}
               </h6>
@@ -122,7 +122,7 @@
             </div>
           </div>
         </div>
-        <!-- <div v-if="!companyInfo || !companyInfo.corporateIdentityStyle" class="flex flex-wrap justify-center">
+        <!-- <div v-if="!companyInfo || !companyInfo?.corporateIdentityStyle" class="flex flex-wrap justify-center">
           <div class="w-full md:w-1/3 p-3">
             <div>
               <h6 class="text-lg font-bold">
@@ -204,18 +204,12 @@
               <b>{{ $t('Languages') }}:</b>
             </li>
             <li>
-              <a :class="{ 'font-bold': currLang === 'de' }" @click="changeAppLanguage('de')">{{
+              <a :class="{ 'font-bold': locale === 'de' }" @click="setLocale('de')">{{
                 $t('German')
               }}</a>
             </li>
-            <!-- <li>
-              <a
-                :class="{ 'font-bold': currLang === 'fr' }"
-                v-on:click="changeAppLanguage('fr')"
-              >{{ $t('French') }}</a>
-            </li>-->
             <li>
-              <a :class="{ 'font-bold': currLang === 'en' }" @click="changeAppLanguage('en')">{{
+              <a :class="{ 'font-bold': locale === 'en' }" @click="setLocale('en')">{{
                 $t('English')
               }}</a>
             </li>
@@ -230,55 +224,7 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: 'footer-white',
-  data() {
-    return {
-      showFooter: true,
-      isCandidateLP: false,
-    }
-  },
-  mounted() {
-    this.checkFooterVisibility()
-    this.checkIfCandidatePage()
-  },
-  computed: {
-    currLang: function () {
-      return 'en'
-    },
-    isShowroomView: function () {
-      return this.$route.name === 'showroom'
-    },
-    isProd() {
-      return false
-    },
-    companyInfo() {
-      return {}
-    }
-  },
-  methods: {
-    checkIfCandidatePage: function () {
-      this.isCandidateLP =
-        localStorage.getItem('userType') === 'Candidate' ||
-        this.$route.name === 'candidate' ||
-        this.$route.name === 'closeup-landing' ||
-        this.$route.name === 'job' ||
-        this.$route.name === 'jobs'
-    },
-    checkFooterVisibility() {
-      this.showFooter =
-        this.$route.name !== 'candidate-profile' &&
-        this.$route.name !== 'candidate-profiles' &&
-        this.$route.name !== 'candidate-closeup-online' &&
-        this.$route.name !== 'candidate-dossier'
-    },
-  },
-}
-</script>
+<script setup lang="ts">
+const { locale, setLocale } = useI18n()
 
-<style scoped>
-.icon {
-  margin: 0.5rem;
-}
-</style>
+</script>
