@@ -38,6 +38,23 @@ yarn dev
 bun run dev
 ```
 
+## Testing
+
+We are using [Cypress](https://docs.cypress.io/guides/overview/why-cypress) as our testing library. To run a test locally on your machine, follow these steps:
+
+1. Start the dev server with `bun run dev`.
+2. Open the Cypress Launchpad with `bun run cy:open`.
+3. A browser tab will launch. Select the type of test you wish to run (E2E or Component testing).
+4. Choose the browser in which you want to run the test and press the green button.
+5. A new browser window will open, listing all the implemented test suites.
+6. Click on the test file you want to run.
+7. The test suite will start running, and you will be able to see the individual status of each test.
+
+**Useful links:**
+* [Get started with E2E testing](https://docs.cypress.io/guides/end-to-end-testing/writing-your-first-end-to-end-test)
+* [Get started with Component testing](https://docs.cypress.io/guides/component-testing/getting-started)
+* [Get started with Cypress Studio](https://www.cypress.io/blog/2024/01/29/cypress-studio-a-beginners-guide)
+
 ## ESLint
 
 You will find the `eslint.config.mjs` in the project root. We are using the [flat config system](https://eslint.org/blog/2022/08/new-config-system-part-1/). By default, the `@nuxt/eslint` module installs the JS, TS and Vue plugins with their recommended rules. For more information, refer to their official [documentation](https://eslint.nuxt.com/packages/module). Start the dev server using `bun run dev` and an ESLint config file will be generated within the `.nuxt` directory.
