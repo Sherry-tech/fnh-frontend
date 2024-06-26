@@ -2,7 +2,7 @@
 
 <template>
   <div>
-    Layout: 404
+    404 Not found
     <slot />
   </div>
 </template>

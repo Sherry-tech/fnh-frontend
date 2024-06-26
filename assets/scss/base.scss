@@ -1,5 +1,22 @@
+:root {
+  --font-style: 'Lato', sans-serif;
+  --secondary-color: #248291;
+  --primary-color-50: #FFFFFF;
+  --primary-color-100: #FFFFFE;
+  --primary-color-200: #FEEED7;
+  --primary-color-300: #FCDDAF;
+  --primary-color-400: #FBCD88;
+  --primary-color-500: #FABC60;
+  --primary-color-600: #F8A52A;
+  --primary-color-700: #E38A07;
+  --primary-color-800: #AC6905;
+  --primary-color-900: #764804;
+  --primary-color-950: #5B3703;
+}
+
 html {
   font-size: 14px;
+  font-family: var(--font-style);
 }
 
 .p-dark {
