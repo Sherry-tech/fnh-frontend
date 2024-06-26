@@ -20,13 +20,17 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+	"lint:fix": "eslint . --fix"
   },
   "type": "module",
   "devDependencies": {
+    "@nuxt/eslint": "^0.3.13",
     "@pinia-plugin-persistedstate/nuxt": "^1.2.0",
     "@primevue/nuxt-module": "4.0.0-rc.1",
     "dayjs-nuxt": "^2.1.9",
+    "eslint": "^8.57.0",
     "sass": "^1.77.5"
   }
 }

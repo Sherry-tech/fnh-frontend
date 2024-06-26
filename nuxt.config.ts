@@ -12,6 +12,7 @@ export default defineNuxtConfig({
     'nuxt-typed-router',
     'nuxt-viewport',
     '@vee-validate/nuxt',
+    ['@nuxt/eslint', {/* config object */}]
   ],
   ssr: false,
   hooks: {
