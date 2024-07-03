@@ -1,7 +1,7 @@
 <template>
   <div class="border-t bg-surface-50">
     <div>
-      <div class="p-12 lg:px-60">
+      <div class="p-12 lg:px-60 2xl:container">
         <div class="grid grid-cols-4 gap-10 md:grid-cols-12">
           <template v-for="item in footerLinkSection" :key="item.header">
             <div class="col-span-4 text-center">
@@ -31,7 +31,8 @@
           </template>
         </div>
       </div>
-      <div class="grid grid-cols-1 border-t py-4 md:grid-cols-3">
+      <PrimeDivider/>
+      <div class="grid grid-cols-1 py-4 md:grid-cols-3">
         <div class="col-span-1 mx-auto md:mx-0">
           <SharedLanguageSelector />
         </div>
@@ -45,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+
 const { t } = useI18n()
 const { isCandidate } = useAuthStore()
 const isProd = useIsProd()
@@ -68,7 +70,7 @@ const footerLinkSection = computed(
           { title: t('footer.company.about'), url: isProd ? t('/aboutUs') : 'https://metru.io/about' },
           { title: t('footer.company.press'), url: isProd ? t('/press') : 'https://metru.io/press' },
           {
-            title: isCandidate ? t('footer.company.canndidateBlog') : t('footer.company.recruiterBlog'),
+            title: isCandidate ? t('footer.company.candidateBlog') : t('footer.company.recruiterBlog'),
             url: !isCandidate
               ? 'https://recruiter-blog.metru.io/'
               : isProd

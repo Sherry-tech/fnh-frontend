@@ -11,7 +11,8 @@
 		"bradlc.vscode-tailwindcss",
 		"Vue.volar",
 		"vscode-icons-team.vscode-icons",
-		"oven.bun-vscode"
+		"oven.bun-vscode",
+		"dbaeumer.vscode-eslint"
 	],
 	// List of extensions recommended by VS Code that should not be recommended for users of this workspace.
 	"unwantedRecommendations": [

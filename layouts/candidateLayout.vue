@@ -5,8 +5,6 @@
     <section>
       <NuxtPage />
     </section>
+    <LayoutFooter />
   </div>
-  <LayoutFooter />
 </template>
-
-<script lang="ts"></script>

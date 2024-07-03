@@ -8,8 +8,7 @@
         <div class="text-primary-500">likes: {{ likes }}</div></template
       >
       <template #content>
-        <h1 class="text-2xl">{{ $t('welcome') }}</h1>
-        <p class="mb-2">Welcome to Metru</p>
+        <h1 class="text-2xl">{{ $t('How do you do?') }}</h1>
       </template>
       <template #footer>
         <div class="mt-1 flex justify-center gap-4">
