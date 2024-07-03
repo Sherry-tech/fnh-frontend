@@ -1,0 +1,10 @@
+{
+  "numberOfEmployees": {
+    "option1": "1-9 Mitarbeiter",
+    "option2": "10-49 Mitarbeiter",
+    "option3": "50-99 Mitarbeiter",
+    "option4": "100-249 Mitarbeiter",
+    "option5": "250-499 Mitarbeiter",
+    "option6": "mehr als 500 Mitarbeiter"
+  }
+}

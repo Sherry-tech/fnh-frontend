@@ -1,58 +1,152 @@
-import type { ForgotPasswordCredentials, LoginCredentials, NewPasswordCredentials } from '~/ts/types/auth.types'
+import type {
+  ActivationLinkPayload,
+  CandidatePayload,
+  ForgotPasswordCredentials,
+  LoginCredentials,
+  LoginResponse,
+  NewPasswordCredentials,
+  RecruiterPayload,
+  RegistrationReponse,
+} from '~/ts/types/auth.types'
 import { authRepository } from '~/repository/auth'
+import { AxiosError } from 'axios'
 
 export const useAuthStore = defineStore(
   'authStore',
   () => {
     const auth = authRepository()
+    const { showSuccess, showError } = useMetruToast()
 
-    let isLoggedIn = ref(false)
-    let isPasswordResetInitiated = ref(false)
-    let verification_token = ref('')
-    let userType = ref('')
+    const isLoggedIn = ref(false)
+    const isPasswordResetInitiated = ref(false)
+    const verification_token = ref('')
+    const userType = ref<LoginResponse['userType']>('')
+    const userData = ref<RegistrationReponse | undefined>()
+    const isCandidate = computed(() => userType.value === 'Candidate')
+    const isRecruiter = computed(() => userType.value === 'Recruiter')
 
-    let login = async (loginCredentials: LoginCredentials) => {
+    const login = async (loginCredentials: LoginCredentials) => {
       try {
-        let response = await auth.login(loginCredentials)
-        let loginResponse = response.data
+        const response = await auth.login(loginCredentials)
+        const loginResponse = response.data
         isLoggedIn.value = true
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType
+        showSuccess({ message: 'Welcome to Metru' })
         return loginResponse
-      } catch (error) {
-        console.error(error)
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
       }
     }
 
-    let forgotPassword = async (forgotPasswordCredentials: ForgotPasswordCredentials) => {
+    const forgotPassword = async (forgotPasswordCredentials: ForgotPasswordCredentials) => {
       try {
-        let response = await auth.forgotPassword(forgotPasswordCredentials)
+        await auth.forgotPassword(forgotPasswordCredentials)
         isPasswordResetInitiated.value = true
-      } catch (error) {
-        console.error(error)
+        showSuccess({ message: 'We have sent you instructions to reset your password.' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
       }
     }
 
-    let newPassword = async (newPasswordCredentials: NewPasswordCredentials) => {
+    const newPassword = async (newPasswordCredentials: NewPasswordCredentials) => {
       try {
-        let response = await auth.newPassword(newPasswordCredentials)
-      } catch (error) {
-        console.error(error)
+        await auth.newPassword(newPasswordCredentials)
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
       }
     }
 
-    let logOut = async () => {
+    const logOut = async () => {
       try {
-        let response = await auth.logOut()
+        await auth.logOut()
         isLoggedIn.value = false
         verification_token.value = ''
         userType.value = ''
-      } catch (error) {
-        console.error(error)
+        showSuccess({ message: 'Logged out' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
       }
     }
 
-    return { isLoggedIn, userType, verification_token, login, forgotPassword, newPassword, logOut }
+    const registerCandidate = async (candidatePayload: CandidatePayload) => {
+      try {
+        const response = await auth.registerCandidate(candidatePayload)
+        const candidateData = response.data
+        userData.value = candidateData
+        showSuccess({ message: 'Activation link sent, Please check your E-mail' })
+        return candidateData
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const registerRecruiter = async (recruiterPayload: RecruiterPayload) => {
+      try {
+        const response = await auth.registerRecruiter(recruiterPayload)
+        const recruiterData = response.data
+        userData.value = recruiterData
+        showSuccess({ message: 'Activation link sent, Please check your E-mail' })
+        return recruiterData
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const requestNewActivationlink = async (activationLinkPayload: ActivationLinkPayload) => {
+      try {
+        const response = await auth.requestNewActivationlink(activationLinkPayload)
+        const responseData = response.data
+        showSuccess({ message: 'Activation link sent, Please check your E-mail' })
+        return responseData
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    return {
+      isLoggedIn,
+      userType,
+      isCandidate,
+      isRecruiter,
+      userData,
+      verification_token,
+      login,
+      forgotPassword,
+      newPassword,
+      logOut,
+      registerCandidate,
+      registerRecruiter,
+      requestNewActivationlink,
+    }
   },
   { persist: true },
 )

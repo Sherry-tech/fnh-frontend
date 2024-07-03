@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full">
+  <div v-auto-animate class="w-full">
     <PrimeIconField>
       <PrimeInputText
         :id="name"
@@ -12,29 +12,33 @@
       <PrimeInputIcon
         v-show="type === 'password'"
         class="pi hover:cursor-pointer"
-        :class="showPassword ? 'pi-eye-slash' : 'pi-eye'"
+        :class="showPassword ? 'pi-eye' : 'pi-eye-slash'"
         @click="toggleVisibility"
       />
     </PrimeIconField>
-    <small class="text-red-400">{{ errorMessage }}</small>
+    <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useField } from 'vee-validate'
-const props = defineProps<{
+const {
+  name = '',
+  type = '',
+  placeholder = '',
+} = defineProps<{
   name: string
   type: string
   placeholder?: string
 }>()
 
-let showPassword = ref(false)
+const showPassword = ref(false)
 
-let toggleVisibility = () => {
+const toggleVisibility = () => {
   showPassword.value = !showPassword.value
 }
 
 // The `name` is returned in a function because we want to make sure it stays reactive
 // If the name changes you want `useField` to be able to pick it up
-const { value, errorMessage } = useField<string>(() => props.name, undefined, { syncVModel: true })
+const { value, errorMessage } = useField<string>(() => name, undefined, { syncVModel: true })
 </script>

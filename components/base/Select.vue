@@ -1,14 +1,15 @@
 <template>
-  <div class="w-full">
+  <div v-auto-animate class="w-full">
     <PrimeSelect
       :id="name"
       v-model="value"
       :options="options"
-      :optionLabel="optionLabel"
+      :optionLabel="optionLabel || 'label'"
       :placeholder="placeholder"
       class="w-full"
       :invalid="!!errorMessage"
     />
+    <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
   </div>
 </template>
 
@@ -17,7 +18,7 @@ import { useField } from 'vee-validate'
 const props = defineProps<{
   name: string
   options: { label: string; value: string }[]
-  optionLabel: string
+  optionLabel?: string
   placeholder?: string
 }>()
 

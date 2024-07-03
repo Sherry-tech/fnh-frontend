@@ -1,0 +1,24 @@
+{
+  "jobvideo": "Vídeo de trabajo",
+  "metru": "metro",
+  "social": "Redes sociales",
+  "company": {
+    "about": "Sobre nosotros",
+    "candidateBlog": "Blog del candidato",
+    "header": "Compañía",
+    "press": "Prensa",
+    "recruiterBlog": "Blog del reclutador"
+  },
+  "info": {
+    "header": "Información",
+    "imprint": "Imprimir",
+    "privacy": "Privacidad",
+    "terms": "Términos"
+  },
+  "studios": {
+    "berlin": "Berlina",
+    "hamburg": "Hamburgo",
+    "header": "Estudios",
+    "köln": "Colonia"
+  }
+}

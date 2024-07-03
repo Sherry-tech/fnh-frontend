@@ -1,221 +1,41 @@
 <template>
-  <div class="bg-surface-50 border-t">
+  <div class="border-t bg-surface-50">
     <div>
-      <div class="container mx-auto px-4">
-        <div class="flex flex-wrap justify-center mb-6">
-          <div class="w-full md:w-1/3 p-3">
-            <div v-if="!companyInfo || !companyInfo?.corporateIdentityStyle">
-              <h6 class="text-lg font-bold">
-                {{ $t('Company') }}
-              </h6>
-              <div>
-                <!-- <router-link v-if="!isProd" class="text-gray-800 block" :to="{ name: 'about-us' }">{{
-                  $t('About Us')
-                }}</router-link> -->
-                <a class="text-gray-800 block" href="https://metru.io/about">
-                  {{ $t('About Us') }}
-                </a>
-              </div>
-              <div>
-                <!-- <router-link v-if="!isProd" class="text-gray-800 block" :to="{ name: 'press' }">{{
-                  $t('Press')
-                }}</router-link> -->
-                <a class="text-gray-800 block" href="https://metru.io/press" 
-                  >{{ $t('Press') }}
-                </a>
-              </div>
-              <div>
-                <a
-                  v-if="isCandidateLP"
-                  class="text-gray-800 block"
-                  target="_blank"
-                  :href="
-                    !isProd
-                      ? 'http://candidate-blog.metru.io/'
-                      : 'https://metru.io/candidate-blog/candidate-blog-page'
-                  "
-                  >Candidate Blog</a
-                >
-                <a
-                  v-else
-                  class="text-gray-800 block"
-                  target="_blank"
-                  href="https://recruiter-blog.metru.io/"
-                  >Recruiter Blog</a
-                >
+      <div class="p-12 lg:px-60">
+        <div class="grid grid-cols-4 gap-10 md:grid-cols-12">
+          <template v-for="item in footerLinkSection" :key="item.header">
+            <div class="col-span-4 text-center">
+              <div v-if="!item.hide">
+                <h6 class="mb-3 text-lg font-medium">
+                  {{ item.header }}
+                </h6>
+                <div v-for="link in item.links" :key="link.title" class="leading-6 text-surface-600">
+                  <NuxtLink v-if="link.url" external :to="link.url" target="_blank" class="hover:text-secondary-500">{{ link.title }}</NuxtLink>
+                  <p v-else>{{ link.title }}</p>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="w-full md:w-1/3 p-3">
-            <div>
-              <h6 class="text-lg font-bold">
-                {{ $t('Information') }}
-              </h6>
-              <div>
-                <!-- <router-link
-                  v-if="!companyInfo || !companyInfo?.corporateIdentityStyle"
-                  class="text-gray-800 block"
-                  :to="{ name: 'imprint' }"
-                  >{{ $t('Imprint') }}</router-link
-                > -->
-                <a
-                  class="text-gray-800 block"
-                  target="_blank"
-                  :href="companyInfo?.companyImprints || '/imprint'"
-                  >{{ $t('Imprint') }}</a
-                >
-              </div>
-              <div>
-                <!-- <router-link
-                  v-if="!companyInfo || !companyInfo?.corporateIdentityStyle"
-                  class="text-gray-800 block"
-                  :to="{ name: 'privacy-policy' }"
-                  >{{ $t('Privacy Policy') }}</router-link
-                >
-                <a
-                  v-else-if="isShowroomView"
-                  class="text-gray-800 block"
-                  target="_blank"
-                  :href="companyInfo?.showRoomPrivacyTerms || 'https://metru.io/privacy-policy'"
-                  >{{ $t('Privacy Policy') }}</a
-                > -->
-                <a
-                  class="text-gray-800 block"
-                  target="_blank"
-                  :href="companyInfo?.companyPrivacy || '/privacy-policy'"
-                  >{{ $t('Privacy Policy') }}</a
-                >
-              </div>
-              <div>
-                <!-- <router-link
-                  v-if="!companyInfo || !companyInfo?.corporateIdentityStyle"
-                  class="text-gray-800 block"
-                  :to="{ name: 'terms-and-conditions' }"
-                  >{{ $t('Terms & Conditions') }}</router-link
-                >
-                <a
-                  v-else-if="isShowroomView"
-                  class="text-gray-800 block"
-                  target="_blank"
-                  :href="
-                    companyInfo?.showRoomBusinessTerms || 'https://metru.io/terms-and-conditions'
-                  "
-                  >{{ $t('Terms & Conditions') }}</a
-                > -->
-                <a
-                  class="text-gray-800 block"
-                  target="_blank"
-                  :href="companyInfo?.companyTermsCondition || '/terms-and-conditions'"
-                  >{{ $t('Terms & Conditions') }}</a
-                >
+          </template>
+          <template v-for="item in footerIconSection" :key="item.header">
+            <div class="col-span-4 text-center md:mt-10">
+              <div v-if="!item.hide">
+                <h6 class="mb-3 text-lg font-medium">
+                  {{ item.header }}
+                </h6>
+                <div class="flex justify-center gap-6 leading-6 text-surface-900">
+                  <NuxtLink v-for="(link, index) in item.links" :key="index" external :to="link.url" target="_blank"
+                    ><i :class="link.icon" class="text-4xl"/></NuxtLink>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="w-full md:w-1/3 p-3">
-            <div v-if="!companyInfo || !companyInfo?.corporateIdentityStyle">
-              <h6 class="text-lg font-bold">
-                {{ $t('Studios') }}
-              </h6>
-              <div class="text-center">Köln</div>
-              <div class="text-center">Berlin</div>
-              <div class="text-center">Hamburg</div>
-            </div>
-          </div>
+          </template>
         </div>
-        <!-- <div v-if="!companyInfo || !companyInfo?.corporateIdentityStyle" class="flex flex-wrap justify-center">
-          <div class="w-full md:w-1/3 p-3">
-            <div>
-              <h6 class="text-lg font-bold">
-                <b>Jobvideo</b>
-              </h6>
-              <div class="flex justify-center">
-                <div class="m-2">
-                  <a
-                    class="text-gray-800"
-                    href="https://itunes.apple.com/de/app/metru-recruit/id1435189095?mt=8"
-                    target="_blank"
-                  >
-                    <i class="fab fa-2x fa-apple"></i>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="w-full md:w-1/3 p-3">
-            <div>
-              <h6 class="text-lg font-bold">
-                {{ $t('Social Networks') }}
-              </h6>
-              <div class="flex justify-center">
-                <div class="m-2">
-                  <a
-                    class="text-gray-800"
-                    href="https://www.facebook.com/metru.germany/"
-                    target="_blank"
-                  >
-                    <i class="fab fa-2x fa-facebook"></i>
-                  </a>
-                </div>
-                <div class="m-2">
-                  <a
-                    class="text-gray-800"
-                    href="https://www.youtube.com/channel/UCYtqSk_QrEoGGE3lggQWlEw"
-                    target="_blank"
-                  >
-                    <i class="fab fa-2x fa-youtube"></i>
-                  </a>
-                </div>
-                <div class="m-2">
-                  <a
-                    class="text-gray-800"
-                    href="https://twitter.com/metruchannel"
-                    target="_blank"
-                  >
-                    <img src="/assets/img/twitter-black.png" width="25" height="25" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="w-full md:w-1/3 p-3">
-            <div>
-              <h6 class="text-lg font-bold">
-                <b>metru</b>
-              </h6>
-              <div class="flex justify-center">
-                <div class="m-2">
-                  <a
-                    class="text-gray-800"
-                    href="https://itunes.apple.com/ml/app/jobcode/id1271477183?mt=8&ign-mpt=uo%3D4"
-                    target="_blank"
-                  >
-                    <i class="fab fa-2x fa-apple"></i>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div> -->
       </div>
-      <div class="border-t py-4">
-        <div class="flex flex-wrap justify-center">
-          <ul class="flex space-x-4">
-            <li>
-              <b>{{ $t('Languages') }}:</b>
-            </li>
-            <li>
-              <a :class="{ 'font-bold': locale === 'de' }" @click="setLocale('de')">{{
-                $t('German')
-              }}</a>
-            </li>
-            <li>
-              <a :class="{ 'font-bold': locale === 'en' }" @click="setLocale('en')">{{
-                $t('English')
-              }}</a>
-            </li>
-          </ul>
+      <div class="grid grid-cols-1 border-t py-4 md:grid-cols-3">
+        <div class="col-span-1 mx-auto md:mx-0">
+          <SharedLanguageSelector />
         </div>
-        <p class="text-center mt-4">
+        <p class="col-span-1 mt-4 text-center">
           &copy; 2018 - {{ new Date().getFullYear() }} |
           <b>metru GmbH</b>
         </p>
@@ -225,6 +45,91 @@
 </template>
 
 <script setup lang="ts">
-const { locale, setLocale } = useI18n()
+const { t } = useI18n()
+const { isCandidate } = useAuthStore()
+const isProd = useIsProd()
 
+const companyInfo = reactive({
+  corporateIdentityStyle: false,
+  companyImprints: '',
+  companyPrivacy: '',
+  companyTermsCondition: '',
+  showRoomPrivacyTerms: '',
+  showRoomBusinessTerms: '',
+})
+
+const footerLinkSection = computed(
+  () =>
+    [
+      {
+        header: t('footer.company.header'),
+        hide: !!companyInfo.corporateIdentityStyle,
+        links: [
+          { title: t('footer.company.about'), url: isProd ? t('/aboutUs') : 'https://metru.io/about' },
+          { title: t('footer.company.press'), url: isProd ? t('/press') : 'https://metru.io/press' },
+          {
+            title: isCandidate ? t('footer.company.canndidateBlog') : t('footer.company.recruiterBlog'),
+            url: !isCandidate
+              ? 'https://recruiter-blog.metru.io/'
+              : isProd
+                ? 'http://candidate-blog.metru.io/'
+                : 'https://metru.io/candidate-blog/candidate-blog-page',
+          },
+        ],
+      },
+      {
+        header: t('footer.info.header'),
+        links: [
+          { title: t('footer.info.imprint'), url: companyInfo.companyImprints || '/imprint' },
+          {
+            title: t('footer.info.privacy'),
+            url: companyInfo.showRoomPrivacyTerms || companyInfo.companyPrivacy || 'https://metru.io/privacy-policy',
+          },
+          {
+            title: t('footer.info.terms'),
+            url:
+              companyInfo.showRoomBusinessTerms ||
+              companyInfo.companyTermsCondition ||
+              'https://metru.io/terms-and-conditions',
+          },
+        ],
+      },
+      {
+        header: t('footer.studios.header'),
+        hide: !!companyInfo.corporateIdentityStyle,
+        links: [
+          { title: t('footer.studios.köln') },
+          { title: t('footer.studios.berlin') },
+          { title: t('footer.studios.hamburg') },
+        ],
+      },
+    ] as { header: string; hide?: boolean; links: { title: string; url?: string }[] }[],
+)
+
+const footerIconSection = computed(
+  () =>
+    [
+      {
+        header: t('footer.jobvideo'),
+        hide: !!companyInfo.corporateIdentityStyle,
+        links: [{ icon: 'pi pi-apple', url: 'https://itunes.apple.com/de/app/metru-recruit/id1435189095?mt=8' }],
+      },
+      {
+        header: t('footer.social'),
+        hide: !!companyInfo.corporateIdentityStyle,
+        links: [
+          { icon: 'pi pi-facebook', url: 'https://www.facebook.com/metru.germany/' },
+          { icon: 'pi pi-youtube', url: 'https://www.youtube.com/channel/UCYtqSk_QrEoGGE3lggQWlEw' },
+          { icon: 'pi pi-twitter', url: 'https://twitter.com/metruchannel' },
+        ],
+      },
+      {
+        header: t('footer.metru'),
+        hide: !!companyInfo.corporateIdentityStyle,
+        links: [
+          { icon: 'pi pi-apple', url: 'https://itunes.apple.com/ml/app/jobcode/id1271477183?mt=8&ign-mpt=uo%3D4' },
+        ],
+      },
+    ] as { header: string; hide?: boolean; links: { icon: string; url: string }[] }[],
+)
 </script>

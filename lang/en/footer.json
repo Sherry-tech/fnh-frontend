@@ -1,0 +1,24 @@
+{
+  "company": {
+    "header": "Company",
+    "about": "About Us",
+    "press": "Press",
+    "candidateBlog": "Candidate Blog",
+    "recruiterBlog": "Recruiter Blog"
+  },
+  "info": {
+    "header": "Information",
+    "imprint": "Imprint",
+    "privacy": "Privacy",
+    "terms": "Terms & Condition"
+  },
+  "studios": {
+    "header": "Studios",
+    "köln": "Köln",
+    "berlin": "Berlin",
+    "hamburg": "Hamburg"
+  },
+  "jobvideo": "Jobvideo",
+  "social": "Social Networks",
+  "metru": "metru"
+}

@@ -4,7 +4,7 @@ export type LoginCredentials = {
   skipValidation: boolean
 }
 
-export type LoginResponse = { verification_token: string; userType: string }
+export type LoginResponse = { verification_token: string; userType: 'Candidate' | 'Recruiter' | string }
 
 export type ForgotPasswordCredentials = {
   email: string
@@ -12,4 +12,45 @@ export type ForgotPasswordCredentials = {
 
 export type NewPasswordCredentials = {
   password: string
+}
+
+export type BasePayload = {
+  firstName: string
+  lastName: string
+  email: string
+  password: string
+}
+
+export type CandidatePayload = BasePayload & {
+  userType: 'Candidate'
+  companyId?: string // Only used for CI candidate registration
+}
+
+export type RecruiterPayload = BasePayload & {
+  userType: 'Recruiter'
+  compName: string
+  compType: string
+  numberofEmployees: string
+}
+
+export type RegistrationReponse = {
+  id: string
+  email: string
+  emailActivation: boolean
+  defaultLanguage: string
+  userType: string
+  lastName: string
+  isAuthProvider: boolean
+  createdDate: string
+  firstName: string
+}
+
+export type ActivationLinkPayload = { email: string }
+
+export type ProspectPayload = {
+  firstName: string
+  lastName: string
+  visitorEmail: string
+  interestedInDemo: boolean
+  compid: string
 }

@@ -1,11 +1,19 @@
 import axios, { type AxiosInstance } from 'axios'
 
-export default defineNuxtPlugin(nuxtApp => {
+export default defineNuxtPlugin(() => {
   const { $i18n } = useNuxtApp()
   const { locale } = $i18n
 
   const api: AxiosInstance = axios.create({
     baseURL: useRuntimeConfig().public.apiUrl,
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept-Language': locale.value, // Set Accept-Language header based on current locale
+    },
+  })
+
+  const apiV1: AxiosInstance = axios.create({
+    baseURL: useRuntimeConfig().public.apiUrl + '/v1',
     headers: {
       'Content-Type': 'application/json',
       'Accept-Language': locale.value, // Set Accept-Language header based on current locale
@@ -21,9 +29,10 @@ export default defineNuxtPlugin(nuxtApp => {
   })
 
   setAxiosDefaultHeaders(api)
+  setAxiosDefaultHeaders(apiV1)
   setAxiosDefaultHeaders(apiV2)
 
   return {
-    provide: { api, apiV2 },
+    provide: { api, apiV1, apiV2 },
   }
 })

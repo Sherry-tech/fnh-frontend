@@ -1,27 +1,20 @@
 <template>
-  <NuxtLayout name="404">
-    <div>
-      <div class="text-4xl">You've Arrived Here on Error, boss</div>
-      <button class="font-bold button" @click="goBack">Back</button>
-    </div>
+  <NuxtLayout name="default">
+    <section class="bg-white grid h-screen content-center">
+      <div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-16">
+        <div class="mx-auto max-w-screen-sm text-center">
+          <h1 class="mb-4 text-7xl font-extrabold tracking-tight text-primary-500 lg:text-9xl">
+            404
+          </h1>
+          <p class="mb-4 text-3xl font-bold tracking-tight text-surface-700 md:text-4xl">
+            Something's missing.
+          </p>
+          <p class="mb-4 text-lg font-light text-surface-800">
+            Sorry, we can't find that page. You'll find lots to explore on the home page.
+          </p>
+          <NuxtLink to="/"><BaseButton>Back to Home</BaseButton></NuxtLink>
+        </div>
+      </div>
+    </section>
   </NuxtLayout>
 </template>
-
-<script>
-export default {
-  methods: {
-    goBack() {
-      this.$router.push('/')
-    }
-  }
-}
-</script>
-
-<style scoped>
-.button {
-  padding: 4px 6px;
-  margin: 10px 0px;
-  background: black;
-  color: white;
-}
-</style>

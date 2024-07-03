@@ -1,24 +1,37 @@
 <template>
-  <div class="relative grid h-screen max-h-[1000px] min-h-[700px] grid-cols-12 overflow-hidden bg-white 2xl:container">
-    <img src="@/assets/images/logos/metru-logo.svg" alt="metru-logo" class="absolute left-0 top-0 z-10 m-6 w-32" />
-    <loginBlob class="absolute" />
-    <loginBlobClipPath class="absolute" />
+  <div
+    class="relative grid h-auto min-h-[800px] grid-cols-8 overflow-hidden bg-white 2xl:container lg:grid-cols-12"
+  >
+  <div class="absolute z-10 p-10 lg:p-6 w-full text-center lg:text-left">
+    <img src="@/assets/images/logos/metru-logo.svg" alt="metru-logo" class="w-48 lg:w-32 inline-block" >
+  </div>
+    <loginBlob class="absolute hidden lg:block" />
+    <loginBlobClipPath class="absolute hidden lg:block" />
 
     <h1
-      class="after:clip-login absolute w-full pt-16 text-center text-8xl font-normal text-primary-500 after:absolute after:left-0 after:top-0 after:w-full after:pt-16 after:text-center after:text-white after:content-[attr(data-text)]"
+      class="after:clip-login absolute hidden w-full pt-16 text-center text-8xl font-normal text-primary-500 after:absolute after:left-0 after:top-0 after:w-full after:pt-16 after:text-center after:text-white after:content-[attr(data-text)] lg:block"
       :data-text="$t('signup.welcomeText')"
     >
       {{ $t('signup.welcomeText') }}
     </h1>
 
-    <div class="z-10 col-start-9 col-end-11 content-center justify-stretch">
-      <div class="flex flex-row gap-8">
-        <NuxtLink class="w-1/2 border-b-2 border-surface-700 text-surface-700" activeClass="!border-secondary !text-secondary" to="/signup/login">{{
-          $t('signup.loginButton')
-        }}</NuxtLink>
+    <div
+      v-auto-animate
+      class="z-10 col-start-2 col-end-8 mb-32 mt-36 content-center justify-stretch md:col-start-3 md:col-end-7 lg:col-start-9 lg:col-end-11"
+    >
+      <h1 class="mb-10 w-full text-center text-6xl font-normal text-primary-500 lg:hidden">
+        {{ $t('signup.welcomeText') }}
+      </h1>
+      <div v-if="showButtons" class="flex flex-row gap-8">
         <NuxtLink
           class="w-1/2 border-b-2 border-surface-700 text-surface-700"
-          activeClass="!border-secondary !text-secondary"
+          activeClass="!border-secondary-500 !text-secondary-500"
+          to="/signup/login"
+          >{{ $t('signup.loginButton') }}</NuxtLink
+        >
+        <NuxtLink
+          class="w-1/2 border-b-2 border-surface-700 text-surface-700"
+          activeClass="!border-secondary-500 !text-secondary-500"
           to="/signup/newAccount"
           >{{ $t('signup.newAccountButton') }}</NuxtLink
         >
@@ -31,14 +44,19 @@
 <script setup lang="ts">
 import loginBlob from '~/assets/images/login/loginBlob.svg?skipsvgo'
 import loginBlobClipPath from '~/assets/images/login/loginBlobClipPath.svg?skipsvgo'
+
+definePageMeta({
+  layout: 'signup-layout',
+})
+
+const router = useRouter()
+
+const showButtons = computed(() => router.currentRoute.value.name !== 'signup-confirmEmail')
+
 </script>
 
 <style lang="scss">
 .after\:clip-login::after {
   clip-path: url(#svgTextPath);
 }
-
-// .bg-primary-gradient {
-//   @apply bg-gradient-to-r from-primary-500 from-30% to-white to-30%;
-// }
 </style>

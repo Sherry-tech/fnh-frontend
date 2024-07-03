@@ -1,0 +1,24 @@
+{
+  "jobvideo": "Jobvideo",
+  "metru": "metru",
+  "social": "Soziale Netzwerke",
+  "company": {
+    "about": "Über uns",
+    "candidateBlog": "Kandidatenblog",
+    "header": "Unternehmen",
+    "press": "Drücken Sie",
+    "recruiterBlog": "Recruiter-Blog"
+  },
+  "info": {
+    "header": "Information",
+    "imprint": "Impressum",
+    "privacy": "Privatsphäre",
+    "terms": "Bedingungen"
+  },
+  "studios": {
+    "berlin": "Berlin",
+    "hamburg": "Hamburg",
+    "header": "Studios",
+    "köln": "Köln"
+  }
+}

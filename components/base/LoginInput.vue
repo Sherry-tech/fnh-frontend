@@ -1,13 +1,13 @@
 <template>
-  <div class="relative w-full">
+  <div v-auto-animate class="relative w-full">
     <p class="absolute -top-4 left-4 z-10 bg-white px-2 text-sm text-surface-700">
       {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
     </p>
     <PrimeIconField>
       <PrimeInputText
-        size="small"
         :id="name"
         v-model="value"
+        size="small"
         :type="showPassword ? 'text' : type"
         :placeholder="placeholder"
         class="w-full border-2"
@@ -16,11 +16,11 @@
       <PrimeInputIcon
         v-show="type === 'password'"
         class="pi hover:cursor-pointer"
-        :class="showPassword ? 'pi-eye-slash' : 'pi-eye'"
+        :class="showPassword ? 'pi-eye' : 'pi-eye-slash'"
         @click="toggleVisibility"
       />
     </PrimeIconField>
-    <small class="text-red-400">{{ errorMessage }}</small>
+    <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
   </div>
 </template>
 
@@ -34,9 +34,9 @@ const props = defineProps<{
   required?: boolean
 }>()
 
-let showPassword = ref(false)
+const showPassword = ref(false)
 
-let toggleVisibility = () => {
+const toggleVisibility = () => {
   showPassword.value = !showPassword.value
 }
 

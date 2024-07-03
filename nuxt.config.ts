@@ -2,6 +2,9 @@
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
+  // app: {
+  //   // pageTransition: { name: 'page', mode: 'out-in' }
+  // },
   typescript: {
     strict: true,
   },
@@ -18,6 +21,7 @@ export default defineNuxtConfig({
     'nuxt-svgo',
     '@pinia-plugin-persistedstate/nuxt',
     '@nuxt/eslint',
+    '@formkit/auto-animate/nuxt',
   ],
   svgo: {
     autoImportPath: false,
@@ -26,7 +30,8 @@ export default defineNuxtConfig({
   ssr: false,
   runtimeConfig: {
     public: {
-      apiUrl: process.env.API_URL,
+      apiUrl: process?.env?.API_URL,
+      isProd: process?.env?.API_URL?.includes('metru.de'),
     },
   },
   hooks: {
@@ -46,16 +51,22 @@ export default defineNuxtConfig({
         code: 'en',
         iso: 'en-US',
         name: 'English',
-        file: 'en/en.ts',
+        file: 'en/index.ts',
       },
       {
         code: 'de',
         iso: 'de-DE',
         name: 'German',
-        file: 'de/de.ts',
+        file: 'de/index.ts',
+      },
+      {
+        code: 'es',
+        iso: 'es-ES',
+        name: 'Spanish',
+        file: 'es/index.ts',
       },
     ],
-    // lazy: true,
+    lazy: true,
     langDir: 'lang',
     strategy: 'no_prefix',
     defaultLocale: 'en',
@@ -69,7 +80,21 @@ export default defineNuxtConfig({
   primevue: {
     importTheme: { from: '@/themes/metruTheme.ts' },
     components: {
-      include: '*',
+      include: [
+        'Button',
+        'Checkbox',
+        'InputText',
+        'Password',
+        'IconField',
+        'InputIcon',
+        'Select',
+        'MenuBar',
+        'Toast',
+        'Dialog',
+        'Card',
+        'Menu',
+        'Divider'
+      ],
       prefix: 'Prime',
     },
   },

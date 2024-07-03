@@ -1,56 +1,71 @@
 <template>
-  <div class="flex flex-row flex-wrap gap-8 pt-10">
-    <BaseLoginInput
-      name="email"
-      type="email"
-      :label="$t('signup.emailInputLabel')"
-      :placeholder="$t('signup.emailInputPlaceholder')"
-      required
-    ></BaseLoginInput>
-    <BaseLoginInput
-      name="password"
-      type="password"
-      :label="$t('signup.passwordInputLabel')"
-      :placeholder="$t('signup.passwordInputPlaceholder')"
-      required
-    ></BaseLoginInput>
+  <form @submit.prevent="login">
+    <div class="flex flex-row flex-wrap gap-8 pt-10">
+      <BaseLoginInput
+        name="email"
+        type="email"
+        :label="$t('signup.emailInputLabel')"
+        :placeholder="$t('signup.emailInputPlaceholder')"
+        required
+      />
+      <BaseLoginInput
+        name="password"
+        type="password"
+        :label="$t('signup.passwordInputLabel')"
+        :placeholder="$t('signup.passwordInputPlaceholder')"
+        required
+      />
 
-    <div class="mt-6 w-full">
-      <NuxtLink external to="http://abcd.com" target="_blank" class="mb-2 block w-full text-right text-sm underline">{{
-        $t('signup.forgotPasswordButton')
-      }}</NuxtLink>
-      <BaseButton size="small" class="block w-full" @click="login">{{ $t('signup.loginButton') }}</BaseButton>
+      <div class="mt-4 w-full">
+        <NuxtLink to="/signup/forgotPassword" class="mb-2 block w-full text-right text-sm underline">{{
+          $t('signup.forgotPasswordButton')
+        }}</NuxtLink>
+        <BaseButton size="small" class="block w-full" type="submit">{{ $t('signup.loginButton') }}</BaseButton>
+      </div>
+
+      <p class="w-full text-center text-sm">
+        {{ $t('signup.newHere') }}
+        <NuxtLink to="/signup/newAccount" class="text-secondary-500">{{ $t('signup.createAccountButton') }}</NuxtLink>
+      </p>
     </div>
-
-    <p class="w-full text-center text-sm">{{$t('signup.newHere')}} <NuxtLink to="/signup/newAccount" class="text-secondary">{{$t('signup.createAccountButton')}}</NuxtLink></p>
-  </div>
+  </form>
 </template>
 
 <script setup lang="ts">
 import * as yup from 'yup'
 
-let auth = useAuthStore()
-let router = useRouter()
+const auth = useAuthStore()
+const router = useRouter()
+const route = useRoute()
+const { showSuccess } = useMetruToast()
 
-let { meta, validate } = useForm({
+onMounted(() => {
+  setTimeout(() => {
+    // Show a toast if the user is coming from email activation url
+    if (route.query.activation) showSuccess({ message: 'Congratulations! Your account is activated' })
+  }, 200)
+})
+
+const { handleSubmit } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
-      email: yup.string().min(2).email().required(),
-      password: yup.string().min(6).required(),
+      email: yup.string().max(50).email().required().lowercase(),
+      password: yup.string().min(5).max(30).no_spaces().required(),
     }),
   ),
 })
 
-let login = async () => {
-  const { valid, values } = await validate()
-  if (!valid || !values) return
+const login = handleSubmit(async values => {
+  try {
+    await auth.login({
+      username: values.email,
+      password: values.password,
+      skipValidation: false,
+    })
 
-  await auth.login({
-    username: values.email as string,
-    password: values.password as string,
-    skipValidation: false,
-  })
-
-  router.push('/')
-}
+    router.push('/')
+  } catch (e) {
+    console.error(e)
+  }
+})
 </script>

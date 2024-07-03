@@ -1,6 +1,6 @@
 <template>
   <PrimeButton>
-    <slot></slot>
+    <slot/>
   </PrimeButton>
 </template>
 

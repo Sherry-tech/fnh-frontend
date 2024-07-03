@@ -1,4 +1,4 @@
-import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from "axios"
+import { type AxiosInstance, type InternalAxiosRequestConfig } from "axios"
 
 /**
  * This function sets the axios authorization header

@@ -1,8 +1,5 @@
 <template>
-    <Welcome :title="'Welcome to Metru Mr.' + userType" :likes="2000"></Welcome>
+  <div class="h-screen flex items-center justify-center">
+    <h1 class="text-center text-8xl text-primary-500">Welcome to Metru</h1>
+  </div>
 </template>
-
-<script setup lang="ts">
-let authStore = useAuthStore()
-let { userType } = authStore
-</script>
