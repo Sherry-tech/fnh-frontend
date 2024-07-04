@@ -1,7 +1,7 @@
 <template>
   <div class="h-screen">
     <LayoutNavbar />
-    <aside></aside>
+    <aside />
     <section>
       <NuxtPage />
     </section>

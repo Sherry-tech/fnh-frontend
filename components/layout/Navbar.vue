@@ -1,21 +1,19 @@
 <template>
   <nav class="grid grid-cols-3 items-center rounded-none bg-secondary-500 px-12 py-3 text-red-400">
     <div class="block lg:col-span-1 lg:hidden">
-      <i
-        class="pi pi-bars text-4xl text-white hover:cursor-pointer"
-      ></i>
+      <i class="pi pi-bars text-4xl text-white hover:cursor-pointer" />
     </div>
     <div class="col-span-1 justify-self-center lg:justify-self-start">
-      <img src="@/assets/images/logos/metru-logo-white.png" alt="metru-logo" class="inline-block w-32" />
+      <img src="@/assets/images/logos/metru-logo-white.png" alt="metru-logo" class="inline-block w-32">
     </div>
     <div class="col-span-1 justify-self-end lg:col-span-2">
       <i
         class="pi pi-cog text-4xl text-white hover:cursor-pointer"
-        @click="toggle"
         aria-haspopup="true"
         aria-controls="overlay_menu"
-      ></i>
-      <PrimeMenu ref="menu" id="overlay_menu" :model="items" :popup="true">
+        @click="toggle"
+      />
+      <PrimeMenu id="overlay_menu" ref="menu" :model="items" :popup="true">
         <template #item="{ item, props, hasSubmenu }">
           <router-link v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
             <a v-ripple :href="href" v-bind="props.action" @click="navigate">
@@ -53,7 +51,7 @@ const logOut = async () => {
   router.push('/signup/login')
 }
 
-let menu = ref()
+const menu = ref()
 
 const toggle = (event: Event) => {
   menu.value.toggle(event)
