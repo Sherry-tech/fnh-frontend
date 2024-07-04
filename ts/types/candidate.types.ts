@@ -304,6 +304,169 @@ export type CandidatePracticalExp = {
   [key: string]: string | ApiDate | ID
 }
 
+export type UpdateCandidateProfileResponse = {
+  skillsIndex: string[]
+  mergeStatus: string
+  _id: string
+  preferdTypeOfHiring: string
+  interHigestGraduation: string
+  universityName: string
+  mergeProfileVideo: string
+  interCourseofStudies: string
+  closeUpEnrollType: string
+  userLastName: string
+  corporateIdentityCandidate: boolean
+  rsLikes: number
+  cProfilePic: string
+  careerStage: string
+  closeUpConnected: boolean
+  company: string
+  numberOfInterviewDone: number
+  profession: string
+  cProfileVideo: string
+  candidateNationality: string
+  recruiterEdit: boolean
+  dataStoredIndefinite: boolean
+  cTelephone: string
+  companyId: string
+  userEmail: string
+  reuseVideoInterview: boolean
+  candidateDOB: string
+  educationType: string
+  closeUpView: number
+  cProfileView: number
+  profileSharing: boolean
+  closeUP: boolean
+  userFirstName: string
+  cProfileVideoView: number
+  payMethodCloseUP: string
+  cAddress: string
+}
+
+export type UpdateCandidateProfilePayload = {
+  careerStage: string
+  interHigestGraduation: string
+  preferdTypeOfHiring: string
+  cAddress: string
+  cTelephone: string
+  profileSharing: boolean
+  candidateNationality: string
+  candidateDOB: string
+  closeUpConnected?: boolean
+}
+
+export type AddSkillResponse = {
+  createdBy: string
+  /**
+   * ISO date string. Example: "2024-06-26T13:39:18.542Z"
+   */
+  createdDate: string
+  skillLabel: string
+  _id: string
+  userEmail: string
+}
+
+export type AddSkillPayload = {
+  skillLabel: string
+}
+
+export type AddExperiencePayload = {
+  position: string
+  fieldOfActivity: string
+  employmentType: string
+  careerStage: string
+  focus: string
+  companyName: string
+  industry: string
+  numberofEmployees: string
+  website: string
+  fromMonth: string
+  fromYear: string
+  toMonth: string
+  toYear: string
+}
+
+export type AddExperienceResponse = {
+  focus: string
+  industry: string
+  website: string
+  userEmail: string
+  createdBy: string
+  fromYear: string
+  companyName: string
+  careerStage: string
+  toYear: string
+  fieldOfActivity: string
+  employmentType: string
+  _id: string
+  typeOfHiring: string
+  area: string
+  numberofEmployees: string
+  toMonth: string
+  /**
+   * ISO date string. Example: "2024-06-26T13:39:18.542Z"
+   */
+  createdDate: string
+  position: string
+  fromMonth: string
+}
+
+export type AddEducationPayload = {
+  university: string
+  focus: string
+  graduationType: string
+  courseName: string
+  courseFromMonth: string
+  courseFromYear: string
+  courseToMonth: string
+  courseToYear: string
+}
+
+export type AddEducationResponse = {
+  focus: string
+  _id: string
+  courseName: string
+  userEmail: string
+  courseToYear: string
+  university: string
+  createdBy: string
+  graduationType: string
+  /**
+   * ISO date string. Example: "2024-06-26T13:39:18.542Z"
+   */
+  createdDate: string
+  courseFromYear: string
+  courseFromMonth: string
+  courseToMonth: string
+}
+
+export type AddLanguagePayload = {
+  languageName: string
+  expertLevel: string
+  expertLevelScore: number
+}
+
+export type AddLanguageResponse = {
+  _id: string
+  languageName: string
+  userEmail: string
+  expertLevelScore: number
+  createdBy: string
+  /**
+   * ISO date string. Example: "2024-06-26T13:39:18.542Z"
+   */
+  createdDate: string
+  expertLevel: string
+}
+
+export type DeleteDocPayload = {
+  /**
+   * Property "docType" reflects the name of the uploaded file
+   */
+  docType: string
+  id: string
+}
+
 type CandidateProfilePic = {
   cProfilePic: string
 }
