@@ -1,10 +1,12 @@
+import type { UserType } from "./general.types"
+
 export type LoginCredentials = {
   username: string
   password: string
   skipValidation: boolean
 }
 
-export type LoginResponse = { verification_token: string; userType: 'Candidate' | 'Recruiter' | string }
+export type LoginResponse = { verification_token: string; userType: UserType }
 
 export type ForgotPasswordCredentials = {
   email: string
