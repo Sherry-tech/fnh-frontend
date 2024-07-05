@@ -1,3 +1,3 @@
-export default function useIsProd() {
-  return useRuntimeConfig().public.isProd
+export default function useIsProd():boolean {
+  return useRuntimeConfig().public.apiUrl.includes('metru.de')
 }
