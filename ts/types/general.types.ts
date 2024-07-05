@@ -21,3 +21,5 @@ export type DefaultLanguage = 'en' | 'de'  | 'es'
 export type MergeStatus = '' | 'processing' | 'done'
 
 export type ProgressFlowUpdateAction = 'Initialized' | 'Status Update' | 'Deleted' | 'Uploaded' | null
+
+export type ApiDeleteResponse = 'Deleted'

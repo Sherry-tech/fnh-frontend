@@ -1,12 +1,12 @@
 <template>
   <div v-auto-animate>
-    <NuxtPage/>
+    <NuxtPage />
   </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
   layout: 'candidate-layout',
-  middleware: 'candidate-only'
+  middleware: 'candidate-only',
 })
 </script>

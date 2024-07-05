@@ -1,13 +1,12 @@
 <template>
   <div class="h-screen">
-    <LayoutNavbar/>
+    <LayoutNavbar />
     <slot />
-    <LayoutFooter/>
+    <LayoutFooter />
   </div>
 </template>
 
 <script setup lang="ts">
-
 // // @ts-ignore
 // import { palette, $dt } from '@primevue/themes';
 
@@ -16,6 +15,4 @@
 // console.log(colors)
 
 // const toggleColorScheme = () => document.body.classList.toggle('p-dark')
-
-
 </script>

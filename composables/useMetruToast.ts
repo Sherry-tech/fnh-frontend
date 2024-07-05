@@ -40,6 +40,9 @@ export default function useMetruToast() {
   }
 
   return {
-    showSuccess, showError, showInfo, showWarning
+    showSuccess,
+    showError,
+    showInfo,
+    showWarning,
   }
 }

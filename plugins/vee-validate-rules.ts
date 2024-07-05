@@ -5,9 +5,9 @@ import { alpha_spaces, alpha_num } from '@vee-validate/rules'
 
 declare module 'yup' {
   interface StringSchema {
-    alpha_spaces(message?: string): this;
-    alpha_num(message?: string): this;
-    no_spaces(message?: string): this;
+    alpha_spaces(message?: string): this
+    alpha_num(message?: string): this
+    no_spaces(message?: string): this
   }
 }
 
@@ -38,7 +38,6 @@ export default defineNuxtPlugin(_nuxtApp => {
   yup.addMethod(yup.string, 'no_spaces', function (message) {
     return this.matches(/^(\S+)$/, message || 'No spaces allowed')
   })
-
 
   // We can also import and define all vee-validate provided rules in needed.
   // Object.entries(all).forEach(([name, rule]) => {

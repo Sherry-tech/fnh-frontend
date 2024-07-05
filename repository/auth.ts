@@ -33,7 +33,7 @@ export const authRepository = ({ $api, $apiV1 } = useNuxtApp()) => ({
     return $api({
       method: 'POST',
       url: '/resetpassword',
-      data: resetPasswordPayload
+      data: resetPasswordPayload,
     })
   },
   forgotPassword(forgotPasswordCredentials: ForgotPasswordCredentials) {

@@ -6,16 +6,16 @@
 
 <script setup lang="ts">
 
-const { getInfo } = useCandidateStore()
+const { getInfo, getDetailsById } = useCandidateStore()
 
 const info = await getInfo()
+// const details = await getDetails()
+const detailsById = await getDetailsById(info?._id.$oid || '')
 
-if (!info) {
-  // redirect to login
-  // router.push('/login')
+if (!info || !detailsById) {
   console.log('no info')
 }
 
-console.log({info})
+console.log({ info, detailsById })
 
 </script>

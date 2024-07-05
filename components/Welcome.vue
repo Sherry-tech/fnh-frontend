@@ -20,10 +20,9 @@
 </template>
 
 <script setup lang="ts">
-
 const props = defineProps<{
-  title: string,
-  likes: number,
+  title: string
+  likes: number
 }>()
 
 const likes = ref(props.likes || 0)

@@ -30,7 +30,8 @@
     "postinstall": "nuxt prepare",
     "cy:open": "cypress open",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "prettify": "prettier --write **/**.{vue,scss,js,css,ts}"
   },
   "type": "module",
   "devDependencies": {

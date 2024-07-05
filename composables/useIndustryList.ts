@@ -3,9 +3,13 @@ export default function useIndustryList() {
   const generalStore = useGeneralStore()
   const { industryList } = storeToRefs(useGeneralStore())
 
-  watch(locale, async () => {
-    await generalStore.getIndustryList()
-  }, { immediate: true})
+  watch(
+    locale,
+    async () => {
+      await generalStore.getIndustryList()
+    },
+    { immediate: true },
+  )
 
   return { industryList }
 }

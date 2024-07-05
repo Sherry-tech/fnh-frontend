@@ -1,29 +1,170 @@
-import type { CandidateDetailsResponse, CandidateInfoResponse } from "~/ts/types/candidate.types"
+import type {
+  AddEducationPayload,
+  AddEducationResponse,
+  AddExperiencePayload,
+  AddExperienceResponse,
+  AddLanguagePayload,
+  AddLanguageResponse,
+  AddSkillPayload,
+  AddSkillResponse,
+  CandidateDetailsResponse,
+  CandidateInfoResponse,
+  DeleteDocPayload,
+  UpdateCandidateProfilePayload,
+  UpdateCandidateProfileResponse,
+} from '~/ts/types/candidate.types'
+import type { ApiDeleteResponse } from '~/ts/types/general.types'
 
 const basePath = '/profile/candidate'
-const lsKey = '_verificationToken'
 
-export const candidateRepository = ({ $apiV1 } = useNuxtApp()) => ({
-	getInfo() {
-		const credentials = localStorage.getItem(lsKey)
-		return $apiV1<CandidateInfoResponse>({
-			method: 'GET',
-			url: `${basePath}/candidateinfo`,
-			headers: {
-				'Content-Type': 'application/json',
-				Authorization: `Bearer ${credentials}`,
-			}
-		})
-	},
-	getDetails() {
-		const credentials = localStorage.getItem(lsKey)
-		return $apiV1<CandidateDetailsResponse>({
-			method: 'GET',
-			url: `${basePath}/candidatedetails`,
-			headers: {
-				'Content-Type': 'application/json',
-				Authorization: `Bearer ${credentials}`,
-			}
-		})
-	}
+export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
+  getInfo() {
+    return $apiV1<CandidateInfoResponse[]>({
+      method: 'GET',
+      url: `${basePath}/candidateinfo`,
+    })
+  },
+  getDetails() {
+    return $apiV1<CandidateDetailsResponse[]>({
+      method: 'GET',
+      url: `${basePath}/candidatedetails`,
+    })
+  },
+  getDetailsById(candidate_id: string) {
+    return $apiV2<CandidateDetailsResponse[]>({
+      method: 'GET',
+      url: `${basePath}/findbyid?candidate_id=${candidate_id}`,
+    })
+  },
+  createProfile(payload: UpdateCandidateProfilePayload) {
+    return $apiV1<UpdateCandidateProfileResponse>({
+      method: 'POST',
+      url: `${basePath}/create`,
+      data: payload,
+    })
+  },
+  updateProfile(payload: UpdateCandidateProfilePayload) {
+    return $apiV1<UpdateCandidateProfileResponse>({
+      method: 'POST',
+      url: `${basePath}/update`,
+      data: payload,
+    })
+  },
+  addExperience(payload: AddExperiencePayload) {
+    return $apiV2<AddExperienceResponse>({
+      method: 'POST',
+      url: `${basePath}/insert/experience`,
+      data: payload,
+    })
+  },
+  updateExperience(payload: AddExperiencePayload) {
+    return $apiV2<AddExperienceResponse>({
+      method: 'POST',
+      url: `${basePath}/update/experience`,
+      data: payload,
+    })
+  },
+  deleteExperienceById(experience_id: string) {
+    return $apiV2<ApiDeleteResponse>({
+      method: 'POST', // 'DELETE'
+      url: `${basePath}/delete/experience`,
+      data: { id: experience_id },
+    })
+  },
+  addEducation(payload: AddEducationPayload) {
+    return $apiV2<AddEducationResponse>({
+      method: 'POST',
+      url: `${basePath}/insert/education`,
+      data: payload,
+    })
+  },
+  updateEducation(payload: AddEducationPayload) {
+    return $apiV2<AddEducationResponse>({
+      method: 'POST',
+      url: `${basePath}/update/education`,
+      data: payload,
+    })
+  },
+  deleteEducationById(education_id: string) {
+    return $apiV2<ApiDeleteResponse>({
+      method: 'POST', // 'DELETE'
+      url: `${basePath}/delete/education`,
+      data: { id: education_id },
+    })
+  },
+  addLanguage(payload: AddLanguagePayload) {
+    return $apiV2<AddLanguageResponse>({
+      method: 'POST',
+      url: `${basePath}/insert/language`,
+      data: payload,
+    })
+  },
+  updateLanguage(payload: AddLanguagePayload) {
+    return $apiV2<AddLanguageResponse>({
+      method: 'POST',
+      url: `${basePath}/update/language`,
+      data: payload,
+    })
+  },
+  deleteLanguageById(language_id: string) {
+    return $apiV2<ApiDeleteResponse>({
+      method: 'POST', // 'DELETE'
+      url: `${basePath}/delete/language`,
+      data: { id: language_id },
+    })
+  },
+  addSkill(payload: AddSkillPayload) {
+    return $apiV2<AddSkillResponse>({
+      method: 'POST',
+      url: `${basePath}/insert/skill`,
+      data: payload,
+    })
+  },
+  deleteSkillById(skill_id: string) {
+    return $apiV2<ApiDeleteResponse>({
+      method: 'POST', // 'DELETE'
+      url: `${basePath}/delete/skill`,
+      data: { id: skill_id },
+    })
+  },
+  createDoc(payload: FormData) {
+    return $apiV1({
+      method: 'POST',
+      url: `${basePath}/create/doc`,
+      data: payload,
+    })
+  },
+  updateDoc(payload: FormData) {
+    return $apiV1({
+      method: 'POST',
+      url: `${basePath}/update/doc`,
+      data: payload,
+    })
+  },
+  deleteDoc(payload: DeleteDocPayload) {
+    return $apiV1<ApiDeleteResponse>({
+      method: 'POST', // 'DELETE'
+      url: `${basePath}/delete/doc`,
+      data: payload,
+    })
+  },
+  deleteProfilePicture() {
+    return $apiV1<ApiDeleteResponse>({
+      method: 'POST', // 'DELETE'
+      url: `${basePath}/deleteprofilepic`,
+    })
+  },
+  deleteProfileVideo() {
+    return $apiV1<ApiDeleteResponse>({
+      method: 'POST', // 'DELETE'
+      url: `${basePath}/deleteprofilevideo`,
+    })
+  },
+  // TODO this should not belong to candidate repository
+  getCandidateInterviewVideo(video_id: string) {
+    return $apiV1({
+      method: 'GET',
+      url: `/jobcode/webex/interview?videoid=${video_id}`,
+    })
+  },
 })

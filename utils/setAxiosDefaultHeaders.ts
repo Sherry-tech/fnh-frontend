@@ -1,4 +1,4 @@
-import type { AxiosInstance } from "axios"
+import type { AxiosInstance } from 'axios'
 
 /**
  * This function sets the default headers for the axios requests.
