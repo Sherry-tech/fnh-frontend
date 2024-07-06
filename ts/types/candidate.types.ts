@@ -382,7 +382,13 @@ export type AddExperiencePayload = {
   website: string
   fromMonth: string
   fromYear: string
+	/**
+	 * A string representing the month. Example: "01". Can be "-1" if the candidate is currently working there.
+	 */
   toMonth: string
+	/**
+	 * A string representing the year. Example: "2024". Can be "-1" if the candidate is currently working there.
+	 */
   toYear: string
 }
 
@@ -395,6 +401,9 @@ export type AddExperienceResponse = {
   fromYear: string
   companyName: string
   careerStage: string
+	/**
+	 * A string representing the year. Example: "2024". Can be "-1" if the candidate is currently working there.
+	 */
   toYear: string
   fieldOfActivity: string
   employmentType: string
@@ -402,6 +411,9 @@ export type AddExperienceResponse = {
   typeOfHiring: string
   area: string
   numberofEmployees: string
+	/**
+	 * A string representing the month. Example: "01". Can be "-1" if the candidate is currently working there.
+	 */
   toMonth: string
   /**
    * ISO date string. Example: "2024-06-26T13:39:18.542Z"
@@ -465,6 +477,71 @@ export type DeleteDocPayload = {
    */
   docType: string
   id: string
+}
+
+export type CandidateSkill = {
+  userEmail: string
+  createdBy: string
+  createdDate: ApiDate
+  _id: ID
+  skillLabel: string
+}
+
+export type CandidateLang = {
+  userEmail: string
+  expertLevelScore: number
+  expertLevel: string
+  _id: ID
+  createdBy: string
+  createdDate: ApiDate
+  languageName: string
+}
+
+export type CandidateEducation = {
+  userEmail: string
+  courseFromMonth: string
+  courseFromYear: string
+  courseToYear: string
+  focus: string
+  _id: ID
+  courseName: string
+  createdBy: string
+  graduationType: string
+  createdDate: ApiDate
+  university: string
+  courseToMonth: string
+	// index signature
+	[key: string]: string | ApiDate | ID
+}
+
+export type CandidatePracticalExp = {
+  industry: string
+  fieldOfActivity: string
+  userEmail: string
+  companyName: string
+  _id: ID
+  fromMonth: string
+  website: string
+	/**
+	 * A string representing the year. Example: "2024". Can be "-1" if the candidate is currently working there.
+	 */
+  toYear: string
+  employmentType: string
+  careerStage: string
+  typeOfHiring: string
+  numberofEmployees: string
+  focus: string
+  area: string
+  position: string
+  createdBy: string
+  fromYear: string
+  createdDate: ApiDate
+	/**
+	 * A string representing the month. Example: "01". Can be "-1" if the candidate is currently working there.
+	 */
+  toMonth: string
+	// index signature
+	[key: string]: string | ApiDate | ID
 }
 
 type CandidateProfilePic = {
