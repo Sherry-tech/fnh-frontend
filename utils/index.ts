@@ -31,9 +31,9 @@ export const camelCaseToSentenceCase = (str: string) => {
  * @returns The formatted string
  */
 export const formatDateToISOstd = (dateInput?: string | Date) => {
-	if (!dateInput) return 'Invalid Date'
+	if (!dateInput) return ''
   const date = isStr(dateInput) ? new Date(dateInput) : dateInput
-  if (isNaN(date.getTime())) return 'Invalid Date'
+  if (isNaN(date.getTime())) return ''
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0') // Months are 0-indexed
   const day = String(date.getDate()).padStart(2, '0')
