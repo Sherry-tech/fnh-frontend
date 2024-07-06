@@ -88,9 +88,6 @@ import defaultImg from '~/assets/images/user/default-pic.png'
 const route = useRoute()
 const internalRef = route.query.ref
 
-const route = useRoute()
-const internalRef = route.query.ref
-
 const { getInfo, getDetailsById } = useCandidateStore()
 
 const candidateInfo = ref<CandidateInfoResponse>()
