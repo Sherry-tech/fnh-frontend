@@ -30,7 +30,7 @@ export const camelCaseToSentenceCase = (str: string) => {
  * @param dateInput The date/date-string to convert
  * @returns The formatted string
  */
-export const formatDateToISOstd = (dateInput?: string | Date) => {
+export const formatDateToISOstring = (dateInput?: string | Date) => {
   if (!dateInput) return ''
   const date = isStr(dateInput) ? new Date(dateInput) : dateInput
   if (isNaN(date.getTime())) return ''
