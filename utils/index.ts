@@ -1,4 +1,4 @@
-import { isNum, isStr } from "~/ts/types/typeguards"
+import { isNum, isStr } from '~/ts/types/typeguards'
 
 /**
  * Capitalizes first and last name, returns 'Unknown User' if either is empty
@@ -31,10 +31,10 @@ export const camelCaseToSentenceCase = (str: string) => {
  * @returns The formatted string
  */
 export const formatDateToISOstd = (dateInput?: string | Date) => {
-	if (!dateInput) return ''
+  if (!dateInput) return ''
   const date = isStr(dateInput) ? new Date(dateInput) : dateInput
   if (isNaN(date.getTime())) return ''
-  const year = date.getFullYear();
+  const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0') // Months are 0-indexed
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}/${month}/${day}`
