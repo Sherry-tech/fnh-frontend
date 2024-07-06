@@ -135,17 +135,3 @@ onMounted(async () => {
   }
 })
 </script>
-
-<style>
-.custom-class {
-  width: 1280px;
-	margin-right: auto;
-	margin-left: auto;
-}
-
-@media print {
-	.custom-class {
-		width: 100%;
-	}
-}
-</style>
