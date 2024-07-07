@@ -1,18 +1,22 @@
 import type { Company } from "./company.types"
 import type { ApiDate, ID } from "./general.types"
 
-export type OpenJobsPayload = {
-  count: number
-  page: number
-  candidateEmail: string
-}
-
+/**
+ * Response type for API endpoint:
+ * V1: "https://mdevstage.de/v2/jobad/search/app?count=count&page=page&candidateEmail=candidateEmail"
+ */
 export type OpenJobsResponse = {
   SearchResult: SearchResult[]
   Marked: Applied[]
   ApplicationType: ApplicationType
   Count: Count[]
   Applied: Applied[]
+}
+
+export type OpenJobsPayload = {
+  count: number
+  page: number
+  candidateEmail: string
 }
 
 type ApplicationType = {
