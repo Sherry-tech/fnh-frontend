@@ -1,6 +1,6 @@
 import type { OpenJobsPayload, OpenJobsResponse } from "~/ts/types/job.types"
 
-export const jobAdRepository = ({ $apiV2 } = useNuxtApp()) => ({
+export const jobRepository = ({ $apiV2 } = useNuxtApp()) => ({
 	getOpenJobs({ count, page, candidateEmail }: OpenJobsPayload) {
 		return $apiV2<OpenJobsResponse>({
 			method: 'GET',
