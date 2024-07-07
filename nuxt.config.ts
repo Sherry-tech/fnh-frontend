@@ -95,6 +95,8 @@ export default defineNuxtConfig({
         'Divider',
         'ProgressBar',
         'ProgressSpinner',
+				'TabMenu',
+				'Image'
       ],
       prefix: 'Prime',
     },

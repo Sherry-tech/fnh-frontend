@@ -28,7 +28,7 @@
       </section>
       <!-- DOSSIER HEADER -->
       <section class="flex items-center space-x-14 pb-10 pl-10 print:pl-0">
-        <img
+        <PrimeImage
           :src="candidateDetails.cProfilePic ?? defaultImg"
           alt="candidate-picture"
           class="mt-4 h-56 w-56 rounded-full border-4 border-solid border-secondary-500 print:h-44 print:w-44"

@@ -16,7 +16,57 @@ export type OpenJobsResponse = {
 export type OpenJobsPayload = {
   count: number
   page: number
-  candidateEmail: string
+}
+
+export type SearchResult = {
+  companyId: ID
+  businessInfoToCandidate: string
+  candidate_count: number
+  isDelete: boolean
+  jobTitle: string
+  jobLocation: string
+  fieldOfActivity: string[]
+  employeeBenefits: string
+  jobReelLink: string
+  tags: string[]
+  companyName: string
+  website: string
+  Company: Company[]
+  publishDate: ApiDate
+  graduationType: string
+  updatedDate: ApiDate
+  expiredDate: ApiDate
+  uploadedVideoLink: string
+  previewImages: string[]
+  markedCandidateEmail: string[]
+  linkCompanyProfileVideo: boolean
+  presentYourCompany: string
+  recruitersList: RecruitersList[]
+  activ: boolean
+  taskDescription: string
+  businessType: string[]
+  thumbNailLink: string
+  createdDate: ApiDate
+  JobCode: JobCode[]
+  isApplied: boolean
+  _id: ID
+  updatedBy: string
+  otherVideoURL: string
+  Booking: Booking[]
+  jobAdViewCount: number
+  salaryType: string
+  createdBy: string
+  salary: string
+  appliedCandidateEmail: string[]
+  expired: boolean
+  position: string
+  internalReference: string
+  bookingId: number
+  employmentType: string
+  requiredQualification: string
+  careerStage: string
+  archived: boolean
+  jobAdDepartment: string[]
 }
 
 type ApplicationType = {
@@ -144,57 +194,6 @@ type Count = {
 
 type CountID = {
   count: null
-}
-
-type SearchResult = {
-  companyId: ID
-  businessInfoToCandidate: string
-  candidate_count: number
-  isDelete: boolean
-  jobTitle: string
-  jobLocation: string
-  fieldOfActivity: string[]
-  employeeBenefits: string
-  jobReelLink: string
-  tags: string[]
-  companyName: string
-  website: string
-  Company: Company[]
-  publishDate: ApiDate
-  graduationType: string
-  updatedDate: ApiDate
-  expiredDate: ApiDate
-  uploadedVideoLink: string
-  previewImages: string[]
-  markedCandidateEmail: string[]
-  linkCompanyProfileVideo: boolean
-  presentYourCompany: string
-  recruitersList: RecruitersList[]
-  activ: boolean
-  taskDescription: string
-  businessType: string[]
-  thumbNailLink: string
-  createdDate: ApiDate
-  JobCode: JobCode[]
-  isApplied: boolean
-  _id: ID
-  updatedBy: string
-  otherVideoURL: string
-  Booking: Booking[]
-  jobAdViewCount: number
-  salaryType: string
-  createdBy: string
-  salary: string
-  appliedCandidateEmail: string[]
-  expired: boolean
-  position: string
-  internalReference: string
-  bookingId: number
-  employmentType: string
-  requiredQualification: string
-  careerStage: string
-  archived: boolean
-  jobAdDepartment: string[]
 }
 
 type JobCode = {
