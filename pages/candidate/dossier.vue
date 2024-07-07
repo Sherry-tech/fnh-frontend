@@ -81,7 +81,7 @@ import defaultImg from '~/assets/images/user/default-pic.png'
 // Precire section
 // PrimeProgressBar color (Languages component)
 
- definePageMeta({
+definePageMeta({
   layout: 'base-layout',
 })
 
