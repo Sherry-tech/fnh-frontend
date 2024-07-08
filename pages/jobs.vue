@@ -78,7 +78,6 @@
 import type { MenuItem } from 'primevue/menuitem'
 import type { PageState } from '~/ts/types/general.types'
 import type { SearchResult } from '~/ts/types/job.types'
-import { findValidImageURL } from '~/utils'
 import weAreHiringImg from '~/assets/images/jobs/hiring-jobvideo.png'
 import noLogo from '~/assets/images/company/no-logo.png'
 
