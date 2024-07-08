@@ -4,7 +4,7 @@
       <i class="pi pi-bars text-4xl text-white hover:cursor-pointer" />
     </div>
     <div class="col-span-1 justify-self-center lg:justify-self-start">
-      <img src="@/assets/images/logos/metru-logo-white.png" alt="metru-logo" class="inline-block w-32">
+      <img src="@/assets/images/logos/metru-logo-white.png" alt="metru-logo" class="inline-block w-32" >
     </div>
     <div class="col-span-1 justify-self-end lg:col-span-2">
       <i

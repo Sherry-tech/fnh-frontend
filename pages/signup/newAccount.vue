@@ -30,9 +30,6 @@
       />
 
       <div class="mt-4 w-full">
-        <NuxtLink to="/signup/forgotPassword" class="mb-2 block w-full text-right text-sm underline"
-          >Forgot password</NuxtLink
-        >
         <BaseButton size="small" class="block w-full" type="submit">Register</BaseButton>
       </div>
     </div>

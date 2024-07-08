@@ -8,25 +8,26 @@
         v-model="value"
         size="small"
         :placeholder="placeholder"
-        class="w-full border-2"
+        class="w-full"
+        pt:pcInput:root="w-full border-2 text-sm"
         :invalid="!!errorMessage"
       >
-        <template #header>
-          <div class="text-xm mb-4 font-semibold">Pick a password</div>
-        </template>
         <template #footer>
           <PrimeDivider />
+          <p class="font-semibold mb-2">We suggest a strong password</p>
           <ul class="my-0 ml-2 pl-2 leading-normal list-disc">
-            <li>At least one lowercase</li>
-            <li>At least one uppercase</li>
-            <li>At least one numeric</li>
-            <li>Minimum 8 characters</li>
+            <li>At least 5 characters long</li>
+            <li>A lowercase letter</li>
+            <li>A capital letter</li>
+            <li>A number, a symbol or a special character</li>
           </ul>
         </template>
       </PrimePassword>
     <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
   </div>
 </template>
+
+<!-- https://github.com/primefaces/primevue/issues/5348 -->
 
 <script setup lang="ts">
 const props = defineProps<{

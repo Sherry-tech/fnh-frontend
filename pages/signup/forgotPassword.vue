@@ -23,6 +23,7 @@
 import * as yup from 'yup'
 
 const auth = useAuthStore()
+const router = useRouter()
 
 const { handleSubmit } = useForm({
   validationSchema: toTypedSchema(
@@ -37,6 +38,7 @@ const resetPassword = handleSubmit(async values => {
     await auth.forgotPassword({
       email: values.email as string,
     })
+    router.push('/signup/login')
   } catch (e) {
     console.error(e)
   }

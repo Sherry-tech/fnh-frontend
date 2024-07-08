@@ -27,6 +27,7 @@
 html {
   font-size: 14px;
   font-family: var(--font-style);
+  @apply antialiased;
 }
 
 .page-enter-active,
