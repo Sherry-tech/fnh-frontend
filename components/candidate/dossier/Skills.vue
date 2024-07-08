@@ -9,7 +9,6 @@
 
 <script setup lang="ts">
 import type { CandidateSkill } from '~/ts/types/candidate.types'
-
 defineProps<{
   skills: CandidateSkill[]
 }>()
