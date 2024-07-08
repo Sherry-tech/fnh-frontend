@@ -21,4 +21,8 @@
 
   // Enables hard-coded strings detection automatically whenever opening supported a file
   "i18n-ally.extract.autoDetect": false,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "docker.languageserver.formatter.ignoreMultilineInstructions": true,
+  "editor.suggestSelection": "first",
+  "editor.tabSize": 2,
 }

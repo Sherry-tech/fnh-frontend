@@ -92,7 +92,9 @@ export default defineNuxtConfig({
         'Dialog',
         'Card',
         'Menu',
-        'Divider'
+        'Divider',
+        'ProgressBar',
+        'ProgressSpinner',
       ],
       prefix: 'Prime',
     },
