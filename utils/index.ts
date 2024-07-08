@@ -1,4 +1,4 @@
-import { isNum, isStr } from '~/ts/types/typeguards'
+import dayjs from 'dayjs'
 
 /**
  * Capitalizes first and last name, returns 'Unknown User' if either is empty
@@ -32,12 +32,9 @@ export const camelCaseToSentenceCase = (str: string) => {
  */
 export const formatDateToISOstring = (dateInput?: string | Date) => {
   if (!dateInput) return ''
-  const date = isStr(dateInput) ? new Date(dateInput) : dateInput
-  if (isNaN(date.getTime())) return ''
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0') // Months are 0-indexed
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}/${month}/${day}`
+  const date = dayjs(dateInput)
+  if (!date.isValid()) return ''
+  return date.format('YYYY/MM/DD')
 }
 
 /**
@@ -49,11 +46,13 @@ export const formatDateToISOstring = (dateInput?: string | Date) => {
  * @returns The formatted time range
  */
 export const formatTimeRange = (fromMonth: string, fromYear: string, toMonth: string, toYear: string) => {
+  const from = dayjs(`${fromYear}-${fromMonth}-01`).format('YYYY/MM')
   let to = 'Present'
-  if (isNum(+toMonth) && +toMonth > 0 && isNum(+toYear) && +toYear > 0) {
-    to = `${toMonth}/${toYear}`
+  const dayjsStr = `${toYear}-${toMonth}-01`
+  if (dayjs(dayjsStr).isValid() && +toMonth > 0 && +toYear > 0) {
+    to = dayjs(dayjsStr).format('YYYY/MM')
   }
-  return `${fromMonth}/${fromYear} - ${to}`
+  return `${from} - ${to}`
 }
 
 
