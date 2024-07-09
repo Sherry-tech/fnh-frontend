@@ -139,13 +139,13 @@ onMounted(async () => {
   @apply fixed bottom-4 right-4 z-10 p-7 shadow-md lg:absolute lg:right-4 lg:top-4 print:hidden;
 }
 .dossier-container {
-  @apply relative mx-auto mt-6 max-w-[460px] p-2 shadow-lg md:mb-24 md:mt-20 md:max-w-[720px] md:p-6 lg:max-w-[920px] lg:p-12 print:mx-0 print:mb-0 print:w-full print:max-w-none print:p-0 print:shadow-none;
+  @apply relative mx-auto mt-6 max-w-[460px] p-2 shadow-lg md:mb-24 md:mt-20 md:max-w-[720px] md:p-6 lg:max-w-[920px] lg:p-12 print:mx-0 print:mb-0 print:mt-0 print:w-full print:max-w-none print:p-0 print:shadow-none;
 }
 .company-header {
   @apply mb-4 flex justify-between align-middle lg:mx-10 lg:mb-10;
 }
 .dossier-header {
-  @apply mb-4 flex items-center space-x-4 md:mb-10 md:space-x-10 lg:space-x-14 print:mb-10 print:space-x-1;
+  @apply mb-4 flex items-center space-x-4 md:mb-10 md:space-x-10 lg:space-x-14 print:mb-10 print:space-x-8;
 }
 .dossier-user-img {
   @apply h-28 w-28 rounded-full border-4 border-solid border-secondary-500 md:h-52 md:w-52 print:h-44 print:w-44;
