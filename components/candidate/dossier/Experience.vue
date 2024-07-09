@@ -1,24 +1,29 @@
 <template>
-  <section class="mb-7">
-    <div
+  <CandidateDossierSection>
+    <CandidateDossierEntry
       v-for="(exp, index) in experience"
       :key="index"
-      :class="`mb-3 ml-10 mr-10 flex flex-col p-3 print:ml-0 print:mr-0 print:border-none ${index < experience.length - 1 ? 'border-b border-gray-300' : ''}`"
+      :class="index < experience.length - 1 ? 'border-b border-gray-300' : ''"
     >
-      <div class="mb-2 grid grid-cols-[150px_1fr] gap-52 print:break-inside-avoid">
-        <p class="text-lg">
-          {{ formatTimeRange(exp.fromMonth, exp.fromYear, exp.toMonth, exp.toYear) }}
-        </p>
+      <CandidateDossierGrid>
+        <!-- Left column -->
+        <CandidateDossierTimeRange :timeRange="formatTimeRange(exp.fromMonth, exp.fromYear, exp.toMonth, exp.toYear)" />
+        <!-- Right column: **NOTE** if you change classes in this column, you will have to change them as well in ""./Education.vue" -->
         <div>
-          <h3 class="text-xl font-bold">{{ exp.companyName }}</h3>
-          <p class="mb-2 text-base text-gray-500">{{ exp.industry }}</p>
+          <h3 class="font-bold md:text-lg lg:text-xl print:text-lg">{{ exp.companyName }}</h3>
+          <p class="mb-1 text-sm leading-tight text-gray-500 md:leading-normal lg:text-base print:text-sm">
+            {{ exp.industry }}
+          </p>
           <template v-for="detail in ['position', 'fieldOfActivity', 'careerStage', 'focus']" :key="exp[detail]">
-            <p class="text-lg">{{ exp[detail] }}</p>
+            <p class="text-sm md:text-base lg:text-lg print:text-base">
+              <CandidateDossierFocus v-if="detail === 'focus'" />
+              {{ exp[detail] }}
+            </p>
           </template>
         </div>
-      </div>
-    </div>
-  </section>
+      </CandidateDossierGrid>
+    </CandidateDossierEntry>
+  </CandidateDossierSection>
 </template>
 
 <script setup lang="ts">

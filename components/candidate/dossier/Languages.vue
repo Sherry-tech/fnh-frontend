@@ -1,11 +1,15 @@
 <template>
-  <div class="mb-3 ml-10 mr-10 grid grid-cols-[150px_1fr] gap-52 p-3 print:ml-0 print:mr-0">
-    <p class="text-lg">{{ $t('global.candidate.languages') }}</p>
+  <div
+    class="grid grid-cols-[150px_1fr] md:grid-cols-[260px_1fr] lg:grid-cols-1 print:ml-0 print:mr-0 print:break-inside-avoid print:grid-cols-1"
+  >
+    <p class="text-sm md:text-base lg:mb-4 lg:text-lg lg:font-bold print:mb-4 print:text-base print:font-bold">
+      {{ $t('global.candidate.languages') }}
+    </p>
     <div>
-      <div v-for="(lang, index) in languages" :key="index" class="mb-4">
-        <p class="mb-1 text-lg">{{ lang.languageName }}</p>
-        <BaseProgressBar :value="lang.expertLevelScore">
-          <span class="text-sm">{{ lang.expertLevel }}</span>
+      <div v-for="(lang, index) in languages" :key="index">
+        <p class="text-sm md:text-base lg:text-lg print:mb-1 print:text-base">{{ lang.languageName }}</p>
+        <BaseProgressBar :value="lang.expertLevelScore" class="mb-2 md:mb-4">
+          <span class="text-sm md:text-sm">{{ lang.expertLevel }}</span>
         </BaseProgressBar>
       </div>
     </div>

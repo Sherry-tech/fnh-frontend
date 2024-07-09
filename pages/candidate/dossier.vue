@@ -1,69 +1,67 @@
 <template>
-  <div class="w-[1280px] sm:mx-0 md:mx-0 lg:mx-auto print:w-full">
-    <div v-if="pageState === 'loading'" class="flex h-full w-full items-center justify-center">
-      <BaseProgressSpinner strokeWidth="8" />
+  <div class="mb-20 print:mb-0 print:w-full">
+		<!-- Fixx me please: This is a temporary loading container. Use Skeleton components from primevue -->
+    <div v-if="pageState === 'loading'" class="flex w-full items-center my-6">
+      <BaseProgressSpinner strokeWidth="7" style="width: 24px; height: 24px" />
     </div>
+		<!-- Fixx me please: This is a temporary error container. Use global error component? -->
     <div v-if="pageState === 'error'" class="flex h-full w-full items-center justify-center">
       {{ $t('global.error.noData') }}
     </div>
     <!-- CANDIDATE DOSSIER -->
-    <div
-      v-if="candidateDetails && candidateInfo"
-      class="relative mx-auto mb-16 mt-8 rounded-lg bg-white p-8 shadow-xl sm:w-full md:w-full lg:w-3/4 print:mx-0 print:mb-0 print:w-full print:p-0 print:shadow-none"
-    >
+    <div v-if="candidateDetails && candidateInfo" class="dossier-container">
       <!-- PRINT BUTTON -->
-      <BaseButton
-        rounded
-        icon="pi pi-print text-3xl"
-        class="fixed bottom-4 right-4 p-7 shadow-sm sm:fixed sm:bottom-4 md:fixed md:top-4 lg:absolute lg:top-4 print:hidden"
-        @click="print"/>
+      <BaseButton rounded icon="pi pi-print text-3xl" class="print-button" @click="print" />
       <!-- COMPANY RELATED HEADER -->
-      <section class="pl-10 flex justify-between print:pl-0">
-        <h2 v-if="internalRef" class="text-xl text-gray-500">{{ $t('global.candidate.reference') }}: {{ internalRef }}
+      <section class="company-header">
+        <h2 v-if="internalRef" class="text-sm text-gray-500 md:text-base print:text-lg">
+          {{ $t('global.candidate.reference') }}: {{ internalRef }}
         </h2>
         <img
-          v-if="candidateDetails.corporateInfo?.[0].companyLogo" :src="candidateDetails.corporateInfo[0].companyLogo"
-          alt="Company logo" class="mb-6 mr-10 h-24 w-24 print:h-12 print:w-12 print:mr-0" loading="lazy"
+          v-if="candidateDetails.corporateInfo?.[0].companyLogo"
+          :src="candidateDetails.corporateInfo[0].companyLogo"
+          alt="Company logo"
+          class="h-8 w-8 rounded-md md:h-12 md:w-12 print:h-14 print:w-14"
+          loading="lazy"
         >
       </section>
       <!-- DOSSIER HEADER -->
-      <section class="flex items-center space-x-14 pb-10 pl-10 print:pl-0">
-        <PrimeImage
-          :src="candidateDetails.cProfilePic ?? defaultImg"
+      <section class="dossier-header">
+        <img
+          :src="candidateDetails.cProfilePic || defaultImg"
           alt="candidate-picture"
-          class="mt-4 h-56 w-56 rounded-full border-4 border-solid border-secondary-500 print:h-44 print:w-44"
-          loading="lazy">
+          class="dossier-user-img"
+          loading="lazy"
+        >
         <div>
-          <h1 class="text-5xl print:text-4xl">
+          <h1 class="dossier-username">
             {{ formatFullName(candidateInfo.firstName, candidateInfo.lastName) }}
           </h1>
-          <h3 v-if="candidateDetails.interCourseofStudies" class="mt-2 text-2xl text-gray-500">
+          <h3 v-if="candidateDetails.interCourseofStudies" class="dossier-course-of-studies">
             {{ candidateDetails.interCourseofStudies }}
           </h3>
         </div>
       </section>
       <!-- PERSONAL INFO -->
       <CandidateDossierSubHeading :headingText="$t('global.candidate.personalInfo')" />
-      <section class="mb-10 grid grid-cols-2 pl-10 print:pl-0">
-        <div v-for="(value, key) in candidateData.personalInfo" :key="key" class="flex p-2">
-          <p class="text-lg font-bold">{{ camelCaseToSentenceCase(key) }}:&nbsp;</p>
-          <p class="text-lg">{{ value }}</p>
+      <section class="info-section">
+        <div v-for="(value, key) in candidateData.personalInfo" :key="key" class="mb-2 flex">
+          <p class="personal-info-key">{{ camelCaseToSentenceCase(key) }}:&nbsp;</p>
+          <p class="personal-info-value">
+            {{ value }}
+          </p>
         </div>
       </section>
       <!-- EXPERIENCE -->
-      <div>
-        <CandidateDossierSubHeading :headingText="$t('global.candidate.experience')" />
-        <CandidateDossierExperience :experience="candidateData.experience" />
-      </div>
+      <CandidateDossierSubHeading :headingText="$t('global.candidate.experience')" />
+      <CandidateDossierExperience :experience="candidateData.experience" />
       <!-- EDUCATION -->
-      <div>
-        <CandidateDossierSubHeading :headingText="$t('global.candidate.education')" />
-        <CandidateDossierEducation :education="candidateData.education" />
-      </div>
+      <CandidateDossierSubHeading :headingText="$t('global.candidate.education')" />
+      <CandidateDossierEducation :education="candidateData.education" />
       <!-- LANGUAGES AND SKILLS -->
       <div class="print:break-inside-avoid">
         <CandidateDossierSubHeading :headingText="$t('global.candidate.skillsLangs')" />
-        <section class="mb-10">
+        <section class="skills-lang-section">
           <CandidateDossierSkills :skills="candidateData.skills" />
           <CandidateDossierLanguages :languages="candidateData.languages" />
         </section>
@@ -80,7 +78,6 @@ import defaultImg from '~/assets/images/user/default-pic.png'
 // TODO
 // Precire section
 // PrimeProgressBar color (Languages component)
-// Print format using linebreaks if needed to keep print
 
 definePageMeta({
   layout: 'base-layout',
@@ -136,3 +133,39 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped lang="scss">
+.print-button {
+  @apply fixed bottom-4 right-4 z-10 p-7 shadow-md lg:absolute lg:right-4 lg:top-4 print:hidden;
+}
+.dossier-container {
+  @apply relative mx-auto mt-6 max-w-[460px] p-2 shadow-lg md:mb-24 md:mt-12 md:max-w-[720px] md:p-6 lg:max-w-[920px] lg:p-12 print:mx-0 print:mb-0 print:mt-0 print:w-full print:max-w-none print:p-0 print:shadow-none;
+}
+.company-header {
+  @apply mb-4 flex justify-between align-middle lg:mx-10 lg:mb-10;
+}
+.dossier-header {
+  @apply mb-4 flex items-center space-x-4 md:mb-10 md:space-x-10 lg:space-x-14 print:mb-10 print:space-x-8;
+}
+.dossier-user-img {
+  @apply h-28 w-28 rounded-full border-4 border-solid border-secondary-500 md:h-52 md:w-52 print:h-44 print:w-44;
+}
+.dossier-username {
+  @apply text-xl md:text-4xl lg:text-5xl print:text-4xl;
+}
+.dossier-course-of-studies {
+  @apply text-gray-500 md:text-lg lg:text-3xl print:text-2xl;
+}
+.info-section {
+  @apply mx-2 mb-4 mt-2 grid grid-cols-2 lg:mb-10;
+}
+.personal-info-key {
+  @apply mb-1 text-sm font-bold md:text-base lg:text-lg print:text-base;
+}
+.personal-info-value {
+  @apply max-w-[120px] break-words text-sm leading-tight md:max-w-fit md:text-base md:leading-normal lg:text-lg print:max-w-fit print:break-normal print:text-base;
+}
+.skills-lang-section {
+  @apply mx-2 mb-4 mt-2 lg:grid lg:grid-cols-[320px_320px] print:grid print:grid-cols-[260px_260px];
+}
+</style>
