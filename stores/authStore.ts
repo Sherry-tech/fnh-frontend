@@ -60,6 +60,7 @@ export const useAuthStore = defineStore(
     const newPassword = async (newPasswordCredentials: NewPasswordCredentials) => {
       try {
         await auth.newPassword(newPasswordCredentials)
+        showSuccess({ message: 'Your Password has been reset successfully.' })
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)

@@ -5,5 +5,5 @@ import type { AxiosInstance } from 'axios'
  */
 export const setAxiosDefaultHeaders = (instance: AxiosInstance) => {
   setAxiosAuthHeader(instance)
-  // setAxiosAcceptLangHeader(instance)
+  setAxiosAcceptLangHeader(instance)
 }

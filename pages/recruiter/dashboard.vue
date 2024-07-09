@@ -1,3 +1,3 @@
 <template>
-  <Welcome :likes="2000" :title="'Welcome to Metru'" class="h-screen"/>
+  <Welcome :likes="2000" :title="'Welcome to Recruiter Dashboard'" class="h-screen"/>
 </template>

@@ -20,7 +20,7 @@
         <NuxtLink to="/signup/forgotPassword" class="mb-2 block w-full text-right text-sm underline">{{
           $t('signup.forgotPasswordButton')
         }}</NuxtLink>
-        <BaseButton size="small" class="block w-full" type="submit">{{ $t('signup.loginButton') }}</BaseButton>
+        <BaseButton size="small" class="block w-full text-base" type="submit">{{ $t('signup.loginButton') }}</BaseButton>
       </div>
 
       <p class="w-full text-center text-sm">

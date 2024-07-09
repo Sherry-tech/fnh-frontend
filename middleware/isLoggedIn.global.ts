@@ -4,7 +4,7 @@ export default defineNuxtRouteMiddleware(to => {
   // Handle public and auth routes.
   if (!isLoggedIn) {
     // Allow routing to public routes for all users
-    if (to.path.includes('/public')) return
+    if (to.path.includes('/public') || to.path === '/aboutUs') return
     // For any route that is not related to signup redirect to login page for logged out user
     else if (!to.path.includes('/signup')) {
       return navigateTo('/signup/login')
