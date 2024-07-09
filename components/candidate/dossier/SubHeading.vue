@@ -1,6 +1,6 @@
 <template>
   <h2
-    class="mb-5 ml-10 mr-10 rounded-lg bg-secondary-500 p-3 text-center text-2xl text-white print:ml-0 print:mr-0 print:p-2 print:text-xl"
+    class="mb-4 rounded-lg bg-secondary-500 pb-2 pt-2 text-center text-white md:text-lg lg:mb-8 lg:p-3 lg:text-2xl print:ml-0 print:mr-0 print:p-2 print:text-xl"
   >
     {{ headingText }}
   </h2>

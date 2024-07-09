@@ -1,8 +1,14 @@
 <template>
-  <div class="mb-3 ml-10 mr-10 grid grid-cols-[150px_1fr] gap-52 border-b border-gray-300 p-3 pb-5 print:ml-0 print:mr-0">
-    <p class="text-lg">{{ $t('global.candidate.skills') }}</p>
+  <div
+    class="mb-4 grid grid-cols-[150px_1fr] border-b border-gray-300 pb-2 md:grid-cols-[260px_1fr] lg:grid-cols-1 lg:border-none print:ml-0 print:mr-0 print:grid-cols-1 print:border-none"
+  >
+    <p class="text-sm md:text-base lg:text-lg lg:font-bold print:text-base print:font-bold">
+      {{ $t('global.candidate.skills') }}
+    </p>
     <ul class="list-disc pl-4">
-      <li v-for="(skill, index) in skills" :key="index" class="text-lg">{{ skill.skillLabel }}</li>
+      <li v-for="(skill, index) in skills" :key="index" class="text-sm md:text-base lg:text-lg print:text-base">
+        {{ skill.skillLabel }}
+      </li>
     </ul>
   </div>
 </template>
