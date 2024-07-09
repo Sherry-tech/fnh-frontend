@@ -1,6 +1,6 @@
 <template>
   <div
-    class="grid grid-cols-[150px_1fr] md:grid-cols-[260px_1fr] lg:grid-cols-1 print:ml-0 print:mr-0 print:grid-cols-1"
+    class="grid grid-cols-[150px_1fr] md:grid-cols-[260px_1fr] lg:grid-cols-1 print:ml-0 print:mr-0 print:break-inside-avoid print:grid-cols-1"
   >
     <p class="text-sm md:text-base lg:mb-4 lg:text-lg lg:font-bold print:mb-4 print:text-base print:font-bold">
       {{ $t('global.candidate.languages') }}

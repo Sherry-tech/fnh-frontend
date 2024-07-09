@@ -24,5 +24,8 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "docker.languageserver.formatter.ignoreMultilineInstructions": true,
   "editor.suggestSelection": "first",
-  "editor.tabSize": 2,
+	"editor.tabSize": 2,
+	"[vue]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	},
 }
