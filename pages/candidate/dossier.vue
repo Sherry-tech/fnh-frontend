@@ -23,7 +23,7 @@
           alt="Company logo"
           class="h-8 w-8 rounded-md md:h-12 md:w-12 print:h-14 print:w-14"
           loading="lazy"
-        />
+        >
       </section>
       <!-- DOSSIER HEADER -->
       <section class="dossier-header">
@@ -32,7 +32,7 @@
           alt="candidate-picture"
           class="dossier-user-img"
           loading="lazy"
-        />
+        >
         <div>
           <h1 class="dossier-username">
             {{ formatFullName(candidateInfo.firstName, candidateInfo.lastName) }}
