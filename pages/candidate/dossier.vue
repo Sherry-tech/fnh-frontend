@@ -1,10 +1,10 @@
 <template>
   <div class="mb-20 print:mb-0 print:w-full">
-		<!-- Fixx me please: temporary loading container. Use Skeleton components from primevue -->
-    <div v-if="pageState === 'loading'" class="flex h-full w-full items-center justify-center">
-      <BaseProgressSpinner strokeWidth="8" />
+		<!-- Fixx me please: This is a temporary loading container. Use Skeleton components from primevue -->
+    <div v-if="pageState === 'loading'" class="flex w-full items-center my-6">
+      <BaseProgressSpinner strokeWidth="7" style="width: 24px; height: 24px" />
     </div>
-		<!-- Fixx me please: temporary error container. Use global error component? -->
+		<!-- Fixx me please: This is a temporary error container. Use global error component? -->
     <div v-if="pageState === 'error'" class="flex h-full w-full items-center justify-center">
       {{ $t('global.error.noData') }}
     </div>
@@ -139,7 +139,7 @@ onMounted(async () => {
   @apply fixed bottom-4 right-4 z-10 p-7 shadow-md lg:absolute lg:right-4 lg:top-4 print:hidden;
 }
 .dossier-container {
-  @apply relative mx-auto mt-6 max-w-[460px] p-2 shadow-lg md:mb-24 md:mt-20 md:max-w-[720px] md:p-6 lg:max-w-[920px] lg:p-12 print:mx-0 print:mb-0 print:mt-0 print:w-full print:max-w-none print:p-0 print:shadow-none;
+  @apply relative mx-auto mt-6 max-w-[460px] p-2 shadow-lg md:mb-24 md:mt-12 md:max-w-[720px] md:p-6 lg:max-w-[920px] lg:p-12 print:mx-0 print:mb-0 print:mt-0 print:w-full print:max-w-none print:p-0 print:shadow-none;
 }
 .company-header {
   @apply mb-4 flex justify-between align-middle lg:mx-10 lg:mb-10;
