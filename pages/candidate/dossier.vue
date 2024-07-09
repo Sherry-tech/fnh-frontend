@@ -1,8 +1,10 @@
 <template>
   <div class="mb-20 print:mb-0 print:w-full">
+		<!-- Fixx me please: temporary loading container. Use Skeleton components from primevue -->
     <div v-if="pageState === 'loading'" class="flex h-full w-full items-center justify-center">
       <BaseProgressSpinner strokeWidth="8" />
     </div>
+		<!-- Fixx me please: temporary error container. Use global error component? -->
     <div v-if="pageState === 'error'" class="flex h-full w-full items-center justify-center">
       {{ $t('global.error.noData') }}
     </div>
