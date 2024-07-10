@@ -17,9 +17,38 @@
 		"skillsLangs": "Fähigkeiten und Sprachen",
 		"skills": "Fähigkeiten",
 		"languages": "Sprachen",
-		"reference": "Referenz"
+		"reference": "Referenz",
+		"sendApplication": "Bewerbung versenden"
 	},
 	"general": {
-		"description": "Beschreibung"
+		"save": "Speichern",
+		"cancel": "Abbrechen",
+		"back": "Zurück",
+		"next": "Weiter",
+		"submit": "Absenden",
+		"edit": "Bearbeiten",
+		"delete": "Löschen",
+		"add": "Hinzufügen",
+		"search": "Suchen",
+		"view": "Anzeigen",
+		"download": "Herunterladen",
+		"upload": "Hochladen",
+		"close": "Schließen",
+		"send": "Senden",
+		"print": "Drucken",
+		"copy": "Kopieren",
+		"select": "Auswählen",
+		"remove": "Entfernen",
+		"bookmark": "Lesezeichen",
+		"yes": "Ja",
+		"no": "Nein",
+		"description": "Beschreibung",
+		"videoInterview": "Video-Interview",
+		"views": "Keine Aufrufe | Ein Aufruf | {count} Aufrufe",
+		"moreInfo": "Mehr Informationen"
+	},
+	"company": {
+		"compIntro": "Unternehmensvorstellung",
+		"taskDescription": "Stellenbeschreibung"
 	}
 }

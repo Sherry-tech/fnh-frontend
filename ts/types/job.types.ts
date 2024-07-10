@@ -16,6 +16,7 @@ export type OpenJobsResponse = {
 export type OpenJobsPayload = {
   count: number
   page: number
+	candidateEmail: string
 }
 
 export type SearchResult = {

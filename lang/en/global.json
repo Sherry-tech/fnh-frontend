@@ -17,9 +17,37 @@
 		"skillsLangs": "Skills and Languages",
 		"skills": "Skills",
 		"languages": "Languages",
-		"reference": "Reference"
+		"reference": "Reference",
+		"sendApplication": "Send Application"
 	},
 	"general": {
-		"description": "Description"
+		"save": "Save",
+		"cancel": "Cancel",
+		"back": "Back",
+		"next": "Next",
+		"submit": "Submit",
+		"edit": "Edit",
+		"delete": "Delete",
+		"add": "Add",
+		"search": "Search",
+		"view": "View",
+		"download": "Download",
+		"upload": "Upload",
+		"close": "Close",
+		"send": "Send",
+		"print": "Print",
+		"copy": "Copy",
+		"select": "Select",
+		"remove": "Remove",
+		"bookmark": "Bookmark | Bookmarks",
+		"yes": "Yes",
+		"no": "No",
+		"videoInterview": "Video Interview",
+		"views": "No views | 1 View | {count} Views",
+		"moreInfo": "More Information"
+	},
+	"company": {
+		"compIntro": "Company Introduction",
+		"jobDescription": "Job Description"
 	}
 }
