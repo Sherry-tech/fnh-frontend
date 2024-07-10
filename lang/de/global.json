@@ -18,5 +18,8 @@
 		"skills": "Fähigkeiten",
 		"languages": "Sprachen",
 		"reference": "Referenz"
+	},
+	"general": {
+		"description": "Beschreibung"
 	}
 }

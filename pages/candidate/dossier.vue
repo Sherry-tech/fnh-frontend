@@ -1,10 +1,10 @@
 <template>
   <div class="mb-20 print:mb-0 print:w-full">
-		<!-- Fixx me please: This is a temporary loading container. Use Skeleton components from primevue -->
-    <div v-if="pageState === 'loading'" class="flex w-full items-center my-6">
+    <!-- Fixx me please: This is a temporary loading container. Use Skeleton components from primevue -->
+    <div v-if="pageState === 'loading'" class="my-6 flex w-full items-center">
       <BaseProgressSpinner strokeWidth="7" style="width: 24px; height: 24px" />
     </div>
-		<!-- Fixx me please: This is a temporary error container. Use global error component? -->
+    <!-- Fixx me please: This is a temporary error container. Use global error component? -->
     <div v-if="pageState === 'error'" class="flex h-full w-full items-center justify-center">
       {{ $t('global.error.noData') }}
     </div>

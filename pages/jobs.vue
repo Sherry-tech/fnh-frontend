@@ -1,19 +1,21 @@
+<!-- eslint-disable vue/no-v-html -->
 <template>
-  <div>
-    <div class="mx-auto mb-2 max-w-6xl">
+  <div class="bg-gray-300">
+		<!-- TAB MENU -->
+    <div class="mx-auto max-w-6xl sticky top-0 z-50 shadow-sm">
       <PrimeTabMenu :model="tabItems" />
     </div>
-    <div v-if="pageState === 'loading'" class="mx-auto mb-16 max-w-6xl sm:m-0">
+    <div v-if="pageState === 'loading'" class="m-0 mx-auto mb-16 max-w-6xl">
       <PrimeProgressSpinner style="width: 32px; height: 32px" strokeWidth="8" />
     </div>
-    <div v-if="pageState === 'error'" class="mx-auto mb-16 max-w-6xl sm:m-0">
+    <div v-if="pageState === 'error'" class="m-0 mx-auto mb-16 max-w-6xl">
       {{ $t('global.error.noData') }}
     </div>
-    <div v-if="pageState === 'ready' && jobResults.length" class="mx-auto mb-16 max-w-6xl sm:m-0">
+    <div v-if="pageState === 'ready' && jobResults.length" class="max-w-6xl">
       <!-- JOB ENTRY	 -->
       <div v-for="(job, index) in jobResults" :key="index" class="mb-16">
         <!-- VIDEO/PIC -->
-        <div class="aspect-video overflow-hidden bg-black sm:max-w-full">
+        <div class="aspect-video max-w-full overflow-hidden bg-black">
           <video
             :key="index"
             :src="
@@ -26,7 +28,7 @@
           />
         </div>
         <!-- JOB TITLE -->
-        <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 pb-2 pl-2 pt-2 border-t">
+        <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 border-t pb-2 pl-2 pt-2">
           <PrimeImage
             :src="job.Company[0].companyLogo || noLogo"
             alt="candidate-picture"
@@ -38,36 +40,57 @@
             <h1 class="custom-line-height mb-1 font-bold">{{ job.jobTitle }}</h1>
             <!-- Company name and job published time -->
             <p class="text-xs text-gray-500">
-              <span class="mr-1">{{ job.Company[0].compName }}</span>
+              <span>{{ job.Company[0].compName }}</span>
               <!-- Bullet separator -->
-              &bull;
-              <span class="ml-1">5 days ago</span>
+              <span class="mx-1 mb-1 inline-block h-[3px] w-[3px] rounded-full bg-gray-500" />
+              <span>{{ job.jobAdViewCount }} Aufrufe</span>
+              <span class="mx-1 mb-1 inline-block h-[3px] w-[3px] rounded-full bg-gray-500" />
+              <span>5 days ago</span>
             </p>
           </div>
           <PrimeButton severity="contrast" text rounded aria-label="Options" class="text-black">
-            <i class="pi pi-ellipsis-v sm:text-sm md:text-xl text-secondary-500" />
+            <i class="pi pi-ellipsis-v text-sm text-secondary-500 md:text-xl" />
           </PrimeButton>
         </div>
-        <!--  -->
-        <div class="p-2 flex flex-col gap-2 border-b">
+        <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
+        <div class="flex flex-col gap-2 border-b p-2">
+          <!-- LOCATION -->
           <div class="flex gap-4">
-						<div class="min-w-12 text-center">
-							<i class="pi pi-map-marker text-xl text-secondary-500" />
-						</div>
+            <div class="min-w-12 text-center">
+              <i class="pi pi-map-marker text-xl text-secondary-500" />
+            </div>
             <p class="text-base">{{ job.jobLocation }}</p>
           </div>
-          <div class="flex align-middle gap-4">
-						<div class="min-w-12 text-center">
-							<i class="pi pi-calendar-clock text-xl text-secondary-500" />
-						</div>
+          <!-- TIME -->
+          <div class="flex gap-4 align-middle">
+            <div class="min-w-12 text-center">
+              <i class="pi pi-calendar-clock text-xl text-secondary-500" />
+            </div>
             <p>{{ job.employmentType }}</p>
           </div>
-          <div class="flex align-middle gap-4">
-						<div class="min-w-12 text-center">
-							<i class="pi pi-building text-xl text-secondary-500" />
-						</div>
+          <!-- POSITION -->
+          <div class="flex gap-4 align-middle">
+            <div class="min-w-12 text-center">
+              <i class="pi pi-building text-xl text-secondary-500" />
+            </div>
             <p>{{ job.businessType.join(', ') }}</p>
           </div>
+          <!-- DESCRIPTION -->
+          <PrimeAccordion>
+            <PrimeAccordionPanel :value="`${index}`">
+              <PrimeAccordionHeader>
+                <div class="flex gap-4 align-middle">
+                  <div class="min-w-12 text-center">
+                    <i class="pi pi-info-circle text-xl text-secondary-500" />
+                  </div>
+                  <p class="text-secondary-500 underline">{{ $t('global.general.description') }}</p>
+                </div>
+              </PrimeAccordionHeader>
+              <PrimeAccordionContent>
+                <p v-html="job.presentYourCompany" />
+              </PrimeAccordionContent>
+            </PrimeAccordionPanel>
+          </PrimeAccordion>
         </div>
       </div>
     </div>
@@ -145,8 +168,19 @@ onMounted(async () => {
 })
 </script>
 
-<style>
+<style scoped>
 .custom-line-height {
   line-height: 1.2;
+}
+.p-accordion {
+  @apply m-0 border-none bg-transparent p-0;
+}
+
+.p-accordionpanel {
+  @apply m-0 border-none bg-transparent p-0;
+}
+
+.p-accordionheader {
+  @apply m-0 justify-between border-none bg-transparent p-0 pr-2;
 }
 </style>

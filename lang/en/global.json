@@ -18,5 +18,8 @@
 		"skills": "Skills",
 		"languages": "Languages",
 		"reference": "Reference"
+	},
+	"general": {
+		"description": "Description"
 	}
 }

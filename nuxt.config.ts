@@ -96,7 +96,11 @@ export default defineNuxtConfig({
         'ProgressBar',
         'ProgressSpinner',
 				'TabMenu',
-				'Image'
+				'Image',
+				'Accordion',
+				'AccordionPanel',
+			  'AccordionHeader',
+				'AccordionContent',
       ],
       prefix: 'Prime',
     },
