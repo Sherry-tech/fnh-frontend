@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 
 /**
  * Converts a date string to ISO standard format (yyyy/mm/dd)
- * @param dateInput The date/date-string to convert
+ * @param dateInput - The date/date-string to convert
  * @returns The formatted string
  */
 export const formatDateToISOstring = (dateInput?: string | Date) => {
@@ -14,10 +14,10 @@ export const formatDateToISOstring = (dateInput?: string | Date) => {
 
 /**
  * Formats a time range, e.g. '01/2020 - Present'
- * @param fromMonth The month the experience started
- * @param fromYear The year the experience started
- * @param toMonth The month the experience ended
- * @param toYear The year the experience ended
+ * @param fromMonth - The month the experience started
+ * @param fromYear - The year the experience started
+ * @param toMonth - The month the experience ended
+ * @param toYear - The year the experience ended
  * @returns The formatted time range
  */
 export const formatTimeRange = (fromMonth: string, fromYear: string, toMonth: string, toYear: string) => {
@@ -33,12 +33,11 @@ export const formatTimeRange = (fromMonth: string, fromYear: string, toMonth: st
 /**
  * Calculates the difference between two dates and formats it as a string.
  * Handles special case where toMonth or toYear is '-1', representing today's date.
- *
- * @param {string} fromMonth - The starting month (1-12).
- * @param {string} fromYear - The starting year.
- * @param {string} toMonth - The ending month (1-12) or '-1' for current month.
- * @param {string} toYear - The ending year or '-1' for current year.
- * @returns {string} A string representing the total time, e.g., "2 years, 3 months".
+ * @param fromMonth - The starting month (1-12).
+ * @param fromYear - The starting year.
+ * @param toMonth - The ending month (1-12) or '-1' for current month.
+ * @param toYear - The ending year or '-1' for current year.
+ * @returns A string representing the total time, e.g., "2 years, 3 months".
  */
 export const getActivityDuration = (fromMonth: string, fromYear: string, toMonth: string, toYear: string) => {
 	// Use current date if toMonth or toYear is '-1'

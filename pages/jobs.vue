@@ -1,8 +1,8 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <div class="bg-gray-300">
-		<!-- TAB MENU -->
-    <div class="mx-auto max-w-6xl sticky top-0 z-50 shadow-sm">
+  <div>
+    <!-- TAB MENU -->
+    <div class="sticky top-0 z-50 mx-auto max-w-6xl shadow-sm">
       <PrimeTabMenu :model="tabItems" />
     </div>
     <div v-if="pageState === 'loading'" class="m-0 mx-auto mb-16 max-w-6xl">
@@ -13,7 +13,7 @@
     </div>
     <div v-if="pageState === 'ready' && jobResults.length" class="max-w-6xl">
       <!-- JOB ENTRY	 -->
-      <div v-for="(job, index) in jobResults" :key="index" class="mb-16">
+      <div v-for="(job, index) in jobResults" :key="index" class="border-b-[20px] border-gray-100 pb-2">
         <!-- VIDEO/PIC -->
         <div class="aspect-video max-w-full overflow-hidden bg-black">
           <video
@@ -32,7 +32,7 @@
           <PrimeImage
             :src="job.Company[0].companyLogo || noLogo"
             alt="candidate-picture"
-            imageClass="w-12 h-12 mr-2 rounded-lg shadow-sm print:h-44 print:w-44 overflow-x-hidden brightness-90 border border-secondary-500"
+            imageClass="w-12 h-12 mr-2 rounded-lg shadow-sm print:h-44 print:w-44 overflow-x-hidden brightness-90"
             preview
           />
           <div>
@@ -53,7 +53,7 @@
           </PrimeButton>
         </div>
         <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
-        <div class="flex flex-col gap-2 border-b p-2">
+        <div class="flex flex-col gap-2 p-2">
           <!-- LOCATION -->
           <div class="flex gap-4">
             <div class="min-w-12 text-center">
