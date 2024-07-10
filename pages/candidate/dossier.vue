@@ -45,10 +45,12 @@
       <!-- PERSONAL INFO -->
       <CandidateDossierSubHeading :headingText="$t('global.candidate.personalInfo')" />
       <section class="info-section">
-        <div v-for="(value, key) in candidateData.personalInfo" :key="key" class="mb-2 flex">
-          <p class="personal-info-key">{{ camelCaseToSentenceCase(key) }}:&nbsp;</p>
+        <div v-for="(value, key) in candidateData.personalInfo" :key="key" class="mb-2 flex flex-col lg:flex-row print:flex-row">
+          <p class="personal-info-key">
+						{{ camelCaseToSentenceCase(key) }}:&nbsp;
+					</p>
           <p class="personal-info-value">
-            {{ value }}
+							{{ value }}
           </p>
         </div>
       </section>
@@ -163,9 +165,9 @@ onMounted(async () => {
   @apply mb-1 text-sm font-bold md:text-base lg:text-lg print:text-base;
 }
 .personal-info-value {
-  @apply max-w-[120px] break-words text-sm leading-tight md:max-w-fit md:text-base md:leading-normal lg:text-lg print:max-w-fit print:break-normal print:text-base;
+  @apply truncate max-w-[150px] text-sm leading-tight md:max-w-fit md:text-base md:leading-normal lg:text-lg print:max-w-fit print:break-normal print:text-base print:overflow-visible print:whitespace-normal;
 }
 .skills-lang-section {
-  @apply mx-2 mb-4 mt-2 lg:grid lg:grid-cols-[320px_320px] print:grid print:grid-cols-[260px_260px];
+  @apply mx-2 mb-4 mt-2 lg:grid lg:grid-cols-[320px_320px] print:grid print:grid-cols-[260px_260px] print:items-start;
 }
 </style>

@@ -7,19 +7,29 @@
     >
       <CandidateDossierGrid>
         <!-- Left column -->
-        <CandidateDossierTimeRange :timeRange="formatTimeRange(exp.fromMonth, exp.fromYear, exp.toMonth, exp.toYear)" />
+        <CandidateDossierTimeRange
+          :timeRange="formatTimeRange(exp.fromMonth, exp.fromYear, exp.toMonth, exp.toYear)"
+          :duration="getActivityDuration(exp.fromMonth, exp.fromYear, exp.toMonth, exp.toYear)"
+        />
         <!-- Right column: **NOTE** if you change classes in this column, you will have to change them as well in ""./Education.vue" -->
         <div>
-          <h3 class="font-bold md:text-lg lg:text-xl print:text-lg">{{ exp.companyName }}</h3>
+          <h3 class="font-bold md:text-lg lg:text-xl print:text-lg">{{ exp.position }}</h3>
           <p class="mb-1 text-sm leading-tight text-gray-500 md:leading-normal lg:text-base print:text-sm">
-            {{ exp.industry }}
+            {{ exp.companyName }}
           </p>
-          <template v-for="detail in ['position', 'fieldOfActivity', 'careerStage', 'focus']" :key="exp[detail]">
-            <p class="text-sm md:text-base lg:text-lg print:text-base">
-              <CandidateDossierFocus v-if="detail === 'focus'" />
-              {{ exp[detail] }}
-            </p>
-          </template>
+					<p class="text-sm md:text-base lg:text-lg print:text-base">
+						{{ exp.industry }}
+					</p>
+					<p class="text-sm md:text-base lg:text-lg print:text-base">
+						{{ exp.fieldOfActivity }}
+					</p>
+					<p class="text-sm md:text-base lg:text-lg print:text-base">
+						{{ exp.careerStage }}
+					</p>
+					<p class="text-sm md:text-base lg:text-lg print:text-base">
+						<CandidateDossierFocus />
+						{{ exp.focus }}
+					</p>
         </div>
       </CandidateDossierGrid>
     </CandidateDossierEntry>

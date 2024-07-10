@@ -271,8 +271,6 @@ export type CandidateEducation = {
   createdDate: ApiDate
   university: string
   courseToMonth: string
-  // index signature
-  [key: string]: string | ApiDate | ID
 }
 
 export type CandidatePracticalExp = {
@@ -301,8 +299,6 @@ export type CandidatePracticalExp = {
    * A string representing the month. Example: "01". Can be "-1" if the candidate is currently working there.
    */
   toMonth: string
-  // index signature
-  [key: string]: string | ApiDate | ID
 }
 
 export type UpdateCandidateProfileResponse = {

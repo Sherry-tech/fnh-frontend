@@ -2,12 +2,14 @@
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
+
   // app: {
   //   // pageTransition: { name: 'page', mode: 'out-in' }
   // },
   typescript: {
     strict: true,
   },
+
   modules: [
     '@pinia/nuxt',
     '@nuxtjs/tailwindcss',
@@ -23,24 +25,30 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@formkit/auto-animate/nuxt',
   ],
+
   svgo: {
     autoImportPath: false,
     defaultImport: 'url_encode',
   },
+
   ssr: false,
+
   runtimeConfig: {
     public: {
       apiUrl: process?.env?.API_URL,
     },
   },
+
   hooks: {
     'prerender:routes'({ routes }) {
       routes.clear() // Do not generate any routes (except the defaults)
     },
   },
+
   piniaPersistedstate: {
     storage: 'localStorage',
   },
+
   i18n: {
     // https://phrase.com/blog/posts/nuxt-js-tutorial-i18n/
     // https://github.com/nuxt-modules/i18n/issues/2145
@@ -71,11 +79,14 @@ export default defineNuxtConfig({
     defaultLocale: 'en',
     vueI18n: './i18n.config.ts', // Reference the Vue I18n config file
   },
+
   tailwindcss: {
     cssPath: '@/assets/scss/tailwind.scss',
     configPath: '@/tailwind.config.ts',
   },
+
   css: ['@/assets/scss/base.scss', 'primeicons/primeicons.css'],
+
   primevue: {
     importTheme: { from: '@/themes/metruTheme.ts' },
     components: {
@@ -105,4 +116,6 @@ export default defineNuxtConfig({
       prefix: 'Prime',
     },
   },
+
+  compatibilityDate: '2024-07-10',
 })
