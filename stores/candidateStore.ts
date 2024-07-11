@@ -9,326 +9,336 @@ import type {
   AddExperiencePayload,
   AddLanguagePayload,
   AddSkillPayload,
+  CandidateInfoResponse,
   DeleteDocPayload,
   UpdateCandidateProfilePayload,
 } from '~/ts/types/candidate.types'
 
-export const useCandidateStore = defineStore('candidateStore', () => {
-  const candidateRepo = candidateRepository()
-  const { showError } = useMetruToast()
+export const useCandidateStore = defineStore(
+  'candidateStore',
+  () => {
+    const candidateRepo = candidateRepository()
+    const { showError } = useMetruToast()
 
-  const getInfo = async () => {
-    try {
-      const response = await candidateRepo.getInfo()
-      return response.data[0]
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const candidateInfo = ref<CandidateInfoResponse>()
+
+    const getInfo = async () => {
+      try {
+        console.log('getInfo')
+        const response = await candidateRepo.getInfo()
+        candidateInfo.value = response.data[0]
+        return candidateInfo.value
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const getDetails = async () => {
-    try {
-      const response = await candidateRepo.getDetails()
-      return response.data[0]
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const getDetails = async () => {
+      try {
+        const response = await candidateRepo.getDetails()
+        return response.data[0]
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const getDetailsById = async (candidate_id: string) => {
-    try {
-      const response = await candidateRepo.getDetailsById(candidate_id)
-      return response.data[0]
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const getDetailsById = async (candidate_id: string) => {
+      try {
+        const response = await candidateRepo.getDetailsById(candidate_id)
+        return response.data[0]
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const createProfile = async (payload: UpdateCandidateProfilePayload) => {
-    try {
-      await candidateRepo.createProfile(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const createProfile = async (payload: UpdateCandidateProfilePayload) => {
+      try {
+        await candidateRepo.createProfile(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const updateProfile = async (payload: UpdateCandidateProfilePayload) => {
-    try {
-      await candidateRepo.updateProfile(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const updateProfile = async (payload: UpdateCandidateProfilePayload) => {
+      try {
+        await candidateRepo.updateProfile(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const addExperience = async (payload: AddExperiencePayload) => {
-    try {
-      await candidateRepo.addExperience(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const addExperience = async (payload: AddExperiencePayload) => {
+      try {
+        await candidateRepo.addExperience(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const updateExperience = async (payload: AddExperiencePayload) => {
-    try {
-      await candidateRepo.updateExperience(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const updateExperience = async (payload: AddExperiencePayload) => {
+      try {
+        await candidateRepo.updateExperience(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const deleteExperience = async (experience_id: string) => {
-    try {
-      await candidateRepo.deleteExperienceById(experience_id)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const deleteExperience = async (experience_id: string) => {
+      try {
+        await candidateRepo.deleteExperienceById(experience_id)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const addEducation = async (payload: AddEducationPayload) => {
-    try {
-      await candidateRepo.addEducation(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const addEducation = async (payload: AddEducationPayload) => {
+      try {
+        await candidateRepo.addEducation(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const updateEducation = async (payload: AddEducationPayload) => {
-    try {
-      await candidateRepo.updateEducation(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const updateEducation = async (payload: AddEducationPayload) => {
+      try {
+        await candidateRepo.updateEducation(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const deleteEducation = async (education_id: string) => {
-    try {
-      await candidateRepo.deleteEducationById(education_id)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const deleteEducation = async (education_id: string) => {
+      try {
+        await candidateRepo.deleteEducationById(education_id)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const addLanguage = async (payload: AddLanguagePayload) => {
-    try {
-      await candidateRepo.addLanguage(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const addLanguage = async (payload: AddLanguagePayload) => {
+      try {
+        await candidateRepo.addLanguage(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const updateLanguage = async (payload: AddLanguagePayload) => {
-    try {
-      await candidateRepo.updateLanguage(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const updateLanguage = async (payload: AddLanguagePayload) => {
+      try {
+        await candidateRepo.updateLanguage(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const deleteLanguage = async (language_id: string) => {
-    try {
-      await candidateRepo.deleteLanguageById(language_id)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const deleteLanguage = async (language_id: string) => {
+      try {
+        await candidateRepo.deleteLanguageById(language_id)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const addSkill = async (payload: AddSkillPayload) => {
-    try {
-      await candidateRepo.addSkill(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const addSkill = async (payload: AddSkillPayload) => {
+      try {
+        await candidateRepo.addSkill(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const deleteSkill = async (skill_id: string) => {
-    try {
-      await candidateRepo.deleteSkillById(skill_id)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const deleteSkill = async (skill_id: string) => {
+      try {
+        await candidateRepo.deleteSkillById(skill_id)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const createDoc = async (payload: FormData) => {
-    try {
-      await candidateRepo.createDoc(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const createDoc = async (payload: FormData) => {
+      try {
+        await candidateRepo.createDoc(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const updateDoc = async (payload: FormData) => {
-    try {
-      await candidateRepo.updateDoc(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const updateDoc = async (payload: FormData) => {
+      try {
+        await candidateRepo.updateDoc(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const deleteDoc = async (payload: DeleteDocPayload) => {
-    try {
-      await candidateRepo.deleteDoc(payload)
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const deleteDoc = async (payload: DeleteDocPayload) => {
+      try {
+        await candidateRepo.deleteDoc(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const deleteProfilePicture = async () => {
-    try {
-      await candidateRepo.deleteProfilePicture()
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const deleteProfilePicture = async () => {
+      try {
+        await candidateRepo.deleteProfilePicture()
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const deleteProfileVideo = async () => {
-    try {
-      await candidateRepo.deleteProfileVideo()
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const deleteProfileVideo = async () => {
+      try {
+        await candidateRepo.deleteProfileVideo()
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  const getCandidateInterviewVideo = async (video_id: string) => {
-    try {
-      const response = await candidateRepo.getCandidateInterviewVideo(video_id)
-      return response.data
-    } catch (e) {
-      if (isAxiosError(e)) {
-        const message = e?.response?.data
-        console.error(message)
-        showError({ message })
-        throw e
+    const getCandidateInterviewVideo = async (video_id: string) => {
+      try {
+        const response = await candidateRepo.getCandidateInterviewVideo(video_id)
+        return response.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
       }
     }
-  }
 
-  return {
-    getInfo,
-    getDetails,
-    getDetailsById,
-    createProfile,
-    updateProfile,
-    addExperience,
-    updateExperience,
-    deleteExperience,
-    addEducation,
-    updateEducation,
-    deleteEducation,
-    addLanguage,
-    updateLanguage,
-    deleteLanguage,
-    addSkill,
-    deleteSkill,
-    createDoc,
-    updateDoc,
-    deleteDoc,
-    deleteProfilePicture,
-    deleteProfileVideo,
-    getCandidateInterviewVideo,
-  }
-})
+    return {
+      candidateInfo,
+      getInfo,
+      getDetails,
+      getDetailsById,
+      createProfile,
+      updateProfile,
+      addExperience,
+      updateExperience,
+      deleteExperience,
+      addEducation,
+      updateEducation,
+      deleteEducation,
+      addLanguage,
+      updateLanguage,
+      deleteLanguage,
+      addSkill,
+      deleteSkill,
+      createDoc,
+      updateDoc,
+      deleteDoc,
+      deleteProfilePicture,
+      deleteProfileVideo,
+      getCandidateInterviewVideo,
+    }
+  },
+  { persist: true },
+)

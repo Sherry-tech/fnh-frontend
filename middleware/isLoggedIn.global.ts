@@ -1,10 +1,14 @@
+import type { RoutePathSchema } from '@typed-router'
+
 export default defineNuxtRouteMiddleware(to => {
   const { isLoggedIn, isCandidate, isRecruiter } = useAuthStore()
+
+  const publicRoutes: RoutePathSchema[] = ['/aboutUs', '/signup/resetPassword']
 
   // Handle public and auth routes.
   if (!isLoggedIn) {
     // Allow routing to public routes for all users
-    if (to.path.includes('/public') || to.path === '/aboutUs') return
+    if (to.path.includes('/public') || publicRoutes.includes(to.path as RoutePathSchema)) return
     // For any route that is not related to signup redirect to login page for logged out user
     else if (!to.path.includes('/signup')) {
       return navigateTo('/signup/login')

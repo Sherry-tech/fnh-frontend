@@ -1,0 +1,81 @@
+<template>
+  <div
+    class="absolute left-0 top-0 z-10 mx-0 h-full w-screen transition-transform duration-300 lg:relative lg:w-auto lg:translate-x-0"
+    :class="[
+      !isSidebarHidden && $viewport.isLessThan('desktop')
+        ? 'translate-x-0 backdrop-blur-sm'
+        : '-translate-x-full backdrop-blur-0',
+    ]"
+    @click="toggleSidebar"
+  >
+    <BaseCard class="z-20 h-full min-w-80 max-w-80 bg-white lg:h-fit" pt:body="p-0">
+      <template #content>
+        <PrimeMenu
+          :model="sidebarProps.items"
+          pt:root="border-none"
+          :pt="{
+            itemContent: {
+              class: 'hover:bg-white bg-white',
+            },
+          }"
+        >
+          <template #start>
+            <span class="flex flex-row items-center gap-4 p-8 pt-3">
+              <img
+                :src="profilePic"
+                alt="profile-picture"
+                class="h-28 w-28 rounded-md"
+              >
+              <div class="text-center">
+                <h1 class="text-xl font-semibold">{{firstName}} {{ lastName }}</h1>
+                <p class="mt-2 rounded-lg border border-surface-500 py-1 px-3 w-fit mx-auto leading-5">{{userType}}</p>
+              </div>
+            </span>
+          </template>
+          <template #item="{ item, props }">
+            <NuxtLink
+              v-if="item.route"
+              v-slot="{ href, navigate }"
+              :to="item.route"
+              class="flex items-center text-xl transition-all hover:text-secondary-500"
+              activeClass="border-l-4 border-secondary-500 text-secondary-500"
+            >
+              <a :href="href" v-bind="props.action" @click="navigate">
+                <span :class="item.icon" class="m-3 text-3xl" />
+                <span class="ml-2">{{ item.label }}</span>
+              </a>
+            </NuxtLink>
+            <a
+              v-else
+              :href="item.url"
+              :target="item.target"
+              v-bind="props.action"
+              class="flex items-center text-xl transition-all hover:text-secondary-500"
+              activeClass="border-l-4 border-secondary-500 text-secondary-500"
+            >
+              <span :class="item.icon" class="m-3 text-3xl" />
+              <span class="ml-2">{{ item.label }}</span>
+            </a>
+          </template>
+        </PrimeMenu>
+      </template>
+    </BaseCard>
+  </div>
+</template>
+
+<script setup lang="ts">
+type MenuItem = {
+  label: string
+  icon: string
+  route?: string
+  url?: string
+}
+
+const sidebarProps = defineProps<{
+  items: MenuItem[]
+  firstName?: string
+  lastName?: string
+  userType?: string
+  profilePic?: string
+}>()
+</script>

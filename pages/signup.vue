@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import type { RoutePathSchema } from '@typed-router/__paths'
+import type { RoutePathSchema } from '@typed-router'
 import loginBlob from '~/assets/images/login/loginBlob.svg?skipsvgo'
 import loginBlobClipPath from '~/assets/images/login/loginBlobClipPath.svg?skipsvgo'
 
@@ -51,8 +51,8 @@ definePageMeta({
 const router = useRouter()
 
 const showButtons = computed(() => {
-  const paths: (RoutePathSchema | string)[] = ['/signup/confirmEmail', '/signup/resetPassword']
-  return !paths.includes(router.currentRoute.value.path)
+  const paths: RoutePathSchema[] = ['/signup/confirmEmail', '/signup/resetPassword']
+  return !paths.includes(router.currentRoute.value.path as RoutePathSchema)
 })
 </script>
 

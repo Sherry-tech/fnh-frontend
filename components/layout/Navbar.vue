@@ -1,7 +1,7 @@
 <template>
-  <nav class="grid grid-cols-3 items-center rounded-none bg-secondary-500 px-12 py-3 text-red-400">
+  <nav class="grid grid-cols-3 items-center rounded-none bg-secondary-500 px-6 py-3 text-red-400">
     <div class="block lg:col-span-1 lg:hidden">
-      <i class="pi pi-bars text-4xl text-white hover:cursor-pointer" />
+      <i class="pi pi-bars text-4xl text-white hover:cursor-pointer" @click="toggleSidebar"/>
     </div>
     <div class="col-span-1 justify-self-center lg:justify-self-start">
       <img src="@/assets/images/logos/metru-logo-white.png" alt="metru-logo" class="inline-block w-32" >
@@ -15,12 +15,12 @@
       />
       <PrimeMenu id="overlay_menu" ref="menu" :model="items" :popup="true">
         <template #item="{ item, props, hasSubmenu }">
-          <router-link v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
+          <NuxtLink v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
             <a v-ripple :href="href" v-bind="props.action" @click="navigate">
               <span :class="item.icon" />
               <span class="ml-2">{{ item.label }}</span>
             </a>
-          </router-link>
+          </NuxtLink>
           <a v-else v-ripple :href="item.url" :target="item.target" v-bind="props.action">
             <span :class="item.icon" />
             <span class="ml-2">{{ item.label }}</span>
