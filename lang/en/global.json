@@ -39,12 +39,16 @@
 		"copy": "Copy",
 		"select": "Select",
 		"remove": "Remove",
-		"bookmark": "Bookmark | Bookmarks",
+		"bookmarkAction": "Bookmark",
+		"bookmark": "No Bookmark | 1 Bookmark | {count} Bookmarks",
+		"bookmarked": "Bookmarked",
 		"yes": "Yes",
 		"no": "No",
 		"videoInterview": "Video Interview",
 		"views": "No views | 1 View | {count} Views",
-		"moreInfo": "More Information"
+		"moreInfo": "More Information",
+		"jobSearch": "Job Search",
+		"applications": "No Application | 1 Application | {count} Applications"
 	},
 	"company": {
 		"compIntro": "Company Introduction",

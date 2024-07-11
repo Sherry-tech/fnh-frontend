@@ -39,13 +39,17 @@
 		"copy": "Copiar",
 		"select": "Seleccionar",
 		"remove": "Eliminar",
-		"bookmark": "Marcador",
+		"bookmarkAction": "Marcador",
+		"bookmark": "Marcador | 1 Marcador | {count} Marcadores",
+		"bookmarked": "Marcado",
 		"yes": "Sí",
 		"no": "No",
 		"description": "Beschreibung",
 		"videoInterview": "Entrevista en video",
 		"views": "Sin vistas | 1 Vista | {count} Vistas",
-		"moreInfo": "Más información"
+		"moreInfo": "Más información",
+		"jobSearch": "Búsqueda",
+		"applications": "Solicitudes | 1 Solicitud | {count} Solicitudes"
 	},
 	"company": {
 		"compIntro": "Introducción de la empresa",

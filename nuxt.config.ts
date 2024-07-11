@@ -112,7 +112,7 @@ export default defineNuxtConfig({
 				'AccordionPanel',
 			  'AccordionHeader',
 				'AccordionContent',
-				'TieredMenu'
+				'TieredMenu',
       ],
       prefix: 'Prime',
     },
