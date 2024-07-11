@@ -22,7 +22,7 @@
           <template #start>
             <span class="flex flex-row items-center gap-4 p-8 pt-3">
               <img
-                :src="profilePic"
+                :src="profilePic || defaultImg"
                 alt="profile-picture"
                 class="h-28 w-28 rounded-md"
               >
@@ -64,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultImg from '~/assets/images/user/default-pic.png'
 type MenuItem = {
   label: string
   icon: string

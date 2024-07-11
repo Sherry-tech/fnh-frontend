@@ -95,6 +95,9 @@ export default defineNuxtConfig({
         'Divider',
         'ProgressBar',
         'ProgressSpinner',
+        'Divider',
+        'Skeleton',
+        'ToggleSwitch'
       ],
       prefix: 'Prime',
     },

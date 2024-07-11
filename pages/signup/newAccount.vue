@@ -78,7 +78,7 @@ const { values, handleSubmit } = useForm({
       firstname: yup.string().min(2).max(30).alpha_spaces().required(),
       lastname: yup.string().min(2).max(30).alpha_spaces().required(),
       email: yup.string().max(50).email().required().lowercase(),
-      password: yup.string().min(2).max(30).no_spaces().required(),
+      password: yup.string().min(5).max(30).no_spaces().required(),
       company: validateIfRecruiter(),
       industry: validateIfRecruiter(),
       employees: validateIfRecruiter(),

@@ -1,5 +1,5 @@
 <template>
-  <PrimeCard v-bind="$attrs" pt:root="shadow-none">
+  <PrimeCard v-bind="$attrs" pt:root="shadow-none overflow-hidden">
     <template #title>
       <slot name="title" />
     </template>

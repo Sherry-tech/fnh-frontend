@@ -6,6 +6,7 @@
 
 <script setup lang="ts">
 definePageMeta({
+  name: 'candidate',
   layout: 'candidate-layout',
   middleware: 'candidate-only',
 })
@@ -15,5 +16,4 @@ const candidateStore = useCandidateStore()
 onMounted(() => {
   candidateStore.getInfo()
 })
-
 </script>

@@ -74,6 +74,11 @@ const items = ref([
     command: applyDefaultColor,
   },
   {
+    label: 'Settings',
+    icon: 'pi pi-cog',
+    route: '/candidate/settings/account',
+  },
+  {
     label: 'Logout',
     icon: 'pi pi-lock',
     command: logOut,

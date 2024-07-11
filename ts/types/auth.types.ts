@@ -12,6 +12,21 @@ export type ForgotPasswordCredentials = {
   email: string
 }
 
+export type ResetPasswordPayload = {
+  newPassword:string
+  previousPassword:string
+}
+
+export type SettingsPayload = {
+  emailMessage: boolean
+  metruTerms:boolean
+}
+
+export type updateNamePayload = {
+firstName:string,
+lastName:string,
+}
+
 export type NewPasswordCredentials = {
   password: string
 }
@@ -46,6 +61,8 @@ export type RegistrationReponse = {
   createdDate: string
   firstName: string
 }
+
+export type SettingsResponse = [{metruTerms:boolean},{emailMessage:boolean}]
 
 export type ActivationLinkPayload = { email: string }
 
