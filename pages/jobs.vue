@@ -50,7 +50,7 @@ import type { PageState } from '~/ts/types/general.types'
 import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
 
 // TODO idea: allow only 1 video to play at a time
-// TODO idea: stop playing video when it is out of viewport
+// TODO stop playing video when it is out of viewport
 // TODO V1 conditional showApplyButtons needed?
 // TODO V! this.$router.push(`/job/${item.bookingId}/${item.companyId}/${window.btoa(item.hasJobCode)}`)
 
