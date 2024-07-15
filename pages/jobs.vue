@@ -62,18 +62,7 @@ const jobResults = ref<SearchResult[]>([])
 const markedJobs = ref<AppliedJob[]>([])
 const appliedJobs = ref<AppliedJob[]>([])
 
-const addToBookmarks = (job: SearchResult | AppliedJob) => {
-  // TODO update DB
-  markedJobs.value.push(job)
-  tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
-}
-const removeBookmark = (jobId: string) => {
-  // TODO update DB
-  const index = markedJobs.value.findIndex(job => job._id.$oid === jobId)
-  if (index > -1) markedJobs.value.splice(index, 1)
-  tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
-}
-
+const active = ref(0)
 const tabItems = ref<MenuItem[]>([
   {
     label: t('global.general.jobSearch'),
@@ -100,7 +89,18 @@ const tabItems = ref<MenuItem[]>([
     class: 'min-w-[fit-content]',
   },
 ])
-const active = ref(0)
+
+const addToBookmarks = (job: SearchResult | AppliedJob) => {
+  // TODO update DB
+  markedJobs.value.push(job)
+  tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
+}
+const removeBookmark = (jobId: string) => {
+  // TODO update DB
+  const index = markedJobs.value.findIndex(job => job._id.$oid === jobId)
+  if (index > -1) markedJobs.value.splice(index, 1)
+  tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
+}
 
 onMounted(async () => {
   try {

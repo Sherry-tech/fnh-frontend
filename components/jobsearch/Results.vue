@@ -7,7 +7,7 @@
     <!-- ENTRY VIDEO/PIC -->
     <JobsearchEntryVideo
       :job="job"
-      :isBookmarked="isBookmarked(markedJobs, job._id.$oid)"
+      :isBookmark="isBookmarked(markedJobs, job._id.$oid)"
       :removeBookmark="removeBookmark"
     />
     <!-- ENTRY HEADER -->
