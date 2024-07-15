@@ -30,11 +30,10 @@
             <i class="pi pi-bookmark-fill text-xl text-secondary-500" />
           </div>
           <video
-            :key="index"
             :src="
               job.jobReelLink || 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
             "
-            :controls="job.jobReelLink.length > 0"
+            controls
             class="h-full w-full object-contain brightness-90"
             :poster="getPosterUrl(job)"
             alt="job-video"
@@ -78,52 +77,7 @@
           <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="menuItems(job)" popup />
         </div>
         <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
-        <div class="flex flex-col gap-2 p-2">
-          <!-- LOCATION -->
-          <div class="flex gap-4">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-map-marker text-xl text-secondary-500" />
-            </div>
-            <p class="text-base">{{ job.jobLocation }}</p>
-          </div>
-          <!-- TIME -->
-          <div class="flex gap-4 align-middle">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-calendar-clock text-xl text-secondary-500" />
-            </div>
-            <p>{{ job.employmentType }}</p>
-          </div>
-          <!-- POSITION -->
-          <div class="flex gap-4 align-middle">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-building text-xl text-secondary-500" />
-            </div>
-            <p>{{ job.businessType.join(', ') }}</p>
-          </div>
-          <!-- DESCRIPTION -->
-          <PrimeAccordion
-            expandIcon="pi pi-chevron-down text-secondary-500 mr-1"
-            collapseIcon="pi pi-chevron-up text-secondary-500 mr-1"
-          >
-            <PrimeAccordionPanel :value="`${index}`">
-              <PrimeAccordionHeader>
-                <p class="ml-6 font-medium text-secondary-500 underline">{{ $t('global.company.jobDescription') }}</p>
-              </PrimeAccordionHeader>
-              <PrimeAccordionContent>
-                <div class="pb-2">
-                  <p class="mb-4" v-html="job.taskDescription" />
-                  <div class="flex justify-end">
-                    <p class="text-secondary-500 underline">
-                      <NuxtLink to="/jobs">
-                        <i class="pi pi-info-circle ml-2" />{{ $t('global.general.moreInfo') }}
-                      </NuxtLink>
-                    </p>
-                  </div>
-                </div>
-              </PrimeAccordionContent>
-            </PrimeAccordionPanel>
-          </PrimeAccordion>
-        </div>
+        <JobsearchEntryDetails :job="job" :index="index" />
       </div>
     </div>
     <!-- BOOKMARKED JOBS -->
@@ -193,50 +147,7 @@
           <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="menuItems(job)" popup />
         </div>
         <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
-        <div class="flex flex-col gap-2 p-2">
-          <!-- LOCATION -->
-          <div class="flex gap-4">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-map-marker text-xl text-secondary-500" />
-            </div>
-            <p class="text-base">{{ job.jobLocation }}</p>
-          </div>
-          <!-- TIME -->
-          <div class="flex gap-4 align-middle">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-calendar-clock text-xl text-secondary-500" />
-            </div>
-            <p>{{ job.employmentType }}</p>
-          </div>
-          <!-- POSITION -->
-          <div class="flex gap-4 align-middle">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-building text-xl text-secondary-500" />
-            </div>
-            <p>{{ job.businessType.join(', ') }}</p>
-          </div>
-          <!-- DESCRIPTION -->
-          <PrimeAccordion
-            expandIcon="pi pi-chevron-down text-secondary-500 mr-1"
-            collapseIcon="pi pi-chevron-up text-secondary-500 mr-1"
-          >
-            <PrimeAccordionPanel :value="`${index}`">
-              <PrimeAccordionHeader>
-                <p class="ml-6 font-medium text-secondary-500 underline">{{ $t('global.company.jobDescription') }}</p>
-              </PrimeAccordionHeader>
-              <PrimeAccordionContent>
-                <div class="pb-2">
-                  <p class="mb-4" v-html="job.taskDescription" />
-                  <div class="flex justify-end">
-                    <p class="text-secondary-500 underline">
-                      <NuxtLink to="/jobs">{{ $t('global.general.moreInfo') }}</NuxtLink>
-                    </p>
-                  </div>
-                </div>
-              </PrimeAccordionContent>
-            </PrimeAccordionPanel>
-          </PrimeAccordion>
-        </div>
+        <JobsearchEntryDetails :job="job" :index="index" />
       </div>
     </div>
     <!-- APPLIED JOBS -->
@@ -306,50 +217,7 @@
           <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="menuItems(job)" popup />
         </div>
         <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
-        <div class="flex flex-col gap-2 p-2">
-          <!-- LOCATION -->
-          <div class="flex gap-4">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-map-marker text-xl text-secondary-500" />
-            </div>
-            <p class="text-base">{{ job.jobLocation }}</p>
-          </div>
-          <!-- TIME -->
-          <div class="flex gap-4 align-middle">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-calendar-clock text-xl text-secondary-500" />
-            </div>
-            <p>{{ job.employmentType }}</p>
-          </div>
-          <!-- POSITION -->
-          <div class="flex gap-4 align-middle">
-            <div class="min-w-12 text-center">
-              <i class="pi pi-building text-xl text-secondary-500" />
-            </div>
-            <p>{{ job.businessType.join(', ') }}</p>
-          </div>
-          <!-- DESCRIPTION -->
-          <PrimeAccordion
-            expandIcon="pi pi-chevron-down text-secondary-500 mr-1"
-            collapseIcon="pi pi-chevron-up text-secondary-500 mr-1"
-          >
-            <PrimeAccordionPanel :value="`${index}`">
-              <PrimeAccordionHeader>
-                <p class="ml-6 font-medium text-secondary-500 underline">{{ $t('global.company.jobDescription') }}</p>
-              </PrimeAccordionHeader>
-              <PrimeAccordionContent>
-                <div class="pb-2">
-                  <p class="mb-4" v-html="job.taskDescription" />
-                  <div class="flex justify-end">
-                    <p class="text-secondary-500 underline">
-                      <NuxtLink to="/jobs">{{ $t('global.general.moreInfo') }}</NuxtLink>
-                    </p>
-                  </div>
-                </div>
-              </PrimeAccordionContent>
-            </PrimeAccordionPanel>
-          </PrimeAccordion>
-        </div>
+        <JobsearchEntryDetails :job="job" :index="index" />
       </div>
     </div>
   </div>
@@ -360,7 +228,6 @@ import type { MenuItem } from 'primevue/menuitem'
 import type { PageState } from '~/ts/types/general.types'
 import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
 import type { TieredMenuMethods } from 'primevue/tieredmenu'
-import weAreHiringImg from '~/assets/images/jobs/hiring-jobvideo.png'
 import noLogo from '~/assets/images/company/no-logo.png'
 
 // TODO allow only 1 video to play at a time
@@ -381,15 +248,15 @@ const appliedJobs = ref<AppliedJob[]>([])
 
 const isBookmarked = (jobId: string) => markedJobs.value.some(job => job._id.$oid === jobId)
 const addToBookmarks = (job: SearchResult | AppliedJob) => {
+  // TODO update DB
   markedJobs.value.push(job)
   tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
-  // TODO update DB
 }
 const removeBookmark = (jobId: string) => {
+  // TODO update DB
   const index = markedJobs.value.findIndex(job => job._id.$oid === jobId)
   if (index > -1) markedJobs.value.splice(index, 1)
   tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
-  // TODO update DB
 }
 
 const tabItems = ref<MenuItem[]>([
@@ -457,19 +324,6 @@ const navToJobAdPage = () => {
   console.log('Navigate to job ad page')
 }
 
-const getPosterUrl = (job: SearchResult | AppliedJob) => {
-  if (job.thumbNailLink.length) return job.thumbNailLink
-  // if (job.Company[0].companyImageGallery.length) {
-  // 	const validImage = findValidImageURL(job.Company[0].companyImageGallery)
-  // 	if (validImage?.length) return validImage
-  // }
-  if (job.previewImages.length) {
-    const validImage = findValidImageURL(job.previewImages)
-    if (validImage?.length) return validImage
-  }
-  return weAreHiringImg
-}
-
 const toggleMenu = (event: MouseEvent, index: number) => {
   menus.value[index].toggle(event)
 }
@@ -489,7 +343,7 @@ onMounted(async () => {
     tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
     tabItems.value[2].label = t('global.general.applications', appliedJobs.value.length)
   } catch (e) {
-    console.error('Error fetching data:', e)
+    console.error('Error fetching data: ', e)
     pageState.value = 'error'
   }
 })
@@ -498,16 +352,5 @@ onMounted(async () => {
 <style scoped>
 .custom-line-height {
   line-height: 1.2;
-}
-.p-accordion {
-  @apply m-0 mb-2 border-none bg-transparent p-0;
-}
-
-.p-accordionpanel {
-  @apply m-0 border-none bg-transparent p-0;
-}
-
-.p-accordionheader {
-  @apply m-0 flex flex-row-reverse justify-end border-none bg-transparent p-0 pl-4;
 }
 </style>
