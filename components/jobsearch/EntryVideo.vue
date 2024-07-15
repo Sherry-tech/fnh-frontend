@@ -1,8 +1,8 @@
 <template>
   <div
-    class="group relative cursor-pointer aspect-video overflow-hidden bg-black md:rounded-t-xl lg:mr-2 lg:max-w-[360px] lg:rounded-none lg:bg-white"
+    class="group relative aspect-video cursor-pointer overflow-hidden bg-black md:rounded-t-xl lg:mr-2 lg:max-w-[360px] lg:rounded-none lg:bg-white"
     @contextmenu.prevent=""
-		@click="!isPlaying ? playVideo() : null"
+    @click="!isPlaying ? playVideo() : null"
   >
     <!-- BOOKMARKED INDICATOR -->
     <div v-if="isBookmark" class="absolute right-4 top-4 z-10 cursor-pointer" @click="removeBookmark(job._id.$oid)">
@@ -10,7 +10,7 @@
     </div>
     <div
       v-if="!isPlaying"
-      class="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 transform cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+      class="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 transform cursor-pointer opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       @click="playVideo"
     >
       <i class="pi pi-play-circle text-[48px] text-white opacity-70 hover:opacity-100" />

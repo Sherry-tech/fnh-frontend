@@ -12,31 +12,34 @@
       <PrimeTabMenu v-model:activeIndex="active" :model="tabItems" />
     </div>
     <!-- JOB SEARCH RESULTS -->
-    <div v-if="pageState === 'ready' && jobResults.length && active === 0" class="max-w-[420px] mx-auto lg:max-w-[1080px]">
-			<JobsearchResults
-				:results="jobResults"
-				:marked-jobs="markedJobs"
-				:remove-bookmark="removeBookmark"
-				:add-to-bookmarks="addToBookmarks"
-			/>
+    <div
+      v-if="pageState === 'ready' && jobResults.length && active === 0"
+      class="mx-auto max-w-[420px] lg:max-w-[1080px]"
+    >
+      <JobsearchResults
+        :results="jobResults"
+        :marked-jobs="markedJobs"
+        :remove-bookmark="removeBookmark"
+        :add-to-bookmarks="addToBookmarks"
+      />
     </div>
     <!-- BOOKMARKED JOBS -->
-    <div v-if="pageState === 'ready' && active === 1" class="max-w-[420px] mx-auto lg:max-w-[1080px]">
-			<JobsearchResults
-				:results="markedJobs"
-				:marked-jobs="markedJobs"
-				:remove-bookmark="removeBookmark"
-				:add-to-bookmarks="addToBookmarks"
-			/>
+    <div v-if="pageState === 'ready' && active === 1" class="mx-auto max-w-[420px] lg:max-w-[1080px]">
+      <JobsearchResults
+        :results="markedJobs"
+        :marked-jobs="markedJobs"
+        :remove-bookmark="removeBookmark"
+        :add-to-bookmarks="addToBookmarks"
+      />
     </div>
     <!-- APPLIED JOBS -->
-    <div v-if="pageState === 'ready' && active === 2" class="max-w-[420px] mx-auto lg:max-w-[1080px]">
+    <div v-if="pageState === 'ready' && active === 2" class="mx-auto max-w-[420px] lg:max-w-[1080px]">
       <JobsearchResults
-				:results="appliedJobs"
-				:marked-jobs="markedJobs"
-				:remove-bookmark="removeBookmark"
-				:add-to-bookmarks="addToBookmarks"
-			/>
+        :results="appliedJobs"
+        :marked-jobs="markedJobs"
+        :remove-bookmark="removeBookmark"
+        :add-to-bookmarks="addToBookmarks"
+      />
     </div>
   </div>
 </template>

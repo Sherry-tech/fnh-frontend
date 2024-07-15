@@ -2,7 +2,7 @@
 <template>
   <div class="flex flex-col gap-2 p-2">
     <!-- LOCATION -->
-		<JobsearchDetail :detail="job.jobLocation" icon="pi-map-marker" />
+    <JobsearchDetail :detail="job.jobLocation" icon="pi-map-marker" />
     <!-- TIME -->
     <JobsearchDetail :detail="job.employmentType" icon="pi-calendar-clock" />
     <!-- BUSINESS TYPE -->
@@ -23,7 +23,7 @@
               <p class="text-secondary-500 underline">
                 <NuxtLink to="/jobs">
                   {{ $t('global.general.moreInfo') }}
-									<i class="pi pi-arrow-right text-sm ml-2 text-secondary-500" />
+                  <i class="pi pi-arrow-right ml-2 text-sm text-secondary-500" />
                 </NuxtLink>
               </p>
             </div>

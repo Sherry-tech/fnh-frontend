@@ -2,7 +2,7 @@
   <div
     v-for="(job, index) in results"
     :key="index"
-    class=" group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 shadow-sm md:mb-10 md:rounded-b-xl md:border-none md:shadow-lg lg:flex lg:pb-0 lg:rounded-xl lg:overflow-hidden lg:shadow-md"
+    class="group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 shadow-sm md:mb-10 md:rounded-b-xl md:border-none md:shadow-lg lg:flex lg:overflow-hidden lg:rounded-xl lg:pb-0 lg:shadow-md"
   >
     <!-- ENTRY VIDEO/PIC -->
     <JobsearchEntryVideo
@@ -88,7 +88,7 @@ const menuItems = ref((job: SearchResult | AppliedJob) => [
       console.log('Video Interview')
     },
   },
-	{
+  {
     label: t('global.general.moreInfo'),
     class: 'min-w-[fit-content]',
     icon: 'pi pi-info-circle text-secondary-500 mr-2',
