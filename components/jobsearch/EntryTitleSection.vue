@@ -1,0 +1,29 @@
+<template>
+  <div class="cursor-pointer" @click="navToJobAdPage">
+    <!-- Job title -->
+    <h1 class="custom-line-height mb-1 line-clamp-2 max-h-[36px] overflow-hidden font-bold">
+      {{ job.jobTitle }}
+    </h1>
+    <!-- Company name and job published time -->
+    <p class="text-xs text-gray-500">
+      <span>{{ job.Company[0].compName }}</span>
+      <!-- Bullet separator -->
+      <span class="mx-[5px] mb-1 inline-block h-[3px] w-[3px] rounded-full bg-gray-500" />
+      <span>{{ $t('global.general.views', job.jobAdViewCount) }}</span>
+      <span class="mx-[5px] mb-1 inline-block h-[3px] w-[3px] rounded-full bg-gray-500" />
+      <span>5 days ago</span>
+    </p>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
+
+defineProps<{
+  job: SearchResult | AppliedJob
+}>()
+
+const navToJobAdPage = () => {
+  console.log('Navigate to job ad page')
+}
+</script>

@@ -1,0 +1,93 @@
+<template>
+  <div
+    v-for="(job, index) in results"
+    :key="index"
+    class="mb-5 border-b-[20px] border-gray-200 bg-white pb-4 shadow-sm"
+  >
+    <!-- ENTRY VIDEO/PIC -->
+    <JobsearchEntryVideo
+      :job="job"
+      :isBookmarked="isBookmarked(markedJobs, job._id.$oid)"
+      :removeBookmark="removeBookmark"
+    />
+    <!-- ENTRY HEADER -->
+    <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 border-t pb-2 pl-2 pt-2">
+      <PrimeImage
+        :src="job.Company[0].companyLogo || noLogo"
+        alt="candidate-picture"
+        imageClass="w-12 h-12 mr-2 rounded-lg shadow-sm print:h-44 print:w-44 overflow-x-hidden brightness-90"
+        preview
+      />
+      <JobsearchEntryTitleSection :job="job" />
+      <PrimeButton
+        severity="contrast"
+        text
+        rounded
+        aria-label="Options"
+        class="text-black"
+        aria-haspopup="true"
+        :aria-controls="`overlay_tmenu_${index}`"
+        @click="(e: MouseEvent) => toggleMenu(e, index)"
+      >
+        <i class="pi pi-ellipsis-v text-secondary-500" />
+      </PrimeButton>
+      <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="menuItems(job)" popup />
+    </div>
+    <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
+    <JobsearchEntryDetails :job="job" :index="index" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { TieredMenuMethods } from 'primevue/tieredmenu'
+import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
+import noLogo from '~/assets/images/company/no-logo.png'
+
+const props = defineProps<{
+  results: SearchResult[] | AppliedJob[]
+  markedJobs: AppliedJob[]
+  removeBookmark: (jobId: string) => void
+  addToBookmarks: (job: SearchResult | AppliedJob) => void
+}>()
+
+const { t } = useI18n()
+
+// TieredMenu Methods and MenuItems
+const menus = ref<TieredMenuMethods[]>([])
+const menuItems = ref((job: SearchResult | AppliedJob) => [
+  {
+    label: isBookmarked(props.markedJobs, job._id.$oid)
+      ? t('global.general.bookmarked')
+      : t('global.general.bookmarkAction'),
+    class: 'min-w-[fit-content]',
+    icon: `pi pi-bookmark${isBookmarked(props.markedJobs, job._id.$oid) ? '-fill' : ''} text-secondary-500 mr-2`,
+    command: () => {
+      if (isBookmarked(props.markedJobs, job._id.$oid)) return props.removeBookmark(job._id.$oid)
+      return props.addToBookmarks(job)
+    },
+  },
+  {
+    separator: true,
+    class: 'my-1',
+  },
+  {
+    label: t('global.candidate.sendApplication'),
+    class: 'min-w-[fit-content] mb-1',
+    icon: 'pi pi-envelope text-secondary-500 mr-2',
+    command: () => {
+      console.log('Send Application')
+    },
+  },
+  {
+    label: t('global.general.videoInterview'),
+    class: 'min-w-[fit-content]',
+    icon: 'pi pi-video text-secondary-500 mr-2',
+    command: () => {
+      console.log('Video Interview')
+    },
+  },
+])
+const toggleMenu = (event: MouseEvent, index: number) => {
+  menus.value[index].toggle(event)
+}
+</script>
