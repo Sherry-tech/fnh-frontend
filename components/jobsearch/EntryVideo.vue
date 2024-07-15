@@ -23,6 +23,7 @@
       :poster="getPosterUrl(job)"
       alt="job-video"
       controlsList="nodownload"
+			:controls="isPlaying"
       @play="handlePlay"
       @pause="handlePause"
       @contextmenu.prevent=""
@@ -50,13 +51,11 @@ const playVideo = () => {
 
 const handlePlay = () => {
   if (!videoElement.value) return
-  videoElement.value.controls = true
   isPlaying.value = true
 }
 
 const handlePause = () => {
   if (!videoElement.value) return
   isPlaying.value = false
-  videoElement.value.controls = false
 }
 </script>
