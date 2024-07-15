@@ -7,6 +7,9 @@ import type {
   NewPasswordCredentials,
   RecruiterPayload,
   RegistrationReponse,
+  ResetPasswordPayload,
+  SettingsPayload,
+  updateNamePayload,
 } from '~/ts/types/auth.types'
 import { authRepository } from '~/repository/auth'
 import { AxiosError } from 'axios'
@@ -50,6 +53,71 @@ export const useAuthStore = defineStore(
         await auth.forgotPassword(forgotPasswordCredentials)
         isPasswordResetInitiated.value = true
         showSuccess({ message: 'We have sent you instructions to reset your password.' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const resetPassword = async (resetPasswordPayload: ResetPasswordPayload) => {
+      try {
+        await auth.resetPassword(resetPasswordPayload)
+        showSuccess({ message: 'Password reset successfully.' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const updateName = async (updateNamePayload: updateNamePayload) => {
+      try {
+        await auth.updateName(updateNamePayload)
+        showSuccess({ message: 'Name updated successfully' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const updateCandidateEmail = async (updateEmailPayload: { email: string }) => {
+      try {
+        await auth.updateCandidateEmail(updateEmailPayload)
+        showSuccess({ message: 'Email updated successfully' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const updateSettings = async (settingsPayload: SettingsPayload) => {
+      try {
+        await auth.updateSettings(settingsPayload)
+        showSuccess({ message: 'Notifications settings updated successfully' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const getSettings = async () => {
+      try {
+        const res = await auth.getSettings()
+        return res.data
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
@@ -138,13 +206,18 @@ export const useAuthStore = defineStore(
     return {
       isLoggedIn,
       userType,
+      updateName,
       isCandidate,
       isRecruiter,
+      getSettings,
       userData,
       verification_token,
+      resetPassword,
       login,
+      updateCandidateEmail,
       forgotPassword,
       newPassword,
+      updateSettings,
       logOut,
       registerCandidate,
       registerRecruiter,

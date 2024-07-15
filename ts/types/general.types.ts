@@ -1,3 +1,5 @@
+import type { RoutePathSchema } from "@typed-router"
+
 export type Industrylist = {
   industryEN?: string
   industryGB?: string
@@ -25,3 +27,5 @@ export type ProgressFlowUpdateAction = 'Initialized' | 'Status Update' | 'Delete
 export type ApiDeleteResponse = 'Deleted'
 
 export type PageState = 'loading' | 'error' | 'ready'
+
+export type BaseRouterTab = { to: RoutePathSchema; text: string }

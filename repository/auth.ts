@@ -8,9 +8,13 @@ import type {
   ProspectPayload,
   RecruiterPayload,
   RegistrationReponse,
+  updateNamePayload,
+  ResetPasswordPayload,
+  SettingsPayload,
+  SettingsResponse,
 } from '~/ts/types/auth.types'
 
-export const authRepository = ({ $api, $apiV1 } = useNuxtApp()) => ({
+export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
   login(loginCredentials: LoginCredentials) {
     const { username, password, skipValidation } = loginCredentials
     const BasicAuth = 'Basic ' + btoa(username + ':' + password)
@@ -29,7 +33,7 @@ export const authRepository = ({ $api, $apiV1 } = useNuxtApp()) => ({
       url: '/logout',
     })
   },
-  resetPassword(resetPasswordPayload: ForgotPasswordCredentials) {
+  resetPassword(resetPasswordPayload: ResetPasswordPayload) {
     return $api({
       method: 'POST',
       url: '/resetpassword',
@@ -43,11 +47,38 @@ export const authRepository = ({ $api, $apiV1 } = useNuxtApp()) => ({
       data: forgotPasswordCredentials,
     })
   },
+  updateSettings(settingsPayload: SettingsPayload) {
+    return $apiV2({
+      method: 'POST',
+      url: '/admin/insert/settings',
+      data: settingsPayload,
+    })
+  },
+  getSettings() {
+    return $apiV2<SettingsResponse>({
+      method: 'GET',
+      url: '/admin/settings',
+    })
+  },
   newPassword(newPasswordCredentials: NewPasswordCredentials) {
     return $apiV1({
       method: 'POST',
       url: '/newpassword' + window.location.search,
       data: newPasswordCredentials,
+    })
+  },
+  updateName(updateNamePayload: updateNamePayload) {
+    return $apiV1({
+      method: 'POST',
+      url: '/registration/updatename',
+      data: updateNamePayload,
+    })
+  },
+  updateCandidateEmail(updateEmailPayload: { email: string }) {
+    return $apiV1({
+      method: 'POST',
+      url: '/registration/candidate/updateemail',
+      data: updateEmailPayload,
     })
   },
   registerCandidate(payload: CandidatePayload) {

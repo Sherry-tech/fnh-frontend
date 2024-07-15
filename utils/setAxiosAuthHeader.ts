@@ -9,7 +9,6 @@ export const setAxiosAuthHeader = (instance: AxiosInstance) => {
       const credentials = JSON.parse(localStorage.getItem('authStore') || '{}')?.verification_token
       if (credentials) {
         config.headers['Authorization'] = 'Bearer ' + credentials
-        // console.log('Authorization header set:', config.headers['Authorization'])
       } else {
         localStorage.clear()
       }

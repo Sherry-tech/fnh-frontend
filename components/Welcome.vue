@@ -1,6 +1,6 @@
 <template>
-  <div class="flex items-center">
-    <PrimeCard class="mx-auto w-1/4 text-center">
+  <div>
+    <BaseCard class="text-center" v-bind="$attrs">
       <template #title>
         <h1 class="text-xl text-secondary-500">{{ title }}</h1>
       </template>
@@ -26,7 +26,7 @@
           <BaseButton @click="incrementLikes">Like it more</BaseButton>
         </div>
       </template>
-    </PrimeCard>
+    </BaseCard>
   </div>
 </template>
 

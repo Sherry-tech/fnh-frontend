@@ -1,7 +1,7 @@
 <template>
   <div class="relative grid h-auto min-h-[800px] grid-cols-8 overflow-hidden bg-white 2xl:container lg:grid-cols-12">
     <div class="absolute z-10 w-full p-10 text-center lg:p-6 lg:text-left">
-      <img src="@/assets/images/logos/metru-logo.svg" alt="metru-logo" class="inline-block w-48 lg:w-32">
+      <img src="@/assets/images/logos/metru-logo.svg" alt="metru-logo" class="inline-block w-48 lg:w-32" >
     </div>
     <loginBlob class="absolute hidden lg:block" />
     <loginBlobClipPath class="absolute hidden lg:block" />
@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import type { RoutePathSchema } from '@typed-router/__paths'
+import type { RoutePathSchema } from '@typed-router'
 import loginBlob from '~/assets/images/login/loginBlob.svg?skipsvgo'
 import loginBlobClipPath from '~/assets/images/login/loginBlobClipPath.svg?skipsvgo'
 
@@ -51,8 +51,8 @@ definePageMeta({
 const router = useRouter()
 
 const showButtons = computed(() => {
-  const paths: (RoutePathSchema | string)[] = ['/signup/confirmEmail', '/signup/resetPassword']
-  return !paths.includes(router.currentRoute.value.path)
+  const paths: RoutePathSchema[] = ['/signup/confirmEmail', '/signup/resetPassword']
+  return !paths.includes(router.currentRoute.value.path as RoutePathSchema)
 })
 </script>
 

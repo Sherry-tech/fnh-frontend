@@ -8,6 +8,7 @@ declare module 'yup' {
     alpha_spaces(message?: string): this
     alpha_num(message?: string): this
     no_spaces(message?: string): this
+    is_password_equal(keyToMatch: string, message?: string): this
   }
 }
 
@@ -27,6 +28,13 @@ export default defineNuxtPlugin(_nuxtApp => {
     return this.test('alpha_spaces', message || 'Only alphabetic characters and spaces are allowed', value =>
       alpha_spaces(value, [locale.value]),
     )
+  })
+
+  yup.addMethod(yup.string, 'is_password_equal', function (keyToMatch, message) {
+    return this.test('is_password_equal', message, (value, testContext) => {
+      if (testContext.parent[keyToMatch] === value) return true
+      return false
+    })
   })
 
   yup.addMethod(yup.string, 'alpha_num', function (message) {

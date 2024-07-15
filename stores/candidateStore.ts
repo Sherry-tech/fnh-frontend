@@ -9,6 +9,7 @@ import type {
   AddExperiencePayload,
   AddLanguagePayload,
   AddSkillPayload,
+  CandidateInfoResponse,
   DeleteDocPayload,
   UpdateCandidateProfilePayload,
 } from '~/ts/types/candidate.types'
@@ -16,11 +17,16 @@ import type {
 export const useCandidateStore = defineStore('candidateStore', () => {
   const candidateRepo = candidateRepository()
   const { showError } = useMetruToast()
+  const candidateInfo = ref<CandidateInfoResponse>()
+  const loadingCandidateInfo = ref<boolean>(false)
 
   const getInfo = async () => {
     try {
+      loadingCandidateInfo.value = true
       const response = await candidateRepo.getInfo()
-      return response.data[0]
+      loadingCandidateInfo.value = false
+      candidateInfo.value = response.data[0]
+      return candidateInfo.value
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -308,6 +314,8 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   }
 
   return {
+    candidateInfo,
+    loadingCandidateInfo,
     getInfo,
     getDetails,
     getDetailsById,
