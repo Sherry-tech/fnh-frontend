@@ -59,3 +59,9 @@ export const getActivityDuration = (fromMonth: string, fromYear: string, toMonth
 	// TODO Take translations into consideration?
 	return result || 'Less than a month'
 }
+
+export const getTimeAgo = (date: string | Date) => {
+	const dayjsDate = dayjs(date)
+	if (!dayjsDate.isValid()) return ''
+	return dayjsDate.fromNow()
+}

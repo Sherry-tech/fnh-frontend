@@ -46,8 +46,8 @@ import type { MenuItem } from 'primevue/menuitem'
 import type { PageState } from '~/ts/types/general.types'
 import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
 
-// TODO allow only 1 video to play at a time
-// TODO stop video when it is out of viewport
+// TODO idea: allow only 1 video to play at a time
+// TODO idea: stop playing video when it is out of viewport
 
 definePageMeta({
   layout: 'default',
@@ -122,9 +122,3 @@ onMounted(async () => {
   }
 })
 </script>
-
-<style scoped>
-.custom-line-height {
-  line-height: 1.2;
-}
-</style>

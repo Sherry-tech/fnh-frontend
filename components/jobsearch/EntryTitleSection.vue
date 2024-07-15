@@ -11,7 +11,7 @@
       <span class="mx-[5px] mb-1 inline-block h-[3px] w-[3px] rounded-full bg-gray-500" />
       <span>{{ $t('global.general.views', job.jobAdViewCount) }}</span>
       <span class="mx-[5px] mb-1 inline-block h-[3px] w-[3px] rounded-full bg-gray-500" />
-      <span>5 days ago</span>
+      <span>{{ getTimeAgo(job.createdDate.$date) }}</span>
     </p>
   </div>
 </template>
@@ -27,3 +27,9 @@ const navToJobAdPage = () => {
   console.log('Navigate to job ad page')
 }
 </script>
+
+<style scoped>
+.custom-line-height {
+  line-height: 1.2;
+}
+</style>

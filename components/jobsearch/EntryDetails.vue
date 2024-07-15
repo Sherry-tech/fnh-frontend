@@ -23,8 +23,8 @@
               <p class="text-secondary-500 underline">
                 <NuxtLink to="/jobs">
                   {{ $t('global.general.moreInfo') }}
+									<i class="pi pi-arrow-right text-sm ml-2 text-secondary-500" />
                 </NuxtLink>
-								<i class="pi pi-chevron-right text-sm ml-2 text-secondary-500" />
               </p>
             </div>
           </div>
