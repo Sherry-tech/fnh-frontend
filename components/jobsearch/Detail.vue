@@ -3,7 +3,7 @@
       <div class="min-w-12 text-center">
         <i :class="`pi ${icon} text-xl text-secondary-500`" />
       </div>
-      <p>{{ detail }}</p>
+      <p class="lg:text-ellipsis lg:line-clamp-1">{{ detail }}</p>
     </div>
 </template>
 

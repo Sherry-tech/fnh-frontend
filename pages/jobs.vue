@@ -8,11 +8,11 @@
       {{ $t('global.error.noData') }}
     </div>
     <!-- TAB MENU -->
-    <div class="sticky top-0 z-[9999] mx-auto max-w-6xl shadow-sm">
+    <div class="sticky top-0 z-[9999] mx-auto max-w-6xl shadow-sm md:mb-8">
       <PrimeTabMenu v-model:activeIndex="active" :model="tabItems" />
     </div>
     <!-- JOB SEARCH RESULTS -->
-    <div v-if="pageState === 'ready' && jobResults.length && active === 0" class="max-w-6xl">
+    <div v-if="pageState === 'ready' && jobResults.length && active === 0" class="max-w-[420px] mx-auto lg:max-w-[1080px]">
 			<JobsearchResults
 				:results="jobResults"
 				:marked-jobs="markedJobs"
@@ -21,7 +21,7 @@
 			/>
     </div>
     <!-- BOOKMARKED JOBS -->
-    <div v-if="pageState === 'ready' && active === 1" class="max-w-6xl">
+    <div v-if="pageState === 'ready' && active === 1" class="max-w-[420px] mx-auto lg:max-w-[1080px]">
 			<JobsearchResults
 				:results="markedJobs"
 				:marked-jobs="markedJobs"
@@ -30,7 +30,7 @@
 			/>
     </div>
     <!-- APPLIED JOBS -->
-    <div v-if="pageState === 'ready' && active === 2" class="max-w-6xl">
+    <div v-if="pageState === 'ready' && active === 2" class="max-w-[420px] mx-auto lg:max-w-[1080px]">
       <JobsearchResults
 				:results="appliedJobs"
 				:marked-jobs="markedJobs"
@@ -48,6 +48,8 @@ import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
 
 // TODO idea: allow only 1 video to play at a time
 // TODO idea: stop playing video when it is out of viewport
+// TODO V1 conditional showApplyButtons needed?
+// TODO V! this.$router.push(`/job/${item.bookingId}/${item.companyId}/${window.btoa(item.hasJobCode)}`)
 
 definePageMeta({
   layout: 'default',
@@ -66,27 +68,27 @@ const active = ref(0)
 const tabItems = ref<MenuItem[]>([
   {
     label: t('global.general.jobSearch'),
-    icon: 'pi pi-fw pi-search',
+    icon: 'pi pi-fw pi-search lg:text-lg',
     command: () => {
       console.log('Job Search')
     },
-    class: 'min-w-[fit-content]',
+    class: 'min-w-[fit-content] lg:text-xl',
   },
   {
     label: t('global.general.bookmark', 0),
-    icon: 'pi pi-fw pi-bookmark',
+    icon: 'pi pi-fw pi-bookmark lg:text-lg',
     command: () => {
       console.log('Bookmarks')
     },
-    class: 'min-w-[fit-content]',
+    class: 'min-w-[fit-content] lg:text-xl',
   },
   {
     label: t('global.general.applications', 0),
-    icon: 'pi pi-fw pi-list',
+    icon: 'pi pi-fw pi-list lg:text-lg',
     command: () => {
       console.log('Applications')
     },
-    class: 'min-w-[fit-content]',
+    class: 'min-w-[fit-content] lg:text-xl',
   },
 ])
 

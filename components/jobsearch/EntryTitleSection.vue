@@ -1,11 +1,11 @@
 <template>
-  <div class="cursor-pointer" @click="navToJobAdPage">
+  <div class="cursor-pointer ml-2 hover:text-secondary-500" @click="navToJobAdPage">
     <!-- Job title -->
-    <h1 class="custom-line-height mb-1 line-clamp-2 max-h-[36px] overflow-hidden font-bold">
+    <h1 class="custom-line-height mb-1 line-clamp-2 max-h-[36px] overflow-hidden font-bold lg:text-lg">
       {{ job.jobTitle }}
     </h1>
     <!-- Company name and job published time -->
-    <p class="text-xs text-gray-500">
+    <p class="text-xs text-gray-500 lg:text-sm">
       <span>{{ job.Company[0].compName }}</span>
       <!-- Bullet separator -->
       <span class="mx-[5px] mb-1 inline-block h-[3px] w-[3px] rounded-full bg-gray-500" />

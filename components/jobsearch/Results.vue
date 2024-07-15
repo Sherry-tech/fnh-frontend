@@ -2,7 +2,7 @@
   <div
     v-for="(job, index) in results"
     :key="index"
-    class="mb-5 border-b-[20px] border-gray-200 bg-white pb-4 shadow-sm"
+    class=" group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 shadow-sm md:mb-10 md:rounded-b-xl md:border-none md:shadow-lg lg:flex lg:pb-0 lg:rounded-xl lg:overflow-hidden lg:shadow-md"
   >
     <!-- ENTRY VIDEO/PIC -->
     <JobsearchEntryVideo
@@ -10,31 +10,33 @@
       :isBookmark="isBookmarked(markedJobs, job._id.$oid)"
       :removeBookmark="removeBookmark"
     />
-    <!-- ENTRY HEADER -->
-    <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 border-t pb-2 pl-2 pt-2">
-      <PrimeImage
-        :src="job.Company[0].companyLogo || noLogo"
-        alt="candidate-picture"
-        imageClass="w-12 h-12 mr-2 rounded-lg shadow-sm print:h-44 print:w-44 overflow-x-hidden brightness-90"
-        preview
-      />
-      <JobsearchEntryTitleSection :job="job" />
-      <PrimeButton
-        severity="contrast"
-        text
-        rounded
-        aria-label="Options"
-        class="text-black"
-        aria-haspopup="true"
-        :aria-controls="`overlay_tmenu_${index}`"
-        @click="(e: MouseEvent) => toggleMenu(e, index)"
-      >
-        <i class="pi pi-ellipsis-v text-secondary-500" />
-      </PrimeButton>
-      <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="menuItems(job)" popup />
+    <div class="w-full">
+      <!-- ENTRY HEADER -->
+      <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 pb-2 pl-2 pt-2">
+        <PrimeImage
+          :src="job.Company[0].companyLogo || noLogo"
+          alt="candidate-picture"
+          imageClass="w-12 h-12 rounded-lg shadow-sm print:h-44 print:w-44 overflow-x-hidden brightness-90"
+          preview
+        />
+        <JobsearchEntryTitleSection :job="job" />
+        <PrimeButton
+          severity="contrast"
+          text
+          rounded
+          aria-label="Options"
+          class="text-black"
+          aria-haspopup="true"
+          :aria-controls="`overlay_tmenu_${index}`"
+          @click="(e: MouseEvent) => toggleMenu(e, index)"
+        >
+          <i class="pi pi-ellipsis-v text-secondary-500" />
+        </PrimeButton>
+        <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="menuItems(job)" popup />
+      </div>
+      <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
+      <JobsearchEntryDetails :job="job" :index="index" />
     </div>
-    <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
-    <JobsearchEntryDetails :job="job" :index="index" />
   </div>
 </template>
 
@@ -80,10 +82,18 @@ const menuItems = ref((job: SearchResult | AppliedJob) => [
   },
   {
     label: t('global.general.videoInterview'),
-    class: 'min-w-[fit-content]',
+    class: 'min-w-[fit-content] mb-1',
     icon: 'pi pi-video text-secondary-500 mr-2',
     command: () => {
       console.log('Video Interview')
+    },
+  },
+	{
+    label: t('global.general.moreInfo'),
+    class: 'min-w-[fit-content]',
+    icon: 'pi pi-info-circle text-secondary-500 mr-2',
+    command: () => {
+      console.log('Nav to job ad page')
     },
   },
 ])

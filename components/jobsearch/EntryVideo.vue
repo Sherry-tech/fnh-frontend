@@ -1,17 +1,31 @@
 <template>
-  <div class="relative aspect-video max-w-full overflow-hidden bg-black">
+  <div
+    class="group relative cursor-pointer aspect-video overflow-hidden bg-black md:rounded-t-xl lg:mr-2 lg:max-w-[360px] lg:rounded-none lg:bg-white"
+    @contextmenu.prevent=""
+		@click="!isPlaying ? playVideo() : null"
+  >
     <!-- BOOKMARKED INDICATOR -->
     <div v-if="isBookmark" class="absolute right-4 top-4 z-10 cursor-pointer" @click="removeBookmark(job._id.$oid)">
       <i class="pi pi-bookmark-fill text-xl text-secondary-500" />
+    </div>
+    <div
+      v-if="!isPlaying"
+      class="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 transform cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+      @click="playVideo"
+    >
+      <i class="pi pi-play-circle text-[48px] text-white opacity-70 hover:opacity-100" />
     </div>
     <!-- video component // TODO search and discuss a few video lib? // TODO replace fallback url  -->
     <video
       ref="videoElement"
       :src="job.jobReelLink || 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'"
-      controls
-      class="h-full w-full object-contain brightness-90"
+      class="brightness-90"
       :poster="getPosterUrl(job)"
       alt="job-video"
+      controlsList="nodownload"
+      @play="handlePlay"
+      @pause="handlePause"
+      @contextmenu.prevent=""
     />
   </div>
 </template>
@@ -25,5 +39,24 @@ defineProps<{
   removeBookmark: (jobId: string) => void
 }>()
 
-const videoElement = ref(null)
+const videoElement = ref<HTMLVideoElement | null>(null)
+const isPlaying = ref(false)
+
+const playVideo = () => {
+  if (!videoElement.value) return
+  videoElement.value.play()
+  isPlaying.value = true
+}
+
+const handlePlay = () => {
+  if (!videoElement.value) return
+  videoElement.value.controls = true
+  isPlaying.value = true
+}
+
+const handlePause = () => {
+  if (!videoElement.value) return
+  isPlaying.value = false
+  videoElement.value.controls = false
+}
 </script>
