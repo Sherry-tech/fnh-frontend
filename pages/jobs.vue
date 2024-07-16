@@ -7,40 +7,51 @@
     <div v-if="pageState === 'error'" class="m-0 mx-auto mb-16 max-w-6xl">
       {{ $t('global.error.noData') }}
     </div>
-    <!-- TAB MENU -->
-    <div class="sticky top-0 z-[9999] mx-auto max-w-6xl shadow-sm md:mb-8">
-      <PrimeTabMenu v-model:activeIndex="active" :model="tabItems" />
-    </div>
-    <!-- JOB SEARCH RESULTS -->
-    <div
-      v-if="pageState === 'ready' && jobResults.length && active === 0"
-      class="mx-auto max-w-[420px] lg:max-w-[1080px]"
-    >
-      <JobsearchResults
-        :results="jobResults"
-        :marked-jobs="markedJobs"
-        :remove-bookmark="removeBookmark"
-        :add-to-bookmarks="addToBookmarks"
-      />
-    </div>
-    <!-- BOOKMARKED JOBS -->
-    <div v-if="pageState === 'ready' && active === 1" class="mx-auto max-w-[420px] lg:max-w-[1080px]">
-      <JobsearchResults
-        :results="markedJobs"
-        :marked-jobs="markedJobs"
-        :remove-bookmark="removeBookmark"
-        :add-to-bookmarks="addToBookmarks"
-      />
-    </div>
-    <!-- APPLIED JOBS -->
-    <div v-if="pageState === 'ready' && active === 2" class="mx-auto max-w-[420px] lg:max-w-[1080px]">
-      <JobsearchResults
-        :results="appliedJobs"
-        :marked-jobs="markedJobs"
-        :remove-bookmark="removeBookmark"
-        :add-to-bookmarks="addToBookmarks"
-      />
-    </div>
+    <PrimeTabs value="0">
+      <PrimeTabList>
+        <PrimeTab
+          v-for="(item, index) in tabItems"
+          :key="item.label"
+          :value="`${index}`"
+          class="min-w-[fit-content] lg:text-xl"
+        >
+          <i :class="item.icon" />
+          <span>{{ item.label }}</span>
+        </PrimeTab>
+      </PrimeTabList>
+      <PrimeTabPanels>
+        <PrimeTabPanel value="0">
+          <div v-if="pageState === 'ready' && jobResults.length" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none">
+            <JobsearchResults
+              :results="jobResults"
+              :marked-jobs="markedJobs"
+              :remove-bookmark="removeBookmark"
+              :add-to-bookmarks="addToBookmarks"
+            />
+          </div>
+        </PrimeTabPanel>
+        <PrimeTabPanel value="1">
+          <div v-if="pageState === 'ready'" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none">
+            <JobsearchResults
+              :results="markedJobs"
+              :marked-jobs="markedJobs"
+              :remove-bookmark="removeBookmark"
+              :add-to-bookmarks="addToBookmarks"
+            />
+          </div>
+        </PrimeTabPanel>
+        <PrimeTabPanel value="2">
+          <div v-if="pageState === 'ready'" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none">
+            <JobsearchResults
+              :results="appliedJobs"
+              :marked-jobs="markedJobs"
+              :remove-bookmark="removeBookmark"
+              :add-to-bookmarks="addToBookmarks"
+            />
+          </div>
+        </PrimeTabPanel>
+      </PrimeTabPanels>
+    </PrimeTabs>
   </div>
 </template>
 
@@ -55,7 +66,7 @@ import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
 // TODO V! this.$router.push(`/job/${item.bookingId}/${item.companyId}/${window.btoa(item.hasJobCode)}`)
 
 definePageMeta({
-  layout: 'default',
+  layout: 'candidate-layout',
 })
 
 const { t } = useI18n()
@@ -67,31 +78,18 @@ const jobResults = ref<SearchResult[]>([])
 const markedJobs = ref<AppliedJob[]>([])
 const appliedJobs = ref<AppliedJob[]>([])
 
-const active = ref(0)
 const tabItems = ref<MenuItem[]>([
   {
     label: t('global.general.jobSearch'),
-    icon: 'pi pi-fw pi-search lg:text-lg',
-    command: () => {
-      console.log('Job Search')
-    },
-    class: 'min-w-[fit-content] lg:text-xl',
+    icon: 'pi pi-fw pi-search lg:text-lg mr-2',
   },
   {
     label: t('global.general.bookmark', 0),
-    icon: 'pi pi-fw pi-bookmark lg:text-lg',
-    command: () => {
-      console.log('Bookmarks')
-    },
-    class: 'min-w-[fit-content] lg:text-xl',
+    icon: 'pi pi-fw pi-bookmark lg:text-lg mr-2',
   },
   {
     label: t('global.general.applications', 0),
-    icon: 'pi pi-fw pi-list lg:text-lg',
-    command: () => {
-      console.log('Applications')
-    },
-    class: 'min-w-[fit-content] lg:text-xl',
+    icon: 'pi pi-fw pi-list lg:text-lg mr-2',
   },
 ])
 
@@ -127,3 +125,15 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style>
+.p-tablist-tab-list {
+  @apply mb-6 rounded-lg pl-2;
+}
+.p-tab {
+  @apply bg-transparent;
+}
+.p-tabpanels {
+  @apply bg-transparent p-0;
+}
+</style>

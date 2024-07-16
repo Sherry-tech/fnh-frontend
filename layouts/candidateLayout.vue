@@ -30,7 +30,7 @@ const sidebarProps = ref([
   {
     label: 'Job Search',
     icon: 'pi pi-search',
-    route: '/candidate/dossier',
+    route: '/jobs',
   },
   {
     label: 'Inbox',

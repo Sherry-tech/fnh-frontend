@@ -2,7 +2,7 @@
   <div
     v-for="(job, index) in results"
     :key="index"
-    class="group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 shadow-sm md:mb-10 md:rounded-b-xl md:border-none md:shadow-lg lg:flex lg:overflow-hidden lg:rounded-xl lg:pb-0 lg:shadow-md"
+    class="group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 md:mb-10 md:rounded-b-xl md:border-none lg:flex lg:flex-row-reverse lg:overflow-hidden lg:rounded-lg lg:pb-0 lg:mb-6"
   >
     <!-- ENTRY VIDEO/PIC -->
     <JobsearchEntryVideo
