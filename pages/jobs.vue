@@ -41,8 +41,20 @@
               :add-to-bookmarks="addToBookmarks"
             />
           </div>
+					<div v-if="!markedJobs.length" class="flex flex-col justify-center items-center h-[50vh]">
+						<PrimeImage :src="noJobsFoundImg" alt="No bookmark" class="opacity-80 mb-10" />
+						<h1 class="text-2xl text-gray-500">
+							{{ $t('global.candidate.noBookmarks') }}
+						</h1>
+					</div>
         </PrimeTabPanel>
         <PrimeTabPanel value="2">
+					<div v-if="!appliedJobs.length" class="flex flex-col justify-center items-center h-[50vh]">
+						<PrimeImage :src="noJobsFoundImg" alt="No bookmark" class="opacity-80 mb-10" />
+						<h1 class="text-2xl text-gray-500">
+							{{ $t('global.candidate.noApplications') }}
+						</h1>
+					</div>
           <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="appliedJobs"
@@ -61,6 +73,7 @@
 import type { MenuItem } from 'primevue/menuitem'
 import type { PageState } from '~/ts/types/general.types'
 import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
+import noJobsFoundImg from '~/assets/images/jobs/no-jobs-found.png'
 
 // TODO idea: allow only 1 video to play at a time
 // TODO stop playing video when it is out of viewport

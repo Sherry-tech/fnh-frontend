@@ -18,7 +18,9 @@
 		"skills": "Skills",
 		"languages": "Languages",
 		"reference": "Reference",
-		"sendApplication": "Send Application"
+		"sendApplication": "Send Application",
+		"noBookmarks": "No Bookmarks available",
+		"noApplications": "No Applications available"
 	},
 	"general": {
 		"save": "Save",

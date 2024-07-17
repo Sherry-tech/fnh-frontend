@@ -18,7 +18,9 @@
 		"skills": "Fähigkeiten",
 		"languages": "Sprachen",
 		"reference": "Referenz",
-		"sendApplication": "Bewerbung versenden"
+		"sendApplication": "Bewerbung versenden",
+		"noBookmarks": "Sie haben keine Lesezeichen gespeichert.",
+		"noApplications": "Sie haben keine Bewerbungen gesendet."
 	},
 	"general": {
 		"save": "Speichern",

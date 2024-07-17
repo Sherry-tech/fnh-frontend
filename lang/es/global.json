@@ -18,7 +18,9 @@
 		"skills": "Habilidades",
 		"languages": "Lenguajes",
 		"reference": "Referencia",
-		"sendApplication": "Enviar solicitud"
+		"sendApplication": "Enviar solicitud",
+		"noBookmarks": "No hay marcadores disponibles",
+		"noApplications": "No hay solicitudes enviadas"
 	},
 	"general": {
 		"save": "Guardar",
