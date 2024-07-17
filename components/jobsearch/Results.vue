@@ -49,7 +49,7 @@
           <PrimeTieredMenu
             :id="`overlay_tmenu_${index}`"
             ref="menus"
-            :model="$viewport.isLessThan('desktop') ? menuItems(job) : menuItems(job).splice(2, 2)"
+            :model="$viewport.isGreaterThan('desktop') ? menuItems(job).splice(2, 2) : menuItems(job)"
             popup
           />
         </div>
