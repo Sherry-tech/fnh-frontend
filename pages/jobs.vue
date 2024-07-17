@@ -1,13 +1,15 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
   <div>
-    <div v-if="pageState === 'loading'" class="m-0 mx-auto mb-16 max-w-6xl">
-      <PrimeProgressSpinner style="width: 32px; height: 32px" strokeWidth="8" />
-    </div>
-    <div v-if="pageState === 'error'" class="m-0 mx-auto mb-16 max-w-6xl">
+    <PrimeProgressSpinner
+      v-if="pageState === 'loading'"
+      style="width: 32px; height: 32px; display: flex; height: 90vh"
+      strokeWidth="6"
+    />
+    <div v-if="pageState === 'error'" class="flex justify-center align-middle">
       {{ $t('global.error.noData') }}
     </div>
-    <PrimeTabs value="0" scrollable>
+    <PrimeTabs v-if="pageState === 'ready'" value="0" scrollable>
       <PrimeTabList>
         <PrimeTab
           v-for="(item, index) in tabItems"
@@ -21,7 +23,7 @@
       </PrimeTabList>
       <PrimeTabPanels>
         <PrimeTabPanel value="0">
-          <div v-if="pageState === 'ready' && jobResults.length" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
+          <div class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="jobResults"
               :marked-jobs="markedJobs"
@@ -31,7 +33,7 @@
           </div>
         </PrimeTabPanel>
         <PrimeTabPanel value="1">
-          <div v-if="pageState === 'ready'" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
+          <div class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="markedJobs"
               :marked-jobs="markedJobs"
@@ -41,7 +43,7 @@
           </div>
         </PrimeTabPanel>
         <PrimeTabPanel value="2">
-          <div v-if="pageState === 'ready'" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
+          <div class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="appliedJobs"
               :marked-jobs="markedJobs"
@@ -131,13 +133,13 @@ onMounted(async () => {
 
 <style>
 .p-tablist-tab-list {
-  @apply md:mb-6 lg:rounded-lg md:pl-2 xl:max-w-[1080px] mx-auto;
+  @apply mx-auto md:mb-6 md:pl-2 lg:rounded-lg xl:max-w-[1080px];
 }
 .p-tab {
-  @apply bg-transparent border-t-0 border-b-2;
+  @apply border-b-2 border-t-0 bg-transparent;
 }
 .p-tab-active {
-  @apply border-t-0 border-b-primary-500
+  @apply border-t-0 border-b-primary-500;
 }
 .p-tabpanels {
   @apply bg-transparent p-0;
