@@ -20,19 +20,34 @@
           preview
         />
         <JobsearchEntryTitleSection :job="job" />
-        <PrimeButton
-          severity="contrast"
-          text
-          rounded
-          aria-label="Options"
-          class="text-black"
-          aria-haspopup="true"
-          :aria-controls="`overlay_tmenu_${index}`"
-          @click="(e: MouseEvent) => toggleMenu(e, index)"
-        >
-          <i class="pi pi-ellipsis-v text-secondary-500" />
-        </PrimeButton>
-        <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="menuItems(job)" popup />
+        <div>
+          <PrimeButton
+            v-tooltip="isBookmarked(props.markedJobs, job._id.$oid) ? t('global.general.bookmarked') : t('global.general.bookmarkAction')"
+            placeholder="Top"
+            type="text"
+            severity="contrast"
+            text
+            rounded
+            aria-label="Options"
+            class="p-2"
+            @click="() => handleBookmark(job)"
+          >
+            <i :class="`pi pi-bookmark${isBookmarked(markedJobs, job._id.$oid) ? '-fill' : ''} text-secondary-500 hidden lg:static`" />
+          </PrimeButton>
+          <PrimeButton
+            severity="contrast"
+            text
+            rounded
+            aria-label="Options"
+            class="p-2 lg:mr-4"
+            aria-haspopup="true"
+            :aria-controls="`overlay_tmenu_${index}`"
+            @click="(e: MouseEvent) => toggleMenu(e, index)"
+          >
+            <i class="pi pi-ellipsis-v text-secondary-500" />
+          </PrimeButton>
+          <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="$viewport.isLessThan('desktop') ? menuItems(job) : menuItems(job).splice(2, 2)" popup />
+        </div>
       </div>
       <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
       <JobsearchEntryDetails :job="job" :index="index" />
@@ -53,6 +68,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const { $viewport } = useNuxtApp()
 
 // TieredMenu Methods and MenuItems
 const menus = ref<TieredMenuMethods[]>([])
@@ -63,10 +79,7 @@ const menuItems = ref((job: SearchResult | AppliedJob) => [
       : t('global.general.bookmarkAction'),
     class: 'min-w-[fit-content]',
     icon: `pi pi-bookmark${isBookmarked(props.markedJobs, job._id.$oid) ? '-fill' : ''} text-secondary-500 mr-2`,
-    command: () => {
-      if (isBookmarked(props.markedJobs, job._id.$oid)) return props.removeBookmark(job._id.$oid)
-      return props.addToBookmarks(job)
-    },
+    command: () => handleBookmark(job),
   },
   {
     separator: true,
@@ -97,6 +110,10 @@ const menuItems = ref((job: SearchResult | AppliedJob) => [
     },
   },
 ])
+const handleBookmark = (job: SearchResult | AppliedJob) => {
+  if (isBookmarked(props.markedJobs, job._id.$oid)) return props.removeBookmark(job._id.$oid)
+  return props.addToBookmarks(job)
+}
 const toggleMenu = (event: MouseEvent, index: number) => {
   menus.value[index].toggle(event)
 }

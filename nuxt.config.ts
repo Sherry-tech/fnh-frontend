@@ -115,7 +115,8 @@ export default defineNuxtConfig({
 				'TieredMenu',
 				'Divider',
 				'Skeleton',
-				'ToggleSwitch'
+				'ToggleSwitch',
+        'Tooltip'
 			],
 			prefix: 'Prime',
 		},

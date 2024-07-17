@@ -1,11 +1,11 @@
 <template>
   <div
-    class="group relative aspect-video cursor-pointer overflow-hidden bg-black md:rounded-t-xl lg:max-w-[360px] lg:rounded-none xl:w-[480px] xl:max-w-none fit-content"
+    class="group relative aspect-video cursor-pointer overflow-hidden bg-black md:rounded-t-xl lg:max-w-[360px] lg:rounded-none xl:w-[480px] xl:max-w-none xl:flex fit-content"
     @contextmenu.prevent=""
     @click="!isPlaying ? playVideo() : null"
   >
     <!-- BOOKMARKED INDICATOR -->
-    <div v-if="isBookmark" class="absolute right-4 top-4 z-10 cursor-pointer" @click="removeBookmark(job._id.$oid)">
+    <div v-if="isBookmark" class="absolute right-4 top-4 z-10 cursor-pointer lg:hidden" @click="removeBookmark(job._id.$oid)">
       <i class="pi pi-bookmark-fill text-xl text-secondary-500" />
     </div>
     <div
@@ -44,9 +44,8 @@ const videoElement = ref<HTMLVideoElement | null>(null)
 const isPlaying = ref(false)
 
 const playVideo = () => {
-  if (!videoElement.value) return
+  if (!videoElement.value || isPlaying.value) return
   videoElement.value.play()
-  isPlaying.value = true
 }
 
 const handlePlay = () => {
