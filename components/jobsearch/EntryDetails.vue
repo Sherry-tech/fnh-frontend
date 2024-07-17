@@ -19,7 +19,19 @@
         <PrimeAccordionContent>
           <div class="pb-2">
             <p class="mb-4" v-html="job.taskDescription" />
-            <div class="flex justify-end">
+            <div class="flex justify-end lg:gap-10">
+              <p class="text-secondary-500 underline hidden lg:block">
+                <NuxtLink to="/jobs">
+                  {{ $t('global.candidate.sendApplication') }}
+                  <i class="pi pi-envelope ml-2 text-sm text-secondary-500" />
+                </NuxtLink>
+              </p>
+              <p class="text-secondary-500 underline hidden lg:block">
+                <NuxtLink to="/jobs">
+                  {{ $t('global.general.videoInterview') }}
+                  <i class="pi pi-video ml-2 text-sm text-secondary-500" />
+                </NuxtLink>
+              </p>
               <p class="text-secondary-500 underline">
                 <NuxtLink to="/jobs">
                   {{ $t('global.general.moreInfo') }}

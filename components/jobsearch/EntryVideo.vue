@@ -1,6 +1,6 @@
 <template>
   <div
-    class="group relative aspect-video cursor-pointer overflow-hidden bg-black md:rounded-t-xl lg:mr-2 lg:max-w-[360px] lg:rounded-none lg:bg-white"
+    class="group relative aspect-video cursor-pointer overflow-hidden bg-black md:rounded-t-xl lg:max-w-[360px] lg:rounded-none xl:w-[480px] xl:max-w-none fit-content"
     @contextmenu.prevent=""
     @click="!isPlaying ? playVideo() : null"
   >
@@ -19,7 +19,7 @@
     <video
       ref="videoElement"
       :src="job.jobReelLink || 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'"
-      class="brightness-90"
+      class="brightness-90 m-auto h-auto"
       :poster="getPosterUrl(job)"
       alt="job-video"
       controlsList="nodownload"
@@ -59,3 +59,9 @@ const handlePause = () => {
   isPlaying.value = false
 }
 </script>
+
+<style scoped>
+.fit-content {
+  height: fit-content
+}
+</style>

@@ -48,7 +48,8 @@
 		"views": "No views | 1 View | {count} Views",
 		"moreInfo": "More Information",
 		"jobSearch": "Job Search",
-		"applications": "No Application | 1 Application | {count} Applications"
+		"applications": "No Application | 1 Application | {count} Applications",
+    "jobs": "No Jobs | 1 Job | {count} Jobs"
 	},
 	"company": {
 		"compIntro": "Company Introduction",

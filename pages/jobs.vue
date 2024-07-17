@@ -7,7 +7,7 @@
     <div v-if="pageState === 'error'" class="m-0 mx-auto mb-16 max-w-6xl">
       {{ $t('global.error.noData') }}
     </div>
-    <PrimeTabs value="0">
+    <PrimeTabs value="0" scrollable>
       <PrimeTabList>
         <PrimeTab
           v-for="(item, index) in tabItems"
@@ -21,7 +21,7 @@
       </PrimeTabList>
       <PrimeTabPanels>
         <PrimeTabPanel value="0">
-          <div v-if="pageState === 'ready' && jobResults.length" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none">
+          <div v-if="pageState === 'ready' && jobResults.length" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="jobResults"
               :marked-jobs="markedJobs"
@@ -31,7 +31,7 @@
           </div>
         </PrimeTabPanel>
         <PrimeTabPanel value="1">
-          <div v-if="pageState === 'ready'" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none">
+          <div v-if="pageState === 'ready'" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="markedJobs"
               :marked-jobs="markedJobs"
@@ -41,7 +41,7 @@
           </div>
         </PrimeTabPanel>
         <PrimeTabPanel value="2">
-          <div v-if="pageState === 'ready'" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none">
+          <div v-if="pageState === 'ready'" class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="appliedJobs"
               :marked-jobs="markedJobs"
@@ -74,13 +74,14 @@ const { getOpenJobs } = useJobStore()
 
 const pageState = ref<PageState>('loading')
 
+const jobsCount = ref(0)
 const jobResults = ref<SearchResult[]>([])
 const markedJobs = ref<AppliedJob[]>([])
 const appliedJobs = ref<AppliedJob[]>([])
 
 const tabItems = ref<MenuItem[]>([
   {
-    label: t('global.general.jobSearch'),
+    label: t('global.general.jobs', jobsCount.value),
     icon: 'pi pi-fw pi-search lg:text-lg mr-2',
   },
   {
@@ -114,9 +115,11 @@ onMounted(async () => {
     }
     console.log({ allJobs })
     pageState.value = 'ready'
+    jobsCount.value = allJobs.Count[0].count
     jobResults.value = allJobs.SearchResult
     markedJobs.value = allJobs.Marked
     appliedJobs.value = allJobs.Applied
+    tabItems.value[0].label = t('global.general.jobs', jobsCount.value)
     tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
     tabItems.value[2].label = t('global.general.applications', appliedJobs.value.length)
   } catch (e) {
@@ -128,10 +131,13 @@ onMounted(async () => {
 
 <style>
 .p-tablist-tab-list {
-  @apply mb-6 rounded-lg pl-2;
+  @apply md:mb-6 lg:rounded-lg md:pl-2 xl:max-w-[1080px] mx-auto;
 }
 .p-tab {
-  @apply bg-transparent;
+  @apply bg-transparent border-t-0 border-b-2;
+}
+.p-tab-active {
+  @apply border-t-0 border-b-primary-500
 }
 .p-tabpanels {
   @apply bg-transparent p-0;

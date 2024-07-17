@@ -49,7 +49,8 @@
 		"views": "Keine Aufrufe | Ein Aufruf | {count} Aufrufe",
 		"moreInfo": "Mehr Informationen",
 		"jobSearch": "Job Suche",
-		"applications": "Keine Bewerbungen | 1 Bewerbung | {count} Bewerbungen"
+		"applications": "Keine Bewerbungen | 1 Bewerbung | {count} Bewerbungen",
+    "jobs": "Keine Jobs | 1 Job | {count} Jobs"
 	},
 	"company": {
 		"compIntro": "Unternehmensvorstellung",
