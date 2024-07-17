@@ -1,7 +1,7 @@
 <template>
   <div class="h-screen">
     <LayoutNavbar />
-    <div class="flex bg-surface-100 md:px-6 md:py-6 lg:gap-6">
+    <div class="flex bg-surface-100 lg:px-6 lg:py-6 lg:gap-6">
       <SharedSidebar
         :items="sidebarProps"
         :userType="userType"
