@@ -2,7 +2,7 @@
   <div
     v-for="(job, index) in results"
     :key="index"
-    class="group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 md:mb-10 md:pb-0 md:border-none md:flex md:flex-row-reverse lg:overflow-hidden lg:rounded-lg lg:pb-0 lg:mb-6"
+    class="group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 md:mb-10 md:flex md:flex-row-reverse md:border-none md:pb-0 lg:mb-6 lg:overflow-hidden lg:rounded-lg lg:pb-0"
   >
     <!-- ENTRY VIDEO/PIC -->
     <JobsearchEntryVideo
@@ -10,7 +10,7 @@
       :isBookmark="isBookmarked(markedJobs, job._id.$oid)"
       :removeBookmark="removeBookmark"
     />
-    <div class="w-full md:border-r-4 md:border-r-gray-100 md:mr-4">
+    <div class="w-full md:mr-4 md:border-r-4 md:border-r-gray-100">
       <!-- ENTRY HEADER -->
       <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 pb-2 pl-2 pt-2">
         <PrimeImage
@@ -20,26 +20,32 @@
           preview
         />
         <JobsearchEntryTitleSection :job="job" />
-        <div>
+        <div class="flex">
           <PrimeButton
-            v-tooltip="isBookmarked(props.markedJobs, job._id.$oid) ? t('global.general.bookmarked') : t('global.general.bookmarkAction')"
+            v-tooltip="
+              isBookmarked(props.markedJobs, job._id.$oid)
+                ? t('global.general.bookmarked')
+                : t('global.general.bookmarkAction')
+            "
             placeholder="Top"
             type="text"
             severity="contrast"
             text
             rounded
             aria-label="Options"
-            class="p-2 hidden lg:static"
+            class="hidden p-2 xl:block"
             @click="() => handleBookmark(job)"
           >
-            <i :class="`pi pi-bookmark${isBookmarked(markedJobs, job._id.$oid) ? '-fill' : ''} text-secondary-500 hidden lg:static`" />
+            <i
+              :class="`pi pi-bookmark${isBookmarked(markedJobs, job._id.$oid) ? '-fill' : ''} hidden text-secondary-500 lg:static`"
+            />
           </PrimeButton>
           <PrimeButton
             severity="contrast"
             text
             rounded
             aria-label="Options"
-            class="p-2 mr-2 lg:mr-4"
+            class="mr-2 p-2"
             aria-haspopup="true"
             :aria-controls="`overlay_tmenu_${index}`"
             @click="(e: MouseEvent) => toggleMenu(e, index)"
