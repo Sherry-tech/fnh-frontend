@@ -75,10 +75,15 @@ import type { PageState } from '~/ts/types/general.types'
 import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
 import noJobsFoundImg from '~/assets/images/jobs/no-jobs-found.png'
 
-// TODO idea: allow only 1 video to play at a time
+// TODO add pagination
+// TODO add bookmarks DB requests
+// TODO send application modal
+// TODO navigate to video interview
+// TODO navigate to job page (`/job/${item.bookingId}/${item.companyId}/${window.btoa(item.hasJobCode)}`)
+///////////////////////////////////////////////////
 // TODO stop playing video when it is out of viewport
+// TODO allow only 1 video to play at a time
 // TODO V1 conditional showApplyButtons needed?
-// TODO V! this.$router.push(`/job/${item.bookingId}/${item.companyId}/${window.btoa(item.hasJobCode)}`)
 
 definePageMeta({
   layout: 'candidate-layout',

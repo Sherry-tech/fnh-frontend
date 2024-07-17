@@ -1,6 +1,6 @@
 <template>
   <div
-    class="fit-content group relative aspect-video cursor-pointer overflow-hidden bg-black md:mr-4 md:mt-3 md:max-w-[280px] md:rounded-lg lg:rounded-t-xl xl:mb-4 xl:mt-4 xl:flex xl:w-[480px] xl:max-w-none"
+    class="fit-content group relative aspect-video cursor-pointer overflow-hidden bg-black md:mr-4 md:mt-3 md:max-w-[280px] md:rounded-lg xl:mb-4 xl:mt-4 xl:flex xl:w-[480px] xl:max-w-none"
     @contextmenu.prevent=""
     @click="!isPlaying ? playVideo() : null"
   >
