@@ -23,7 +23,7 @@
       </PrimeTabList>
       <PrimeTabPanels>
         <PrimeTabPanel value="0">
-          <div class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
+          <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="jobResults"
               :marked-jobs="markedJobs"
@@ -33,7 +33,7 @@
           </div>
         </PrimeTabPanel>
         <PrimeTabPanel value="1">
-          <div class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
+          <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="markedJobs"
               :marked-jobs="markedJobs"
@@ -43,7 +43,7 @@
           </div>
         </PrimeTabPanel>
         <PrimeTabPanel value="2">
-          <div class="mx-auto max-w-[420px] lg:w-full lg:max-w-none xl:max-w-[1080px]">
+          <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="appliedJobs"
               :marked-jobs="markedJobs"

@@ -1,11 +1,15 @@
 <template>
   <div
-    class="group relative aspect-video cursor-pointer overflow-hidden bg-black md:rounded-t-xl lg:max-w-[360px] lg:rounded-none xl:w-[480px] xl:max-w-none xl:flex fit-content"
+    class="fit-content group relative aspect-video cursor-pointer overflow-hidden bg-black md:max-w-[280px] md:mt-3 md:mr-4 md:rounded-lg lg:rounded-t-xl xl:flex xl:w-[480px] xl:max-w-none"
     @contextmenu.prevent=""
     @click="!isPlaying ? playVideo() : null"
   >
     <!-- BOOKMARKED INDICATOR -->
-    <div v-if="isBookmark" class="absolute right-4 top-4 z-10 cursor-pointer lg:hidden" @click="removeBookmark(job._id.$oid)">
+    <div
+      v-if="isBookmark"
+      class="absolute right-4 top-4 z-10 cursor-pointer lg:hidden"
+      @click="removeBookmark(job._id.$oid)"
+    >
       <i class="pi pi-bookmark-fill text-xl text-secondary-500" />
     </div>
     <div
@@ -19,11 +23,11 @@
     <video
       ref="videoElement"
       :src="job.jobReelLink || 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'"
-      class="brightness-90 m-auto h-auto"
+      class="brightness-90"
       :poster="getPosterUrl(job)"
       alt="job-video"
       controlsList="nodownload"
-			:controls="isPlaying"
+      :controls="isPlaying"
       @play="handlePlay"
       @pause="handlePause"
       @contextmenu.prevent=""
@@ -59,8 +63,11 @@ const handlePause = () => {
 }
 </script>
 
-<style scoped>
+<style>
 .fit-content {
-  height: fit-content
+  height: fit-content;
+}
+.p-accordioncontent-content {
+	border-style: none!important;
 }
 </style>
