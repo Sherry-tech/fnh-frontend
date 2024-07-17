@@ -29,7 +29,7 @@
             text
             rounded
             aria-label="Options"
-            class="p-2"
+            class="p-2 hidden lg:static"
             @click="() => handleBookmark(job)"
           >
             <i :class="`pi pi-bookmark${isBookmarked(markedJobs, job._id.$oid) ? '-fill' : ''} text-secondary-500 hidden lg:static`" />
@@ -39,14 +39,19 @@
             text
             rounded
             aria-label="Options"
-            class="p-2 lg:mr-4"
+            class="p-2 mr-2 lg:mr-4"
             aria-haspopup="true"
             :aria-controls="`overlay_tmenu_${index}`"
             @click="(e: MouseEvent) => toggleMenu(e, index)"
           >
             <i class="pi pi-ellipsis-v text-secondary-500" />
           </PrimeButton>
-          <PrimeTieredMenu :id="`overlay_tmenu_${index}`" ref="menus" :model="$viewport.isLessThan('desktop') ? menuItems(job) : menuItems(job).splice(2, 2)" popup />
+          <PrimeTieredMenu
+            :id="`overlay_tmenu_${index}`"
+            ref="menus"
+            :model="$viewport.isLessThan('desktop') ? menuItems(job) : menuItems(job).splice(2, 2)"
+            popup
+          />
         </div>
       </div>
       <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
