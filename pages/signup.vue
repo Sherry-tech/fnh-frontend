@@ -25,12 +25,14 @@
           class="w-1/2 border-b-2 border-surface-700 text-surface-700"
           activeClass="!border-secondary-500 !text-secondary-500"
           to="/signup/login"
+          replace
           >{{ $t('signup.loginButton') }}</NuxtLink
         >
         <NuxtLink
           class="w-1/2 border-b-2 border-surface-700 text-surface-700"
           activeClass="!border-secondary-500 !text-secondary-500"
           to="/signup/newAccount"
+          replace
           >{{ $t('signup.newAccountButton') }}</NuxtLink
         >
       </div>

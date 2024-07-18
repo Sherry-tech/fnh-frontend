@@ -1,6 +1,6 @@
 <template>
   <div
-    class="absolute left-0 top-0 z-10 mx-0 h-full w-screen transition-transform duration-300 lg:relative lg:w-auto lg:translate-x-0"
+    class="fixed overflow-scroll left-0 top-0 z-10 mx-0 h-full w-screen transition-transform duration-300 lg:relative lg:overflow-visible lg:w-auto lg:translate-x-0"
     :class="[
       !isSidebarHidden && $viewport.isLessThan('desktop')
         ? 'translate-x-0 backdrop-blur-sm'
@@ -8,7 +8,7 @@
     ]"
     @click="toggleSidebar"
   >
-    <BaseCard class="z-20 h-full min-w-80 max-w-80 bg-white lg:h-fit" pt:body="p-0">
+    <BaseCard class="z-20 min-h-full min-w-80 max-w-80 bg-white lg:h-fit" pt:body="p-0">
       <template #content>
         <PrimeMenu
           :model="sidebarProps.items"

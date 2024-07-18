@@ -8,7 +8,7 @@
         v-model="value"
         size="small"
         :placeholder="placeholder"
-        class="w-full"
+        class="w-full shadow-none"
         pt:pcInput:root="w-full border-2 text-sm"
         :invalid="!!errorMessage"
       >

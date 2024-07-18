@@ -3,25 +3,25 @@
     <div class="mb-8 text-xl font-semibold">{{ $t('candidate.settings.name') }}</div>
     <div class="mb-8">{{ $t('candidate.settings.nameText') }}</div>
 
-    <div class="mb-4 grid grid-cols-8 grid-rows-2 gap-2 sm:grid-rows-1">
-      <div class="col-span-6 flex items-center font-semibold sm:col-span-3">
+    <div class="mb-4 grid grid-cols-12 gap-2">
+      <div class="col-span-12 flex items-center font-semibold sm:col-span-4">
         {{ $t('candidate.settings.namePlaceholder1') }}
       </div>
       <BaseInput
         name="firstName"
-        class="col-span-6 sm:col-span-3"
+        class="col-span-12 sm:col-span-3"
         :placeholder="$t('candidate.settings.namePlaceholder1')"
         type="text"
       />
     </div>
 
-    <div class="mb-4 grid grid-cols-8 grid-rows-2 gap-2 sm:grid-rows-1">
-      <div class="col-span-6 flex items-center font-semibold sm:col-span-3">
+    <div class="mb-4 grid grid-cols-12 gap-2">
+      <div class="col-span-12 flex items-center font-semibold sm:col-span-4">
         {{ $t('candidate.settings.namePlaceholder2') }}
       </div>
       <BaseInput
         name="lastName"
-        class="col-span-6 sm:col-span-3"
+        class="col-span-12 sm:col-span-3"
         :placeholder="$t('candidate.settings.namePlaceholder2')"
         type="text"
       />

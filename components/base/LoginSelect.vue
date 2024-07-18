@@ -10,7 +10,7 @@
       :options="options"
       :optionLabel="optionLabel || 'label'"
       :placeholder="placeholder"
-      class="w-full border-2 text-sm"
+      class="w-full border-2 text-sm shadow-none"
       :invalid="!!errorMessage"
     />
     <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>

@@ -10,7 +10,7 @@
         size="small"
         :type="showPassword ? 'text' : type"
         :placeholder="placeholder"
-        class="w-full border-2"
+        class="w-full border-2 shadow-none"
         :invalid="!!errorMessage"
       />
       <PrimeInputIcon

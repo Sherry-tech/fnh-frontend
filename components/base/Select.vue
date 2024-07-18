@@ -6,7 +6,7 @@
       :options="options"
       :optionLabel="optionLabel || 'label'"
       :placeholder="placeholder"
-      class="w-full"
+      class="w-full shadow-none"
       :invalid="!!errorMessage"
     />
     <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>

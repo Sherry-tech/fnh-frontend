@@ -17,7 +17,7 @@
 
       <div class="mt-4 w-full">
         <BaseButton size="small" class="block w-full" type="submit">{{ $t('Update password') }}</BaseButton>
-        <NuxtLink to="/signup/login" class="mb-2 mt-2 block w-full text-left text-sm underline">{{
+        <NuxtLink to="/signup/login" class="mb-2 mt-2 block w-full text-left text-sm underline" replace>{{
           $t('Back to login')
         }}</NuxtLink>
       </div>
@@ -44,7 +44,7 @@ const updatePassword = handleSubmit(async values => {
     await auth.newPassword({
       password: values.password,
     })
-    router.push('/signup/login')
+    router.replace('/signup/login')
   } catch (e) {
     console.error(e)
   }

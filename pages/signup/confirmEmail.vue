@@ -38,7 +38,7 @@
     </div>
 
     <div class="mt-4 w-full">
-      <NuxtLink to="/signup/login" class="mb-2 mt-2 block w-full text-left text-sm">
+      <NuxtLink to="/signup/login" class="mb-2 mt-2 block w-full text-left text-sm" replace>
         <BaseButton size="small" class="block w-full">{{ $t('Back to login') }}</BaseButton>
       </NuxtLink>
     </div>

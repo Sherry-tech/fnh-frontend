@@ -6,6 +6,7 @@
       class="p-7 text-2xl text-surface-700"
       activeClass="border-b-2 !border-primary-500 !text-primary-500"
       :to="tab.to"
+      replace
       >{{ tab.text }}</NuxtLink
     >
   </div>

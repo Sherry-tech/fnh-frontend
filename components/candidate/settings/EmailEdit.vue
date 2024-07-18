@@ -4,12 +4,12 @@
     <div class="mb-8">
       {{ $t('candidate.settings.emailText') }}: <span class="font-semibold">{{ email }}</span>
     </div>
-    <div class="mb-4 grid grid-cols-8 grid-rows-2 gap-2 sm:grid-rows-1">
-      <div class="col-span-6 flex items-center font-semibold sm:col-span-3">
+    <div class="mb-4 grid grid-cols-12 gap-2 sm:grid-rows-1">
+      <div class="col-span-12 flex items-center font-semibold sm:col-span-4">
         {{ $t('candidate.settings.emailLabel') }}
       </div>
       <BaseInput
-        class="col-span-6 sm:col-span-3"
+        class="col-span-12 sm:col-span-3"
         name="email"
         :placeholder="$t('candidate.settings.emailPlaceholder')"
         type="text"

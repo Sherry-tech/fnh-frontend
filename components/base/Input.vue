@@ -6,7 +6,7 @@
         v-model="value"
         :type="showPassword ? 'text' : type"
         :placeholder="placeholder"
-        class="w-full"
+        class="w-full shadow-none"
         :invalid="!!errorMessage"
       />
       <PrimeInputIcon
