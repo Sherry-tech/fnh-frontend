@@ -1,4 +1,6 @@
+import type { RoutePathSchema } from '@typed-router'
 import type { ApiDate, DefaultLanguage, ID, ProgressFlowUpdateAction } from './general.types'
+import type { CloseupPages } from './closeup.types'
 
 /**
  * Response type for API endpoint V1 "https://mdevstage.de/v1/profile/candidate/candidateinfo"
@@ -62,6 +64,41 @@ export type CandidateDetailsResponse = {
   mergeStatus: string
   companyId: string
   closeUpConnected: boolean
+}
+
+export type CandidateDetailsPrivateResponse = {
+  updatedBy: string
+  metruAccessible: true
+  metruVideoCVPage: number
+  createdAt: ApiDate
+  upgradeDone: false
+  candidateVideoSkills: string
+  skillText: string
+  candidatePDF: string
+  metruVideoCoverLetterPage: number
+  evaluatedField: string
+  CloseupPages: CloseupPages[]
+  updatedAt: ApiDate
+  metruVideoSkills: string
+  metruVideoSkillsPage: number
+  expiryNotyficationCount: number
+  candidateAccessible: boolean
+  metruVideoCoverLetter: string
+  candidateVideoCoverLetter: string
+  _id: ID
+  evaluatedLanguage: string
+  candidateEmail: string
+  metruPDF: string
+  closeUpExpired: boolean
+  coverLetterText: string
+  cvText: string
+  candidateVideoCV: string
+  createdBy: string
+  PurchaseRenewDate: ApiDate
+  metruVideoCV: string
+  upgradeCount: number
+  evaluatedCount: number
+  evaluatedResult: any[]
 }
 
 export type UpdateCandidateProfileResponse = {
@@ -457,4 +494,14 @@ export type CorporateInfo = {
   companyPrivacy: string
   dossierValidityDays: number
   videoInterviewDownload: boolean
+}
+
+export type CloseupCard = {
+  to: RoutePathSchema
+  backgroundUrl: string
+  heading: string
+  description: string
+  isShopCard: boolean
+  price?: string
+  reversed?: boolean
 }

@@ -38,6 +38,7 @@ const sidebarProps = ref([
   {
     label: 'Close-up',
     icon: 'ph-file-video',
+    route: '/candidate/closeUp',
   },
 ])
 </script>
