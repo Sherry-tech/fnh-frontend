@@ -1,16 +1,16 @@
 <template>
-  <div v-auto-animate class="w-full">
-    <PrimeSelect
-      :id="name"
-      v-model="value"
-      :options="options"
-      :optionLabel="optionLabel || 'label'"
-      :placeholder="placeholder"
-      class="w-full"
-      :invalid="!!errorMessage"
-    />
-    <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
-  </div>
+  <PrimeSelect
+    v-bind="$attrs"
+    :id="name"
+    v-model="value"
+    :options="options"
+    :optionLabel="optionLabel || 'label'"
+    :placeholder="placeholder"
+    class="w-full"
+    :invalid="!!errorMessage"
+    :loading="loading"
+  />
+  <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
 </template>
 
 <script setup lang="ts">
@@ -20,6 +20,7 @@ const props = defineProps<{
   options: { label: string; value: string }[]
   optionLabel?: string
   placeholder?: string
+  loading?: boolean
 }>()
 
 // The `name` is returned in a function because we want to make sure it stays reactive

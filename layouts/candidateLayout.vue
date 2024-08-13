@@ -39,6 +39,7 @@ const sidebarProps = ref([
   {
     label: 'Close-up',
     icon: 'pi pi-file',
+    route: '/candidate/closeUp',
   },
 ])
 </script>

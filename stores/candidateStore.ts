@@ -9,6 +9,7 @@ import type {
   AddExperiencePayload,
   AddLanguagePayload,
   AddSkillPayload,
+  CandidateDetailsResponse,
   CandidateInfoResponse,
   DeleteDocPayload,
   UpdateCandidateProfilePayload,
@@ -18,6 +19,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const candidateRepo = candidateRepository()
   const { showError } = useMetruToast()
   const candidateInfo = ref<CandidateInfoResponse>()
+  const closeupDetails = ref<CandidateDetailsResponse['CandidateCloseUp'] | {}>({})
   const loadingCandidateInfo = ref<boolean>(false)
 
   const getInfo = async () => {
@@ -40,6 +42,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const getDetails = async () => {
     try {
       const response = await candidateRepo.getDetails()
+      closeupDetails.value = setCloseupDetails(response.data[0])
       return response.data[0]
     } catch (e) {
       if (isAxiosError(e)) {
@@ -49,6 +52,15 @@ export const useCandidateStore = defineStore('candidateStore', () => {
         throw e
       }
     }
+  }
+
+  const setCloseupDetails = (candidateDetails: CandidateDetailsResponse | undefined) => {
+    if (!candidateDetails) return {}
+    const details =
+      candidateDetails && candidateDetails.CandidateCloseUp && candidateDetails.CandidateCloseUp.length > 0
+        ? candidateDetails.CandidateCloseUp[0]
+        : {}
+    return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
   }
 
   const getDetailsById = async (candidate_id: string) => {
