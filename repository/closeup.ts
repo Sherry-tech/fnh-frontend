@@ -1,11 +1,12 @@
 export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
-  deletePdf() {
+  CUDelete(data: Record<string, any>) {
     return $apiV2({
       method: 'POST',
+      data: data,
       url: '/closeup/candidate/delete',
     })
   },
-  uploadPdf(data: Record<string, any>) {
+  CUUpload(data: Record<string, any>) {
     return $apiV2({
       method: 'POST',
       url: '/closeup/candidate/upload',

@@ -9,6 +9,7 @@ import type {
   AddExperiencePayload,
   AddLanguagePayload,
   AddSkillPayload,
+  CandidateDetailsPrivateResponse,
   CandidateDetailsResponse,
   CandidateInfoResponse,
   CreateDocumentPayload,
@@ -21,6 +22,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const { showError } = useMetruToast()
   const candidateInfo = ref<CandidateInfoResponse>()
   const closeupDetails = ref<CandidateDetailsResponse['CandidateCloseUp'] | object>({})
+  const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse | object>({})
   const candidateDetails = ref<CandidateDetailsResponse>()
   const isLoading = ref<boolean>(false)
 
@@ -74,6 +76,21 @@ export const useCandidateStore = defineStore('candidateStore', () => {
       candidateDetails.value = response.data[0]
       setLoading(false)
       return candidateDetails
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showError({ message })
+        throw e
+      }
+    }
+  }
+
+  const getDetailsByIdPrivate = async (candidate_id: string) => {
+    try {
+      const response = await candidateRepo.getDetailsByIdPrivate(candidate_id)
+      closeupPrivateDetails.value = { ...response.data[0], pages: extractCloseupPages(response.data[0]) }
+      return response.data[0]
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -353,6 +370,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     addSkill,
     deleteSkill,
     createDoc,
+    getDetailsByIdPrivate,
     updateDoc,
     deleteDoc,
     deleteProfilePicture,

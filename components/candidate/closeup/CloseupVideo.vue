@@ -15,13 +15,13 @@
 
       <div
         v-if="!videoLink"
-        class="flex h-[200px] w-[225px] cursor-pointer items-center justify-center bg-[#e1e2e4] pb-5 pt-10 md:h-auto md:w-auto"
+        class="flex h-[200px] w-[225px] cursor-pointer items-center justify-center bg-[#e1e2e4] pb-5 pt-10"
       >
-        <div class="p-3 text-[#979797]">
+        <div class="p-3 text-[#979797]" @click="inputRef?.click()">
           <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" />
           <p class="mx-auto mt-[2px] text-center">Upload your video or record it in the metru app</p>
         </div>
-        <input type="file" ref="inputRef" class="hidden" @change="" accept="video/mp4, video/quicktime" />
+        <input type="file" ref="inputRef" class="hidden" @change="onFileChange" accept="video/mp4, video/quicktime" />
         <video ref="videoPlayer" class="hidden"></video>
       </div>
 
@@ -53,13 +53,50 @@
 </template>
 
 <script setup lang="ts">
+const { upload, CUdelete } = useCloseupStore()
 const props = defineProps<{
   videoLink: string
   videoName: string
+  email: string
   candidateProfilePicture: string
   page: number
   closeup: Object
 }>()
+
+const onFileChange: NonNullable<HTMLInputElement['onchange']> = async event => {
+  const target = event.target as HTMLInputElement
+  let file = target.files![0]
+  let resolution = await videoResolution(file)
+  if (
+    resolution > 720 ||
+    file.size > 100 * 1024 * 1024 ||
+    (file.type !== 'video/mp4' && file.type !== 'video/quicktime')
+  ) {
+    //file error
+    return
+  }
+  const data = {
+    candidateEmail: props.email,
+    candidateAccessible: true,
+    metruAccessible: true,
+    [`metruVideo${props.videoName}`]: file,
+    [`metruVideo${props.videoName}Page`]: props.page,
+  }
+  await upload(data)
+  //sucess
+}
+
+const videoResolution = (file: File) => {
+  return new Promise<number>((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    videoPlayer.value!.src = url
+    videoPlayer.value!.addEventListener('loadedmetadata', function () {
+      let width = (this as HTMLVideoElement).videoWidth
+      let height = (this as HTMLVideoElement).videoHeight
+      width > height ? resolve(height) : resolve(width)
+    })
+  })
+}
 
 const inputRef = ref<HTMLInputElement | null>(null)
 const videoPlayer = ref<HTMLMediaElement | null>(null)

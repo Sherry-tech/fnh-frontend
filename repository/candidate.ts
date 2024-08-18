@@ -7,6 +7,7 @@ import type {
   AddLanguageResponse,
   AddSkillPayload,
   AddSkillResponse,
+  CandidateDetailsPrivateResponse,
   CandidateDetailsResponse,
   CandidateInfoResponse,
   CreateDocumentPayload,
@@ -35,6 +36,13 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
     return $apiV2<CandidateDetailsResponse[]>({
       method: 'GET',
       url: `${basePath}/findbyid?candidate_id=${candidate_id}`,
+    })
+  },
+
+  getDetailsByIdPrivate(candidate_id: string) {
+    return $apiV2<CandidateDetailsPrivateResponse[]>({
+      method: 'GET',
+      url: `${basePath}/private/findbyid?candidate_id=${candidate_id}`,
     })
   },
   createProfile(payload: UpdateCandidateProfilePayload) {
