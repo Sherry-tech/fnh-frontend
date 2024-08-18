@@ -1,4 +1,4 @@
-import type { UserType } from "./general.types"
+import type { UserType } from './general.types'
 
 export type LoginCredentials = {
   username: string
@@ -13,18 +13,18 @@ export type ForgotPasswordCredentials = {
 }
 
 export type ResetPasswordPayload = {
-  newPassword:string
-  previousPassword:string
+  newPassword: string
+  previousPassword: string
 }
 
 export type SettingsPayload = {
   emailMessage: boolean
-  metruTerms:boolean
+  metruTerms: boolean
 }
 
 export type updateNamePayload = {
-firstName:string,
-lastName:string,
+  firstName: string
+  lastName: string
 }
 
 export type NewPasswordCredentials = {
@@ -62,7 +62,7 @@ export type RegistrationReponse = {
   firstName: string
 }
 
-export type SettingsResponse = [{metruTerms:boolean},{emailMessage:boolean}]
+export type SettingsResponse = [{ metruTerms: boolean }, { emailMessage: boolean }]
 
 export type ActivationLinkPayload = { email: string }
 
