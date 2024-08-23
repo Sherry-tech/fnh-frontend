@@ -1,5 +1,5 @@
 <template>
-  <PrimeProgressSpinner/>
+  <PrimeProgressSpinner />
 </template>
 
 <!-- Wrapping the primevue components helps us encapsulate them. 
