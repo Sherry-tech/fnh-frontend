@@ -5,6 +5,7 @@
     <CandidateDashboardExperience :isEditable="true"/>
     <CandidateDashboardEducation :isEditable="true"/>
     <CandidateDashboardLanguages :isEditable="true"/>
+    <CandidateDashboardCertificates :isEditable="true"/>
   </div>
 </template>
 
