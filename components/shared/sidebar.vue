@@ -1,6 +1,6 @@
 <template>
   <div
-    class="fixed overflow-scroll left-0 top-0 z-10 mx-0 h-full w-screen transition-transform duration-300 lg:relative lg:overflow-visible lg:w-auto lg:translate-x-0"
+    class="fixed overflow-scroll left-0 top-0 z-50 mx-0 h-full w-screen transition-transform duration-300 lg:relative lg:overflow-visible lg:w-auto lg:translate-x-0"
     :class="[
       !isSidebarHidden && $viewport.isLessThan('desktop')
         ? 'translate-x-0 backdrop-blur-sm'
@@ -20,7 +20,7 @@
           }"
         >
           <template #start>
-            <span class="flex flex-row items-center gap-4 p-8 pt-3">
+            <span class="flex flex-row items-center gap-4 p-6 pt-1">
               <img
                 :src="profilePic || defaultImg"
                 alt="profile-picture"
@@ -41,7 +41,7 @@
               activeClass="border-l-4 border-secondary-500 text-secondary-500"
             >
               <a :href="href" v-bind="props.action" @click="navigate">
-                <span :class="item.icon" class="m-3 text-3xl" />
+                <BaseIcon :class="item.icon" class="text-3xl" />
                 <span class="ml-2">{{ item.label }}</span>
               </a>
             </NuxtLink>
@@ -53,7 +53,7 @@
               class="flex items-center text-xl transition-all hover:text-secondary-500"
               activeClass="border-l-4 border-secondary-500 text-secondary-500"
             >
-              <span :class="item.icon" class="m-3 text-3xl" />
+              <BaseIcon :class="item.icon" class="text-3xl" />
               <span class="ml-2">{{ item.label }}</span>
             </a>
           </template>

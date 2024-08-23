@@ -1,15 +1,15 @@
 <template>
-  <div class="h-screen">
+  <div class="min-h-screen bg-surface-100">
     <LayoutNavbar />
-    <div class="flex bg-surface-100 px-6 py-6 lg:gap-6">
+    <div class="flex px-6 py-6 lg:gap-6 2xl:container">
       <SharedSidebar
         :items="sidebarProps"
         :userType="userType"
         :firstName="candidateInfo?.firstName"
         :lastName="candidateInfo?.lastName"
-        :profilePic="candidateInfo?.canPic.cProfilePic"
+        :profilePic="candidateDetails?.cProfilePic"
       />
-      <section class="min-h-screen w-screen xl:container">
+      <section class="min-h-screen w-screen overflow-x-auto">
         <NuxtPage />
       </section>
     </div>
@@ -18,27 +18,27 @@
 </template>
 
 <script setup lang="ts">
-const { candidateInfo } = storeToRefs(useCandidateStore())
+const { candidateInfo, candidateDetails } = storeToRefs(useCandidateStore())
 const { userType } = useAuthStore()
 
 const sidebarProps = ref([
   {
     label: 'My Profile',
-    icon: 'pi pi-user',
+    icon: 'prime-user',
     route: '/candidate/dashboard',
   },
   {
     label: 'Job Search',
-    icon: 'pi pi-search',
+    icon: 'prime-search',
     route: '/candidate/dossier',
   },
   {
     label: 'Inbox',
-    icon: 'pi pi-comments',
+    icon: 'prime-comments',
   },
   {
     label: 'Close-up',
-    icon: 'pi pi-file',
+    icon: 'ph-file-video',
   },
 ])
 </script>

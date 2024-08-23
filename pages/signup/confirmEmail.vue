@@ -1,6 +1,6 @@
 <template>
   <div class="text-center">
-    <i class="pi pi-envelope text-8xl mb-4"/>
+    <BaseIcon class="prime-envelope text-7xl"/>
     <h1 class="text-lg">{{ $t('You have registered successfully on metru!') }}</h1>
     <p class="mt-4 w-full text-center text-sm">{{ $t('Please confirm your email address.') }}</p>
     <p class="w-full text-center text-sm">{{ $t('Just check your email inbox') }}</p>
@@ -12,11 +12,9 @@
     </a>
 
     <div class="card flex justify-center">
-      <PrimeDialog
+      <BaseDialog
         v-model:visible="visible"
         :header="$t('Resend Email')"
-        pt:title="text-center w-full"
-        pt:mask:class="backdrop-blur-sm"
       >
         <div class="px-10">
           <h1 class="mb-2 text-lg text-surface-700">
@@ -34,7 +32,7 @@
             </li>
           </ol>
         </div>
-      </PrimeDialog>
+      </BaseDialog>
     </div>
 
     <div class="mt-4 w-full">

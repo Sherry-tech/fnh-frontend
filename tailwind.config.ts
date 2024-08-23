@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import { addIconSelectors } from '@iconify/tailwind'
 
 export default <Partial<Config>>{
   theme: {
@@ -21,5 +22,25 @@ export default <Partial<Config>>{
       },
     },
   },
-  plugins: [require('tailwindcss-primeui')],
+  safelist: [
+    'border-primary-500',
+    'border-secondary-500',
+    'border-red-500',
+    'text-primary-500',
+    'text-secondary-500',
+    'text-red-500',
+  ],
+  plugins: [
+    require('tailwindcss-primeui'),
+    addIconSelectors({
+      prefixes: ['ph', 'prime', 'fa6-brands'],
+      iconSelector: '.{prefix}-{name}',
+      extraMaskRules: {
+        minWidth: '1.5em',
+        width: '1.5em',
+        minHeight: '1.5em',
+        height: '1.5em',
+      },
+    }),
+  ],
 }

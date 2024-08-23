@@ -24,7 +24,7 @@
                 </h6>
                 <div class="flex justify-center gap-6 leading-6 text-surface-900">
                   <NuxtLink v-for="(link, index) in item.links" :key="index" external :to="link.url" target="_blank"
-                    ><i :class="link.icon" class="text-4xl"/></NuxtLink>
+                    ><BaseIcon :class="link.icon" class="text-2xl" /></NuxtLink>
                 </div>
               </div>
             </div>
@@ -32,14 +32,15 @@
         </div>
       </div>
       <PrimeDivider/>
-      <div class="grid grid-cols-1 py-4 md:grid-cols-3">
-        <div class="col-span-1 mx-auto md:mx-0">
+      <div class="2xl:px-60 py-4 grid grid-cols-4 gap-10 md:grid-cols-12 2xl:container">
+        <div class="col-span-4 mx-0 2xl:ml-auto">
           <SharedLanguageSelector />
         </div>
-        <p class="col-span-1 mt-4 text-center">
+        <p class="col-span-4 mt-4 text-center">
           &copy; 2018 - {{ new Date().getFullYear() }} |
           <b>metru GmbH</b>
         </p>
+        <span class="col-span-4 mt-4 text-center"/>
       </div>
     </div>
   </div>
@@ -114,22 +115,22 @@ const footerIconSection = computed(
       {
         header: t('footer.jobvideo'),
         hide: !!companyInfo.corporateIdentityStyle,
-        links: [{ icon: 'pi pi-apple', url: 'https://itunes.apple.com/de/app/metru-recruit/id1435189095?mt=8' }],
+        links: [{ icon: 'fa6-brands-apple', url: 'https://itunes.apple.com/de/app/metru-recruit/id1435189095?mt=8' }],
       },
       {
         header: t('footer.social'),
         hide: !!companyInfo.corporateIdentityStyle,
         links: [
-          { icon: 'pi pi-facebook', url: 'https://www.facebook.com/metru.germany/' },
-          { icon: 'pi pi-youtube', url: 'https://www.youtube.com/channel/UCYtqSk_QrEoGGE3lggQWlEw' },
-          { icon: 'pi pi-twitter', url: 'https://twitter.com/metruchannel' },
+          { icon: 'fa6-brands-facebook', url: 'https://www.facebook.com/metru.germany/' },
+          { icon: 'fa6-brands-youtube', url: 'https://www.youtube.com/channel/UCYtqSk_QrEoGGE3lggQWlEw' },
+          { icon: 'fa6-brands-x-twitter', url: 'https://twitter.com/metruchannel' },
         ],
       },
       {
         header: t('footer.metru'),
         hide: !!companyInfo.corporateIdentityStyle,
         links: [
-          { icon: 'pi pi-apple', url: 'https://itunes.apple.com/ml/app/jobcode/id1271477183?mt=8&ign-mpt=uo%3D4' },
+          { icon: 'fa6-brands-apple', url: 'https://itunes.apple.com/ml/app/jobcode/id1271477183?mt=8&ign-mpt=uo%3D4' },
         ],
       },
     ] as { header: string; hide?: boolean; links: { icon: string; url: string }[] }[],

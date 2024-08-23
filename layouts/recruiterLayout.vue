@@ -1,7 +1,7 @@
 <template>
-  <div class="h-screen">
+  <div class="min-h-screen bg-surface-100">
     <LayoutNavbar />
-    <div class="flex bg-surface-100 px-6 py-6 lg:gap-6">
+    <div class="flex px-6 py-6 lg:gap-6 2xl:container">
       <SharedSidebar
         :items="sidebarProps"
         :userType="userType"
@@ -9,7 +9,7 @@
         lastName="user"
         profilePic="https://thispersondoesnotexist.com/"
       />
-      <section class="min-h-screen w-screen xl:container">
+      <section class="min-h-screen w-screen overflow-x-auto">
         <NuxtPage />
       </section>
     </div>
@@ -22,21 +22,21 @@ const { userType } = useAuthStore()
 const sidebarProps = ref([
   {
     label: 'Business Profile',
-    icon: 'pi pi-building',
+    icon: 'prime-building',
     route: '/recruiter/dashboard',
   },
   {
     label: 'Job Management',
-    icon: 'pi pi-list-check',
+    icon: 'prime-list-check',
     route: '/',
   },
   {
     label: 'Recruiting Search',
-    icon: 'pi pi-search',
+    icon: 'prime-search',
   },
   {
     label: 'Inbox',
-    icon: 'pi pi-comments',
+    icon: 'prime-comments',
   },
 ])
 </script>

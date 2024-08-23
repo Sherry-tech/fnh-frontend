@@ -13,19 +13,15 @@
         class="w-full border-2 shadow-none"
         :invalid="!!errorMessage"
       />
-      <PrimeInputIcon
-        v-show="type === 'password'"
-        class="pi hover:cursor-pointer"
-        :class="showPassword ? 'pi-eye' : 'pi-eye-slash'"
-        @click="toggleVisibility"
-      />
+      <PrimeInputIcon v-show="type === 'password'" @click="toggleVisibility">
+        <BaseIcon class="hover:cursor-pointer" :class="showPassword ? 'prime-eye' : 'prime-eye-slash'" />
+      </PrimeInputIcon>
     </PrimeIconField>
     <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
   </div>
 </template>
 
 <script setup lang="ts">
-
 const props = defineProps<{
   name: string
   type: string
