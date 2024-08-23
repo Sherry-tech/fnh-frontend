@@ -14,9 +14,27 @@
       alt="default pic"
       class="mx-auto my-10 hidden h-[150px] w-[150px] rounded-full md:block"
     />
-    <CandidateCloseupVideo :page="1" videoName="Cover Letter" candidateProfilePicture="" :closeup="{}" videoLink="" />
-    <CandidateCloseupVideo :page="1" videoName="CV" candidateProfilePicture="" :closeup="{}" videoLink="" />
-    <CandidateCloseupVideo :page="1" videoName="Skills" candidateProfilePicture="" :closeup="{}" videoLink="" />
+    <CandidateCloseupVideo
+      :page="closeupDetails?.metruVideoCoverLetterPage || 1"
+      videoName="CoverLetter"
+      :candidateProfilePicture="candidateDetails?.cProfilePic"
+      :videoLink="closeupDetails?.metruVideoCoverLetter || ''"
+      @change="change"
+    />
+    <CandidateCloseupVideo
+      :page="closeupDetails?.metruVideoCVPage || 2"
+      videoName="CV"
+      :candidateProfilePicture="candidateDetails?.cProfilePic"
+      :videoLink="closeupDetails?.metruVideoCV || ''"
+      @change="change"
+    />
+    <CandidateCloseupVideo
+      :page="closeupDetails?.metruVideoSkillsPage || 3"
+      videoName="Skills"
+      :candidateProfilePicture="candidateDetails?.cProfilePic"
+      :videoLink="closeupDetails?.metruVideoSkills || ''"
+      @change="change"
+    />
   </div>
   <div class="w-[150px] md:w-full">
     <BaseButton pt:root:class="w-full" size="small" class="md:mb-12"> Upgrade </BaseButton>
@@ -27,3 +45,13 @@
     <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Preview </BaseButton>
   </div>
 </template>
+
+<script setup lang="ts">
+const candidateStore = useCandidateStore()
+const { candidateDetails, closeupDetails } = storeToRefs(candidateStore)
+const emit = defineEmits(['handleChange'])
+
+const change = () => {
+  emit('handleChange')
+}
+</script>

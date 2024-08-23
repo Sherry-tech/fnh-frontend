@@ -20,8 +20,11 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const candidateRepo = candidateRepository()
   const { showError } = useMetruToast()
   const candidateInfo = ref<CandidateInfoResponse>()
-  const closeupDetails = ref<CandidateDetailsResponse['CandidateCloseUp'] | {}>({})
-  const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse | {}>({})
+  const candidateDetails = ref<CandidateDetailsResponse>()
+  const closeupDetails = ref<
+    CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string | undefined }
+  >()
+  const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse & { pages: string[] }>()
   const loadingCandidateInfo = ref<boolean>(false)
 
   const getInfo = async () => {
@@ -45,6 +48,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     try {
       const response = await candidateRepo.getDetails()
       closeupDetails.value = setCloseupDetails(response.data[0])
+      candidateDetails.value = response.data[0]
       return response.data[0]
     } catch (e) {
       if (isAxiosError(e)) {
@@ -57,12 +61,14 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   }
 
   const setCloseupDetails = (candidateDetails: CandidateDetailsResponse | undefined) => {
-    if (!candidateDetails) return {}
+    if (!candidateDetails) return undefined
     const details =
       candidateDetails && candidateDetails.CandidateCloseUp && candidateDetails.CandidateCloseUp.length > 0
         ? candidateDetails.CandidateCloseUp[0]
-        : {}
-    return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
+        : undefined
+    if (details) return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
+    else return undefined
+    return
   }
 
   const getDetailsById = async (candidate_id: string) => {
@@ -347,6 +353,9 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     loadingCandidateInfo,
     getInfo,
     getDetails,
+    closeupDetails,
+    closeupPrivateDetails,
+    candidateDetails,
     getDetailsById,
     createProfile,
     updateProfile,

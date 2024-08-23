@@ -4,15 +4,35 @@
     <template #content>
       <div class="grid grid-cols-1 grid-rows-2 gap-8 md:grid-cols-12 md:grid-rows-1">
         <div class="row-span-1 row-start-2 md:col-span-9 md:row-span-full md:row-start-auto">
-          <CandidateCloseupDashboardPdfUpload />
+          <CandidateCloseupDashboardPdfUpload @handle-change="handleChange" />
         </div>
 
         <div class="row-span-1 row-start-1 flex flex-col items-center md:col-span-3 md:row-span-full md:row-start-auto">
-          <CandidateCloseupDashboardVideoUpload />
+          <CandidateCloseupDashboardVideoUpload @handle-change="handleChange" />
         </div>
       </div>
     </template>
   </BaseCard>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const candidateStore = useCandidateStore()
+
+onMounted(async () => {
+  try {
+    const details = await candidateStore.getDetails()
+    await candidateStore.getDetailsByIdPrivate(details?._id.$oid!)
+  } catch (e) {
+    console.log('e: ', e)
+  }
+})
+
+const handleChange = async () => {
+  try {
+    const details = await candidateStore.getDetails()
+    await candidateStore.getDetailsByIdPrivate(details?._id.$oid!)
+  } catch (e) {
+    console.log('e: ', e)
+  }
+}
+</script>

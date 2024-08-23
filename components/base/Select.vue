@@ -17,7 +17,7 @@
 import { useField } from 'vee-validate'
 const props = defineProps<{
   name: string
-  options: { label: string; value: string }[]
+  options: any[]
   optionLabel?: string
   placeholder?: string
   loading?: boolean
