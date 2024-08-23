@@ -12,7 +12,7 @@
         <div>
           <h3 class="mb-2 text-xl font-bold">{{ edu.university }}</h3>
           <template v-for="detail in ['courseName', 'graduationType', 'focus']" :key="edu[detail]">
-            <p class="text-lg">{{ edu[detail] }}</p>
+            <p class="text-lg">{{ edu[detail as keyof typeof edu] }}</p>
           </template>
         </div>
       </div>

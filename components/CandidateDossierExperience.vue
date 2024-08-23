@@ -13,7 +13,7 @@
           <h3 class="text-xl font-bold">{{ exp.companyName }}</h3>
           <p class="mb-2 text-base text-gray-500">{{ exp.industry }}</p>
           <template v-for="detail in ['position', 'fieldOfActivity', 'careerStage', 'focus']" :key="exp[detail]">
-            <p class="text-lg">{{ exp[detail] }}</p>
+            <p class="text-lg">{{ exp[detail as keyof typeof exp] }}</p>
           </template>
         </div>
       </div>
