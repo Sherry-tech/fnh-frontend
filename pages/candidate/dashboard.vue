@@ -1,6 +1,7 @@
 <template>
   <div class="grid gap-6">
     <CandidateDashboardProfile :isEditable="true"/>
+    <CandidateDashboardSkills :isEditable="true"/>
   </div>
 </template>
 
