@@ -210,6 +210,7 @@ export const useAuthStore = defineStore(
       isCandidate,
       isRecruiter,
       getSettings,
+      userEmail,
       userData,
       verification_token,
       resetPassword,

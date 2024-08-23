@@ -1,21 +1,21 @@
 <template>
-  <div class="relative">
+  <div class="relative h-full w-full">
     <div
       class="absolute bottom-0 left-0 right-0 top-0 z-[5] flex items-center justify-center"
-      v-if="showPlayIcon && !isVideoPlaying && videoUrl"
+      v-if="showPlayIcon && !isVideoPlayed && videoUrl"
     >
-      <i class="pi pi-play text-2xl" @click="playVideo" />
+      <i class="pi pi-play-circle cursor-pointer text-5xl text-white" @click="playVideo" />
     </div>
 
     <div
-      v-else-if="isVideoProcessing"
+      v-if="isVideoProcessing"
       class="bg-[rgba(0, 0, 0, 0.7)] absolute bottom-0 left-0 right-0 top-0 flex items-center justify-center gap-2"
     >
       <div class="text-xl font-medium">{{ processingHeading }}</div>
       <div v-if="processingText" class="text-xs font-medium">{{ processingText }}</div>
     </div>
 
-    <div class="h-full w-full" v-else-if="videoUrl">
+    <div class="h-full" v-if="videoUrl">
       <video
         class="h-full w-full object-cover"
         :class="[displayAsIs ? 'object-contain' : '']"
@@ -30,6 +30,7 @@
         "
         @pause="isVideoPlaying = false"
         disable-picture-in-picture
+        :controls="isVideoPlayed"
         :controlslist="!showDownload ? 'nodownload' : ''"
       />
     </div>
@@ -38,7 +39,28 @@
 
 <script setup lang="ts">
 const isVideoPlaying = ref<boolean>(false)
+const isVideoPlayed = ref<boolean>(false)
 const videoPlayer = ref<HTMLMediaElement | null>(null)
+
+// onMounted(() => {
+//   videoPlayer.value?.addEventListener('seeking', () => {
+//     console.log('seeking: ', seeking.value)
+//     seeking.value = true
+//   })
+
+//   videoPlayer.value?.addEventListener('seeked', () => {
+//     if (seeking.value) seeking.value = false
+//   })
+// })
+
+// onUnmounted(() => {
+//   videoPlayer.value?.removeEventListener('seeking', () => {
+//     if (!seeking.value) seeking.value = true
+//   })
+//   videoPlayer.value?.removeEventListener('seeked', () => {
+//     if (seeking.value) seeking.value = false
+//   })
+// })
 
 const {
   isVideoProcessing = false,
@@ -47,9 +69,10 @@ const {
   showDownload = false,
   processingHeading = 'Processing',
   processingText = '',
+  videoUrl,
 } = defineProps<{
   videoUrl: string
-  isVideoProcessing: boolean
+  isVideoProcessing?: boolean
   posterImage?: string
   showPlayIcon?: boolean
   displayAsIs?: boolean
@@ -60,6 +83,8 @@ const {
 
 const playVideo = () => {
   videoPlayer.value?.play()
-  isVideoPlaying.value = true
+  if (!isVideoPlayed.value) {
+    isVideoPlayed.value = true
+  }
 }
 </script>

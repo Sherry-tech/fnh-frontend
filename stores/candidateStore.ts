@@ -21,8 +21,11 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const candidateRepo = candidateRepository()
   const { showError } = useMetruToast()
   const candidateInfo = ref<CandidateInfoResponse>()
-  const closeupDetails = ref<CandidateDetailsResponse['CandidateCloseUp'] | object>({})
-  const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse | object>({})
+
+  const closeupDetails = ref<
+    (CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string }) | undefined
+  >()
+  const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse & { pages: string[] }>()
   const candidateDetails = ref<CandidateDetailsResponse>()
   const isLoading = ref<boolean>(false)
 
@@ -63,10 +66,13 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     }
   }
 
-  const setCloseupDetails = (candidateDetails: CandidateDetailsResponse | undefined) => {
-    if (!candidateDetails) return {}
-    const details = candidateDetails?.CandidateCloseUp?.length > 0 ? candidateDetails.CandidateCloseUp[0] : {}
-    return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
+  const setCloseupDetails = (
+    candidateDetails: CandidateDetailsResponse | undefined,
+  ): (CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string }) | undefined => {
+    if (!candidateDetails) return undefined
+    const details = candidateDetails?.CandidateCloseUp?.length > 0 ? candidateDetails.CandidateCloseUp[0] : undefined
+    if (details) return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
+    return undefined
   }
 
   const getDetailsById = async (candidate_id: string) => {
@@ -355,6 +361,8 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     isLoading,
     getInfo,
     getDetails,
+    closeupDetails,
+    closeupPrivateDetails,
     getDetailsById,
     createProfile,
     updateProfile,
