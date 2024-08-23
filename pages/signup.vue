@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import type { RoutePathSchema } from '@typed-router'
+import type { RouteLocationRaw } from 'vue-router';
 import loginBlob from '~/assets/images/login/loginBlob.svg?skipsvgo'
 import loginBlobClipPath from '~/assets/images/login/loginBlobClipPath.svg?skipsvgo'
 
@@ -53,8 +53,8 @@ definePageMeta({
 const router = useRouter()
 
 const showButtons = computed(() => {
-  const paths: RoutePathSchema[] = ['/signup/confirmEmail', '/signup/resetPassword']
-  return !paths.includes(router.currentRoute.value.path as RoutePathSchema)
+  const paths: RouteLocationRaw[] = ['/signup/confirmEmail', '/signup/resetPassword']
+  return !paths.includes(router.currentRoute.value.path)
 })
 </script>
 
