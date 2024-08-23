@@ -3,6 +3,7 @@
     <CandidateDashboardProfile :isEditable="true"/>
     <CandidateDashboardSkills :isEditable="true"/>
     <CandidateDashboardExperience :isEditable="true"/>
+    <CandidateDashboardEducation :isEditable="true"/>
   </div>
 </template>
 
