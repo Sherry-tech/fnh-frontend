@@ -1,8 +1,8 @@
 <template>
   <div class="h-screen">
-    <LayoutNavbar />
+    <Navbar />
     <slot />
-    <LayoutFooter />
+    <Footer />
   </div>
 </template>
 

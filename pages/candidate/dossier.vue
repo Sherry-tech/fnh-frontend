@@ -1,5 +1,5 @@
 <template>
-  <div class="w-[1280px] sm:mx-0 md:mx-0 lg:mx-auto print:w-full">
+  <div class="w-[1280px] sm:mx-0 md:mx-0 lg:mx-auto print:w-full py-10 print:p-0">
     <div v-if="pageState === 'loading'" class="flex h-full w-full items-center justify-center">
       <BaseProgressSpinner strokeWidth="8" />
     </div>
@@ -9,12 +9,12 @@
     <!-- CANDIDATE DOSSIER -->
     <div
       v-if="candidateDetails && candidateInfo"
-      class="relative mx-auto mb-16 mt-8 rounded-lg bg-white p-8 shadow-xl sm:w-full md:w-full lg:w-3/4 print:mx-0 print:mb-0 print:w-full print:p-0 print:shadow-none"
+      class="relative mx-auto rounded-lg bg-white p-8 shadow-xl sm:w-full md:w-full lg:w-3/4 print:mx-0 print:mb-0 print:w-full print:p-0 print:shadow-none"
     >
       <!-- PRINT BUTTON -->
       <BaseButton
         rounded
-        icon="pi pi-print text-3xl"
+        icon="iconify prime-print text-2xl"
         class="fixed bottom-4 right-4 p-7 shadow-sm sm:fixed sm:bottom-4 md:fixed md:top-4 lg:absolute lg:top-4 print:hidden"
         @click="print"/>
       <!-- COMPANY RELATED HEADER -->
@@ -22,7 +22,7 @@
         <h2 v-if="internalRef" class="text-xl text-gray-500">{{ $t('global.candidate.reference') }}: {{ internalRef }}
         </h2>
         <img
-          v-if="candidateDetails.corporateInfo?.[0].companyLogo" :src="candidateDetails.corporateInfo[0].companyLogo"
+          v-if="candidateDetails.corporateInfo?.[0]?.companyLogo" :src="candidateDetails.corporateInfo?.[0]?.companyLogo"
           alt="Company logo" class="mb-6 mr-10 h-24 w-24 print:h-12 print:w-12 print:mr-0" loading="lazy"
         >
       </section>
@@ -73,7 +73,6 @@
 </template>
 
 <script setup lang="ts">
-import type { CandidateDetailsResponse, CandidateInfoResponse } from '~/ts/types/candidate.types'
 import type { PageState } from '~/ts/types/general.types'
 import defaultImg from '~/assets/images/user/default-pic.png'
 
@@ -90,9 +89,8 @@ const route = useRoute()
 const internalRef = route.query.ref
 
 const { getInfo, getDetailsById } = useCandidateStore()
+const { candidateDetails, candidateInfo } = storeToRefs(useCandidateStore())
 
-const candidateInfo = ref<CandidateInfoResponse>()
-const candidateDetails = ref<CandidateDetailsResponse>()
 const pageState = ref<PageState>('loading')
 
 const candidateData = computed(() => {
@@ -100,7 +98,7 @@ const candidateData = computed(() => {
     personalInfo: {
       careerStage: candidateDetails.value?.careerStage,
       education: candidateDetails.value?.interHigestGraduation,
-      dateOfBirth: formatDateToISOstring(candidateDetails.value?.candidateDOB),
+      dateOfBirth: formatDateToIsoString(candidateDetails.value?.candidateDOB),
       phone: candidateDetails.value?.cTelephone,
       email: candidateInfo.value?.email,
       nationality: candidateDetails.value?.candidateNationality,
@@ -122,13 +120,11 @@ onMounted(async () => {
       pageState.value = 'error'
       return console.error('No valid ID found in info')
     }
-    candidateInfo.value = fetchedInfo
     const fetchedDetailsById = await getDetailsById(fetchedInfo._id.$oid)
     if (!fetchedDetailsById) {
       pageState.value = 'error'
       return console.error('Details not found for the given ID')
     }
-    candidateDetails.value = fetchedDetailsById
     pageState.value = 'ready'
   } catch (e) {
     console.error('Error fetching data:', e)

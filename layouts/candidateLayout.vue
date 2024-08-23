@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-screen bg-surface-100">
-    <LayoutNavbar />
+    <Navbar />
     <div class="flex px-6 py-6 lg:gap-6 2xl:container">
-      <SharedSidebar
+      <Sidebar
         :items="sidebarProps"
         :userType="userType"
         :firstName="candidateInfo?.firstName"
@@ -13,7 +13,7 @@
         <NuxtPage />
       </section>
     </div>
-    <LayoutFooter />
+    <Footer />
   </div>
 </template>
 

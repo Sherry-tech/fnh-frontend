@@ -3,6 +3,6 @@
     <section>
       <slot />
     </section>
-    <LayoutFooter class="2xl:container" />
+    <Footer class="2xl:container" />
   </div>
 </template>
