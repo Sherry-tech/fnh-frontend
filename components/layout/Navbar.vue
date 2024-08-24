@@ -1,10 +1,10 @@
 <template>
   <nav class="grid grid-cols-3 items-center rounded-none bg-secondary-500 px-6 py-3 text-red-400">
     <div class="block lg:col-span-1 lg:hidden">
-      <i class="pi pi-bars text-4xl text-white hover:cursor-pointer" @click="toggleSidebar"/>
+      <i class="pi pi-bars text-4xl text-white hover:cursor-pointer" @click="toggleSidebar" />
     </div>
     <div class="col-span-1 justify-self-center lg:justify-self-start">
-      <img src="@/assets/images/logos/metru-logo-white.png" alt="metru-logo" class="inline-block w-32" >
+      <img src="@/assets/images/logos/metru-logo-white.png" alt="metru-logo" class="inline-block w-32" />
     </div>
     <div class="col-span-1 justify-self-end lg:col-span-2">
       <i
@@ -61,7 +61,7 @@ const items = ref([
   {
     label: 'FAQ',
     icon: 'pi pi-question-circle',
-    route: '/',
+    route: '/candidate/faq/closeup',
   },
   {
     label: 'CI color',

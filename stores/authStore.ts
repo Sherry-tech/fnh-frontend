@@ -32,6 +32,7 @@ export const useAuthStore = defineStore(
       try {
         const response = await auth.login(loginCredentials)
         const loginResponse = response.data
+        console.log('response', loginResponse)
         isLoggedIn.value = true
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType

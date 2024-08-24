@@ -97,7 +97,11 @@ export default defineNuxtConfig({
         'ProgressSpinner',
         'Divider',
         'Skeleton',
-        'ToggleSwitch'
+        'ToggleSwitch',
+        'Accordion',
+        'AccordionPanel',
+        'AccordionHeader',
+        'AccordionContent',
       ],
       prefix: 'Prime',
     },
