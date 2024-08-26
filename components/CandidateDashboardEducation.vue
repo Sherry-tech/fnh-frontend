@@ -6,7 +6,7 @@
         <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
       </template>
       <CandidateDashboardEducationEdit v-if="isEditing" :education="selectedEducation" @close="toggleEdit"/>
-      <BaseTimeline v-else :value="candidateDetails?.canEdu">
+      <BaseTimeline v-else :value="sortedEducation">
         <template #opposite="slotProps">
           <p class="text-center text-sm font-semibold">
             {{ getCourseDuration(slotProps).formattedYears }}
@@ -30,6 +30,7 @@ defineProps<{
   isEditable: boolean
 }>()
 
+const { $dayjs } = useNuxtApp()
 const { candidateDetails } = storeToRefs(useCandidateStore())
 
 const selectedEducation = ref<CandidateEducation>()
@@ -48,4 +49,16 @@ const handleAdd = () => {
   selectedEducation.value = undefined
   toggleEdit()
 }
+
+const sortedEducation = computed(() => {
+  if(!candidateDetails.value?.canEdu) return
+  const experience = [...candidateDetails.value.canEdu]
+  const sorted = experience.sort((a, b) => {
+    const prevEndDate = $dayjs(`${a.courseToMonth}/${a.courseToYear}`, 'MM/YYYY').unix()
+    const nextStartDate = $dayjs(`${b.courseFromMonth}/${b.courseFromYear}`, 'MM/YYYY').unix()
+    return nextStartDate - prevEndDate
+  })
+
+  return sorted
+})
 </script>
