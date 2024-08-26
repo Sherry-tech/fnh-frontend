@@ -10,7 +10,11 @@
       <div class="text-xl">Uploading PDF, Please wait...</div>
     </div>
     <BaseProgressSpinner pt:spinner:class="bg-secondary-400" v-if="uploading" />
-    <i v-if="pdf" class="pi pi-times absolute right-4 top-4 text-2xl text-primary-500"></i>
+    <i
+      v-if="pdf"
+      class="pi pi-times absolute right-4 top-4 cursor-pointer text-2xl text-primary-500"
+      @click="deletePDF"
+    ></i>
     <input type="file" ref="filePDF" class="hidden" accept="application/pdf" @change="onPDFFileChange" />
     <div v-if="pdf">
       <div class="mb-4" v-for="(page, index) in closeupPrivateDetails?.pages" :key="index">
@@ -19,22 +23,30 @@
     </div>
   </div>
   <div class="mx-auto mt-9 block w-[150px] md:hidden">
-    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> VIDEOSCRIPT </BaseButton>
+    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Video Script </BaseButton>
     <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Buy Now </BaseButton>
-    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Preview </BaseButton>
+    <BaseButton
+      pt:root:class="w-full"
+      size="small"
+      class="mb-2"
+      :disabled="!closeupDetails?.metruPDF"
+      @click="emit('togglePreview')"
+    >
+      Preview
+    </BaseButton>
   </div>
 </template>
 
 <script setup lang="ts">
 const { showError, showSuccess } = useMetruToast()
 const candidateStore = useCandidateStore()
-const { candidateDetails, closeupDetails, closeupPrivateDetails } = storeToRefs(candidateStore)
+const { closeupDetails, closeupPrivateDetails } = storeToRefs(candidateStore)
 const filePDF = ref<HTMLInputElement | null>(null)
 const uploading = ref<boolean>(false)
 const { CUdelete, upload } = useCloseupStore()
 const auth = useAuthStore()
 const deleting = ref<boolean>(false)
-const emit = defineEmits(['handleChange'])
+const emit = defineEmits(['handleChange', 'togglePreview'])
 
 const pdf = computed(() => {
   return closeupDetails.value?.metruPDF

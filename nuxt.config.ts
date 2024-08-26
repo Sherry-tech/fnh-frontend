@@ -99,6 +99,8 @@ export default defineNuxtConfig({
         'Skeleton',
         'ToggleSwitch',
         'ToolTip',
+        'Dialog',
+        'Slider',
       ],
       prefix: 'Prime',
     },

@@ -16,4 +16,17 @@ export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       },
     })
   },
+  updateWatchTime(data: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: '/closeup/candidate/time/tracking',
+      data: data,
+    })
+  },
+  updateCandidateCloseupCount(data: Record<string, any>) {
+    return $apiV2({
+      method: 'GET',
+      url: `/profile/candidate/findbyid?candidate_id=${data.id}&closeup=true`,
+    })
+  },
 })

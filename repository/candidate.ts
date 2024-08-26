@@ -7,6 +7,7 @@ import type {
   AddLanguageResponse,
   AddSkillPayload,
   AddSkillResponse,
+  CandidateDetailsByIdResponse,
   CandidateDetailsPrivateResponse,
   CandidateDetailsResponse,
   CandidateInfoResponse,
@@ -32,7 +33,7 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
     })
   },
   getDetailsById(candidate_id: string) {
-    return $apiV2<CandidateDetailsResponse[]>({
+    return $apiV2<CandidateDetailsByIdResponse[]>({
       method: 'GET',
       url: `${basePath}/findbyid?candidate_id=${candidate_id}`,
     })
