@@ -66,6 +66,11 @@ export type CandidateDetailsResponse = {
   closeUpConnected: boolean
 }
 
+export type CandidateDetailsByIdResponse = CandidateDetailsResponse & {
+  Closeup?: CandidateDetailsResponse['CandidateCloseUp']
+  CloseupPages?: CandidateDetailsPrivateResponse['CloseupPages']
+}
+
 export type CandidateDetailsPrivateResponse = {
   updatedBy: string
   metruAccessible: true

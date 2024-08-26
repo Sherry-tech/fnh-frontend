@@ -4,19 +4,26 @@
     <template #content>
       <div class="grid grid-cols-1 grid-rows-2 gap-8 md:grid-cols-12 md:grid-rows-1">
         <div class="row-span-1 row-start-2 md:col-span-9 md:row-span-full md:row-start-auto">
-          <CandidateCloseupDashboardPdfUpload @handle-change="handleChange" />
+          <CandidateCloseupDashboardPdfUpload @handle-change="handleChange" @toggle-preview="toggleDialog" />
         </div>
 
         <div class="row-span-1 row-start-1 flex flex-col items-center md:col-span-3 md:row-span-full md:row-start-auto">
-          <CandidateCloseupDashboardVideoUpload @handle-change="handleChange" />
+          <CandidateCloseupDashboardVideoUpload @handle-change="handleChange" @toggle-preview="toggleDialog" />
         </div>
       </div>
+      <CandidateCloseupPdfPreview :preview="isPreview" @closeDialog="toggleDialog" />
     </template>
   </BaseCard>
 </template>
 
 <script setup lang="ts">
 const candidateStore = useCandidateStore()
+const isPreview = ref<boolean>(false)
+
+const toggleDialog = () => {
+  console.log('toggle')
+  isPreview.value = !isPreview.value
+}
 
 onMounted(async () => {
   try {

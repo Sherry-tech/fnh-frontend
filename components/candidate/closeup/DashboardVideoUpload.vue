@@ -40,16 +40,24 @@
     <BaseButton pt:root:class="w-full" size="small" class="md:mb-12"> Upgrade </BaseButton>
   </div>
   <div class="hidden w-full md:block">
-    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> VIDEOSCRIPT </BaseButton>
+    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Video Script </BaseButton>
     <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Buy Now </BaseButton>
-    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Preview </BaseButton>
+    <BaseButton
+      pt:root:class="w-full"
+      size="small"
+      class="mb-2"
+      :disabled="!closeupDetails?.metruPDF"
+      @click="emit('togglePreview')"
+    >
+      Preview
+    </BaseButton>
   </div>
 </template>
 
 <script setup lang="ts">
 const candidateStore = useCandidateStore()
 const { candidateDetails, closeupDetails } = storeToRefs(candidateStore)
-const emit = defineEmits(['handleChange'])
+const emit = defineEmits(['handleChange', 'togglePreview'])
 
 const change = () => {
   emit('handleChange')

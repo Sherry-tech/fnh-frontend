@@ -42,26 +42,6 @@ const isVideoPlaying = ref<boolean>(false)
 const isVideoPlayed = ref<boolean>(false)
 const videoPlayer = ref<HTMLMediaElement | null>(null)
 
-// onMounted(() => {
-//   videoPlayer.value?.addEventListener('seeking', () => {
-//     console.log('seeking: ', seeking.value)
-//     seeking.value = true
-//   })
-
-//   videoPlayer.value?.addEventListener('seeked', () => {
-//     if (seeking.value) seeking.value = false
-//   })
-// })
-
-// onUnmounted(() => {
-//   videoPlayer.value?.removeEventListener('seeking', () => {
-//     if (!seeking.value) seeking.value = true
-//   })
-//   videoPlayer.value?.removeEventListener('seeked', () => {
-//     if (seeking.value) seeking.value = false
-//   })
-// })
-
 const {
   isVideoProcessing = false,
   showPlayIcon = true,

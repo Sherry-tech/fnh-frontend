@@ -32,8 +32,36 @@ export const useCloseupStore = defineStore('closeupStore', () => {
     }
   }
 
+  const updateWatchTime = async (payload: Record<string, any>) => {
+    try {
+      await closeupRepo.updateWatchTime(payload)
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showError({ message })
+        throw e
+      }
+    }
+  }
+
+  const updateCandidateCloseupCount = async (payload: Record<string, any>) => {
+    try {
+      await closeupRepo.updateCandidateCloseupCount(payload)
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showError({ message })
+        throw e
+      }
+    }
+  }
+
   return {
     upload,
     CUdelete,
+    updateWatchTime,
+    updateCandidateCloseupCount,
   }
 })
