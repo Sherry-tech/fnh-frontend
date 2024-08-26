@@ -14,19 +14,19 @@
     <div v-auto-animate>
       <div v-if="isExpanded" class="mt-3 grid grid-cols-1 sm:grid-cols-2" >
         <p class="col-span-1 text-surface-500">
-          <span class="font-semibold text-surface-600">Industry: </span>{{ candidatePracticalExp.industry }}
+          <span class="font-semibold text-surface-600">Industry: </span>{{ $t(candidatePracticalExp.industry) }}
         </p>
         <p class="col-span-1 text-surface-500">
-          <span class="font-semibold text-surface-600">Field of Activity: </span>{{ candidatePracticalExp.fieldOfActivity }}
+          <span class="font-semibold text-surface-600">Field of Activity: </span>{{ $t(candidatePracticalExp.fieldOfActivity) }}
         </p>
         <p class="col-span-1 text-surface-500">
-          <span class="font-semibold text-surface-600">Number of Employees: </span>{{ candidatePracticalExp.numberofEmployees }}
+          <span class="font-semibold text-surface-600">Number of Employees: </span>{{ $t(candidatePracticalExp.numberofEmployees) }}
         </p>
         <p class="col-span-1 text-surface-500">
-          <span class="font-semibold text-surface-600">Career Stage: </span>{{ candidatePracticalExp.careerStage }}
+          <span class="font-semibold text-surface-600">Career Stage: </span>{{ $t(candidatePracticalExp.careerStage) }}
         </p>
         <p class="col-span-1 text-surface-500">
-          <span class="font-semibold text-surface-600">Type of Employment: </span>{{ candidatePracticalExp.employmentType }}
+          <span class="font-semibold text-surface-600">Type of Employment: </span>{{ $t(candidatePracticalExp.employmentType) }}
         </p>
         <p class="col-span-1 text-surface-500">
           <span class="font-semibold text-surface-600">Website: </span>{{ candidatePracticalExp.website }}

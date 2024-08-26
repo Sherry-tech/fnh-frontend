@@ -6,6 +6,12 @@ import candidateProfileFaq from './candidateProfileFaq.json'
 import closeupFaq from './closeupFaq.json'
 import jobInterviewFaq from './jobInterviewFaq.json'
 import metruJobsFaq from './metruJobsFaq.json'
+import industryList from './industryList.json'
+import graduationTypes from './graduationTypes.json'
+import careerStage from './careerStage.json'
+import employeeNumbers from './employeeNumbers.json'
+import employmentTypes from './employmentTypes.json'
+import fieldsOfActivity from './fieldsOfActivity.json'
 
 export default defineI18nLocale(async () => {
   return {
@@ -17,5 +23,12 @@ export default defineI18nLocale(async () => {
     closeupFaq,
     jobInterviewFaq,
     metruJobsFaq,
+    // All lists don't use tokens because we need to match exact string saved in DB for TL.
+    ...industryList,
+    ...graduationTypes,
+    ...careerStage,
+    ...employeeNumbers,
+    ...employmentTypes,
+    ...fieldsOfActivity,
   }
 })
