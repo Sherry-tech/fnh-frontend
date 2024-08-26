@@ -1,7 +1,6 @@
 <template>
   <nav class="bg-secondary-500">
     <div class="grid grid-cols-3 items-center rounded-none bg-secondary-500 px-6 py-2 text-red-400 2xl:container">
-
       <div class="block lg:col-span-1 lg:hidden">
         <BaseIcon class="prime-bars text-3xl text-white hover:cursor-pointer" @click="toggleSidebar" />
       </div>
@@ -15,7 +14,7 @@
           aria-controls="overlay_menu"
           @click="toggle"
         />
-  
+
         <PrimeMenu id="overlay_menu" ref="menu" :model="items" :popup="true">
           <template #item="{ item, props, hasSubmenu }">
             <NuxtLink v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
@@ -40,15 +39,7 @@
 const authStore = useAuthStore()
 const router = useRouter()
 
-const applyCiColor = () => {
-  useCssVar('--secondary-color-500').value = 'lightcoral'
-  useCssVar('--primary-color-500').value = 'mediumpurple'
-}
-
-const applyDefaultColor = () => {
-  useCssVar('--secondary-color-500').value = '#248291'
-  useCssVar('--primary-color-500').value = '#FABC60'
-}
+const { applyCIColor, applyDefaultColor } = useCIStyle()
 
 const logOut = async () => {
   await authStore.logOut()
@@ -70,7 +61,10 @@ const items = ref([
   {
     label: 'CI color',
     icon: 'prime-palette',
-    command: applyCiColor,
+    command: () => applyCIColor({
+      primary: '#f08080',
+      secondary: '#9370DB',
+    }),
   },
   {
     label: 'Default color',
@@ -80,7 +74,6 @@ const items = ref([
   {
     label: 'Settings',
     icon: 'prime-cog',
-    command: applyDefaultColor,
     route: '/candidate/settings/account',
   },
   {

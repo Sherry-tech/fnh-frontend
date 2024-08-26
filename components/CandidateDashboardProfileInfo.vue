@@ -1,7 +1,7 @@
 <template>
   <BaseSection>
     <div class="flex flex-col gap-6 lg:flex-row">
-      <BaseSkeleton v-if="isLoading" class="min-h-72 min-w-72 max-w-72" />
+      <BaseSkeleton v-if="isLoading" class="mx-auto min-h-72 min-w-72 max-w-72" />
       <ProfileVideoPlayer
         v-else
         :poster="candidateDetails?.cProfilePic"
@@ -11,12 +11,15 @@
       <div class="w-full">
         <BaseSkeleton v-if="isLoading" class="min-h-72 w-full" />
         <div v-else class="relative">
-          <div class="absolute right-0">
-            <BaseIcon v-if="isEditable" class="mr-2 cursor-pointer text-2xl prime-share-alt" @click="toggleVisible(true)" />
-            <NuxtLink to="/candidate/dossier">
-              <i name="" class="iconify mr-2 cursor-pointer text-2xl prime-print" />
+          <div v-if="isEditable" class="absolute right-0">
+            <BaseIcon
+              class="prime-share-alt mr-2 cursor-pointer text-2xl"
+              @click="toggleVisible(true)"
+            />
+            <NuxtLink external target="_blank" to="/candidate/dossier">
+              <i name="" class="iconify prime-print mr-2 cursor-pointer text-2xl" />
             </NuxtLink>
-            <BaseIcon v-if="isEditable" class="cursor-pointer text-2xl prime-pencil" @click="edit" />
+            <BaseIcon class="prime-pencil cursor-pointer text-2xl" @click="edit" />
           </div>
           <h1 class="mb-2 text-left text-3xl">
             {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
@@ -28,18 +31,18 @@
           <div class="flex flex-col md:flex-row">
             <div class="w-full md:w-1/2">
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 prime-home" /> {{ candidateDetails?.cAddress || '---' }}
+                <i class="iconify prime-home mr-2" /> {{ candidateDetails?.cAddress || '---' }}
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 prime-envelope" />{{
+                <i class="iconify prime-envelope mr-2" />{{
                   candidateDetails?.userEmail || candidateDetails?.canInfo[0].email
                 }}
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 prime-phone" />{{ candidateDetails?.cTelephone || '---' }}
+                <i class="iconify prime-phone mr-2" />{{ candidateDetails?.cTelephone || '---' }}
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 prime-calendar" />
+                <i class="iconify prime-calendar mr-2" />
                 {{
                   candidateDetails?.candidateDOB ? $dayjs(candidateDetails?.candidateDOB).format('YYYY-MM-DD') : '---'
                 }}
@@ -48,42 +51,46 @@
             <div class="w-full md:w-1/2">
               <template v-if="isProfessional">
                 <h1 class="mb-3 flex items-center text-surface-500">
-                  <i class="iconify mr-2 prime-briefcase" /> {{ candidateDetails?.profession || '---' }}
+                  <i class="iconify prime-briefcase mr-2" /> {{ candidateDetails?.profession || '---' }}
                 </h1>
                 <h1 class="mb-3 flex items-center text-surface-500">
-                  <i class="iconify mr-2 prime-building" /> {{ candidateDetails?.company || '---' }}
+                  <i class="iconify prime-building mr-2" /> {{ candidateDetails?.company || '---' }}
                 </h1>
               </template>
               <template v-else>
                 <h1 class="mb-3 flex items-center text-surface-500">
-                  <i class="iconify mr-2 prime-graduation-cap" />
+                  <i class="iconify prime-graduation-cap mr-2" />
                   {{ candidateDetails?.interCourseofStudies || '---' }}
                 </h1>
                 <h1 class="mb-3 flex items-center text-surface-500">
-                  <i class="iconify mr-2 prime-building-columns" /> {{ candidateDetails?.universityName || '---' }}
+                  <i class="iconify prime-building-columns mr-2" /> {{ candidateDetails?.universityName || '---' }}
                 </h1>
               </template>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 ph-certificate" /> {{ candidateDetails?.interHigestGraduation || '---' }}
+                <i class="iconify ph-certificate mr-2" /> {{ candidateDetails?.interHigestGraduation || '---' }}
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 prime-flag" /> {{ candidateDetails?.candidateNationality || '---' }}
+                <i class="iconify prime-flag mr-2" /> {{ candidateDetails?.candidateNationality || '---' }}
               </h1>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <BaseDialog v-model:visible="visible" :header="$t('Share')" class="w-screen md:w-3/5 max-w-[700px]">
+    <BaseDialog v-model:visible="visible" :header="$t('Share')" class="w-screen max-w-[700px] md:w-3/5">
       <div class="text-center md:text-left">
         <div class="mb-4">
           <p class="mb-2 text-lg font-semibold text-surface-700">
             {{ $t('This is your public profile link which can be shared with anyone') }}
           </p>
-          <div class="flex items-center flex-col gap-4 md:flex-row">
-            <NuxtLink class="text-base text-secondary-500 break-all text-wrap" external target="_blank" :to="publicUrl">{{
-              publicUrl
-            }}</NuxtLink>
+          <div class="flex flex-col items-center gap-4 md:flex-row">
+            <NuxtLink
+              class="text-wrap break-all text-base text-secondary-500"
+              external
+              target="_blank"
+              :to="publicUrl"
+              >{{ publicUrl }}</NuxtLink
+            >
             <BaseButton
               :icon="copied ? 'iconify prime-check' : 'iconify prime-copy'"
               :label="$t(copied ? 'Copied' : 'Copy')"
@@ -148,9 +155,7 @@ const handleSave = async () => {
   toggleVisible(false)
 }
 
-onMounted(() => {
-  sharingEnabled.value = computed(() => candidateDetails.value?.profileSharing).value
-})
+watch(candidateDetails, () => (sharingEnabled.value = candidateDetails.value?.profileSharing))
 
 const emit = defineEmits<{
   edit: [value: boolean]

@@ -8,6 +8,9 @@
             'text-white bg-secondary-500 hover:bg-secondary-600 border-secondary-500':
               props.severity === 'secondary' && !props.text && !props.outlined && !props.plain,
           },
+          {
+            'w-36': !props.rounded
+          }
         ],
       })
     "

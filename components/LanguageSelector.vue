@@ -12,11 +12,12 @@
 </template>
 
 <script setup lang="ts">
-const { setLocale, locales } = useI18n()
+const { setLocale, locales, locale } = useI18n()
 
 const options = locales.value
   .filter(lang => lang.name && lang.code)
   .map(lang => ({ label: lang.name, value: lang.code }))
   
-const selectedLang = ref(options[0])
+const currentLang = options.find((lang) => lang.value === locale.value)
+const selectedLang = ref(currentLang || options[0])
 </script>

@@ -33,7 +33,7 @@
       </div>
       <PrimeDivider/>
       <div class="2xl:px-60 py-4 grid grid-cols-4 gap-10 md:grid-cols-12 2xl:container">
-        <div class="col-span-4 mx-0 2xl:ml-auto">
+        <div class="col-span-4 mx-auto lg:mx-0 2xl:ml-auto">
           <LanguageSelector />
         </div>
         <p class="col-span-4 mt-4 text-center">
