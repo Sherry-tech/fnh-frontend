@@ -1,14 +1,14 @@
 <template>
-  <BaseCard pt:root:class="mb-4" pt:body:class="p-[15px] block">
+  <BaseCard class="mb-4" pt:body:class="p-[15px] block">
     <template #content>
       <div class="flex items-center justify-between">
         <div class="flex flex-wrap items-center gap-4">
           <div class="text-xl font-semibold md:text-2xl">
-            <i class="pi pi-eye text-xl md:text-2xl" />
+            <i class="iconify prime-eye text-xl md:text-2xl" />
             0
           </div>
           <div class="text-xl font-semibold md:text-2xl">
-            <i class="pi pi-clock text-xl md:text-2xl" />
+            <i class="iconify prime-clock text-xl md:text-2xl" />
             0
           </div>
         </div>

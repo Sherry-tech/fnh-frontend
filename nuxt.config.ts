@@ -39,15 +39,12 @@ export default defineNuxtConfig({
     'nuxt-viewport',
     '@vee-validate/nuxt',
     '@vueuse/nuxt',
-    'nuxt-svgo',
     '@pinia-plugin-persistedstate/nuxt',
     '@nuxt/eslint',
     '@formkit/auto-animate/nuxt',
+    'nuxt-svgo-loader',
   ],
-  svgo: {
-    autoImportPath: false,
-    defaultImport: 'url_encode',
-  },
+  
   ssr: false,
   runtimeConfig: {
     public: {

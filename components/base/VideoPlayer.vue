@@ -4,7 +4,7 @@
       class="absolute bottom-0 left-0 right-0 top-0 z-[5] flex items-center justify-center"
       v-if="showPlayIcon && !isVideoPlayed && videoUrl"
     >
-      <i class="pi pi-play-circle cursor-pointer text-5xl text-white" @click="playVideo" />
+      <i class="iconify ph-play-fill cursor-pointer text-5xl text-white" @click="playVideo" />
     </div>
 
     <div

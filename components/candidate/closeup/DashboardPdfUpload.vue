@@ -12,13 +12,13 @@
     <BaseProgressSpinner pt:spinner:class="bg-secondary-400" v-if="uploading" />
     <i
       v-if="pdf"
-      class="pi pi-times absolute right-4 top-4 cursor-pointer text-2xl text-primary-500"
+      class="iconify prime-times absolute right-4 top-4 cursor-pointer text-2xl text-primary-500"
       @click="deletePDF"
-    ></i>
-    <input type="file" ref="filePDF" class="hidden" accept="application/pdf" @change="onPDFFileChange" />
+    />
+    <input type="file" ref="filePDF" class="hidden" accept="application/pdf" @change="onPDFFileChange" >
     <div v-if="pdf">
-      <div class="mb-4" v-for="(page, index) in closeupPrivateDetails?.pages" :key="index">
-        <img :src="page" :alt="`closeup-image-${index + 1}`" />
+      <div v-for="(page, index) in closeupPrivateDetails?.pages" :key="index" class="mb-4">
+        <img :src="page" :alt="`closeup-image-${index + 1}`" >
       </div>
     </div>
   </div>
@@ -55,7 +55,7 @@ const pdf = computed(() => {
 const onPDFFileChange: NonNullable<HTMLInputElement['onchange']> = async e => {
   try {
     const target = e.target as HTMLInputElement
-    let file = target.files![0]
+    const file = target.files![0]
     if (file.size > 10 * 1024 * 1024 || file.type !== 'application/pdf') {
       showError({
         title: 'Error',
@@ -85,7 +85,7 @@ const onPDFFileChange: NonNullable<HTMLInputElement['onchange']> = async e => {
 const deletePDF = async () => {
   try {
     deleting.value = true
-    let data = { candidateEmail: auth.userEmail, metruPDF: true }
+    const data = { candidateEmail: auth.userEmail, metruPDF: true }
     await CUdelete(data)
     deleting.value = false
     emit('handleChange')

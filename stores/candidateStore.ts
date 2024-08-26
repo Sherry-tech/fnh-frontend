@@ -67,12 +67,10 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   }
 
   const setCloseupDetails = (
-    candidateDetails: CandidateDetailsResponse | undefined,
-  ): (CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string }) | undefined => {
-    if (!candidateDetails) return undefined
-    const details = candidateDetails?.CandidateCloseUp?.length > 0 ? candidateDetails.CandidateCloseUp[0] : undefined
-    if (details) return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
-    return undefined
+    candidateDetails: CandidateDetailsResponse,
+  ): CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string } => {
+    const details = candidateDetails.CandidateCloseUp[0]
+    return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
   }
 
   const getDetailsById = async (candidate_id: string) => {

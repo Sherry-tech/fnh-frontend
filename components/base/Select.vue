@@ -4,6 +4,7 @@
       {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
     </p>
     <PrimeSelect
+      v-bind="$attrs"
       :id="name"
       v-model="value"
       :options="options"
