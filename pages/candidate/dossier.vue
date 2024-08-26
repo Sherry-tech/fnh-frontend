@@ -1,6 +1,6 @@
 <template>
-  <div class="w-[1280px] sm:mx-0 md:mx-0 lg:mx-auto print:w-full py-10 print:p-0">
-    <div v-if="pageState === 'loading'" class="flex h-full w-full items-center justify-center">
+  <div class="w-[1280px] mx-auto print:w-full py-10 print:p-0">
+    <div v-if="isLoading" class="flex h-full w-full items-center justify-center">
       <BaseProgressSpinner strokeWidth="8" />
     </div>
     <div v-if="pageState === 'error'" class="flex h-full w-full items-center justify-center">
@@ -8,8 +8,8 @@
     </div>
     <!-- CANDIDATE DOSSIER -->
     <div
-      v-if="candidateDetails && candidateInfo"
-      class="relative mx-auto rounded-lg bg-white p-8 shadow-xl sm:w-full md:w-full lg:w-3/4 print:mx-0 print:mb-0 print:w-full print:p-0 print:shadow-none"
+      v-if="candidateDetails && candidateInfo && !isLoading"
+      class="relative mx-auto rounded-lg bg-white p-8 shadow-xl w-full print:mx-0 print:mb-0 print:w-full print:p-0 print:shadow-none"
     >
       <!-- PRINT BUTTON -->
       <BaseButton
@@ -82,14 +82,14 @@ import defaultImg from '~/assets/images/user/default-pic.png'
 // Print format using linebreaks if needed to keep print
 
  definePageMeta({
-  layout: 'base-layout',
+  layout: 'base-dossier-layout',
 })
 
 const route = useRoute()
 const internalRef = route.query.ref
 
 const { getInfo, getDetailsById } = useCandidateStore()
-const { candidateDetails, candidateInfo } = storeToRefs(useCandidateStore())
+const { candidateDetails, candidateInfo, isLoading } = storeToRefs(useCandidateStore())
 
 const pageState = ref<PageState>('loading')
 

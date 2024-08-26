@@ -22,7 +22,7 @@
 
     <div class="flex items-center justify-end gap-4">
       <BaseButton @click="$emit('toggleEdit', 'passwordEdit')">{{ $t('candidate.settings.cancel') }}</BaseButton>
-      <BaseButton type="submit">{{ $t('candidate.settings.save') }}</BaseButton>
+      <BaseButton type="submit" severity="secondary">{{ $t('candidate.settings.save') }}</BaseButton>
     </div>
   </form>
 </template>

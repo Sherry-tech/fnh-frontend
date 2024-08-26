@@ -30,7 +30,6 @@ const sidebarProps = ref([
   {
     label: 'Job Search',
     icon: 'prime-search',
-    route: '/candidate/dossier',
   },
   {
     label: 'Inbox',
