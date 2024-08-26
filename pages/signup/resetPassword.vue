@@ -1,14 +1,12 @@
 <template>
   <form @submit.prevent="updatePassword">
     <div class="flex flex-row flex-wrap gap-8 pt-10 text-center">
-      <div class="text-center w-full">
-        <i
-          class="pi pi-lock text-8xl mb-4"
-        />
+      <div class="w-full text-center">
+        <BaseIcon class="prime-lock text-7xl" />
         <h1 class="text-lg">Enter New Password</h1>
       </div>
       <BaseLoginPasswordInput
-      name="password"
+        name="password"
         type="password"
         :label="$t('signup.passwordInputLabel')"
         :placeholder="$t('signup.passwordInputPlaceholder')"

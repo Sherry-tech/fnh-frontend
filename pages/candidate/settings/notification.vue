@@ -16,7 +16,7 @@
 
       <div v-if="isEditing" class="flex items-center justify-end gap-4">
         <BaseButton @click="isEditing = false">{{ $t('candidate.settings.cancel') }}</BaseButton>
-        <BaseButton :loading="isPolicyUpdating" @click="handleNotificationSave">{{
+        <BaseButton :loading="isPolicyUpdating" severity="secondary" @click="handleNotificationSave">{{
           $t('candidate.settings.save')
         }}</BaseButton>
       </div>

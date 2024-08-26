@@ -1,12 +1,15 @@
 <template>
-  <div v-auto-animate class="w-full">
+  <div v-auto-animate class="w-full" :class="{'grid grid-cols-6 gap-2 items-center': labelPosition === 'left'}">
+    <p v-if="label" class="text-surface-700 font-semibold col-span-2" :class="{'mb-3': labelPosition !== 'left'}">
+      {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
+    </p>
     <PrimeSelect
       :id="name"
       v-model="value"
       :options="options"
       :optionLabel="optionLabel || 'label'"
       :placeholder="placeholder"
-      class="w-full shadow-none"
+      class="w-full shadow-none col-span-4"
       :invalid="!!errorMessage"
     />
     <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
@@ -15,11 +18,15 @@
 
 <script setup lang="ts">
 import { useField } from 'vee-validate'
+import type { SelectValue } from '~/ts/types/general.types';
 const props = defineProps<{
   name: string
-  options: { label: string; value: string }[]
+  options: SelectValue[]
   optionLabel?: string
+  label?: string
   placeholder?: string
+  required?: boolean
+  labelPosition?: 'top' | 'left'
 }>()
 
 // The `name` is returned in a function because we want to make sure it stays reactive

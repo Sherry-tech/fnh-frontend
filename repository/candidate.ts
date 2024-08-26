@@ -9,6 +9,7 @@ import type {
   AddSkillResponse,
   CandidateDetailsResponse,
   CandidateInfoResponse,
+  CreateDocumentPayload,
   DeleteDocPayload,
   UpdateCandidateProfilePayload,
   UpdateCandidateProfileResponse,
@@ -48,6 +49,9 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       method: 'POST',
       url: `${basePath}/update`,
       data: payload,
+      headers: {
+        "Content-Type": 'multipart/form-data'
+      }
     })
   },
   addExperience(payload: AddExperiencePayload) {
@@ -120,25 +124,31 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       data: payload,
     })
   },
-  deleteSkillById(skill_id: string) {
+  deleteSkillById(skillId: string) {
     return $apiV2<ApiDeleteResponse>({
       method: 'POST', // 'DELETE'
       url: `${basePath}/delete/skill`,
-      data: { id: skill_id },
+      data: { skillId },
     })
   },
-  createDoc(payload: FormData) {
+  createDoc(payload: CreateDocumentPayload) {
     return $apiV1({
       method: 'POST',
       url: `${basePath}/create/doc`,
-      data: payload,
+      data: convertToFormData(payload),
+      headers: {
+        "Content-Type": 'multipart/form-data'
+      }
     })
   },
-  updateDoc(payload: FormData) {
+  updateDoc(payload: CreateDocumentPayload) {
     return $apiV1({
       method: 'POST',
       url: `${basePath}/update/doc`,
-      data: payload,
+      data: convertToFormData(payload),
+      headers: {
+        "Content-Type": 'multipart/form-data'
+      }
     })
   },
   deleteDoc(payload: DeleteDocPayload) {

@@ -2,14 +2,14 @@
   <BaseCard class="mb-6">
     <template #content>
       <div v-auto-animate>
-        <BaseHeading v-if="!isEditing" :text="$t('candidate.settings.account')" class="mb-2" />
+        <BaseHeading v-if="!isEditing" :text="$t('candidate.settings.account')" />
 
-        <div class="my-4">
-          <template v-if="loadingCandidateInfo">
+        <div>
+          <template v-if="isLoading">
             <BaseSkeleton v-for="i in 3" :key="i" class="mb-4 min-h-10" />
           </template>
 
-          <template v-if="!loadingCandidateInfo && !isEditing">
+          <template v-if="!isLoading && !isEditing">
             <div
               v-for="(item, index) in accountDetails"
               :key="index"
@@ -42,7 +42,7 @@ import { CandidateSettingsEmailEdit, CandidateSettingsNameEdit, CandidateSetting
 const { t } = useI18n()
 
 const candidateStore = useCandidateStore()
-const { candidateInfo, loadingCandidateInfo } = storeToRefs(candidateStore)
+const { candidateInfo, isLoading } = storeToRefs(candidateStore)
 
 onMounted(async () => {
   await candidateStore.getInfo()

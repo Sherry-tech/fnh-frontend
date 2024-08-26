@@ -9,8 +9,9 @@
         size="small"
         :placeholder="placeholder"
         class="w-full shadow-none"
-        pt:pcInput:root="w-full border-2 text-sm"
+        pt:pcInput:root="w-full border-2 text-sm shadow-none"
         :invalid="!!errorMessage"
+        toggleMask
       >
         <template #footer>
           <PrimeDivider />

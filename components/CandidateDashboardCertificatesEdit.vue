@@ -1,0 +1,161 @@
+<template>
+  <div class="text-center text-surface-600">
+    <h5 class="mb-4 text-2xl">{{ $t('Upload') }}</h5>
+    <h5 class="mb-4">{{ $t('Add your metru profile relevant documents.') }}</h5>
+    <label
+      ref="dropZoneRef"
+      class="mb-4 flex w-full cursor-pointer flex-col items-center justify-center rounded-md border-surface-400 bg-surface-100 p-10 hover:border-2 hover:border-dotted"
+      :class="{ 'border-2 border-dotted': isOverDropZone }"
+      @dragover.prevent
+      >
+      <input
+        type="file"
+        name="file"
+        multiple
+        class="hidden"
+        accept="application/pdf"
+        @click="uploadDocClick"
+        @change="uploadDocChange"
+      >
+
+      <div v-auto-animate class="mb-4 flex flex-row flex-wrap items-center justify-center gap-4">
+        <div v-for="(file, index) in selectedFiles" :key="index" class="flex flex-col items-center">
+          <BaseIcon v-if="loading" class="z-10 text-xl text-primary-500 prime-spinner animate-spin" />
+          <BaseIcon v-else class="z-10 text-xl text-red-500 prime-times" @click.prevent="removeFile(file)" />
+          <BaseIcon class="text-5xl prime-file-pdf" />
+          <p>{{ file.name }}</p>
+        </div>
+      </div>
+      <p class="mb-4">
+        {{ $t('Click here to select files or drag and drop files directly in this window.') }}
+      </p>
+      <small class="block">
+        {{ $t('Maximum filesize') }}:
+        <strong>5 MB</strong>
+      </small>
+      <small class="mb-4 block">
+        {{ $t('File Types') }}:
+        <strong>PDF</strong>
+      </small>
+    </label>
+
+    <BaseButton type="button" severity="secondary" @click="handleUpload">
+      {{ $t('Upload') }}
+    </BaseButton>
+  </div>
+</template>
+
+<script setup lang="ts">
+
+const { createDoc, getDetails } = useCandidateStore()
+const { candidateDetails } = storeToRefs(useCandidateStore())
+
+const { t } = useI18n()
+const { showError } = useMetruToast()
+const [loading, toggleLoading] = useToggle()
+
+
+const selectedFiles = ref<File[]>([])
+
+const dropZoneRef = ref<HTMLLabelElement>()
+
+
+const { isOverDropZone } = useDropZone(dropZoneRef, {
+  onDrop,
+  dataTypes: ['application/pdf']
+})
+
+function onDrop(files: File[] | null) {
+  createFile(files)
+}
+
+const uploadDocClick = (e: Event) => {
+  const target = e.target as HTMLInputElement
+  target.value = ''
+}
+const uploadDocChange = (e: Event) => {
+  const target = e.target as HTMLInputElement
+  const files = target.files
+  createFile(files)
+}
+
+const checkDuplicate = (file: File) => {
+  if (!candidateDetails.value?.canDocs.length) return
+  const docs = candidateDetails.value?.canDocs
+  let isDuplicate = false
+  for (let i = 0; i < docs.length; i++) {
+    if (docs[i].docType === file.name.replace('.pdf', '').replace(/\s/g, '')) {
+      isDuplicate = true
+      showError({
+        message: t('Looks like you are trying to upload the same document twice'),
+      })
+      break
+    }
+  }
+  return isDuplicate
+}
+
+const checkFormat = (file: File) => {
+  if (file.type !== 'application/pdf') {
+    showError({
+      title: t('Wrong file format.'),
+      message: t('Select a .pdf file'),
+    })
+    return true
+  }
+  return false
+}
+
+const checkFileSize = (file: File) => {
+  if (file.size > 5 * 1024 * 1024) {
+    showError({
+      title: t('large file detected!'),
+      message: t('Select a .pdf file with max size 5 mb'),
+    })
+    return true
+  }
+  return false
+
+}
+
+const createFile = (files: File[] | FileList | null) => {
+  if (!files) return
+  for (let k = 0; k < files.length; k++) {
+    if (checkDuplicate(files[k])) return
+    if (checkFormat(files[k])) return
+    if (checkFileSize(files[k])) return
+    selectedFiles.value.push(files[k])
+  }
+}
+
+const removeFile = (file: File) => {
+  selectedFiles.value.splice(selectedFiles.value.indexOf(file), 1)
+}
+
+const emit = defineEmits<{
+  close: [value: boolean]
+}>()
+
+const close = () => {
+  emit('close', true)
+}
+
+const handleUpload = async () => {
+  if(!selectedFiles.value.length) return
+  const documentsToUpload = selectedFiles.value.map(async (file: File) => {
+    return await createDoc({
+      docType: file.name.replace('.pdf', '').replace(/\s/g, ''),
+      documentfile: file
+    })
+  })
+  try {
+    toggleLoading(true)
+    await Promise.all(documentsToUpload)
+    await getDetails({disableLoader: true})
+    toggleLoading(false)
+    close()
+  } catch(e) {
+    console.error(e)
+  }
+}
+</script>

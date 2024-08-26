@@ -1,4 +1,4 @@
-import type { RoutePathSchema } from "@typed-router"
+import type { RouteLocationRaw } from 'vue-router'
 
 export type Industrylist = {
   industryEN?: string
@@ -28,4 +28,22 @@ export type ApiDeleteResponse = 'Deleted'
 
 export type PageState = 'loading' | 'error' | 'ready'
 
-export type BaseRouterTab = { to: RoutePathSchema; text: string }
+export type BaseRouterTab = { to: RouteLocationRaw; text: string }
+
+export type SelectValue = { label: string; value: string | number }
+
+export type ConfirmOptions = {
+  type?: 'confirm' | 'warning' | 'info'
+  title?: string
+  message?: string
+  buttons?: { label: string; severity: 'primary' | 'secondary' | 'danger'; responseType: string }[]
+}
+
+export type ConfirmResponse<T extends string = string> = {
+  accepted?: boolean
+  rejected?: boolean
+} & Record<T, boolean>
+
+export type UseConfirm = {
+  confirm: (option?: ConfirmOptions) => Promise<ConfirmResponse>
+}
