@@ -1,5 +1,5 @@
 <template>
-  <PrimeProgressSpinner v-bind="$attrs" />
+  <PrimeProgressSpinner />
 </template>
 
 <!-- Wrapping the primevue components helps us encapsulate them. 

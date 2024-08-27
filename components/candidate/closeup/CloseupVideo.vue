@@ -15,11 +15,12 @@
 
       <div v-if="!videoLink" class="flex h-[200px] cursor-pointer items-center justify-center bg-[#e1e2e4] pb-5 pt-10">
         <div class="p-3 text-[#979797]" @click="inputRef?.click()">
+          <!-- <BaseIcon class="ph-video-camera mx-auto block text-2xl" /> -->
           <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" />
           <p class="mx-auto mt-[2px] text-center">Upload your video or record it in the metru app</p>
         </div>
-        <input type="file" ref="inputRef" class="hidden" @change="onFileChange" accept="video/mp4, video/quicktime" />
-        <video ref="videoPlayer" class="hidden"></video>
+        <input ref="inputRef" type="file" class="hidden" accept="video/mp4, video/quicktime" @change="onFileChange" />
+        <video ref="videoPlayer" class="hidden" />
       </div>
 
       <div
@@ -31,7 +32,10 @@
           <BaseProgressSpinner />
         </div> -->
         <BaseVideoPlayer :videoUrl="videoLink" showDownload showPlayIcon />
-        <i class="pi pi-times absolute right-2 top-2 z-[6] cursor-pointer text-primary-500" @click="handleDelete" />
+        <i
+          class="iconify prime-times absolute right-2 top-2 z-[6] cursor-pointer text-primary-500"
+          @click="handleDelete"
+        />
       </div>
 
       <div
@@ -41,7 +45,7 @@
         <div class="m-1 text-[16px]">
           {{ videoName }}
         </div>
-        <div class="mr-1 flex items-center" v-if="videoName !== 'CoverLetter'">
+        <div v-if="videoName !== 'CoverLetter'" class="mr-1 flex items-center">
           <BaseSelect
             pt:root:class="border-0 bg-transparent"
             pt:dropdown:class="text-white"
@@ -75,7 +79,7 @@ const props = defineProps<{
   page: number
 }>()
 
-const { values, setFieldValue } = useForm({
+const { setFieldValue } = useForm({
   validationSchema: toTypedSchema(yup.object({ pageNumber: yup.number().default(props.page) })),
 })
 
@@ -93,8 +97,8 @@ const emit = defineEmits(['change'])
 const onFileChange: NonNullable<HTMLInputElement['onchange']> = async event => {
   try {
     const target = event.target as HTMLInputElement
-    let file = target.files![0]
-    let resolution = await videoResolution(file)
+    const file = target.files![0]
+    const resolution = await videoResolution(file)
     if (
       resolution > 720 ||
       file.size > 100 * 1024 * 1024 ||
@@ -185,12 +189,12 @@ const handleDelete = async () => {
 }
 
 const videoResolution = (file: File) => {
-  return new Promise<number>((resolve, reject) => {
+  return new Promise<number>(resolve => {
     const url = URL.createObjectURL(file)
     videoPlayer.value!.src = url
     videoPlayer.value!.addEventListener('loadedmetadata', function () {
-      let width = (this as HTMLVideoElement).videoWidth
-      let height = (this as HTMLVideoElement).videoHeight
+      const width = (this as HTMLVideoElement).videoWidth
+      const height = (this as HTMLVideoElement).videoHeight
       width > height ? resolve(height) : resolve(width)
     })
   })

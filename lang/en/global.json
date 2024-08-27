@@ -1,12 +1,4 @@
 {
-	"numberOfEmployees": {
-		"option1": "1-9 Employees",
-		"option2": "10-49 Employees",
-		"option3": "50-99 Employees",
-		"option4": "100-249 Employees",
-		"option5": "250-499 Employees",
-		"option6": "> 500 Employees"
-	},
 	"error": {
 		"noData": "An error occurred while fetching the data."
 	},

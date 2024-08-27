@@ -1,6 +1,6 @@
 <template>
   <div class="col-span-12">
-    <BaseCard class="mb-6" pt:body="p-0 gap-0">
+    <BaseCard class="mb-6" pt:body="p-0 gap-0" pt:caption="gap-0">
       <template #content>
         <BaseRouterTabs :tabs="tabs" />
       </template>

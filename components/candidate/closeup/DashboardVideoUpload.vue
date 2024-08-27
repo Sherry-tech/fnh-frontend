@@ -1,11 +1,11 @@
 <template>
   <div class="mb-5 w-full text-right">
-    <i class="pi pi-info-circle text-4xl text-[#979797]" />
+    <i class="iconify prime-info-circle text-4xl text-[#979797]" />
   </div>
 
   <div class="hidden md:block">
     <div class="text-2xl font-bold">Your Close-up</div>
-    <div class="mx-auto my-1 h-[5px] w-[140px] rounded-md bg-secondary-500"></div>
+    <div class="mx-auto my-1 h-[5px] w-[140px] rounded-md bg-secondary-500" />
   </div>
 
   <div>

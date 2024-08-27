@@ -25,7 +25,7 @@
 
       <p class="w-full text-center text-sm">
         {{ $t('signup.newHere') }}
-        <NuxtLink to="/signup/newAccount" class="text-secondary-500">{{ $t('signup.createAccountButton') }}</NuxtLink>
+        <NuxtLink to="/signup/newAccount" class="text-secondary-500" replace>{{ $t('signup.createAccountButton') }}</NuxtLink>
       </p>
     </div>
   </form>

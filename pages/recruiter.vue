@@ -1,5 +1,5 @@
 <template>
-  <div v-auto-animate class="grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12">
+  <div v-auto-animate>
     <NuxtPage />
   </div>
 </template>

@@ -1,5 +1,19 @@
 <template>
-  <PrimeDialog>
+  <PrimeDialog
+    :header="' '"
+    pt:root="m-4"
+    pt:title="text-center w-full"
+    pt:mask:class="backdrop-blur-sm !pointer-events-auto"
+    blockScroll
+  >
     <slot />
+    <template v-if="$slots['container']" #container>
+      <slot name="container" />
+    </template>
+    <template #footer>
+      <slot name="footer" />
+    </template>
   </PrimeDialog>
 </template>
+
+<script setup lang="ts"></script>

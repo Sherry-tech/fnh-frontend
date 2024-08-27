@@ -12,6 +12,7 @@ import type {
   CandidateDetailsPrivateResponse,
   CandidateDetailsResponse,
   CandidateInfoResponse,
+  CreateDocumentPayload,
   DeleteDocPayload,
   UpdateCandidateProfilePayload,
 } from '~/ts/types/candidate.types'
@@ -20,19 +21,21 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const candidateRepo = candidateRepository()
   const { showError } = useMetruToast()
   const candidateInfo = ref<CandidateInfoResponse>()
-  const candidateDetails = ref<CandidateDetailsResponse>()
   const closeupDetails = ref<
-    CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string | undefined }
+    (CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string }) | undefined
   >()
   const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse & { pages: string[] }>()
-  const loadingCandidateInfo = ref<boolean>(false)
+  const candidateDetails = ref<CandidateDetailsResponse>()
+  const isLoading = ref<boolean>(false)
+
+  const setLoading = (value: boolean) => (isLoading.value = value)
 
   const getInfo = async () => {
     try {
-      loadingCandidateInfo.value = true
+      setLoading(true)
       const response = await candidateRepo.getInfo()
-      loadingCandidateInfo.value = false
       candidateInfo.value = response.data[0]
+      setLoading(false)
       return candidateInfo.value
     } catch (e) {
       if (isAxiosError(e)) {
@@ -44,12 +47,14 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     }
   }
 
-  const getDetails = async () => {
+  const getDetails = async (options?: { disableLoader?: boolean }) => {
     try {
+      if (!options?.disableLoader) setLoading(true)
       const response = await candidateRepo.getDetails()
       closeupDetails.value = setCloseupDetails(response.data[0])
       candidateDetails.value = response.data[0]
-      return response.data[0]
+      setLoading(false)
+      return candidateDetails
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -60,21 +65,20 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     }
   }
 
-  const setCloseupDetails = (candidateDetails: CandidateDetailsResponse | undefined) => {
-    if (!candidateDetails) return undefined
-    const details =
-      candidateDetails && candidateDetails.CandidateCloseUp && candidateDetails.CandidateCloseUp.length > 0
-        ? candidateDetails.CandidateCloseUp[0]
-        : undefined
-    if (details) return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
-    else return undefined
-    return
+  const setCloseupDetails = (
+    candidateDetails: CandidateDetailsResponse,
+  ): CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string } => {
+    const details = candidateDetails.CandidateCloseUp[0]
+    return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
   }
 
   const getDetailsById = async (candidate_id: string) => {
     try {
+      setLoading(true)
       const response = await candidateRepo.getDetailsById(candidate_id)
-      return response.data[0]
+      candidateDetails.value = response.data[0]
+      setLoading(false)
+      return candidateDetails
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -256,9 +260,9 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     }
   }
 
-  const deleteSkill = async (skill_id: string) => {
+  const deleteSkill = async (skillId: string) => {
     try {
-      await candidateRepo.deleteSkillById(skill_id)
+      await candidateRepo.deleteSkillById(skillId)
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -269,7 +273,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     }
   }
 
-  const createDoc = async (payload: FormData) => {
+  const createDoc = async (payload: CreateDocumentPayload) => {
     try {
       await candidateRepo.createDoc(payload)
     } catch (e) {
@@ -282,7 +286,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     }
   }
 
-  const updateDoc = async (payload: FormData) => {
+  const updateDoc = async (payload: CreateDocumentPayload) => {
     try {
       await candidateRepo.updateDoc(payload)
     } catch (e) {
@@ -350,12 +354,12 @@ export const useCandidateStore = defineStore('candidateStore', () => {
 
   return {
     candidateInfo,
-    loadingCandidateInfo,
+    candidateDetails,
+    isLoading,
     getInfo,
     getDetails,
     closeupDetails,
     closeupPrivateDetails,
-    candidateDetails,
     getDetailsById,
     createProfile,
     updateProfile,

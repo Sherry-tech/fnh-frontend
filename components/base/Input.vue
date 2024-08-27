@@ -1,22 +1,24 @@
 <template>
-  <div v-auto-animate class="w-full">
-    <PrimeIconField>
-      <PrimeInputText
-        :id="name"
-        v-model="value"
-        :type="showPassword ? 'text' : type"
-        :placeholder="placeholder"
-        class="w-full"
-        :invalid="!!errorMessage"
-      />
-      <PrimeInputIcon
-        v-show="type === 'password'"
-        class="pi hover:cursor-pointer"
-        :class="showPassword ? 'pi-eye' : 'pi-eye-slash'"
-        @click="toggleVisibility"
-      />
-    </PrimeIconField>
-    <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
+  <div v-auto-animate class="w-full" :class="{'grid grid-cols-6 gap-2 items-center': labelPosition === 'left'}">
+    <p v-if="label" class="text-surface-700 font-semibold col-span-2" :class="{'mb-3': labelPosition !== 'left'}">
+      {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
+    </p>
+    <div class="col-span-4">
+      <PrimeIconField>
+        <PrimeInputText
+          :id="name"
+          v-model="value"
+          :type="showPassword ? 'text' : type"
+          :placeholder="placeholder"
+          class="w-full shadow-none"
+          :invalid="!!errorMessage"
+        />
+        <PrimeInputIcon v-show="type === 'password'" @click="toggleVisibility">
+          <BaseIcon class="hover:cursor-pointer" :class="showPassword ? 'prime-eye' : 'prime-eye-slash'" />
+        </PrimeInputIcon>
+      </PrimeIconField>
+      <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
+    </div>
   </div>
 </template>
 
@@ -25,11 +27,14 @@ import { useField } from 'vee-validate'
 const {
   name = '',
   type = '',
-  placeholder = '',
+  placeholder = ''
 } = defineProps<{
   name: string
   type: string
+  label?: string
   placeholder?: string
+  required?: boolean
+  labelPosition?: 'top' | 'left'
 }>()
 
 const showPassword = ref(false)

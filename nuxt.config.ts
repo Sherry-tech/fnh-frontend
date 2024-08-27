@@ -2,6 +2,28 @@
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
+
+  experimental: {
+    typedPages: true,
+  },
+
+  vite: {
+    optimizeDeps: {
+      esbuildOptions: {
+        target: 'es2022',
+        supported: {
+          'top-level-await': true,
+        },
+      },
+    },
+    esbuild: {
+      target: 'es2022',
+    },
+    build: {
+      target: 'es2022',
+    },
+  },
+
   // app: {
   //   // pageTransition: { name: 'page', mode: 'out-in' }
   // },
@@ -14,19 +36,15 @@ export default defineNuxtConfig({
     '@nuxtjs/i18n',
     'dayjs-nuxt',
     '@primevue/nuxt-module',
-    'nuxt-typed-router',
     'nuxt-viewport',
     '@vee-validate/nuxt',
     '@vueuse/nuxt',
-    'nuxt-svgo',
     '@pinia-plugin-persistedstate/nuxt',
     '@nuxt/eslint',
     '@formkit/auto-animate/nuxt',
+    'nuxt-svgo-loader',
   ],
-  svgo: {
-    autoImportPath: false,
-    defaultImport: 'url_encode',
-  },
+
   ssr: false,
   runtimeConfig: {
     public: {
@@ -38,6 +56,9 @@ export default defineNuxtConfig({
       routes.clear() // Do not generate any routes (except the defaults)
     },
   },
+  dayjs: {
+    plugins: ['relativeTime', 'utc', 'timezone', 'duration', 'customParseFormat'],
+  },
   piniaPersistedstate: {
     storage: 'localStorage',
   },
@@ -48,19 +69,19 @@ export default defineNuxtConfig({
     locales: [
       {
         code: 'en',
-        iso: 'en-US',
+        language: 'en-US',
         name: 'English',
         file: 'en/index.ts',
       },
       {
         code: 'de',
-        iso: 'de-DE',
+        language: 'de-DE',
         name: 'German',
         file: 'de/index.ts',
       },
       {
         code: 'es',
-        iso: 'es-ES',
+        language: 'es-ES',
         name: 'Spanish',
         file: 'es/index.ts',
       },
@@ -75,7 +96,7 @@ export default defineNuxtConfig({
     cssPath: '@/assets/scss/tailwind.scss',
     configPath: '@/tailwind.config.ts',
   },
-  css: ['@/assets/scss/base.scss', 'primeicons/primeicons.css'],
+  css: ['@/assets/scss/base.scss'],
   primevue: {
     importTheme: { from: '@/themes/metruTheme.ts' },
     components: {
@@ -104,5 +125,9 @@ export default defineNuxtConfig({
       ],
       prefix: 'Prime',
     },
+    composables: {
+      exclude: ['useConfirm'],
+    },
   },
+  compatibilityDate: '2024-08-03',
 })

@@ -6,12 +6,12 @@
       :name="name"
       binary
       pt:box="w-5 h-5"
-      :invalid="(!value && meta.dirty) || !!errorMessage"
+      :invalid="!!errorMessage"
     />
     <label
       :for="name"
       class="ml-3 font-normal leading-4"
-      :class="{ 'text-red-400': (!value && meta.dirty) || !!errorMessage }"
+      :class="{ 'text-red-400': !!errorMessage }"
     >
       <!-- eslint-disable vue/no-v-html -->
       <small class="styled-links" v-html="message" />
@@ -29,7 +29,7 @@ const { name = '', message = '' } = defineProps<{
 
 // The `name` is returned in a function because we want to make sure it stays reactive
 // If the name changes you want `useField` to be able to pick it up
-const { value, meta, errorMessage } = useField<boolean>(() => name, undefined, {
+const { value, errorMessage } = useField<boolean>(() => name, undefined, {
   syncVModel: true,
   type: 'checkbox',
 })

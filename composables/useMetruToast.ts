@@ -11,7 +11,7 @@ export default function useMetruToast() {
       severity: 'success',
       summary: payload.title || 'Success',
       detail: payload.message || 'Action was successful',
-      life: 3000,
+      life: 6000,
     })
   }
   const showError = (payload: ToastPayload) => {
@@ -19,7 +19,7 @@ export default function useMetruToast() {
       severity: 'error',
       summary: payload.title || 'Error',
       detail: payload.message || 'There was an error',
-      life: 3000,
+      life: 6000,
     })
   }
   const showWarning = (payload: ToastPayload) => {
@@ -27,7 +27,7 @@ export default function useMetruToast() {
       severity: 'warn',
       summary: payload.title || 'Warning',
       detail: payload.message || 'There is a warning',
-      life: 3000,
+      life: 6000,
     })
   }
   const showInfo = (payload: ToastPayload) => {
@@ -35,7 +35,7 @@ export default function useMetruToast() {
       severity: 'info',
       summary: payload.title || 'Information',
       detail: payload.message || 'Here is some information',
-      life: 3000,
+      life: 6000,
     })
   }
 

@@ -1,74 +1,74 @@
 <template>
   <BaseCard class="mb-6">
     <template #content>
-      <BaseHeading v-if="isEditingFalse" :text="$t('candidate.settings.account')" class="mb-2" />
-      <template v-if="loadingCandidateInfo">
-        <BaseSkeleton v-for="i in 3" :key="i" class="mb-4 min-h-8" />
-      </template>
+      <div v-auto-animate>
+        <BaseHeading v-if="!isEditing" :text="$t('candidate.settings.account')" />
 
-      <template v-if="!loadingCandidateInfo && isEditingFalse">
-        <div class="mb-2 mt-8 flex flex-col items-center justify-between sm:flex-row">
-          <span class="font-semibold">{{ $t('candidate.settings.name') }}</span>
-          <span>{{ candidateInfo?.firstName }} {{ candidateInfo?.lastName }}</span>
-          <BaseButton class="self-end sm:self-auto" @click="account.nameEdit = true">{{
-            $t('candidate.settings.edit')
-          }}</BaseButton>
+        <div>
+          <template v-if="isLoading">
+            <BaseSkeleton v-for="i in 3" :key="i" class="mb-4 min-h-10" />
+          </template>
+
+          <template v-if="!isLoading && !isEditing">
+            <div
+              v-for="(item, index) in accountDetails"
+              :key="index"
+              class="mb-2 grid grid-cols-1 items-center sm:grid-cols-3"
+            >
+              <span class="font-semibold">{{ item.title }}</span>
+              <span>{{ item.value }}</span>
+              <BaseButton class="justify-self-end" @click="item.action">{{ $t('candidate.settings.edit') }}</BaseButton>
+            </div>
+          </template>
+
+          <template v-else>
+            <component
+              :is="isEditing"
+              :email="candidateInfo?.email"
+              :firstName="candidateInfo?.firstName"
+              :lastName="candidateInfo?.lastName"
+              @toggle-edit="toggleEdit"
+            />
+          </template>
         </div>
-
-        <div class="mb-2 flex flex-col items-center justify-between sm:flex-row">
-          <span class="font-semibold">{{ $t('candidate.settings.Email') }}</span>
-          <span>{{ candidateInfo?.email }}</span>
-          <BaseButton class="self-end sm:self-auto" @click="account.emailEdit = true">{{
-            $t('candidate.settings.edit')
-          }}</BaseButton>
-        </div>
-
-        <div class="mb-2 flex flex-col items-center justify-between sm:flex-row">
-          <span class="font-semibold">{{ $t('candidate.settings.Password') }}</span>
-          <span class="text-4xl">........</span>
-          <BaseButton class="self-end sm:self-auto" @click="account.passwordEdit = true">{{
-            $t('candidate.settings.edit')
-          }}</BaseButton>
-        </div>
-      </template>
-
-      <CandidateSettingsEmailEdit v-if="account.emailEdit" :email="candidateInfo?.email" @toggle-edit="toggleEdit" />
-      <CandidateSettingsNameEdit
-        v-if="account.nameEdit"
-        :firstName="candidateInfo?.firstName"
-        :lastName="candidateInfo?.lastName"
-        @toggle-edit="toggleEdit"
-      />
-      <CandidateSettingsPasswordEdit v-if="account.passwordEdit" @toggle-edit="toggleEdit" />
+      </div>
     </template>
   </BaseCard>
 </template>
 
 <script setup lang="ts">
-type AccountEdit = {
-  nameEdit: boolean
-  emailEdit: boolean
-  passwordEdit: boolean
-}
+import { CandidateSettingsEmailEdit, CandidateSettingsNameEdit, CandidateSettingsPasswordEdit } from '#components'
+
+const { t } = useI18n()
 
 const candidateStore = useCandidateStore()
-const { candidateInfo, loadingCandidateInfo } = storeToRefs(candidateStore)
+const { candidateInfo, isLoading } = storeToRefs(candidateStore)
 
 onMounted(async () => {
   await candidateStore.getInfo()
 })
 
-const isEditingFalse = computed(() => {
-  return !account.value.emailEdit && !account.value.nameEdit && !account.value.passwordEdit
-})
+const accountDetails = computed(() => [
+  {
+    title: t('candidate.settings.name'),
+    value: `${candidateInfo.value?.firstName} ${candidateInfo.value?.lastName}`,
+    action: () => (isEditing.value = CandidateSettingsNameEdit),
+  },
+  {
+    title: t('candidate.settings.Email'),
+    value: candidateInfo.value?.email,
+    action: () => (isEditing.value = CandidateSettingsEmailEdit),
+  },
+  {
+    title: t('candidate.settings.Password'),
+    value: '********',
+    action: () => (isEditing.value = CandidateSettingsPasswordEdit),
+  },
+])
 
-const account = ref<AccountEdit>({
-  nameEdit: false,
-  emailEdit: false,
-  passwordEdit: false,
-})
+const isEditing = ref<Component>()
 
-const toggleEdit = (key: 'nameEdit' | 'emailEdit' | 'passwordEdit') => {
-  account.value[key] = !account.value[key]
+const toggleEdit = () => {
+  isEditing.value = undefined
 }
 </script>

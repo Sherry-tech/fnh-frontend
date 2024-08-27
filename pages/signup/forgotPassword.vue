@@ -11,7 +11,7 @@
 
       <div class="mt-4 w-full">
         <BaseButton size="small" class="block w-full" type="submit">{{ $t('Reset Password') }}</BaseButton>
-        <NuxtLink to="/signup/login" class="mb-2 mt-2 block w-full text-left text-sm underline">{{
+        <NuxtLink to="/signup/login" class="mb-2 mt-2 block w-full text-left text-sm underline" replace>{{
           $t('Back to login')
         }}</NuxtLink>
       </div>
@@ -38,7 +38,7 @@ const resetPassword = handleSubmit(async values => {
     await auth.forgotPassword({
       email: values.email as string,
     })
-    router.push('/signup/login')
+    router.replace('/signup/login')
   } catch (e) {
     console.error(e)
   }

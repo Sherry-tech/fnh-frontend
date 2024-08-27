@@ -1,0 +1,91 @@
+<template>
+  <div>
+    <BaseSection :title="$t('Languages')">
+      <template v-if="isEditable" #icons>
+        <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="toggleEdit" />
+        <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
+      </template>
+
+      <CandidateDashboardLanguageEdit
+        v-for="lang in candidateDetails?.canLang.sort((a, b) => b.expertLevelScore - a.expertLevelScore)"
+        :key="lang._id.$oid"
+        :lang="lang"
+        :isEditing="isEditing"
+      />
+
+      <form
+        v-if="isEditing"
+        class="mt-6 grid grid-cols-12 items-end gap-4 border-t pt-4"
+        @submit.prevent="addNewLanguage"
+      >
+        <BaseSelect
+          name="language"
+          :label="$t('Add Language')"
+          required
+          :options="languageList"
+          :placeholder="$t('Add Language')"
+          class="col-span-12 sm:col-span-5"
+        />
+        <BaseSelect
+          name="languageExpertLevel"
+          :label="$t('Select language level')"
+          required
+          :options="languageExpertLevel"
+          :placeholder="$t('Select language level')"
+          class="col-span-12 sm:col-span-5"
+        />
+        <BaseButton type="submit" class="col-span-2" :loading="loading" severity="secondary" :label="$t('Add')" />
+      </form>
+    </BaseSection>
+  </div>
+</template>
+
+<script setup lang="ts">
+import * as yup from 'yup'
+
+const { addLanguage, getDetails } = useCandidateStore()
+const { candidateDetails } = storeToRefs(useCandidateStore())
+const { languageList, languageExpertLevel } = useLanguageList()
+
+defineProps<{
+  isEditable: boolean
+}>()
+
+const isEditing = ref(false)
+const toggleEdit = () => {
+  isEditing.value = !isEditing.value
+}
+
+const [loading, toggleLoading] = useToggle()
+
+const { handleSubmit } = useForm({
+  validationSchema: toTypedSchema(
+    yup.object({
+      language: yup.object().shape({
+        label: yup.string().required('Please select a language'),
+        value: yup.string().required('Please select a language'),
+      }),
+      languageExpertLevel: yup.object().shape({
+        label: yup.string().required('Please select language expert level'),
+        value: yup.number().required('Please select language expert level'),
+      }),
+    }),
+  ),
+})
+
+const addNewLanguage = handleSubmit(async values => {
+  try {
+    toggleLoading(true)
+    await addLanguage({
+      languageName: values.language.value,
+      expertLevel: values.languageExpertLevel.label,
+      expertLevelScore: values.languageExpertLevel.value,
+    })
+    await getDetails({ disableLoader: true })
+    toggleLoading(false)
+  } catch (e) {
+    toggleLoading(false)
+    console.error(e)
+  }
+})
+</script>

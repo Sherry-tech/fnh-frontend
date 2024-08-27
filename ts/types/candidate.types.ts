@@ -59,8 +59,8 @@ export type CandidateDetailsResponse = {
   closeUP: boolean
   profession: string
   candidateDOB: string
-  cProfileVideo: string | null
-  cProfilePic: string | null
+  cProfileVideo: string
+  cProfilePic: string
   mergeStatus: string
   companyId: string
   closeUpConnected: boolean
@@ -147,13 +147,18 @@ export type UpdateCandidateProfileResponse = {
 
 export type UpdateCandidateProfilePayload = {
   careerStage: string
-  interHigestGraduation: string
-  preferdTypeOfHiring: string
-  cAddress: string
-  cTelephone: string
-  profileSharing: boolean
-  candidateNationality: string
-  candidateDOB: string
+  cProfilePic?: Blob
+  interHigestGraduation?: string
+  preferdTypeOfHiring?: string
+  profession?: string
+  company?: string
+  interCourseofStudies?: string,
+  universityName?: string,
+  cAddress?: string
+  cTelephone?: string
+  profileSharing?: boolean
+  candidateNationality?: string
+  candidateDOB?: string
   closeUpConnected?: boolean
 }
 
@@ -173,25 +178,26 @@ export type AddSkillPayload = {
 }
 
 export type AddExperiencePayload = {
+  id: string
   position: string
   fieldOfActivity: string
   employmentType: string
-  careerStage: string
+  careerStage?: string
   focus: string
   companyName: string
   industry: string
-  numberofEmployees: string
-  website: string
+  numberofEmployees?: string
+  website?: string
   fromMonth: string
   fromYear: string
   /**
    * A string representing the month. Example: "01". Can be "-1" if the candidate is currently working there.
    */
-  toMonth: string
+  toMonth?: string
   /**
    * A string representing the year. Example: "2024". Can be "-1" if the candidate is currently working there.
    */
-  toYear: string
+  toYear?: string
 }
 
 export type AddExperienceResponse = {
@@ -226,6 +232,7 @@ export type AddExperienceResponse = {
 }
 
 export type AddEducationPayload = {
+  id: string
   university: string
   focus: string
   graduationType: string
@@ -255,6 +262,7 @@ export type AddEducationResponse = {
 }
 
 export type AddLanguagePayload = {
+  id?: string
   languageName: string
   expertLevel: string
   expertLevelScore: number
@@ -279,6 +287,14 @@ export type DeleteDocPayload = {
    */
   docType: string
   id: string
+}
+
+export type CreateDocumentPayload = {
+  /**
+   * Property "docType" reflects the name of the uploaded file
+   */
+  docType: string
+  documentfile: Blob
 }
 
 export type CandidateSkill = {
@@ -313,7 +329,7 @@ export type CandidateEducation = {
   university: string
   courseToMonth: string
   // index signature
-  [key: string]: string | ApiDate | ID
+  // [key: string]: string | ApiDate | ID
 }
 
 export type CandidatePracticalExp = {
@@ -343,14 +359,14 @@ export type CandidatePracticalExp = {
    */
   toMonth: string
   // index signature
-  [key: string]: string | ApiDate | ID
+  // [key: string]: string | ApiDate | ID
 }
 
-type CandidateProfilePic = {
+export type CandidateProfilePic = {
   cProfilePic: string
 }
 
-type CandidateCloseUp = {
+export type CandidateCloseUp = {
   createdAt: ApiDate
   candidateEmail: string
   updatedAt: ApiDate
@@ -383,7 +399,7 @@ type CandidateCloseUp = {
   candidateAccessible: boolean
 }
 
-type CandidateDoc = {
+export type CandidateDoc = {
   docURL: string
   createdBy: string
   slNo: number
@@ -395,7 +411,7 @@ type CandidateDoc = {
   _id: ID
 }
 
-type CandidateInfo = {
+export type CandidateInfo = {
   isAuthProvider: boolean
   defaultLanguage: DefaultLanguage
   email: string
@@ -404,7 +420,7 @@ type CandidateInfo = {
   firstName: string
 }
 
-type CorporateIdentityStyleDetail = {
+export type CorporateIdentityStyleDetail = {
   secondaryColor3: string
   fontStyle: string
   secondaryColor2: string
@@ -415,7 +431,7 @@ type CorporateIdentityStyleDetail = {
   primaryColor2: string
 }
 
-type CanProgressFlow = {
+export type CanProgressFlow = {
   _id: ID
   newFlag: boolean
   firstName: string
@@ -427,7 +443,7 @@ type CanProgressFlow = {
   updatedDate: ApiDate
 }
 
-type FileDetail = {
+export type FileDetail = {
   createdDate: ApiDate
   newFlag: boolean
   pfTitle: string
@@ -441,7 +457,7 @@ type FileDetail = {
   updateAction: ProgressFlowUpdateAction
 }
 
-type CorporateInfo = {
+export type CorporateInfo = {
   companyId: string
   companyImprints: string
   companyImageGallery: string[]

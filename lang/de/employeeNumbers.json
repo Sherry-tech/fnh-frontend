@@ -1,0 +1,8 @@
+{
+  "1-9 Employees": "1-9 Mitarbeiter",
+  "10-49 Employees": "10-49 Mitarbeiter",
+  "50-99 Employees": "50-99 Mitarbeiter",
+  "100-249 Employees": "100-249 Mitarbeiter",
+  "250-499 Employees": "250-499 Mitarbeiter",
+  "> 500 Employees": "mehr als 500 Mitarbeiter"
+}

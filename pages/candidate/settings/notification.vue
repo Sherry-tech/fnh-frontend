@@ -4,19 +4,19 @@
       <BaseHeading :text="$t('candidate.settings.emailAlerts')">
         <BaseButton @click="isEditing = true">{{ $t('candidate.settings.edit') }}</BaseButton>
       </BaseHeading>
-      <div class="my-8 flex flex-col items-center justify-between sm:flex-row">
-        <span class="self-start sm:self-auto">{{ $t('candidate.settings.mailNotification') }}</span>
-        <BaseToggleSwitch v-model="mailBoxNotification" class="self-end sm:self-auto" :disabled="!isEditing" />
+      <div class="my-8 grid grid-cols-1 items-center sm:grid-cols-2">
+        <span>{{ $t('candidate.settings.mailNotification') }}</span>
+        <BaseToggleSwitch v-model="mailBoxNotification" class="justify-self-end" :disabled="!isEditing" />
       </div>
 
-      <div class="mb-8 flex flex-col items-center justify-between sm:flex-row">
-        <span class="self-start sm:self-auto">{{ $t('candidate.settings.TCNotification') }}</span>
-        <BaseToggleSwitch v-model="policyChangeNotification" class="self-end sm:self-auto" :disabled="!isEditing" />
+      <div class="mb-8 grid grid-cols-1 items-center sm:grid-cols-2">
+        <span>{{ $t('candidate.settings.TCNotification') }}</span>
+        <BaseToggleSwitch v-model="policyChangeNotification" class="justify-self-end" :disabled="!isEditing" />
       </div>
 
       <div v-if="isEditing" class="flex items-center justify-end gap-4">
         <BaseButton @click="isEditing = false">{{ $t('candidate.settings.cancel') }}</BaseButton>
-        <BaseButton :loading="isPolicyUpdating" @click="handleNotificationSave">{{
+        <BaseButton :loading="isPolicyUpdating" severity="secondary" @click="handleNotificationSave">{{
           $t('candidate.settings.save')
         }}</BaseButton>
       </div>

@@ -32,6 +32,20 @@ const MetruPreset = definePreset(Lara, {
       950: 'var(--secondary-color-950)',
     },
   },
+  components: {
+    progressspinner: {
+      colorScheme: {
+        light: {
+          color: {
+            1: 'var(--secondary-color-500)',
+            2: 'var(--secondary-color-500)',
+            3: 'var(--secondary-color-500)',
+            4: 'var(--secondary-color-500)',
+          },
+        },
+      },
+    },
+  },
 })
 
 export default <PrimeVueConfiguration['theme']>{
