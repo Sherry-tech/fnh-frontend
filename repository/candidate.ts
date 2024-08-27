@@ -17,6 +17,7 @@ import type {
   UpdateCandidateProfileResponse,
 } from '~/ts/types/candidate.types'
 import type { ApiDeleteResponse } from '~/ts/types/general.types'
+import { convertToFormData } from '~/utils/convertToFormData'
 
 const basePath = '/profile/candidate'
 
@@ -59,8 +60,8 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: `${basePath}/update`,
       data: payload,
       headers: {
-        "Content-Type": 'multipart/form-data'
-      }
+        'Content-Type': 'multipart/form-data',
+      },
     })
   },
   addExperience(payload: AddExperiencePayload) {
@@ -146,8 +147,8 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: `${basePath}/create/doc`,
       data: convertToFormData(payload),
       headers: {
-        "Content-Type": 'multipart/form-data'
-      }
+        'Content-Type': 'multipart/form-data',
+      },
     })
   },
   updateDoc(payload: CreateDocumentPayload) {
@@ -156,8 +157,8 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: `${basePath}/update/doc`,
       data: convertToFormData(payload),
       headers: {
-        "Content-Type": 'multipart/form-data'
-      }
+        'Content-Type': 'multipart/form-data',
+      },
     })
   },
   deleteDoc(payload: DeleteDocPayload) {
