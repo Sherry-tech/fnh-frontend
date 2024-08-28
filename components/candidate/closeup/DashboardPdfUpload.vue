@@ -46,6 +46,7 @@ const uploading = ref<boolean>(false)
 const { CUdelete, upload } = useCloseupStore()
 const auth = useAuthStore()
 const deleting = ref<boolean>(false)
+const { confirm } = useConfirm()
 const emit = defineEmits(['handleChange', 'togglePreview'])
 
 const pdf = computed(() => {
@@ -84,6 +85,11 @@ const onPDFFileChange: NonNullable<HTMLInputElement['onchange']> = async e => {
 
 const deletePDF = async () => {
   try {
+    const confirmResponse = await confirm({
+      title: 'Delete pdf?',
+      message: 'Are you sure you want to delete pdf?',
+    })
+    if (confirmResponse.rejected) return
     deleting.value = true
     const data = { candidateEmail: auth.userEmail, metruPDF: true }
     await CUdelete(data)

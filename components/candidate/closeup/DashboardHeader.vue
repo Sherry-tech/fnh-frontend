@@ -3,26 +3,29 @@
     <template #content>
       <div class="flex items-center justify-between">
         <div class="flex flex-wrap items-center gap-4">
-          <div class="text-xl font-semibold md:text-2xl">
+          <div class="flex items-center justify-center text-xl font-semibold md:text-2xl">
             <i class="iconify prime-eye text-xl md:text-2xl" />
-            0
+            {{ closeupCount }}
           </div>
-          <div class="text-xl font-semibold md:text-2xl">
+          <div class="flex items-center justify-center text-xl font-semibold md:text-2xl">
             <i class="iconify prime-clock text-xl md:text-2xl" />
-            0
+            {{ totalWatchTime }}
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-4">
           <div class="text-[14px] md:text-2xl">Connect my profile</div>
-          <BaseToggleSwitch size="small" />
+          <BaseToggleSwitch size="small" :value="!!candidateDetails?.closeUpConnected" @update="handleConnect" />
         </div>
 
         <div class="hidden flex-wrap items-center gap-4 md:flex">
-          <BaseButton class="border-secondary-500 bg-secondary-500 hover:bg-secondary-600" size="small"
+          <BaseButton
+            class="border-secondary-500 bg-secondary-500 hover:bg-secondary-600"
+            size="small"
+            :disabled="!isCUContentAvailable || !isPurchased"
             >Copy Link</BaseButton
           >
-          <BaseButton size="small">Download PDF</BaseButton>
+          <BaseButton disabled size="small">Download PDF</BaseButton>
         </div>
       </div>
     </template>
@@ -31,10 +34,54 @@
     <img src="@/assets/images/user/default-pic.png" alt="default pic" class="h-[150px] w-[150px] rounded-full" />
 
     <div class="flex flex-col gap-3">
-      <BaseButton class="border-secondary-500 bg-secondary-500 hover:bg-secondary-600" size="small"
+      <BaseButton
+        class="border-secondary-500 bg-secondary-500 hover:bg-secondary-600"
+        size="small"
+        :disabled="!isCUContentAvailable || !isPurchased"
         >Copy Link</BaseButton
       >
       <BaseButton size="small">Download PDF</BaseButton>
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+const candidateStore = useCandidateStore()
+const { closeupCount, closeupDetails, candidateDetails } = storeToRefs(candidateStore)
+const closeupStore = useCloseupStore()
+const { totalWatchTime } = storeToRefs(closeupStore)
+const connectigCU = ref<boolean>(false)
+
+const isCUContentAvailable = computed(() => {
+  if (!closeupDetails.value) return false
+  return (
+    !!closeupDetails.value.metruPDF &&
+    (!!closeupDetails.value.metruVideoCoverLetter ||
+      !!closeupDetails.value.metruVideoSkills ||
+      !!closeupDetails.value.metruVideoCV)
+  )
+})
+
+const url = computed(() => {
+  return `${window.location.origin}/closeup/${candidateDetails.value!._id!}`
+})
+
+const isPurchased = computed(() => {
+  if (!closeupDetails.value) return false
+  return !closeupDetails.value.closeUpEnrollType || closeupDetails.value.closeUpEnrollType === 'Free'
+})
+
+const handleConnect = async (val: boolean) => {
+  console.log('val: ', val)
+  // try{
+  //   connectigCU.value = true
+  //   await candidateStore.updateProfile({
+  //     careerStage:candidateDetails.value?.careerStage!,
+  //     closeUpConnected:val
+  //   })
+  //   connectigCU.value = false
+  // }catch(e){
+  //   console.log('e: ', e);
+  // }
+}
+</script>

@@ -26,6 +26,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   >()
   const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse & { pages: string[] }>()
   const candidateDetails = ref<CandidateDetailsResponse>()
+  const closeupCount = ref<number>(0)
   const isLoading = ref<boolean>(false)
 
   const setLoading = (value: boolean) => (isLoading.value = value)
@@ -52,9 +53,10 @@ export const useCandidateStore = defineStore('candidateStore', () => {
       if (!options?.disableLoader) setLoading(true)
       const response = await candidateRepo.getDetails()
       closeupDetails.value = setCloseupDetails(response.data[0])
+      closeupCount.value = response.data[0].closeUpView
       candidateDetails.value = response.data[0]
       setLoading(false)
-      return candidateDetails
+      return response.data[0]
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -76,9 +78,8 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     try {
       setLoading(true)
       const response = await candidateRepo.getDetailsById(candidate_id)
-      candidateDetails.value = response.data[0]
       setLoading(false)
-      return candidateDetails
+      return response.data[0]
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -377,6 +378,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     createDoc,
     getDetailsByIdPrivate,
     updateDoc,
+    closeupCount,
     deleteDoc,
     deleteProfilePicture,
     deleteProfileVideo,

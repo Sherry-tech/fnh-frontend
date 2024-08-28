@@ -15,7 +15,6 @@
 
       <div v-if="!videoLink" class="flex h-[200px] cursor-pointer items-center justify-center bg-[#e1e2e4] pb-5 pt-10">
         <div class="p-3 text-[#979797]" @click="inputRef?.click()">
-          <!-- <BaseIcon class="ph-video-camera mx-auto block text-2xl" /> -->
           <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" />
           <p class="mx-auto mt-[2px] text-center">Upload your video or record it in the metru app</p>
         </div>
@@ -28,9 +27,6 @@
         class="relative flex h-[160px] flex-col items-end bg-cover bg-center"
         :class="[`bg-url-[${candidateProfilePicture}]`]"
       >
-        <!-- <div v-if="deleting" class="absolute z-10 flex h-[160px] w-full items-center justify-center">
-          <BaseProgressSpinner />
-        </div> -->
         <BaseVideoPlayer :videoUrl="videoLink" showDownload showPlayIcon />
         <i
           class="iconify prime-times absolute right-2 top-2 z-[6] cursor-pointer text-primary-500"
@@ -70,6 +66,7 @@
 import * as yup from 'yup'
 import type { SelectChangeEvent } from 'primevue/select'
 const candidateStore = useCandidateStore()
+const { confirm } = useConfirm()
 const { closeupPrivateDetails: closeup } = storeToRefs(candidateStore)
 
 const props = defineProps<{
@@ -176,6 +173,11 @@ const handlePageChange = async (e: SelectChangeEvent) => {
 
 const handleDelete = async () => {
   try {
+    const confirmResponse = await confirm({
+      title: 'Delete Video?',
+      message: 'Are you sure you want to delete video?',
+    })
+    if (confirmResponse.rejected) return
     deleting.value = true
     await CUdelete({
       candidateEmail: auth.userEmail,

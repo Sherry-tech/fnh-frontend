@@ -36,19 +36,13 @@
       @change="change"
     />
   </div>
-  <div class="w-[150px] md:w-full">
-    <BaseButton pt:root:class="w-full" size="small" class="md:mb-12"> Upgrade </BaseButton>
+  <div class="w-[150px] text-center md:w-full">
+    <BaseButton size="small" class="md:mb-12"> Upgrade </BaseButton>
   </div>
-  <div class="hidden w-full md:block">
-    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Video Script </BaseButton>
-    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Buy Now </BaseButton>
-    <BaseButton
-      pt:root:class="w-full"
-      size="small"
-      class="mb-2"
-      :disabled="!closeupDetails?.metruPDF"
-      @click="emit('togglePreview')"
-    >
+  <div class="hidden w-full flex-col items-center justify-center md:flex">
+    <BaseButton size="small" class="mb-2"> Video Script </BaseButton>
+    <BaseButton size="small" class="mb-2"> Buy Now </BaseButton>
+    <BaseButton size="small" class="mb-2" :disabled="!closeupDetails?.metruPDF" @click="emit('togglePreview')">
       Preview
     </BaseButton>
   </div>

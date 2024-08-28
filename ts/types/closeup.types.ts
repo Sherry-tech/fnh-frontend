@@ -16,3 +16,13 @@ export type CloseupPages = {
   page1: string
   page8: string
 }
+
+export type CloseupWatchTime = {
+  _id: ID
+  accessDateTime: string
+  accessDuration: number
+  accessTimeZone: string
+  userAgent: string
+  candidateEmail: string
+  createdAt: ApiDate
+}

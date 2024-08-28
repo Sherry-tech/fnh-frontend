@@ -22,6 +22,7 @@
 
 <script setup lang="ts">
 const candidateStore = useCandidateStore()
+const closeupStore = useCloseupStore()
 const isPreview = ref<boolean>(false)
 
 const toggleDialog = () => {
@@ -29,19 +30,20 @@ const toggleDialog = () => {
   isPreview.value = !isPreview.value
 }
 
-// onMounted(async () => {
-//   try {
-//     // const details = await candidateStore.getDetails()
-//     // await candidateStore.getDetailsByIdPrivate(details._id.$oid!)
-//   } catch (e) {
-//     console.log('e: ', e)
-//   }
-// })
+onMounted(async () => {
+  try {
+    const details = await candidateStore.getDetails()
+    await closeupStore.getWatchTime(details!.userEmail!)
+    await candidateStore.getDetailsByIdPrivate(details!._id.$oid!)
+  } catch (e) {
+    console.log('e: ', e)
+  }
+})
 
 const handleChange = async () => {
   try {
-    // const details = await candidateStore.getDetails()
-    // await candidateStore.getDetailsByIdPrivate(details?._id.$oid!)
+    const details = await candidateStore.getDetails()
+    await candidateStore.getDetailsByIdPrivate(details?._id.$oid!)
   } catch (e) {
     console.log('e: ', e)
   }

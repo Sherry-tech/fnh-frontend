@@ -1,3 +1,5 @@
+import type { CloseupWatchTime } from '~/ts/types/closeup.types'
+
 export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
   CUDelete(data: Record<string, any>) {
     return $apiV2({
@@ -27,6 +29,12 @@ export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
     return $apiV2({
       method: 'GET',
       url: `/profile/candidate/findbyid?candidate_id=${data.id}&closeup=true`,
+    })
+  },
+  getCloseupWatchTime(email: string) {
+    return $apiV2<CloseupWatchTime[]>({
+      method: 'GET',
+      url: `/closeup/candidate/view/time?candidateEmail=${email}`,
     })
   },
 })
