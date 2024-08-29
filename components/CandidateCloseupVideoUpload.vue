@@ -1,6 +1,6 @@
 <template>
   <div class="mb-5 w-full text-right">
-    <i class="iconify prime-info-circle text-4xl text-[#979797]" />
+    <CandidateCloseupInfoVideo />
   </div>
 
   <div class="hidden md:block">
@@ -10,9 +10,9 @@
 
   <div>
     <img
-      src="@/assets/images/user/default-pic.png"
+      :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
       alt="default pic"
-      class="mx-auto my-10 hidden h-[150px] w-[150px] rounded-full md:block"
+      class="mx-auto my-10 hidden h-[150px] w-[150px] rounded-full object-cover md:block"
     />
     <CandidateCloseupVideo
       :page="closeupDetails?.metruVideoCoverLetterPage || 1"

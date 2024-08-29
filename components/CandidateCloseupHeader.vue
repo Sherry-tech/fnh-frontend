@@ -15,7 +15,11 @@
 
         <div class="flex flex-wrap items-center gap-4">
           <div class="text-[14px] md:text-2xl">Connect my profile</div>
-          <BaseToggleSwitch size="small" :value="!!candidateDetails?.closeUpConnected" @update="handleConnect" />
+          <BaseToggleSwitch
+            size="small"
+            :modelValue="candidateDetails?.closeUpConnected"
+            @update:modelValue="handleConnect"
+          />
         </div>
 
         <div class="hidden flex-wrap items-center gap-4 md:flex">
@@ -50,7 +54,8 @@ const candidateStore = useCandidateStore()
 const { closeupCount, closeupDetails, candidateDetails } = storeToRefs(candidateStore)
 const closeupStore = useCloseupStore()
 const { totalWatchTime } = storeToRefs(closeupStore)
-const connectigCU = ref<boolean>(false)
+const connectingCU = ref<boolean>(false)
+const emit = defineEmits(['handleChange'])
 
 const isCUContentAvailable = computed(() => {
   if (!closeupDetails.value) return false
@@ -66,22 +71,26 @@ const url = computed(() => {
   return `${window.location.origin}/closeup/${candidateDetails.value!._id!}`
 })
 
+console.log('isCUContentAvailable: ', isCUContentAvailable.value)
+
 const isPurchased = computed(() => {
   if (!closeupDetails.value) return false
-  return !closeupDetails.value.closeUpEnrollType || closeupDetails.value.closeUpEnrollType === 'Free'
+  return closeupDetails.value.closeUpEnrollType || closeupDetails.value.closeUpEnrollType !== 'Free'
 })
+console.log('isPurchased: ', isPurchased.value)
 
 const handleConnect = async (val: boolean) => {
   console.log('val: ', val)
-  // try{
-  //   connectigCU.value = true
-  //   await candidateStore.updateProfile({
-  //     careerStage:candidateDetails.value?.careerStage!,
-  //     closeUpConnected:val
-  //   })
-  //   connectigCU.value = false
-  // }catch(e){
-  //   console.log('e: ', e);
-  // }
+  try {
+    connectingCU.value = true
+    await candidateStore.updateProfile({
+      careerStage: candidateDetails.value?.careerStage!,
+      closeUpConnected: val,
+    })
+    connectingCU.value = false
+    emit('handleChange')
+  } catch (e) {
+    console.log('e: ', e)
+  }
 }
 </script>

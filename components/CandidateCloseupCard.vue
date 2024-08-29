@@ -5,9 +5,10 @@
   >
     <BaseCard
       pt:body="block p-0"
+      pt:root="h-full"
       pt:caption="hidden"
       :pt:content="[
-        'flex p-0 relative flex-row gap-8 md:flex-col justify-between md:justify-normal text-center',
+        'flex p-0 relative flex-row gap-8 md:flex-col justify-between md:justify-normal text-center h-full',
         reversed ? 'flex-row-reverse' : '',
       ]"
     >
