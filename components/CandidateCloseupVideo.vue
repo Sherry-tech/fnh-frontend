@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="relative mx-auto my-10 overflow-hidden rounded">
+    <div class="relative mx-auto mt-10 overflow-hidden rounded">
       <div
         v-if="false"
         class="z-100 absolute flex h-full w-full flex-col items-center justify-center bg-[#444444] text-white opacity-85"
@@ -9,11 +9,15 @@
         <div>We are working on your videos</div>
       </div>
 
-      <div v-if="uploading || deleting" class="absolute z-10 flex h-[160px] w-full items-center justify-center">
-        <BaseProgressSpinner />
+      <div v-if="uploading || deleting" class="absolute z-10 flex h-full w-full items-center justify-center">
+        <BaseProgressSpinner style="width: 50px; height: 50px" strokeWidth="5" />
       </div>
 
-      <div v-if="!videoLink" class="flex h-[200px] cursor-pointer items-center justify-center bg-[#e1e2e4] pb-5 pt-10">
+      <div
+        v-if="!videoLink"
+        class="flex h-[200px] cursor-pointer items-center justify-center bg-[#e1e2e4] pb-5 pt-10"
+        :class="[uploading || deleting ? 'blur-sm' : '']"
+      >
         <div class="p-3 text-[#979797]" @click="inputRef?.click()">
           <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" />
           <p class="mx-auto mt-[2px] text-center">Upload your video or record it in the metru app</p>
@@ -25,7 +29,7 @@
       <div
         v-else
         class="relative flex h-[160px] flex-col items-end bg-cover bg-center"
-        :class="[`bg-url-[${candidateProfilePicture}]`]"
+        :class="[`bg-url-[${candidateProfilePicture}] ${uploading || deleting ? 'blur-sm' : ''}`]"
       >
         <BaseVideoPlayer :videoUrl="videoLink" showDownload showPlayIcon />
         <i
@@ -33,30 +37,29 @@
           @click="handleDelete"
         />
       </div>
-
-      <div
-        class="flex items-center justify-between bg-secondary-500 text-white"
-        :class="[videoName === 'CoverLetter' ? 'py-1' : '']"
-      >
-        <div class="m-1 text-[16px]">
-          {{ videoName }}
-        </div>
-        <div v-if="videoName !== 'CoverLetter'" class="mr-1 flex items-center">
-          <BaseSelect
-            pt:root:class="border-0 bg-transparent"
-            pt:dropdown:class="text-white"
-            name="pageNumber"
-            pt:label:class="text-white"
-            optionValue="value"
-            :options="
-              Array.from(Array(numberOfPages).keys()).map(num => {
-                return { label: `Page ${num + 1}`, value: num + 1 }
-              })
-            "
-            :loading="uploading || deleting"
-            @change="handlePageChange"
-          />
-        </div>
+    </div>
+    <div
+      class="mb-10 flex items-center justify-between bg-secondary-500 text-white"
+      :class="[videoName === 'CoverLetter' ? 'py-1' : '']"
+    >
+      <div class="m-1 text-[16px]">
+        {{ videoName }}
+      </div>
+      <div v-if="videoName !== 'CoverLetter'" class="mr-1 flex items-center">
+        <BaseSelect
+          pt:root:class="border-0 bg-transparent"
+          pt:dropdown:class="text-white"
+          name="pageNumber"
+          pt:label:class="text-white"
+          optionValue="value"
+          :options="
+            Array.from(Array(numberOfPages).keys()).map(num => {
+              return { label: `Page ${num + 1}`, value: num + 1 }
+            })
+          "
+          :loading="uploading || deleting"
+          @change="handlePageChange"
+        />
       </div>
     </div>
   </div>

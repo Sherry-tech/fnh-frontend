@@ -152,8 +152,8 @@ export type UpdateCandidateProfilePayload = {
   preferdTypeOfHiring?: string
   profession?: string
   company?: string
-  interCourseofStudies?: string,
-  universityName?: string,
+  interCourseofStudies?: string
+  universityName?: string
   cAddress?: string
   cTelephone?: string
   profileSharing?: boolean
@@ -509,4 +509,5 @@ export type CloseupCard = {
   isShopCard: boolean
   price?: string
   reversed?: boolean
+  imgRT?: boolean
 }
