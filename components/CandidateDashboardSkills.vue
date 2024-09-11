@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseSection :title="$t('Skills')">
+    <BaseSection :title="$t('candidate.dashboard.skills.title')">
       <template v-if="isEditable" #icons>
         <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="toggleEdit" />
         <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
@@ -18,8 +18,8 @@
           >{{ skill.skillLabel }}</BaseChip
         >
         <form v-if="isEditing" class="flex items-center" @submit.prevent="addNewSkill">
-          <BaseInput v-model="skill" name="skill" type="text" placeholder="Add skill" class="max-w-52" />
-          <BaseButton type="submit" class="ml-4" severity="secondary">{{$t('Add')}}</BaseButton>
+          <BaseInput v-model="newSkill" name="skill" type="text" :placeholder="$t('candidate.dashboard.inputs.skillInput')" class="max-w-52" />
+          <BaseButton type="submit" class="ml-4" severity="secondary">{{$t('global.buttons.add')}}</BaseButton>
         </form>
       </div>
     </BaseSection>
@@ -39,12 +39,15 @@ const toggleEdit = () => {
   isEditing.value = !isEditing.value
 }
 
-const { handleSubmit } = useForm<{ skill: string }>()
+const newSkill = ref('')
+
+const { handleSubmit, resetForm } = useForm<{ skill: string }>()
 
 const addNewSkill = handleSubmit(async values => {
   try {
     await addSkill({ skillLabel: values.skill })
     await getDetails({ disableLoader: true })
+    resetForm()
   } catch (e) {
     console.error(e)
   }
@@ -55,5 +58,4 @@ const removeSkill = async (id: string) => {
   await getDetails({ disableLoader: true })
 }
 
-const skill = ref('')
 </script>

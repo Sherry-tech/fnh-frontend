@@ -3,7 +3,7 @@
     <p v-if="label" class="col-span-2 font-semibold text-surface-700" :class="{ 'mb-3': labelPosition !== 'left' }">
       {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
     </p>
-    <div class="col-span-4">
+    <div v-auto-animate class="col-span-4">
       <PrimeDatePicker
         v-bind="$attrs"
         :id="name"
@@ -12,8 +12,28 @@
         class="w-full shadow-none"
         :invalid="!!errorMessage"
         showIcon
+        :manualInput="false"
+        :maxDate="$dayjs().toDate()"
         iconDisplay="input"
-      />
+        pt:panel="min-w-80"
+        pt:monthview="text-center"
+        pt:month="m-[0.5%] w-1/5 rounded-full"
+      >
+        <template #footer>
+          <div
+            v-if="$attrs.selectionMode === 'range'"
+            class="mx-auto my-2 flex items-center justify-center gap-2 text-center"
+          >
+            <p class="rounded-lg bg-surface-100 p-2 text-xs sm:text-base">
+              {{ value?.[0] ? $dayjs(value[0]).format('MM/YYYY') : 'Start period' }}
+            </p>
+            <span>to</span>
+            <p class="rounded-lg bg-surface-100 p-2 text-xs sm:text-base">
+              {{ value?.[1] ? $dayjs(value[1]).format('MM/YYYY') : 'End period' }}
+            </p>
+          </div>
+        </template>
+      </PrimeDatePicker>
       <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
     </div>
   </div>
@@ -21,10 +41,7 @@
 
 <script setup lang="ts">
 import { useField } from 'vee-validate'
-const {
-  name = '',
-  placeholder = '',
-} = defineProps<{
+const { name = '', placeholder = '' } = defineProps<{
   name: string
   label?: string
   placeholder?: string

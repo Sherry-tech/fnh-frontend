@@ -1,11 +1,11 @@
 <template>
   <div>
-    <BaseSection :title="$t('Education')">
+    <BaseSection :title="$t('candidate.dashboard.education.title')">
       <template v-if="isEditable" #icons>
-        <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="handleAdd" />
-        <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
+        <BaseIcon v-if="!isEditing" class="cursor-pointer text-2xl prime-plus" @click="handleAdd" />
+        <BaseIcon v-if="isEditing" class="cursor-pointer text-2xl prime-times" @click="toggleEdit" />
       </template>
-      <CandidateDashboardEducationEdit v-if="isEditing" :education="selectedEducation" @close="toggleEdit"/>
+      <CandidateDashboardEducationEdit v-if="isEditing" :education="selectedEducation" @close="toggleEdit" />
       <BaseTimeline v-else :value="sortedEducation">
         <template #opposite="slotProps">
           <p class="text-center text-sm font-semibold">
@@ -16,7 +16,11 @@
           </p>
         </template>
         <template #content="slotProps">
-          <CandidateDashboardEducationDetail :candidateEducation="slotProps" :isEditable="isEditable" @edit="handleEdit" />
+          <CandidateDashboardEducationDetail
+            :candidateEducation="slotProps"
+            :isEditable="isEditable"
+            @edit="handleEdit"
+          />
         </template>
       </BaseTimeline>
     </BaseSection>
@@ -24,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import type { CandidateEducation } from '~/ts/types/candidate.types';
+import type { CandidateEducation } from '~/ts/types/candidate.types'
 
 defineProps<{
   isEditable: boolean
@@ -51,12 +55,15 @@ const handleAdd = () => {
 }
 
 const sortedEducation = computed(() => {
-  if(!candidateDetails.value?.canEdu) return
+  if (!candidateDetails.value?.canEdu) return
   const experience = [...candidateDetails.value.canEdu]
   const sorted = experience.sort((a, b) => {
-    const prevEndDate = $dayjs(`${a.courseToMonth}/${a.courseToYear}`, 'MM/YYYY').unix()
-    const nextStartDate = $dayjs(`${b.courseFromMonth}/${b.courseFromYear}`, 'MM/YYYY').unix()
-    return nextStartDate - prevEndDate
+    const prevEndDate =
+      a.courseToMonth === '-1' || a.courseToMonth === ''
+        ? $dayjs().unix()
+        : $dayjs(`${a.courseToMonth}/${a.courseToYear}`, 'MM/YYYY').unix()
+    const nextEndDate = $dayjs(`${b.courseToMonth}/${b.courseToYear}`, 'MM/YYYY').unix()
+    return nextEndDate - prevEndDate
   })
 
   return sorted

@@ -1,6 +1,6 @@
 <template>
   <div v-auto-animate class="mb-4 grid grid-cols-12 items-center gap-4">
-    <p class="col-span-12 font-semibold sm:col-span-1">{{ lang.languageName }}</p>
+    <p class="col-span-12 font-semibold sm:col-span-1">{{ $t(lang.languageName) }}</p>
 
     <BaseProgressBar
       :value="lang.expertLevelScore"
@@ -8,8 +8,8 @@
       :class="[isEditing ? 'col-span-12 sm:col-span-7' : 'col-span-12 sm:col-span-11']"
     >
       <span class="flex items-center text-sm">
-        {{ lang.expertLevel }}
-        <BaseIcon v-if="lang.expertLevel.includes('Certified')" class="ml-2 ph-certificate" />
+        {{ $t(lang.expertLevel) }}
+        <BaseIcon v-if="lang.expertLevel.includes('Certified')" class="ph-certificate ml-2" />
       </span>
     </BaseProgressBar>
 
@@ -18,11 +18,11 @@
         name="languageExpertLevel"
         required
         :options="languageExpertLevel"
-        :placeholder="$t('Select language level')"
+        :placeholder="$t('candidate.dashboard.inputs.languageExpertLabel')"
         class="col-span-9"
       />
-      <BaseIcon class="cursor-pointer text-red-500 prime-trash" @click="removeLanguage(lang._id.$oid)" />
-      <BaseIcon class="cursor-pointer text-secondary-500 prime-save" @click="save" />
+      <BaseIcon class="prime-trash cursor-pointer text-red-500" @click="removeLanguage(lang._id.$oid)" />
+      <BaseIcon class="prime-save cursor-pointer text-secondary-500" @click="save" />
     </div>
   </div>
 </template>
@@ -31,6 +31,7 @@
 import * as yup from 'yup'
 
 import type { CandidateLang } from '~/ts/types/candidate.types'
+import type { SelectValue } from '~/ts/types/general.types'
 const { deleteLanguage, updateLanguage, getDetails } = useCandidateStore()
 const { languageExpertLevel } = useLanguageList()
 const { t } = useI18n()
@@ -46,28 +47,27 @@ const { handleSubmit, setValues } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
       languageExpertLevel: yup.object().shape({
-        label: yup.string().required('Please select language expert level'),
-        value: yup.number().required('Please select language expert level'),
+        label: yup.string().required(),
+        value: yup.number().required(),
       }),
     }),
   ),
 })
 
 setValues({
-  languageExpertLevel: {
-    label: props.lang.expertLevel,
-    value: props.lang.expertLevelScore,
-  },
+  languageExpertLevel: languageExpertLevel.value.find(
+    (item: SelectValue) => item.value === props.lang.expertLevelScore,
+  ),
 })
 
 const save = handleSubmit(async values => {
   try {
     const confirmResponse = await confirm({
-      title: t('Save Language?'),
-      message: t('Are you sure you want to save changes?'),
+      title: t('candidate.dashboard.langauages.confirmLangSaveTitle'),
+      message: t('candidate.dashboard.langauages.confirmLangSaveMsg'),
     })
     if (confirmResponse.rejected) return
-    
+
     await updateLanguage({
       id: props.lang._id.$oid,
       languageName: props.lang.languageName,
@@ -82,8 +82,8 @@ const save = handleSubmit(async values => {
 
 const removeLanguage = async (id: string) => {
   const confirmResponse = await confirm({
-    title: t('Delete Language?'),
-    message: t('Are you sure you want to delete this language?'),
+    title: t('candidate.dashboard.langauages.confirmLangDeleteTitle'),
+    message: t('candidate.dashboard.langauages.confirmLangDeleteMsg'),
   })
   if (confirmResponse.rejected) return
 

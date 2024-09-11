@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseSection :title="$t('Languages')">
+    <BaseSection :title="$t('candidate.dashboard.langauages.title')">
       <template v-if="isEditable" #icons>
         <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="toggleEdit" />
         <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
@@ -20,21 +20,21 @@
       >
         <BaseSelect
           name="language"
-          :label="$t('Add Language')"
+          :label="$t('candidate.dashboard.inputs.languageSelectLabel')"
           required
           :options="languageList"
-          :placeholder="$t('Add Language')"
+          :placeholder="$t('candidate.dashboard.inputs.languageSelectLabel')"
           class="col-span-12 sm:col-span-5"
         />
         <BaseSelect
           name="languageExpertLevel"
-          :label="$t('Select language level')"
+          :label="$t('candidate.dashboard.inputs.languageExpertLabel')"
           required
           :options="languageExpertLevel"
-          :placeholder="$t('Select language level')"
+          :placeholder="$t('candidate.dashboard.inputs.languageExpertLabel')"
           class="col-span-12 sm:col-span-5"
         />
-        <BaseButton type="submit" class="col-span-2" :loading="loading" severity="secondary" :label="$t('Add')" />
+        <BaseButton type="submit" class="col-span-2" :loading="loading" severity="secondary" :label="$t('global.buttons.add')" />
       </form>
     </BaseSection>
   </div>
@@ -58,16 +58,16 @@ const toggleEdit = () => {
 
 const [loading, toggleLoading] = useToggle()
 
-const { handleSubmit } = useForm({
+const { handleSubmit, resetForm } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
       language: yup.object().shape({
-        label: yup.string().required('Please select a language'),
-        value: yup.string().required('Please select a language'),
+        label: yup.string().required(),
+        value: yup.string().required(),
       }),
       languageExpertLevel: yup.object().shape({
-        label: yup.string().required('Please select language expert level'),
-        value: yup.number().required('Please select language expert level'),
+        label: yup.string().required(),
+        value: yup.number().required(),
       }),
     }),
   ),
@@ -82,6 +82,7 @@ const addNewLanguage = handleSubmit(async values => {
       expertLevelScore: values.languageExpertLevel.value,
     })
     await getDetails({ disableLoader: true })
+    resetForm()
     toggleLoading(false)
   } catch (e) {
     toggleLoading(false)

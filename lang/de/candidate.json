@@ -1,0 +1,101 @@
+{
+  "sidebar": {
+    "myProfile": "Mein Profil",
+    "jobSearch": "Job Suche",
+    "inbox": "Nachrichten",
+    "closeup": "Close-up"
+  },
+  "settings": {
+    "account": "Account",
+    "notifications": "Mitteilungen",
+    "namePlaceholder1": "Vorname eingeben",
+    "namePlaceholder2": "Nachname eingeben",
+    "emailPlaceholder": "E-Mail eingeben",
+    "name": "Name",
+    "emailLabel": "Neue E-Mail Adresse",
+    "Email": "E-mail",
+    "Password": "Passwort",
+    "edit": "Bearbeiten",
+    "emailText": "Deine aktuelle E-Mail zum Anmelden und für Benachrichtigungen lautet",
+    "nameText": "Ändere deine persönlichen Informationen",
+    "passwordText": "Wir empfehlen das Passwort zwei Mal pro Jahr zu wechseln",
+    "oldP": "Altes Passwort",
+    "newP": "Neues Passwor",
+    "confirmP": "Passwort bestätige",
+    "resetPasswordQuestion": "Du hast dein Passwort vergessen?",
+    "forgorPasswordLinkText": "Hier klicken",
+    "mailNotification": "Bei einer neuen Nachricht in meinem metru Postfach.",
+    "TCNotification": "Wenn metru die Geschäftsbedingungen / Datenschutzbestimmungen / Cookie-Bedingungen usw. ändert.",
+    "emailAlerts": "E-Mail Benachrichtigungen"
+  },
+  "dashboard": {
+    "profile": {
+      "title": "Profilinformationen",
+      "share": "Teilen",
+      "addProfilePicButton": "Profilbild hinzufügen",
+      "deleteProfilePicButton": "Profilbild löschen",
+      "recordProfileVideoButton": "Profilvideo aufnehmen",
+      "cropProfilePicText": "Profilbild zuschneiden",
+      "shareTitle": "Das ist dein öffentlicher Profil Link, den du zur Bewerbung teilen kannst.",
+      "shareToggleText": "Erlaube ich, dass mein Profil öffentlich zugänglich ist?",
+      "confirmPicDeleteTitle": "Profilbild löschen?",
+      "confirmPicDeleteMsg": "Möchtest Du Dein Profilbild wirklich löschen?"
+    },
+    "skills": {
+      "title": "Fähigkeiten"
+    },
+    "experience": {
+      "title": "Praktische Erfahrung",
+      "confirmExpDeleteTitle": "Erfahrung löschen?",
+      "confirmExpDeleteMsg": "Wil je deze ervaring echt verwijderen?"
+    },
+    "education": {
+      "title": "Ausbildung",
+      "confirmEduDeleteTitle": "Bildung löschen?",
+      "confirmEduDeleteMsg": "Wil je dit onderwijs echt verwijderen?"
+    },
+    "langauages": {
+      "title": "Sprachen",
+      "confirmLangSaveTitle": "Sprache speichern?",
+      "confirmLangSaveMsg": "Wil je de wijzigingen echt opslaan?",
+      "confirmLangDeleteTitle": "Sprache löschen?",
+      "confirmLangDeleteMsg": "Wil je deze taal echt verwijderen?"
+    },
+    "certificates": {
+      "title": "Zertifikate und andere Dokumente",
+      "uploadMessage": "Füge deinem metru Profil relevante Dokumente hinzu.",
+      "uploadDragMessage": "Hier klicken um Dateien auszuwählen oder per Drag & Drop in dieses Fenster ziehen.",
+      "uploadfileSizeMessage": "Maximale Dateigröße",
+      "uploadFileType": "Dateity",
+      "confirmCertDeleteTitle": "Zertifikat löschen?",
+      "confirmCertDeleteMsg": "Möchtest du dieses Dokument wirklich löschen?"
+    },
+    "inputs": {
+      "position": "Position",
+      "careerStageLabel": "Karrierestufe",
+      "courseLabel": "Studiengang",
+      "universityLabel": "Universität",
+      "professionLabel": "Beruf",
+      "companyLabel": "Unternehmen",
+      "graduationLabel": "Höchster Abschluss",
+      "graduationTypeLabel": "Abschluss",
+      "employmentLabel": "Anstellungsart",
+      "dobLabel": "Geburtsdatum",
+      "addressLabel": "Adresse",
+      "phoneLabel": "Telefon",
+      "nationalityLabel": "Staatsangehörigkeit",
+      "fieldOfActivityLabel": "Tätigkeitsfeld",
+      "website": "Website",
+      "numberOfEmployees": "Mitarbeiteranzahl",
+      "periodLabel": "Startzeitraum",
+      "focusLabel": "Schwerpunkte",
+      "industryLabel": "Branche",
+      "skillInput": "Fertigkeit hinzufügen",
+      "currentExpLabel": "Derzeit arbeite ich hier",
+      "currentStudyLabel": "Ich studiere momentan hier",
+      "languageSelectLabel": "Sprache hinzufügen",
+      "languageExpertLabel": "Sprachniveau wählen",
+      "startEndPeriodLabel": "Startzeitraum – Endzeitraum"
+    }
+  }
+}

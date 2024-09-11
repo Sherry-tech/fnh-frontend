@@ -17,8 +17,8 @@
     </div>
 
     <div class="flex items-center justify-end gap-4">
-      <BaseButton @click="$emit('toggleEdit', 'emailEdit')">{{ $t('candidate.settings.cancel') }}</BaseButton>
-      <BaseButton type="submit" severity="secondary">{{ $t('candidate.settings.save') }}</BaseButton>
+      <BaseButton @click="$emit('toggleEdit', 'emailEdit')">{{ $t('global.buttons.cancel') }}</BaseButton>
+      <BaseButton type="submit" severity="secondary">{{ $t('global.buttons.save') }}</BaseButton>
     </div>
   </form>
 </template>

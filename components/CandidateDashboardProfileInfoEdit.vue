@@ -1,5 +1,5 @@
 <template>
-  <BaseSection :title="$t('Profile Information')">
+  <BaseSection :title="$t('candidate.dashboard.profile.title')">
     <template #icons>
       <BaseIcon class="cursor-pointer text-2xl prime-times" @click="close" />
     </template>
@@ -11,7 +11,8 @@
           name="careerStage"
           class="col-span-6"
           type="text"
-          label="Career Stage"
+          :label="$t('candidate.dashboard.inputs.careerStageLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.careerStageLabel')"
           :options="careerStages"
           required
         />
@@ -20,56 +21,83 @@
           name="interCourseofStudies"
           class="col-span-6"
           type="text"
-          label="Course of studies"
+          :label="$t('candidate.dashboard.inputs.courseLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.courseLabel')"
         />
         <BaseInput
           v-if="isStudent(values.careerStage?.value)"
           name="universityName"
           class="col-span-6"
           type="text"
-          label="University"
+          :label="$t('candidate.dashboard.inputs.universityLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.universityLabel')"
         />
         <BaseInput
           v-if="!isStudent(values.careerStage?.value)"
           name="profession"
           class="col-span-6"
           type="text"
-          label="Profession"
+          :label="$t('candidate.dashboard.inputs.professionLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.professionLabel')"
         />
         <BaseInput
           v-if="!isStudent(values.careerStage?.value)"
           name="company"
           class="col-span-6"
           type="text"
-          label="Company"
+          :label="$t('candidate.dashboard.inputs.companyLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.companyLabel')"
         />
         <BaseSelect
           name="highestGraduation"
           class="col-span-6"
           type="text"
-          label="Highest Graduation"
+          :label="$t('candidate.dashboard.inputs.graduationLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.graduationLabel')"
           :options="graduationTypes"
         />
         <BaseSelect
           name="employmentType"
           class="col-span-6"
           type="text"
-          label="Employment Type"
+          :label="$t('candidate.dashboard.inputs.employmentLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.employmentLabel')"
           :options="employmentTypes"
         />
         <BaseDatePicker
           name="candidateDOB"
           class="col-span-6"
-          label="Date of birth"
+          :label="$t('candidate.dashboard.inputs.dobLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.dobLabel')"
           dateFormat="yy-mm-dd"
         />
 
-        <BaseTextarea name="address" class="col-span-12" type="text" label="Address" rows="2" />
-        <BaseInput name="phone" class="col-span-6" type="text" label="Phone" />
-        <BaseSelect name="nationality" class="col-span-6" type="text" label="Nationality" :options="countriesList" />
+        <BaseTextarea
+          name="address"
+          class="col-span-12"
+          type="text"
+          :label="$t('candidate.dashboard.inputs.addressLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.addressLabel')"
+          rows="2"
+        />
+        <BaseInput
+          name="phone"
+          class="col-span-6"
+          type="text"
+          :label="$t('candidate.dashboard.inputs.phoneLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.phoneLabel')"
+        />
+        <BaseSelect
+          name="nationality"
+          class="col-span-6"
+          type="text"
+          :label="$t('candidate.dashboard.inputs.nationalityLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.nationalityLabel')"
+          :options="countriesList"
+        />
         <div class="col-span-12 flex justify-end gap-4">
-          <BaseButton @click="close">{{ $t('Close') }}</BaseButton>
-          <BaseButton type="submit" severity="secondary">{{ $t('Save') }}</BaseButton>
+          <BaseButton @click="close">{{ $t('global.buttons.close') }}</BaseButton>
+          <BaseButton type="submit" severity="secondary">{{ $t('global.buttons.save') }}</BaseButton>
         </div>
       </form>
     </div>
@@ -94,27 +122,27 @@ const { handleSubmit, setValues, values } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
       careerStage: yup.object().shape({
-        label: yup.string().required('Please select career stage'),
-        value: yup.string().required('Please select career stage'),
+        label: yup.string().required(),
+        value: yup.string().required(),
       }),
       profession: yup.string(),
       company: yup.string(),
       interCourseofStudies: yup.string(),
       universityName: yup.string(),
       highestGraduation: yup.object().shape({
-        label: yup.string().required('Please select highest graduation'),
-        value: yup.string().required('Please select highest graduation'),
+        label: yup.string(),
+        value: yup.string(),
       }),
       employmentType: yup.object().shape({
-        label: yup.string().required('Please select employment type'),
-        value: yup.string().required('Please select employment type'),
+        label: yup.string(),
+        value: yup.string(),
       }),
       candidateDOB: yup.date(),
       address: yup.string(),
       phone: yup.string(),
       nationality: yup.object().shape({
-        label: yup.string().required('Please select nationality'),
-        value: yup.string().required('Please select nationality'),
+        label: yup.string(),
+        value: yup.string(),
       }),
     }),
   ),
@@ -134,7 +162,7 @@ setValues({
   employmentType: employmentTypes.value.find(
     (type: SelectValue) => type.value === candidateDetails.value?.preferdTypeOfHiring,
   ),
-  candidateDOB: $dayjs(candidateDetails.value?.candidateDOB).toDate(),
+  candidateDOB: candidateDetails.value?.candidateDOB ? $dayjs(candidateDetails.value?.candidateDOB).toDate() : undefined,
   address: candidateDetails.value?.cAddress,
   phone: candidateDetails.value?.cTelephone,
   nationality: countriesList.value.find(

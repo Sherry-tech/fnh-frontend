@@ -39,15 +39,11 @@ export default defineNuxtConfig({
     'nuxt-viewport',
     '@vee-validate/nuxt',
     '@vueuse/nuxt',
-    'nuxt-svgo',
     '@pinia-plugin-persistedstate/nuxt',
     '@nuxt/eslint',
     '@formkit/auto-animate/nuxt',
+    'nuxt-svgo-loader',
   ],
-  svgo: {
-    autoImportPath: false,
-    defaultImport: 'url_encode',
-  },
   ssr: false,
   runtimeConfig: {
     public: {
@@ -94,6 +90,9 @@ export default defineNuxtConfig({
     strategy: 'no_prefix',
     defaultLocale: 'en',
     vueI18n: './i18n.config.ts', // Reference the Vue I18n config file
+    compilation: {
+      strictMessage: false
+    }
   },
   tailwindcss: {
     cssPath: '@/assets/scss/tailwind.scss',

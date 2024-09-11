@@ -13,7 +13,7 @@
         <BaseProgressSpinner v-if="isLoading" strokeWidth="8"/>
         <div v-else class="text-center">
           <BaseIcon class="ph-smiley-sad text-8xl text-primary-500 mb-4"/>
-          <h1 class="mb-4 text-3xl font-bold tracking-tight text-surface-700 md:text-4xl">{{ $t('Profile not public') }}</h1>
+          <h1 class="mb-4 text-3xl font-bold text-surface-700 md:text-4xl">{{ $t('Profile not public') }}</h1>
           <p class="mb-4 text-xl font-light text-surface-800">{{ $t('This user has not shared the profile publicly') }}</p>
         </div>
       </div>
