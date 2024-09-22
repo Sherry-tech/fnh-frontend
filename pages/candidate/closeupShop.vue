@@ -14,7 +14,7 @@
       </template>
     </div>
 
-    <div>
+    <div v-auto-animate>
       <NuxtPage />
     </div>
   </div>
@@ -22,13 +22,13 @@
 
 <script setup lang="ts">
 import type { CloseupCard } from '~/ts/types/candidate.types'
-import CUBasic from '~/assets/images/candidate/closeup/close-up-basic-bg.svg?url'
-import CUPro from '~/assets/images/candidate/closeup/close-up-pro-bg.svg?url'
-import CUPremium from '~/assets/images/candidate/closeup/close-up-premium-bg.svg?url'
+import CUBasic from '~/assets/images/candidate/closeup/closeupBasicBG.svg?url'
+import CUPro from '~/assets/images/candidate/closeup/closeupProBG.svg?url'
+import CUPremium from '~/assets/images/candidate/closeup/closeupPremiumBG.svg?url'
 
 const closeupCards = computed((): CloseupCard[] => [
   {
-    to: '/candidate/closeup/closeupBasic',
+    to: '/candidate/closeupShop/closeupBasic',
     backgroundUrl: CUBasic,
     description: 'Close-up + CV templates + Do it yourself!',
     heading: 'Close-up Basic',
@@ -38,7 +38,7 @@ const closeupCards = computed((): CloseupCard[] => [
     reversed: false,
   },
   {
-    to: '/candidate/closeup/closeupPro',
+    to: '/candidate/closeupShop/closeupPro',
     backgroundUrl: CUPro,
     description: 'Close-up + Color Grading + Sound Design!',
     heading: 'Close-up Pro',
@@ -47,7 +47,7 @@ const closeupCards = computed((): CloseupCard[] => [
     reversed: true,
   },
   {
-    to: '/candidate/closeup/closeupPremium',
+    to: '/candidate/closeupShop/closeupPremium',
     description: 'Close-up + Color Grading + Video Production + Sound Design + AI Analysis!',
     heading: 'Close-up Premium',
     isShopCard: true,

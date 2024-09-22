@@ -12,7 +12,7 @@
     <BaseProgressSpinner pt:spinner:class="bg-secondary-400" v-if="uploading" />
     <i
       v-if="pdf"
-      class="iconify prime-times absolute right-4 top-4 cursor-pointer text-2xl text-primary-500"
+      class="iconify absolute right-4 top-4 cursor-pointer text-2xl text-primary-500 prime-times"
       @click="deletePDF"
     />
     <input type="file" ref="filePDF" class="hidden" accept="application/pdf" @change="onPDFFileChange" />
@@ -24,7 +24,14 @@
   </div>
   <div class="mx-auto mt-9 block w-[150px] md:hidden">
     <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Video Script </BaseButton>
-    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Buy Now </BaseButton>
+    <BaseButton
+      pt:root:class="w-full"
+      size="small"
+      class="mb-2"
+      @click="navigateTo('/candidate/closeupShop/closeupBasic')"
+    >
+      Buy Now
+    </BaseButton>
     <BaseButton
       pt:root:class="w-full"
       size="small"

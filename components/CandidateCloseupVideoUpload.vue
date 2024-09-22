@@ -41,7 +41,9 @@
   </div>
   <div class="hidden w-full flex-col items-center justify-center md:flex">
     <BaseButton size="small" class="mb-2"> Video Script </BaseButton>
-    <BaseButton size="small" class="mb-2"> Buy Now </BaseButton>
+    <BaseButton size="small" class="mb-2" @click="navigateTo('/candidate/closeupShop/closeupBasic')">
+      Buy Now
+    </BaseButton>
     <BaseButton size="small" class="mb-2" :disabled="!closeupDetails?.metruPDF" @click="emit('togglePreview')">
       Preview
     </BaseButton>

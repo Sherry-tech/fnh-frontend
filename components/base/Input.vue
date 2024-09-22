@@ -1,6 +1,6 @@
 <template>
-  <div v-auto-animate class="w-full" :class="{'grid grid-cols-6 gap-2 items-center': labelPosition === 'left'}">
-    <p v-if="label" class="text-surface-700 font-semibold col-span-2" :class="{'mb-3': labelPosition !== 'left'}">
+  <div v-auto-animate class="w-full" :class="{ 'grid grid-cols-6 items-center gap-2': labelPosition === 'left' }">
+    <p v-if="label" class="col-span-2 font-semibold text-surface-700" :class="{ 'mb-3': labelPosition !== 'left' }">
       {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
     </p>
     <div class="col-span-4">
@@ -11,6 +11,7 @@
           :type="showPassword ? 'text' : type"
           :placeholder="placeholder"
           class="w-full shadow-none"
+          v-bind="$attrs"
           :invalid="!!errorMessage"
         />
         <PrimeInputIcon v-show="type === 'password'" @click="toggleVisibility">
@@ -27,7 +28,7 @@ import { useField } from 'vee-validate'
 const {
   name = '',
   type = '',
-  placeholder = ''
+  placeholder = '',
 } = defineProps<{
   name: string
   type: string

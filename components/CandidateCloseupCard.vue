@@ -30,7 +30,7 @@
           <div v-if="isShopCard" class="absolute bottom-2 left-0 right-0 mt-3">
             <div class="text-xl font-bold text-primary-500 md:mb-2 md:text-2xl">{{ price }} €<sup>*</sup></div>
             <div
-              class="mr-2 text-sm font-normal text-gray-500"
+              class="mr-3 text-sm font-normal text-gray-500"
               :class="[reversed ? 'text-left md:text-right' : 'text-right']"
             >
               <sup>*</sup>One year validity

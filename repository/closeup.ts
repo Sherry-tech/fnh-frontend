@@ -1,4 +1,4 @@
-import type { CloseupWatchTime } from '~/ts/types/closeup.types'
+import type { CloseupWatchTime, PaypalResource } from '~/ts/types/closeup.types'
 
 export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
   CUDelete(data: Record<string, any>) {
@@ -35,6 +35,33 @@ export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
     return $apiV2<CloseupWatchTime[]>({
       method: 'GET',
       url: `/closeup/candidate/view/time?candidateEmail=${email}`,
+    })
+  },
+  createPayPalResource(data: Record<string, any>) {
+    return $apiV2<PaypalResource>({
+      method: 'POST',
+      url: '/closeup/candidate/shop/createpayment',
+      data: data,
+    })
+  },
+  updatePaypalPayment(data: Record<string, any>) {
+    return $apiV2<PaypalResource>({
+      method: 'POST',
+      url: '/closeup/candidate/shop/updatepayment',
+      data: data,
+    })
+  },
+  executePaypalPayment(data: Record<string, any>) {
+    return $apiV2<PaypalResource>({
+      method: 'POST',
+      url: '/closeup/candidate/shop/executepayment',
+      data: data,
+    })
+  },
+  verifyVoucher(code: string) {
+    return $apiV2({
+      method: 'GET',
+      url: `/closeup/candidate/shop/voucher?voucherCode=${code}`,
     })
   },
 })
