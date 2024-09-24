@@ -1,6 +1,6 @@
 import * as yup from 'yup'
 import { configure } from 'vee-validate'
-import { alpha_spaces, alpha_num } from '@vee-validate/rules'
+import { alpha_spaces, alpha_num, regex } from '@vee-validate/rules'
 //https://vee-validate.logaretm.com/v4/api/configuration/
 
 declare module 'yup' {
@@ -19,38 +19,50 @@ export default defineNuxtPlugin(_nuxtApp => {
   })
 
   const { $i18n } = useNuxtApp()
-  const { locale } = $i18n
+  const { locale, t } = $i18n
 
-  // Try to use rarely as this can effect initial bundle size
-  // defineRule('alpha_spaces', alpha_spaces)
+  yup.setLocale({
+    // use constant translation keys for messages without values
+    mixed: {
+      required: value => {
+        return t('global.yup.required', { value: value.label || value.path })
+      },
+    },
+    string: {
+      email: value => t('global.yup.email', { value: value.label || value.path }),
+      min: value => t('global.yup.min', { value: value.min }),
+      max: t('global.yup.max'),
+    },
+  })
 
   yup.addMethod(yup.string, 'alpha_spaces', function (message) {
-    return this.test('alpha_spaces', message || 'Only alphabetic characters and spaces are allowed', value =>
-      alpha_spaces(value, [locale.value]),
+    return this.test('alpha_spaces', message, (value, context) => {
+      if(alpha_spaces(value, [locale.value])) return true
+      return context.createError({ message: message || t('global.yup.alpha_spaces') })
+    }
     )
   })
 
   yup.addMethod(yup.string, 'is_password_equal', function (keyToMatch, message) {
-    return this.test('is_password_equal', message, (value, testContext) => {
-      if (testContext.parent[keyToMatch] === value) return true
-      return false
+    return this.test('is_password_equal', message, (value, context) => {
+      if (context.parent[keyToMatch] === value) return true
+      return context.createError({ message: message || t('global.yup.is_password_equal') })
     })
   })
 
   yup.addMethod(yup.string, 'alpha_num', function (message) {
-    return this.test('alpha_num', message || 'Only alphanumeric characters are allowed', value =>
-      alpha_num(value, [locale.value]),
-    )
+    return this.test('alpha_num', message, (value, context) => {
+      if (alpha_num(value, [locale.value])) return true
+      return context.createError({ message: message || t('global.yup.alpha_num') })
+    })
   })
 
   yup.addMethod(yup.string, 'no_spaces', function (message) {
-    return this.matches(/^(\S+)$/, message || 'No spaces allowed')
+    return this.test('alpha_num', message, (value, context) => {
+      if (regex(value, { regex: /^(\S+)$/ })) return true
+      return context.createError({ message: message || t('global.yup.no_spaces') })
+    })
   })
-
-  // We can also import and define all vee-validate provided rules in needed.
-  // Object.entries(all).forEach(([name, rule]) => {
-  //   defineRule(name, rule);
-  // });
 
   return {
     provide: { yup },

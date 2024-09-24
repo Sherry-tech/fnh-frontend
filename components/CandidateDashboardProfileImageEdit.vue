@@ -15,18 +15,18 @@
     <input ref="fileInput" type="file" name="image" class="hidden" accept="image/*" @change="openCropper" >
 
     <BaseButton v-if="!profileImage" class="w-full" @click="selectImage">
-      {{ $t('Add Profile picture') }}
+      {{ $t('candidate.dashboard.profile.addProfilePicButton') }}
     </BaseButton>
 
     <BaseButton v-else severity="danger" class="w-full" @click="handleDelete">
-      {{ $t('Delete Profile picture') }}
+      {{ $t('candidate.dashboard.profile.deleteProfilePicButton') }}
     </BaseButton>
 
-    <BaseButton class="w-full" severity="secondary">{{ $t('Record profile picture') }}</BaseButton>
+    <BaseButton class="w-full" severity="secondary">{{ $t('candidate.dashboard.profile.recordProfileVideoButton') }}</BaseButton>
 
     <BaseDialog
       v-model:visible="visible"
-      :header="$t('Crop Profile picture')"
+      :header="$t('candidate.dashboard.profile.cropProfilePicText')"
       pt:content=""
       pt:title="text-center w-full"
       pt:mask:class="backdrop-blur-sm"
@@ -42,8 +42,8 @@
         }"
       />
       <template #footer>
-        <BaseButton @click="visible = false">{{ $t('Cancel') }}</BaseButton>
-        <BaseButton severity="secondary" @click="crop">{{ $t('Save') }}</BaseButton>
+        <BaseButton @click="visible = false">{{ $t('global.buttons.cancel') }}</BaseButton>
+        <BaseButton severity="secondary" @click="crop">{{ $t('global.buttons.save') }}</BaseButton>
       </template>
     </BaseDialog>
   </div>
@@ -59,6 +59,8 @@ defineProps<{ profileImage?: string }>()
 
 const { candidateDetails } = storeToRefs(useCandidateStore())
 const { updateProfile, deleteProfilePicture, getDetails } = useCandidateStore()
+const { t } = useI18n()
+const { confirm } = useConfirm()
 
 const fileInput = ref<HTMLInputElement>()
 const cropperRef = ref<InstanceType<typeof Cropper>>()
@@ -108,6 +110,11 @@ const handleUpload = async () => {
 }
 
 const handleDelete = async () => {
+  const { rejected } = await confirm({
+    title: t('candidate.dashboard.profile.confirmPicDeleteTitle'),
+    message: t('candidate.dashboard.profile.confirmPicDeleteMsg'),
+  })
+  if(rejected) return
   await deleteProfilePicture()
   await getDetails({ disableLoader: true })
 }

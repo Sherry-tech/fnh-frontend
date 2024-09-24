@@ -21,8 +21,8 @@
     </h3>
 
     <div class="flex items-center justify-end gap-4">
-      <BaseButton @click="$emit('toggleEdit', 'passwordEdit')">{{ $t('candidate.settings.cancel') }}</BaseButton>
-      <BaseButton type="submit" severity="secondary">{{ $t('candidate.settings.save') }}</BaseButton>
+      <BaseButton @click="$emit('toggleEdit', 'passwordEdit')">{{ $t('global.buttons.cancel') }}</BaseButton>
+      <BaseButton type="submit" severity="secondary">{{ $t('global.buttons.save') }}</BaseButton>
     </div>
   </form>
 </template>
@@ -51,7 +51,8 @@ const { handleSubmit } = useForm({
         .max(30)
         .no_spaces()
         .required()
-        .is_password_equal('New Password', t('candidate.settings.passwordNotMatch')),
+        .is_password_equal('New Password'),
+        // .is_password_equal('New Password', t('candidate.settings.passwordNotMatch')),
     }),
   ),
 })

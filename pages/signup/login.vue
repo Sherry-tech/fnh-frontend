@@ -20,12 +20,16 @@
         <NuxtLink to="/signup/forgotPassword" class="mb-2 block w-full text-right text-sm underline">{{
           $t('signup.forgotPasswordButton')
         }}</NuxtLink>
-        <BaseButton size="small" class="block w-full text-base" type="submit">{{ $t('signup.loginButton') }}</BaseButton>
+        <BaseButton size="small" class="block w-full text-base" type="submit">{{
+          $t('signup.loginButton')
+        }}</BaseButton>
       </div>
 
       <p class="w-full text-center text-sm">
         {{ $t('signup.newHere') }}
-        <NuxtLink to="/signup/newAccount" class="text-secondary-500" replace>{{ $t('signup.createAccountButton') }}</NuxtLink>
+        <NuxtLink to="/signup/newAccount" class="text-secondary-500" replace>{{
+          $t('signup.createAccountButton')
+        }}</NuxtLink>
       </p>
     </div>
   </form>
@@ -50,7 +54,7 @@ const { handleSubmit } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
       email: yup.string().max(50).email().required().lowercase(),
-      password: yup.string().min(5).max(30).no_spaces().required(),
+      password: yup.string().no_spaces().min(5).max(30).required(),
     }),
   ),
 })

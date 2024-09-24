@@ -4,9 +4,18 @@
   "newAccountButton": "New Account",
   "forgotPasswordButton": "Forgot password",
   "emailInputLabel": "Email",
-  "emailInputPlaceholder": "Enter email",
+  "emailInputPlaceholder": "Enter E-mail",
   "passwordInputLabel": "Password",
   "passwordInputPlaceholder": "Enter Password",
   "newHere": "New here?",
-  "createAccountButton": "Create new account"
+  "createAccountButton": "Create new account",
+  "firstNameLabel": "First name",
+  "lastNameLabel": "Last name",
+  "companyLabel": "Company name",
+  "industryLabel": "Industry",
+  "employeesLabel": "Number of employees",
+  "firstNamePlaceholder": "Enter First name",
+  "lastNamePlaceholder": "Enter Last name",
+  "registerButton": "Register",
+  "consentLabel": "By clicking on 'Register', you agree to the <a href='/terms-and-conditions' target='_blank'>terms and conditions</a>, the <a href='/privacy-policy' target='_blank'>privacy policy</a> and the <a href='/privacy-policy' target='_blank'>cookie policy</a> of metru"
 }

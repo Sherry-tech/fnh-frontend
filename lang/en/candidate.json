@@ -1,28 +1,102 @@
 {
-    "settings":{
-        "account":"Account",
-        "notifications":"Notifications",
-        "namePlaceholder1":"Enter First Name",
-        "namePlaceholder2":"Enter Last Name",
-        "emailPlaceholder":"Enter new Email",
-        "name":"Name",
-        "emailLabel":"New Email Address",
-        "Email":"E-mail",
-        "Password":"Password",
-        "edit":"Edit",
-        "emailText":"Your current email for login and notifications is",
-        "nameText":"Change your personal details",
-        "passwordText":"We advice you to change your password twice a year",
-        "cancel":"Cancel",
-        "save":"Save",
-        "oldP":"Old Password",
-        "newP":"New Password",
-        "confirmP":"Confirm Password",
-        "passwordNotMatch":"Passwords do not match, Please re-enter.",
-        "resetPasswordQuestion":"Did you forgot your password?",
-        "forgorPasswordLinkText":"Click here",
-        "mailNotification":"For a new message in my metru mailbox.",
-        "TCNotification":"When metru changes the business terms / privacy policy / cookie terms etc.",
-        "emailAlerts":"Email alerts"
+  "sidebar": {
+    "myProfile": "My Profile",
+    "jobSearch": "Job Search",
+    "inbox": "Inbox",
+    "closeup": "Close-up"
+  },
+  "settings": {
+    "account": "Account",
+    "notifications": "Notifications",
+    "namePlaceholder1": "Enter First Name",
+    "namePlaceholder2": "Enter Last Name",
+    "emailPlaceholder": "Enter E-mail",
+    "name": "Name",
+    "emailLabel": "New Email Address",
+    "Email": "E-mail",
+    "Password": "Password",
+    "edit": "Edit",
+    "emailText": "Your current email for login and notifications is",
+    "nameText": "Change your personal details",
+    "passwordText": "We advice you to change your password twice a year",
+    "oldP": "Old Password",
+    "newP": "New Password",
+    "confirmP": "Confirm Password",
+    "resetPasswordQuestion": "Did you forgot your password?",
+    "forgorPasswordLinkText": "Click here",
+    "mailNotification": "For a new message in my metru mailbox.",
+    "TCNotification": "When metru changes the business terms / privacy policy / cookie terms etc.",
+    "emailAlerts": "Email alerts"
+  },
+  "dashboard": {
+    "profile": {
+      "title": "Profile Information",
+      "share": "Share",
+      "addProfilePicButton": "Add Profile picture",
+      "deleteProfilePicButton": "Delete Profile picture",
+      "recordProfileVideoButton": "Record Profile video",
+      "cropProfilePicText": "Crop Profile picture",
+      "shareTitle": "This is your public profile link which can be shared with anyone",
+      "shareToggleText": "Allow my profile to be publicly accessible?",
+      "confirmPicDeleteTitle": "Delete Profile picture?",
+      "confirmPicDeleteMsg": "Are you sure you want to delete this Profile picture?"
+
+    },
+    "skills": {
+      "title": "Skills"
+    },
+    "experience": {
+      "title": "Practical Experience",
+      "confirmExpDeleteTitle": "Delete Experience?",
+      "confirmExpDeleteMsg": "Are you sure you want to delete this experience?"
+    },
+    "education": {
+      "title": "Education",
+      "confirmEduDeleteTitle": "Delete Education?",
+      "confirmEduDeleteMsg": "Are you sure you want to delete this education?"
+    },
+    "langauages": {
+      "title": "Languages",
+      "confirmLangSaveTitle": "Save Language?",
+      "confirmLangSaveMsg": "Are you sure you want to save changes?",
+      "confirmLangDeleteTitle": "Delete Language?",
+      "confirmLangDeleteMsg": "Are you sure you want to delete this language?"
+    },
+    "certificates": {
+      "title": "Certificates and other documents",
+      "uploadMessage": "Add your metru profile relevant documents.",
+      "uploadDragMessage": "Click here to select files or drag and drop files directly in this window.",
+      "uploadfileSizeMessage": "Maximum filesize",
+      "uploadFileType": "File Types",
+      "confirmCertDeleteTitle": "Delete Certificate?",
+      "confirmCertDeleteMsg": "Are you sure you want to delete this document?"
+    },
+    "inputs": {
+      "position": "Position",
+      "careerStageLabel": "Career Stage",
+      "courseLabel": "Course of studies",
+      "universityLabel": "University",
+      "professionLabel": "Profession",
+      "companyLabel": "Company",
+      "graduationLabel": "Highest Graduation",
+      "graduationTypeLabel": "Graduation Type",
+      "employmentLabel": "Employment Type",
+      "dobLabel": "Date of birth",
+      "addressLabel": "Address",
+      "phoneLabel": "Phone",
+      "nationalityLabel": "Nationality",
+      "fieldOfActivityLabel": "Field of Activity",
+      "website": "Website",
+      "numberOfEmployees": "Number of Employees",
+      "periodLabel": "Start period",
+      "startEndPeriodLabel": "Start period - End Period",
+      "focusLabel": "Focus",
+      "industryLabel": "Industry",
+      "currentExpLabel": "I currently work here",
+      "currentStudyLabel": "I currently study here",
+      "skillInput": "Add skill",
+      "languageSelectLabel": "Add Language",
+      "languageExpertLabel": "Select language level"
     }
+  }
 }

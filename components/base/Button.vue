@@ -1,6 +1,7 @@
 <template>
   <PrimeButton
     loadingIcon="iconify prime-spinner text-sm animate-spin"
+    pt:label="font-normal"
     :pt:root="
       ({ props }: ButtonPassThroughMethodOptions<any>) => ({
         class: [
