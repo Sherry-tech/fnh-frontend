@@ -1,7 +1,7 @@
 <template>
   <BaseSection>
     <div class="flex flex-col gap-6 lg:flex-row">
-      <BaseSkeleton v-if="isLoading" class="mx-auto min-h-72 min-w-72 max-w-72" />
+      <BaseSkeleton v-if="!candidateDetails" class="mx-auto min-h-72 min-w-72 max-w-72" />
       <ProfileVideoPlayer
         v-else
         :poster="candidateDetails?.cProfilePic"
@@ -9,7 +9,7 @@
         class="mx-auto aspect-square max-w-72"
       />
       <div class="w-full">
-        <BaseSkeleton v-if="isLoading" class="min-h-72 w-full" />
+        <BaseSkeleton v-if="!candidateDetails" class="min-h-72 w-full" />
         <div v-else-if="candidateDetails" class="relative">
           <div v-if="isEditable" class="absolute right-0">
             <BaseIcon class="mr-2 cursor-pointer text-2xl prime-share-alt" @click="toggleVisible(true)" />
@@ -116,16 +116,18 @@
   </BaseSection>
 </template>
 <script setup lang="ts">
-const { candidateDetails, isLoading } = storeToRefs(useCandidateStore())
+import type { CandidateDetailsResponse } from '~/ts/types/candidate.types';
+
 const { updateProfile } = useCandidateStore()
 
-defineProps<{
-  isEditable: boolean
+const props = defineProps<{
+  isEditable: boolean,
+  candidateDetails?: CandidateDetailsResponse
 }>()
 
 const isProfessional = computed(() => {
   return ['Professional experienced', 'Professional Experienced', 'Expert', 'Job Starter'].includes(
-    candidateDetails?.value?.careerStage || '',
+    props.candidateDetails?.careerStage || '',
   )
 })
 
@@ -133,30 +135,30 @@ const sharingEnabled = ref<boolean | undefined>(false)
 const [visible, toggleVisible] = useToggle()
 
 const publicUrl = computed(
-  () => `${window.location.origin}/candidate/profile/${candidateDetails.value?.canInfo[0]?._id?.$oid}`,
+  () => `${window.location.origin}/candidate/profile/${props.candidateDetails?.canInfo[0]?._id?.$oid}`,
 )
 const { copy, copied } = useClipboard({ source: publicUrl, legacy: true })
 
 const handleSave = async () => {
-  if (!candidateDetails.value) return
+  if (!props.candidateDetails) return
   await updateProfile({
-    careerStage: candidateDetails.value?.careerStage,
+    careerStage: props.candidateDetails.careerStage,
     profileSharing: sharingEnabled.value,
-    profession: candidateDetails.value?.profession,
-    company: candidateDetails.value?.company,
-    interCourseofStudies: candidateDetails.value?.interCourseofStudies,
-    universityName: candidateDetails.value?.universityName,
-    interHigestGraduation: candidateDetails.value?.interHigestGraduation,
-    preferdTypeOfHiring: candidateDetails.value?.preferdTypeOfHiring,
-    candidateDOB: candidateDetails.value?.candidateDOB,
-    cAddress: candidateDetails.value?.cAddress,
-    cTelephone: candidateDetails.value?.cTelephone,
-    candidateNationality: candidateDetails.value?.candidateNationality,
+    profession: props.candidateDetails.profession,
+    company: props.candidateDetails?.company,
+    interCourseofStudies: props.candidateDetails?.interCourseofStudies,
+    universityName: props.candidateDetails?.universityName,
+    interHigestGraduation: props.candidateDetails?.interHigestGraduation,
+    preferdTypeOfHiring: props.candidateDetails?.preferdTypeOfHiring,
+    candidateDOB: props.candidateDetails?.candidateDOB,
+    cAddress: props.candidateDetails?.cAddress,
+    cTelephone: props.candidateDetails?.cTelephone,
+    candidateNationality: props.candidateDetails?.candidateNationality,
   })
   toggleVisible(false)
 }
 
-watch(candidateDetails, () => (sharingEnabled.value = candidateDetails.value?.profileSharing), { immediate: true })
+watch(() => props.candidateDetails, () => (sharingEnabled.value = props.candidateDetails?.profileSharing), { immediate: true })
 
 const emit = defineEmits<{
   edit: [value: boolean]

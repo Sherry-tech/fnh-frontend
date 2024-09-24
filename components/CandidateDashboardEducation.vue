@@ -30,12 +30,12 @@
 <script setup lang="ts">
 import type { CandidateEducation } from '~/ts/types/candidate.types'
 
-defineProps<{
-  isEditable: boolean
+const props = defineProps<{
+  isEditable: boolean,
+  candidateEducation?: CandidateEducation[]
 }>()
 
 const { $dayjs } = useNuxtApp()
-const { candidateDetails } = storeToRefs(useCandidateStore())
 
 const selectedEducation = ref<CandidateEducation>()
 
@@ -55,8 +55,8 @@ const handleAdd = () => {
 }
 
 const sortedEducation = computed(() => {
-  if (!candidateDetails.value?.canEdu) return
-  const experience = [...candidateDetails.value.canEdu]
+  if (!props.candidateEducation) return
+  const experience = [...props.candidateEducation]
   const sorted = experience.sort((a, b) => {
     const prevEndDate =
       a.courseToMonth === '-1' || a.courseToMonth === ''

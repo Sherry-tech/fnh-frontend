@@ -6,12 +6,12 @@
         <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
       </template>
 
-      <div v-if="isLoading" class="flex gap-4">
+      <div v-if="!candidateSkills" class="flex gap-4">
         <BaseSkeleton v-for="i in 3" :key="i" class="min-h-10 max-w-32 rounded-2xl" />
       </div>
       <div v-else v-auto-animate class="flex flex-row flex-wrap gap-4">
         <BaseChip
-          v-for="skill in candidateDetails?.canSkill"
+          v-for="skill in candidateSkills"
           :key="skill._id.$oid"
           :removable="isEditing"
           @remove="removeSkill(skill._id.$oid)"
@@ -27,11 +27,13 @@
 </template>
 
 <script setup lang="ts">
+import type { CandidateSkill } from '~/ts/types/candidate.types';
+
 const { addSkill, deleteSkill, getDetails } = useCandidateStore()
-const { candidateDetails, isLoading } = storeToRefs(useCandidateStore())
 
 defineProps<{
-  isEditable: boolean
+  isEditable: boolean,
+  candidateSkills?: CandidateSkill[]
 }>()
 
 const isEditing = ref(false)

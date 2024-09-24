@@ -7,7 +7,7 @@
       </template>
 
       <CandidateDashboardLanguageEdit
-        v-for="lang in candidateDetails?.canLang.sort((a, b) => b.expertLevelScore - a.expertLevelScore)"
+        v-for="lang in sortedLanguages"
         :key="lang._id.$oid"
         :lang="lang"
         :isEditing="isEditing"
@@ -42,19 +42,25 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
+import type { CandidateLang } from '~/ts/types/candidate.types';
 
 const { addLanguage, getDetails } = useCandidateStore()
-const { candidateDetails } = storeToRefs(useCandidateStore())
+// const { candidateDetails } = storeToRefs(useCandidateStore())
 const { languageList, languageExpertLevel } = useLanguageList()
 
-defineProps<{
-  isEditable: boolean
+const props = defineProps<{
+  isEditable: boolean,
+  candidateLanguages?: CandidateLang[]
 }>()
 
 const isEditing = ref(false)
 const toggleEdit = () => {
   isEditing.value = !isEditing.value
 }
+
+const sortedLanguages = computed(() => {
+  return props?.candidateLanguages?.toSorted((a, b) => b.expertLevelScore - a.expertLevelScore)
+})
 
 const [loading, toggleLoading] = useToggle()
 

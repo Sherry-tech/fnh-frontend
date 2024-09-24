@@ -106,7 +106,12 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
+import type { CandidateDetailsResponse } from '~/ts/types/candidate.types';
 import type { SelectValue } from '~/ts/types/general.types'
+
+const props = defineProps<{
+  candidateDetails?: CandidateDetailsResponse
+}>()
 
 const { careerStages } = useCareerStage()
 const { employmentTypes } = useEmploymentTypes()
@@ -114,7 +119,6 @@ const { graduationTypes } = useGraduationTypes()
 const { countriesList } = useCountriesList()
 const { $dayjs } = useNuxtApp()
 
-const { candidateDetails } = storeToRefs(useCandidateStore())
 const { updateProfile, getDetails } = useCandidateStore()
 
 const { handleSubmit, setValues, values } = useForm({
@@ -150,23 +154,23 @@ const { handleSubmit, setValues, values } = useForm({
 
 setValues({
   careerStage: careerStages.value.find(
-    (careerStage: SelectValue) => careerStage.value === candidateDetails.value?.careerStage,
+    (careerStage: SelectValue) => careerStage.value === props?.candidateDetails?.careerStage,
   ),
-  profession: candidateDetails.value?.profession,
-  company: candidateDetails.value?.company,
-  interCourseofStudies: candidateDetails.value?.interCourseofStudies,
-  universityName: candidateDetails.value?.universityName,
+  profession: props?.candidateDetails?.profession,
+  company: props?.candidateDetails?.company,
+  interCourseofStudies: props?.candidateDetails?.interCourseofStudies,
+  universityName: props?.candidateDetails?.universityName,
   highestGraduation: graduationTypes.value.find(
-    (graduation: SelectValue) => graduation.value === candidateDetails.value?.interHigestGraduation,
+    (graduation: SelectValue) => graduation.value === props?.candidateDetails?.interHigestGraduation,
   ),
   employmentType: employmentTypes.value.find(
-    (type: SelectValue) => type.value === candidateDetails.value?.preferdTypeOfHiring,
+    (type: SelectValue) => type.value === props?.candidateDetails?.preferdTypeOfHiring,
   ),
-  candidateDOB: candidateDetails.value?.candidateDOB ? $dayjs(candidateDetails.value?.candidateDOB).toDate() : undefined,
-  address: candidateDetails.value?.cAddress,
-  phone: candidateDetails.value?.cTelephone,
+  candidateDOB: props?.candidateDetails?.candidateDOB ? $dayjs(props?.candidateDetails?.candidateDOB).toDate() : undefined,
+  address: props?.candidateDetails?.cAddress,
+  phone: props?.candidateDetails?.cTelephone,
   nationality: countriesList.value.find(
-    (country: SelectValue) => country.value === candidateDetails.value?.candidateNationality,
+    (country: SelectValue) => country.value === props?.candidateDetails?.candidateNationality,
   ),
 })
 
