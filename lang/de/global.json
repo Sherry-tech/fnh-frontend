@@ -9,7 +9,10 @@
     "skillsLangs": "Fähigkeiten und Sprachen",
     "skills": "Fähigkeiten",
     "languages": "Sprachen",
-    "reference": "Referenz"
+    "reference": "Referenz",
+		"sendApplication": "Bewerbung versenden",
+		"noBookmarks": "Sie haben keine Lesezeichen gespeichert.",
+		"noApplications": "Sie haben keine Bewerbungen gesendet."
   },
   "yup": {
     "required": "Pflichtfeld",
@@ -32,5 +35,41 @@
     "cancel": "Abbrechen",
     "upload": "Hochladen",
     "delete": "Löschen"
-  }
+  },
+	"general": {
+		"save": "Speichern",
+		"cancel": "Abbrechen",
+		"back": "Zurück",
+		"next": "Weiter",
+		"submit": "Absenden",
+		"edit": "Bearbeiten",
+		"delete": "Löschen",
+		"add": "Hinzufügen",
+		"search": "Suchen",
+		"view": "Anzeigen",
+		"download": "Herunterladen",
+		"upload": "Hochladen",
+		"close": "Schließen",
+		"send": "Senden",
+		"print": "Drucken",
+		"copy": "Kopieren",
+		"select": "Auswählen",
+		"remove": "Entfernen",
+		"bookmarkAction": "Lesezeichen setzen",
+		"bookmark": "Keine Lesezeichen | 1 Lesezeichen | {count} Lesezeichen",
+		"bookmarked": "Lesezeichen gesetzt",
+		"yes": "Ja",
+		"no": "Nein",
+		"description": "Beschreibung",
+		"videoInterview": "Video-Interview",
+		"views": "Keine Aufrufe | Ein Aufruf | {count} Aufrufe",
+		"moreInfo": "Mehr Informationen",
+		"jobSearch": "Job Suche",
+		"applications": "Keine Bewerbungen | 1 Bewerbung | {count} Bewerbungen",
+    "jobs": "Keine Jobs | 1 Job | {count} Jobs"
+	},
+	"company": {
+		"compIntro": "Unternehmensvorstellung",
+		"jobDescription": "Stellenbeschreibung"
+	}
 }

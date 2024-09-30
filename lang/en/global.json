@@ -9,7 +9,10 @@
     "skillsLangs": "Skills and Languages",
     "skills": "Skills",
     "languages": "Languages",
-    "reference": "Reference"
+    "reference": "Reference",
+		"sendApplication": "Send Application",
+		"noBookmarks": "No Bookmarks available",
+		"noApplications": "No Applications available"
   },
   "yup": {
     "required": "Mandatory field",
@@ -32,5 +35,40 @@
     "cancel": "Cancel",
     "upload": "Upload",
     "delete": "Delete"
-  }
+  },
+	"general": {
+		"save": "Save",
+		"cancel": "Cancel",
+		"back": "Back",
+		"next": "Next",
+		"submit": "Submit",
+		"edit": "Edit",
+		"delete": "Delete",
+		"add": "Add",
+		"search": "Search",
+		"view": "View",
+		"download": "Download",
+		"upload": "Upload",
+		"close": "Close",
+		"send": "Send",
+		"print": "Print",
+		"copy": "Copy",
+		"select": "Select",
+		"remove": "Remove",
+		"bookmarkAction": "Bookmark",
+		"bookmark": "No Bookmark | 1 Bookmark | {count} Bookmarks",
+		"bookmarked": "Bookmarked",
+		"yes": "Yes",
+		"no": "No",
+		"videoInterview": "Video Interview",
+		"views": "No views | 1 View | {count} Views",
+		"moreInfo": "More Information",
+		"jobSearch": "Job Search",
+		"applications": "No Application | 1 Application | {count} Applications",
+    "jobs": "No Jobs | 1 Job | {count} Jobs"
+	},
+	"company": {
+		"compIntro": "Company Introduction",
+		"jobDescription": "Job Description"
+	}
 }

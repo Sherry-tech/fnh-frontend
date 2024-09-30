@@ -12,8 +12,11 @@
           <h1 class="mb-3 text-lg font-bold">Visit pages:</h1>
           <ul>
             <li>
-              <NuxtLink to="/candidate/dossier" target="_blank" class="underline"> Candidate Dossier </NuxtLink>
+              <NuxtLink to="/candidate/dossier" target="_blank" class="underline">Candidate Dossier</NuxtLink>
             </li>
+						<li>
+							<NuxtLink to="/jobs" class="underline">Jobs</NuxtLink>
+						</li>
           </ul>
         </div>
       </template>

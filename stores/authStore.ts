@@ -25,6 +25,7 @@ export const useAuthStore = defineStore(
     const verification_token = ref('')
     const userType = ref<LoginResponse['userType']>('')
     const userData = ref<RegistrationReponse | undefined>()
+		const userEmail = ref('')
     const isCandidate = computed(() => userType.value === 'Candidate')
     const isRecruiter = computed(() => userType.value === 'Recruiter')
 
@@ -35,6 +36,7 @@ export const useAuthStore = defineStore(
         isLoggedIn.value = true
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType
+				userEmail.value = loginCredentials.username
         showSuccess({ message: 'Welcome to Metru' })
         return loginResponse
       } catch (error: unknown) {
@@ -220,6 +222,7 @@ export const useAuthStore = defineStore(
       registerCandidate,
       registerRecruiter,
       requestNewActivationlink,
+			userEmail,
     }
   },
   { persist: true },

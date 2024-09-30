@@ -17,6 +17,45 @@
 		"skillsLangs": "Habilidades y lenguajes",
 		"skills": "Habilidades",
 		"languages": "Lenguajes",
-		"reference": "Referencia"
+		"reference": "Referencia",
+		"sendApplication": "Enviar solicitud",
+		"noBookmarks": "No hay marcadores disponibles",
+		"noApplications": "No hay solicitudes enviadas"
+	},
+	"general": {
+		"save": "Guardar",
+		"cancel": "Cancelar",
+		"back": "Atrás",
+		"next": "Siguiente",
+		"submit": "Enviar",
+		"edit": "Editar",
+		"delete": "Eliminar",
+		"add": "Añadir",
+		"search": "Buscar",
+		"view": "Ver",
+		"download": "Descargar",
+		"upload": "Subir",
+		"close": "Cerrar",
+		"send": "Enviar",
+		"print": "Imprimir",
+		"copy": "Copiar",
+		"select": "Seleccionar",
+		"remove": "Eliminar",
+		"bookmarkAction": "Marcador",
+		"bookmark": "Marcador | 1 Marcador | {count} Marcadores",
+		"bookmarked": "Marcado",
+		"yes": "Sí",
+		"no": "No",
+		"description": "Beschreibung",
+		"videoInterview": "Entrevista en video",
+		"views": "Sin vistas | 1 Vista | {count} Vistas",
+		"moreInfo": "Más información",
+		"jobSearch": "Búsqueda",
+		"applications": "Solicitudes | 1 Solicitud | {count} Solicitudes",
+    "jobs": ""
+	},
+	"company": {
+		"compIntro": "Introducción de la empresa",
+		"jobDescription": "Descripción del trabajo"
 	}
 }

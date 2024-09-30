@@ -1,3 +1,4 @@
+import type { CorporateIdentityStyleDetail } from './company.types'
 import type { ApiDate, DefaultLanguage, ID, ProgressFlowUpdateAction } from './general.types'
 
 /**
@@ -376,17 +377,6 @@ export type CandidateInfo = {
   lastName: string
   _id: ID
   firstName: string
-}
-
-export type CorporateIdentityStyleDetail = {
-  secondaryColor3: string
-  fontStyle: string
-  secondaryColor2: string
-  fontUrl: string
-  primaryColor3: string
-  secondaryColor1: string
-  primaryColor1: string
-  primaryColor2: string
 }
 
 export type CanProgressFlow = {
