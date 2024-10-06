@@ -4,12 +4,7 @@
     :key="index"
     class="group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 md:mb-10 md:flex md:flex-row-reverse md:border-none md:pb-0 lg:mb-6 lg:overflow-hidden lg:rounded-lg lg:pb-0"
   >
-    <!-- ENTRY VIDEO/PIC -->
-    <JobsearchEntryVideo
-      :job="job"
-      :isBookmark="isBookmarked(markedJobs, job._id.$oid)"
-      :removeBookmark="removeBookmark"
-    />
+    <JobsearchMedia :job="job" />
     <div class="w-full md:mr-4 md:border-r-4 md:border-r-gray-100">
       <!-- ENTRY HEADER -->
       <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 pb-2 pl-2 pt-2">
@@ -80,6 +75,8 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { $viewport } = useNuxtApp()
+const params = useUrlSearchParams('history')
+const emit = defineEmits(['handlePageChange'])
 
 // TieredMenu Methods and MenuItems
 const menus = ref<TieredMenuMethods[]>([])

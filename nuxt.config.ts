@@ -91,17 +91,44 @@ export default defineNuxtConfig({
     defaultLocale: 'en',
     vueI18n: './i18n.config.ts', // Reference the Vue I18n config file
     compilation: {
-      strictMessage: false
-    }
+      strictMessage: false,
+    },
   },
   tailwindcss: {
     cssPath: '@/assets/scss/tailwind.scss',
     configPath: '@/tailwind.config.ts',
   },
-  css: ['@/assets/scss/base.scss'],
+  css: ['@/assets/scss/base.scss', 'primeicons/primeicons.css'],
   primevue: {
     importTheme: { from: '@/themes/metruTheme.ts' },
     components: {
+      include: [
+        'Button',
+        'Checkbox',
+        'InputText',
+        'Password',
+        'IconField',
+        'InputIcon',
+        'Select',
+        'MenuBar',
+        'Toast',
+        'Dialog',
+        'Card',
+        'Menu',
+        'Divider',
+        'ProgressBar',
+        'ProgressSpinner',
+        'Divider',
+        'Skeleton',
+        'ToggleSwitch',
+        'ToolTip',
+        'Paginator',
+        'Tabs',
+        'TabList',
+        'Tab',
+        'TabPanel',
+        'TabPanels',
+      ],
       prefix: 'Prime',
     },
     composables: {

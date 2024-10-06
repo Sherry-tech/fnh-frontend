@@ -8,6 +8,7 @@ export const useJobStore = defineStore('jobStore', () => {
   const getOpenJobs = async (payload: OpenJobsPayload) => {
     try {
       const response = await jobRepo.getOpenJobs(payload)
+      console.log('response: ', response.data)
       return response.data
     } catch (e) {
       if (isAxiosError(e)) {

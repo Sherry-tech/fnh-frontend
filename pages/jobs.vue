@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <div>
+  <div id="JSCon">
     <PrimeProgressSpinner
       v-if="pageState === 'loading'"
       style="width: 32px; height: 32px; display: flex; height: 90vh"
@@ -25,10 +25,18 @@
         <PrimeTabPanel value="0">
           <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
+              v-if="!fetchingJobs"
               :results="jobResults"
               :marked-jobs="markedJobs"
               :remove-bookmark="removeBookmark"
               :add-to-bookmarks="addToBookmarks"
+            />
+            <CardLoading v-if="fetchingJobs" />
+            <BasePaginator
+              :rows="10"
+              :first="firstRowToShow"
+              :totalRecords="jobsCount"
+              @page="(event: any) => (params.page = event.page + 1)"
             />
           </div>
         </PrimeTabPanel>
@@ -41,20 +49,20 @@
               :add-to-bookmarks="addToBookmarks"
             />
           </div>
-					<div v-if="!markedJobs.length" class="flex flex-col justify-center items-center h-[50vh]">
-						<PrimeImage :src="noJobsFoundImg" alt="No bookmark" class="opacity-80 mb-10" />
-						<h1 class="text-2xl text-gray-500">
-							{{ $t('global.candidate.noBookmarks') }}
-						</h1>
-					</div>
+          <div v-if="!markedJobs.length" class="flex h-[50vh] flex-col items-center justify-center">
+            <PrimeImage :src="noJobsFoundImg" alt="No bookmark" class="mb-10 opacity-80" />
+            <h1 class="text-2xl text-gray-500">
+              {{ $t('global.candidate.noBookmarks') }}
+            </h1>
+          </div>
         </PrimeTabPanel>
         <PrimeTabPanel value="2">
-					<div v-if="!appliedJobs.length" class="flex flex-col justify-center items-center h-[50vh]">
-						<PrimeImage :src="noJobsFoundImg" alt="No bookmark" class="opacity-80 mb-10" />
-						<h1 class="text-2xl text-gray-500">
-							{{ $t('global.candidate.noApplications') }}
-						</h1>
-					</div>
+          <div v-if="!appliedJobs.length" class="flex h-[50vh] flex-col items-center justify-center">
+            <PrimeImage :src="noJobsFoundImg" alt="No bookmark" class="mb-10 opacity-80" />
+            <h1 class="text-2xl text-gray-500">
+              {{ $t('global.candidate.noApplications') }}
+            </h1>
+          </div>
           <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
             <JobsearchResults
               :results="appliedJobs"
@@ -93,11 +101,26 @@ const { t } = useI18n()
 const { getOpenJobs } = useJobStore()
 
 const pageState = ref<PageState>('loading')
-
 const jobsCount = ref(0)
 const jobResults = ref<SearchResult[]>([])
 const markedJobs = ref<AppliedJob[]>([])
 const appliedJobs = ref<AppliedJob[]>([])
+const fetchingJobs = ref<boolean>(false)
+const params = useUrlSearchParams('history')
+
+watch(
+  () => params.page,
+  pageNum => {
+    handlePageChange(+pageNum)
+  },
+  { deep: true },
+)
+
+const firstRowToShow = computed(() => {
+  if (!params.page) return 0
+  const row = (+params.page - 1) * 10
+  return row
+})
 
 const tabItems = ref<MenuItem[]>([
   {
@@ -128,7 +151,7 @@ const removeBookmark = (jobId: string) => {
 
 onMounted(async () => {
   try {
-    const allJobs = await getOpenJobs({ page: 1, count: 10 })
+    const allJobs = await getOpenJobs({ page: +params.page || 1, count: 10 })
     if (!allJobs) {
       pageState.value = 'error'
       return console.error('No jobs found')
@@ -147,6 +170,19 @@ onMounted(async () => {
     pageState.value = 'error'
   }
 })
+
+const handlePageChange = async (pageNum: number) => {
+  try {
+    document.getElementById('JSCon')?.scrollIntoView({ behavior: 'smooth' })
+    fetchingJobs.value = true
+    const allJobs = await getOpenJobs({ page: pageNum, count: 10 })
+    jobResults.value = allJobs!.SearchResult
+    fetchingJobs.value = false
+  } catch (e) {
+    console.error('Error fetching data: ', e)
+    pageState.value = 'error'
+  }
+}
 </script>
 
 <style>
