@@ -28,10 +28,10 @@
               v-if="!fetchingJobs"
               :results="jobResults"
               :marked-jobs="markedJobs"
-              :remove-bookmark="removeBookmark"
-              :add-to-bookmarks="addToBookmarks"
+              :remove-bookmark="handleRemoveBookmark"
+              :add-to-bookmarks="handleAddToBookmark"
             />
-            <CardLoading v-if="fetchingJobs" />
+            <CardLoading :count="10" v-if="fetchingJobs" />
             <BasePaginator
               :rows="10"
               :first="firstRowToShow"
@@ -45,8 +45,8 @@
             <JobsearchResults
               :results="markedJobs"
               :marked-jobs="markedJobs"
-              :remove-bookmark="removeBookmark"
-              :add-to-bookmarks="addToBookmarks"
+              :remove-bookmark="handleRemoveBookmark"
+              :add-to-bookmarks="handleAddToBookmark"
             />
           </div>
           <div v-if="!markedJobs.length" class="flex h-[50vh] flex-col items-center justify-center">
@@ -67,8 +67,8 @@
             <JobsearchResults
               :results="appliedJobs"
               :marked-jobs="markedJobs"
-              :remove-bookmark="removeBookmark"
-              :add-to-bookmarks="addToBookmarks"
+              :remove-bookmark="handleRemoveBookmark"
+              :add-to-bookmarks="handleAddToBookmark"
             />
           </div>
         </PrimeTabPanel>
@@ -82,6 +82,7 @@ import type { MenuItem } from 'primevue/menuitem'
 import type { PageState } from '~/ts/types/general.types'
 import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
 import noJobsFoundImg from '~/assets/images/jobs/no-jobs-found.png'
+import { IMPORTANCE } from '~/utils/promiseWithRetry'
 
 // TODO add pagination
 // TODO add bookmarks DB requests
@@ -98,10 +99,11 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { getOpenJobs } = useJobStore()
+const { getOpenJobs, bookmark, removeBookmark } = useJobStore()
 
 const pageState = ref<PageState>('loading')
 const jobsCount = ref(0)
+const { showSuccess } = useMetruToast()
 const jobResults = ref<SearchResult[]>([])
 const markedJobs = ref<AppliedJob[]>([])
 const appliedJobs = ref<AppliedJob[]>([])
@@ -137,14 +139,31 @@ const tabItems = ref<MenuItem[]>([
   },
 ])
 
-const addToBookmarks = (job: SearchResult | AppliedJob) => {
-  // TODO update DB
+const handleAddToBookmark = (job: SearchResult | AppliedJob) => {
+  promiseWithRetry(
+    () => bookmark({ bookingId: job.bookingId, jobAdId: job._id.$oid }),
+    IMPORTANCE.MEDIUM,
+    () => {
+      showSuccess({
+        message: 'Bookmarked successfully',
+      })
+    },
+  )
   markedJobs.value.push(job)
   tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
 }
-const removeBookmark = (jobId: string) => {
-  // TODO update DB
-  const index = markedJobs.value.findIndex(job => job._id.$oid === jobId)
+
+const handleRemoveBookmark = (job: SearchResult | AppliedJob) => {
+  promiseWithRetry(
+    () => bookmark({ bookingId: job.bookingId, jobAdId: job._id.$oid }),
+    IMPORTANCE.MEDIUM,
+    () => {
+      showSuccess({
+        message: 'Bookmarked removed successfully',
+      })
+    },
+  )
+  const index = markedJobs.value.findIndex(_job => _job._id.$oid === job._id.$oid)
   if (index > -1) markedJobs.value.splice(index, 1)
   tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
 }
@@ -175,6 +194,7 @@ const handlePageChange = async (pageNum: number) => {
   try {
     document.getElementById('JSCon')?.scrollIntoView({ behavior: 'smooth' })
     fetchingJobs.value = true
+    console.log('loading: ', true)
     const allJobs = await getOpenJobs({ page: pageNum, count: 10 })
     jobResults.value = allJobs!.SearchResult
     fetchingJobs.value = false

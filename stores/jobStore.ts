@@ -19,8 +19,15 @@ export const useJobStore = defineStore('jobStore', () => {
       }
     }
   }
-
+  const bookmark = async (payload: Record<string, any>) => {
+    return jobRepo.bookmark(payload)
+  }
+  const removeBookmark = async (payload: Record<string, any>) => {
+    return jobRepo.removeBookmark(payload)
+  }
   return {
     getOpenJobs,
+    bookmark,
+    removeBookmark,
   }
 })

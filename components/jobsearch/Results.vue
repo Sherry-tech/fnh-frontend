@@ -69,14 +69,12 @@ import noLogo from '~/assets/images/company/no-logo.png'
 const props = defineProps<{
   results: SearchResult[] | AppliedJob[]
   markedJobs: AppliedJob[]
-  removeBookmark: (jobId: string) => void
+  removeBookmark: (job: SearchResult | AppliedJob) => void
   addToBookmarks: (job: SearchResult | AppliedJob) => void
 }>()
 
 const { t } = useI18n()
 const { $viewport } = useNuxtApp()
-const params = useUrlSearchParams('history')
-const emit = defineEmits(['handlePageChange'])
 
 // TieredMenu Methods and MenuItems
 const menus = ref<TieredMenuMethods[]>([])
@@ -119,7 +117,7 @@ const menuItems = ref((job: SearchResult | AppliedJob) => [
   },
 ])
 const handleBookmark = (job: SearchResult | AppliedJob) => {
-  if (isBookmarked(props.markedJobs, job._id.$oid)) return props.removeBookmark(job._id.$oid)
+  if (isBookmarked(props.markedJobs, job._id.$oid)) return props.removeBookmark(job)
   return props.addToBookmarks(job)
 }
 const toggleMenu = (event: MouseEvent, index: number) => {

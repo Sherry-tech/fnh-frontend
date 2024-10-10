@@ -12,4 +12,18 @@ export const jobRepository = ({ $apiV2 } = useNuxtApp()) => ({
       url: `/jobad/search/app?count=${count}&page=${page}&candidateEmail=${candidateEmail ?? ''}`,
     })
   },
+  bookmark(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: `/jobad/mark`,
+      data: payload,
+    })
+  },
+  removeBookmark(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: `/jobad/mark/remove`,
+      data: payload,
+    })
+  },
 })
