@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <div class="flex flex-col gap-2 p-2">
+  <div class="flex flex-col gap-2 border-red-100">
     <!-- LOCATION -->
     <JobsearchDetail :detail="job.jobLocation" icon="pi-map-marker" />
     <!-- TIME -->
@@ -26,7 +26,7 @@
                   {{ $t('global.general.moreInfo') }}
                 </NuxtLink>
               </p>
-              <p class="hidden text-secondary-500 underline xl:block">
+              <!-- <p class="hidden text-secondary-500 underline xl:block">
                 <NuxtLink to="/jobs">
                   <i class="pi pi-envelope mr-2 text-sm text-secondary-500" />
                   {{ $t('global.candidate.sendApplication') }}
@@ -37,7 +37,7 @@
                   <i class="pi pi-video mr-2 text-sm text-secondary-500" />
                   {{ $t('global.general.videoInterview') }}
                 </NuxtLink>
-              </p>
+              </p> -->
             </div>
           </div>
         </PrimeAccordionContent>

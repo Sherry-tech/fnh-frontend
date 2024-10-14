@@ -19,12 +19,14 @@
 <script setup lang="ts">
 import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
 
-defineProps<{
+const props = defineProps<{
   job: SearchResult | AppliedJob
 }>()
 
+const router = useRouter()
+
 const navToJobAdPage = () => {
-  console.log('Navigate to job ad page')
+  router.push(`/job/${props.job.bookingId}/${props.job.companyId.$oid}`)
 }
 </script>
 

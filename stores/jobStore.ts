@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import { jobRepository } from '~/repository/job'
+import type { GenericObject } from '~/ts/types/general.types'
 import type { OpenJobsPayload } from '~/ts/types/job.types'
 
 export const useJobStore = defineStore('jobStore', () => {
@@ -19,6 +20,31 @@ export const useJobStore = defineStore('jobStore', () => {
       }
     }
   }
+  const applyToJob = async (payload: GenericObject) => {
+    try {
+      await jobRepo.applyToJob(payload)
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showError({ message })
+        throw e
+      }
+    }
+  }
+  const getJobAdById = async (payload: GenericObject) => {
+    try {
+      const res = await jobRepo.getJobAdById(payload)
+      return res.data[0]
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showError({ message })
+        throw e
+      }
+    }
+  }
   const bookmark = async (payload: Record<string, any>) => {
     return jobRepo.bookmark(payload)
   }
@@ -29,5 +55,7 @@ export const useJobStore = defineStore('jobStore', () => {
     getOpenJobs,
     bookmark,
     removeBookmark,
+    applyToJob,
+    getJobAdById,
   }
 })

@@ -16,6 +16,8 @@ export type ID = {
   $oid: string
 }
 
+export type GenericObject = Record<string, any>
+
 export type UserType = 'Candidate' | 'Recruiter' | ''
 
 export type DefaultLanguage = 'en' | 'de' | 'es'

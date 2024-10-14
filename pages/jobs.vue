@@ -30,6 +30,7 @@
               :marked-jobs="markedJobs"
               :remove-bookmark="handleRemoveBookmark"
               :add-to-bookmarks="handleAddToBookmark"
+              :tab="JobTabs.JOBS"
             />
             <CardLoading :count="10" v-if="fetchingJobs" />
             <BasePaginator
@@ -47,6 +48,7 @@
               :marked-jobs="markedJobs"
               :remove-bookmark="handleRemoveBookmark"
               :add-to-bookmarks="handleAddToBookmark"
+              :tab="JobTabs.BOOKMARKS"
             />
           </div>
           <div v-if="!markedJobs.length" class="flex h-[50vh] flex-col items-center justify-center">
@@ -69,6 +71,7 @@
               :marked-jobs="markedJobs"
               :remove-bookmark="handleRemoveBookmark"
               :add-to-bookmarks="handleAddToBookmark"
+              :tab="JobTabs.APPLICATIONS"
             />
           </div>
         </PrimeTabPanel>
@@ -80,7 +83,7 @@
 <script setup lang="ts">
 import type { MenuItem } from 'primevue/menuitem'
 import type { PageState } from '~/ts/types/general.types'
-import type { AppliedJob, SearchResult } from '~/ts/types/job.types'
+import { JobTabs, type AppliedJob, type SearchResult } from '~/ts/types/job.types'
 import noJobsFoundImg from '~/assets/images/jobs/no-jobs-found.png'
 import { IMPORTANCE } from '~/utils/promiseWithRetry'
 
@@ -107,6 +110,7 @@ const { showSuccess } = useMetruToast()
 const jobResults = ref<SearchResult[]>([])
 const markedJobs = ref<AppliedJob[]>([])
 const appliedJobs = ref<AppliedJob[]>([])
+const { userEmail } = useAuthStore()
 const fetchingJobs = ref<boolean>(false)
 const params = useUrlSearchParams('history')
 
@@ -139,7 +143,7 @@ const tabItems = ref<MenuItem[]>([
   },
 ])
 
-const handleAddToBookmark = (job: SearchResult | AppliedJob) => {
+const handleAddToBookmark = (job: SearchResult) => {
   promiseWithRetry(
     () => bookmark({ bookingId: job.bookingId, jobAdId: job._id.$oid }),
     IMPORTANCE.MEDIUM,
@@ -153,9 +157,9 @@ const handleAddToBookmark = (job: SearchResult | AppliedJob) => {
   tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
 }
 
-const handleRemoveBookmark = (job: SearchResult | AppliedJob) => {
+const handleRemoveBookmark = (job: SearchResult) => {
   promiseWithRetry(
-    () => bookmark({ bookingId: job.bookingId, jobAdId: job._id.$oid }),
+    () => removeBookmark({ bookingId: job.bookingId, jobAdId: job._id.$oid }),
     IMPORTANCE.MEDIUM,
     () => {
       showSuccess({
@@ -170,6 +174,7 @@ const handleRemoveBookmark = (job: SearchResult | AppliedJob) => {
 
 onMounted(async () => {
   try {
+    console.log('EMAIL', userEmail)
     const allJobs = await getOpenJobs({ page: +params.page || 1, count: 10 })
     if (!allJobs) {
       pageState.value = 'error'
