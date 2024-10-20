@@ -37,9 +37,13 @@
               <i class="pi pi-arrow-up-right text-sm text-secondary-500" />
             </NuxtLink>
           </p>
-          <p class="text-secondary-500 hover:underline">
+          <p
+            class="text-secondary-500 hover:underline"
+            :class="[job.appliedCandidateEmail.includes(userEmail) ? 'pointer-events-none !text-gray-400' : '']"
+            @click="handleApply"
+          >
             {{ $t('global.candidate.sendApplication') }}
-            <i class="pi pi-envelope ml-1 text-sm text-secondary-500" />
+            <i class="pi pi-envelope ml-1 text-sm" />
           </p>
           <p class="ml-1 hidden text-secondary-500 hover:underline xl:block">
             <NuxtLink to="/jobs">
@@ -51,15 +55,31 @@
       </BaseAccordionContent>
     </BaseAccordionPanel>
   </BaseAccordion>
+  <JobApplyDialog :isModalOpen="isModalOpen" @toggleModal="toggleModal" :job="job" />
 </template>
 
 <script setup lang="ts">
 import type { JobAdDetail } from '~/ts/types/job.types'
 import defaultPic from '~/assets/images/user/default-pic.png'
 
+const { isLoggedIn, userEmail } = useAuthStore()
+const router = useRouter()
+const isModalOpen = ref<boolean>(false)
 const props = defineProps<{
   job: JobAdDetail['JobAd'][0]
 }>()
+
+const handleApply = () => {
+  if (isLoggedIn) {
+    isModalOpen.value = true
+  } else {
+    router.push('/signup/login?toJS=true')
+  }
+}
+
+const toggleModal = (state: boolean) => {
+  isModalOpen.value = state
+}
 </script>
 
 <style scoped>
