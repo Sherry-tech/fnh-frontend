@@ -1,5 +1,8 @@
 <template>
   <PrimeCard v-bind="$attrs" pt:root="shadow-none overflow-hidden">
+    <template #header>
+      <slot name="header" />
+    </template>
     <template #title>
       <slot name="title" />
     </template>

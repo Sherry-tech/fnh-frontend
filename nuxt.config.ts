@@ -2,7 +2,9 @@
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
-
+  devServer: {
+    port: 8081,
+  },
   experimental: {
     typedPages: true,
   },

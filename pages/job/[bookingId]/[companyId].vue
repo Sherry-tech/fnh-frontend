@@ -1,5 +1,5 @@
 <template>
-  <JobAdPreview :bookingId="route.params.bookingId" :companyId="route.params.companyId" />
+  <JobAdDetail :bookingId="route.params.bookingId" :companyId="route.params.companyId" />
 </template>
 
 <script setup lang="ts">

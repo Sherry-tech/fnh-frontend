@@ -8,20 +8,20 @@
     <!-- BUSINESS TYPE -->
     <JobsearchDetail :detail="job.businessType.join(', ')" icon="pi-building" />
     <!-- DESCRIPTION -->
-    <PrimeAccordion
+    <BaseAccordion
       expandIcon="pi pi-chevron-down text-secondary-500 mr-1"
       collapseIcon="pi pi-chevron-up text-secondary-500 mr-1"
     >
-      <PrimeAccordionPanel :value="`${index}`">
-        <PrimeAccordionHeader>
-          <p class="ml-6 font-medium text-secondary-500 underline">{{ $t('global.company.jobDescription') }}</p>
-        </PrimeAccordionHeader>
-        <PrimeAccordionContent>
+      <BaseAccordionPanel :value="`${index}`">
+        <BaseAccordionHeader>
+          <p class="ml-8 font-medium text-secondary-500 underline">{{ $t('global.company.jobDescription') }}</p>
+        </BaseAccordionHeader>
+        <BaseAccordionContent pt:content:class="border-none">
           <div class="pb-2">
             <p class="mb-4" v-html="job.taskDescription" />
             <div class="flex justify-end lg:gap-10">
               <p class="text-secondary-500 underline">
-                <NuxtLink to="/jobs">
+                <NuxtLink :to="`/job/${job.bookingId}/${job.companyId.$oid}`">
                   <i class="pi pi-arrow-up-right mr-2 text-sm text-secondary-500" />
                   {{ $t('global.general.moreInfo') }}
                 </NuxtLink>
@@ -40,9 +40,9 @@
               </p> -->
             </div>
           </div>
-        </PrimeAccordionContent>
-      </PrimeAccordionPanel>
-    </PrimeAccordion>
+        </BaseAccordionContent>
+      </BaseAccordionPanel>
+    </BaseAccordion>
   </div>
 </template>
 

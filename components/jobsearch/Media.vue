@@ -1,6 +1,6 @@
 <template>
-  <img v-if="!job.jobReelLink && job.thumbNailLink" :src="job.thumbNailLink" class="h-full w-full object-cover" />
-  <img v-if="!job.jobReelLink && !job.thumbNailLink" :src="weAreHiringImg" class="h-full w-full object-cover" />
+  <img v-if="!job.jobReelLink && job.thumbNailLink" :src="job.thumbNailLink" class="h-full w-full object-contain" />
+  <img v-if="!job.jobReelLink && !job.thumbNailLink" :src="weAreHiringImg" class="h-full w-full object-contain" />
   <BaseVideoPlayer v-if="job.jobReelLink" :videoUrl="job.jobReelLink" showPlayIcon />
 </template>
 

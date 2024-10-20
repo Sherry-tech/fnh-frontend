@@ -24,20 +24,51 @@
       <PrimeTabPanels>
         <PrimeTabPanel value="0">
           <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
+            <!-- <BaseButton severity="secondary" label="filters" badge="2" /> -->
+            <div class="flex flex-nowrap items-center justify-center">
+              <BaseInput
+                class="mb-4 mr-4 flex-1"
+                placeholder="Enter job title, position or company"
+                name="textSearch"
+                type="text"
+              />
+              <BaseButton class="mb-4 mr-4" label="Search" severity="secondary" @click="handleTextSearch" />
+              <BaseButton
+                label="Filters"
+                severity="secondary"
+                icon="pi pi-filter text-base"
+                class="mb-4"
+                :badge="`${filtersCount}`"
+                @click="toggleFilters"
+                :outlined="filtersCount === 0"
+                raised
+                pt:pcBadge="bg-primary-500"
+              />
+            </div>
             <JobsearchResults
-              v-if="!fetchingJobs"
+              v-if="!fetchingJobs && jobResults.length"
               :results="jobResults"
               :marked-jobs="markedJobs"
               :remove-bookmark="handleRemoveBookmark"
               :add-to-bookmarks="handleAddToBookmark"
               :tab="JobTabs.JOBS"
             />
+            <div class="flex items-center justify-center" v-if="!fetchingJobs && jobResults.length === 0">
+              <p class="text-2xl text-gray-500">No jobs found</p>
+            </div>
             <CardLoading :count="10" v-if="fetchingJobs" />
+            <JobSearchFilters
+              @filter="filter"
+              @clearFilter="clearFilter"
+              :showFilters="showFilters"
+              @toggleFilters="toggleFilters"
+            />
             <BasePaginator
+              v-if="jobResults.length"
               :rows="10"
               :first="firstRowToShow"
               :totalRecords="jobsCount"
-              @page="(event: any) => (params.page = event.page + 1)"
+              @page="(event: any) => handlePageChange(+event.page + 1)"
             />
           </div>
         </PrimeTabPanel>
@@ -81,21 +112,11 @@
 </template>
 
 <script setup lang="ts">
-import type { MenuItem } from 'primevue/menuitem'
+import * as yup from 'yup'
 import type { PageState } from '~/ts/types/general.types'
 import { JobTabs, type AppliedJob, type SearchResult } from '~/ts/types/job.types'
 import noJobsFoundImg from '~/assets/images/jobs/no-jobs-found.png'
 import { IMPORTANCE } from '~/utils/promiseWithRetry'
-
-// TODO add pagination
-// TODO add bookmarks DB requests
-// TODO send application modal
-// TODO navigate to video interview
-// TODO navigate to job page (`/job/${item.bookingId}/${item.companyId}/${window.btoa(item.hasJobCode)}`)
-///////////////////////////////////////////////////
-// TODO stop playing video when it is out of viewport
-// TODO allow only 1 video to play at a time
-// TODO V1 conditional showApplyButtons needed?
 
 definePageMeta({
   layout: 'candidate-layout',
@@ -103,24 +124,78 @@ definePageMeta({
 
 const { t } = useI18n()
 const { getOpenJobs, bookmark, removeBookmark } = useJobStore()
-
+const { jobsCount, markedJobs, appliedJobs, jobResults } = storeToRefs(useJobStore())
 const pageState = ref<PageState>('loading')
-const jobsCount = ref(0)
 const { showSuccess } = useMetruToast()
-const jobResults = ref<SearchResult[]>([])
-const markedJobs = ref<AppliedJob[]>([])
-const appliedJobs = ref<AppliedJob[]>([])
+const showFilters = ref<boolean>(false)
 const { userEmail } = useAuthStore()
 const fetchingJobs = ref<boolean>(false)
-const params = useUrlSearchParams('history')
+const params = useUrlSearchParams<Record<string, any>>('history', {
+  removeFalsyValues: true,
+  removeNullishValues: true,
+})
 
-watch(
-  () => params.page,
-  pageNum => {
-    handlePageChange(+pageNum)
-  },
-  { deep: true },
-)
+const { values, setFieldValue } = useForm({
+  validationSchema: toTypedSchema(
+    yup.object({
+      textSearch: yup.string().trim(),
+    }),
+  ),
+})
+
+onMounted(async () => {
+  try {
+    setFieldValue('textSearch', params.textSearch || '')
+    const allJobs = await getOpenJobs({ ...params, page: +params.page || 1, count: 10 })
+    if (!allJobs) {
+      pageState.value = 'error'
+      return console.error('No jobs found')
+    }
+    console.log({ allJobs })
+    pageState.value = 'ready'
+  } catch (e) {
+    console.error('Error fetching data: ', e)
+    pageState.value = 'error'
+  }
+})
+
+const filtersCount = computed(() => {
+  let filters = { ...params }
+  if (filters.page) delete filters.page
+  if (filters.textSearch) delete filters.textSearch
+  for (let key in filters) {
+    if (!filters[key]) delete filters[key]
+  }
+  return Object.keys(filters).length
+})
+
+const filter = async (values: Record<string, any>) => {
+  for (let key in values) {
+    if (values[key]) params[key] = values[key]
+  }
+  params.page = '1'
+  fetchingJobs.value = true
+  await getOpenJobs({ ...params, count: 10, page: 1 })
+  fetchingJobs.value = false
+}
+
+const handleTextSearch = async () => {
+  params.page = '1'
+  params.textSearch = values.textSearch || null
+  fetchingJobs.value = true
+  await getOpenJobs({ ...params, count: 10, page: 1, textSearch: values.textSearch || null })
+  fetchingJobs.value = false
+}
+
+const clearFilter = async (values: Record<string, any>) => {
+  for (let key in values) {
+    params[key] = null
+  }
+  params.page = '1'
+  fetchingJobs.value = true
+  await getOpenJobs({ ...params, count: 10, page: 1 })
+  fetchingJobs.value = false
+}
 
 const firstRowToShow = computed(() => {
   if (!params.page) return 0
@@ -128,20 +203,24 @@ const firstRowToShow = computed(() => {
   return row
 })
 
-const tabItems = ref<MenuItem[]>([
+const tabItems = computed(() => [
   {
     label: t('global.general.jobs', jobsCount.value),
     icon: 'pi pi-fw pi-search lg:text-lg mr-2',
   },
   {
-    label: t('global.general.bookmark', 0),
+    label: t('global.general.bookmark', markedJobs.value.length),
     icon: 'pi pi-fw pi-bookmark lg:text-lg mr-2',
   },
   {
-    label: t('global.general.applications', 0),
+    label: t('global.general.applications', appliedJobs.value.length),
     icon: 'pi pi-fw pi-list lg:text-lg mr-2',
   },
 ])
+
+const toggleFilters = (state: boolean) => {
+  showFilters.value = state
+}
 
 const handleAddToBookmark = (job: SearchResult) => {
   promiseWithRetry(
@@ -172,36 +251,12 @@ const handleRemoveBookmark = (job: SearchResult) => {
   tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
 }
 
-onMounted(async () => {
-  try {
-    console.log('EMAIL', userEmail)
-    const allJobs = await getOpenJobs({ page: +params.page || 1, count: 10 })
-    if (!allJobs) {
-      pageState.value = 'error'
-      return console.error('No jobs found')
-    }
-    console.log({ allJobs })
-    pageState.value = 'ready'
-    jobsCount.value = allJobs.Count[0].count
-    jobResults.value = allJobs.SearchResult
-    markedJobs.value = allJobs.Marked
-    appliedJobs.value = allJobs.Applied
-    tabItems.value[0].label = t('global.general.jobs', jobsCount.value)
-    tabItems.value[1].label = t('global.general.bookmark', markedJobs.value.length)
-    tabItems.value[2].label = t('global.general.applications', appliedJobs.value.length)
-  } catch (e) {
-    console.error('Error fetching data: ', e)
-    pageState.value = 'error'
-  }
-})
-
 const handlePageChange = async (pageNum: number) => {
   try {
+    params.page = `${pageNum}`
     document.getElementById('JSCon')?.scrollIntoView({ behavior: 'smooth' })
     fetchingJobs.value = true
-    console.log('loading: ', true)
-    const allJobs = await getOpenJobs({ page: pageNum, count: 10 })
-    jobResults.value = allJobs!.SearchResult
+    await getOpenJobs({ ...params, count: 10, page: pageNum })
     fetchingJobs.value = false
   } catch (e) {
     console.error('Error fetching data: ', e)

@@ -42,8 +42,10 @@ const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 const { showSuccess } = useMetruToast()
+const queryParams = useQueryParams()
 
 onMounted(() => {
+  console.log('queryParams: ', queryParams.value)
   setTimeout(() => {
     // Show a toast if the user is coming from email activation url
     if (route.query.activation) showSuccess({ message: 'Congratulations! Your account is activated' })
@@ -67,7 +69,7 @@ const login = handleSubmit(async values => {
       skipValidation: false,
     })
 
-    router.push('/')
+    router.push(`/${queryParams.value}`)
   } catch (e) {
     console.error(e)
   }

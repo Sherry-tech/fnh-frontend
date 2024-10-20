@@ -64,6 +64,7 @@
       <JobsearchEntryDetails :job="job" :index="index" />
     </div>
   </div>
+  <JobApplyDialog :isModalOpen="isModalOpen" @toggleModal="toggleModal" :job="applyingJob!" />
 </template>
 
 <script setup lang="ts">
@@ -81,10 +82,22 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const router = useRouter()
+const isModalOpen = ref<boolean>(false)
+const applyingJob = ref<SearchResult | undefined>(undefined)
 const { $viewport } = useNuxtApp()
-const { userEmail } = useAuthStore()
+const { userEmail, isLoggedIn } = useAuthStore()
 const isJobcode = (job: SearchResult) => {
   return !!(job.JobCode && job.JobCode[0]) || (job.Booking && job.Booking[0] && job.Booking[0].isConnectedProduct)
+}
+
+watch(isModalOpen, newVal => {
+  if (!newVal) {
+    applyingJob.value = undefined
+  }
+})
+
+const toggleModal = (state: boolean) => {
+  isModalOpen.value = state
 }
 
 // TieredMenu Methods and MenuItems
@@ -108,7 +121,7 @@ const menuItems = ref((job: SearchResult | AppliedJob) => [
     icon: 'pi pi-envelope text-secondary-500 mr-2',
     disabled: job.appliedCandidateEmail.includes(userEmail),
     command: () => {
-      console.log('Send Application')
+      handleApply(job as SearchResult)
     },
   },
   {
@@ -135,5 +148,14 @@ const handleBookmark = (job: SearchResult) => {
 }
 const toggleMenu = (event: MouseEvent, index: number) => {
   menus.value[index].toggle(event)
+}
+
+const handleApply = (job: SearchResult) => {
+  if (isLoggedIn) {
+    applyingJob.value = job
+    isModalOpen.value = true
+  } else {
+    router.push('/signup/login?toJS=true')
+  }
 }
 </script>

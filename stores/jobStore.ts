@@ -1,15 +1,25 @@
 import { isAxiosError } from 'axios'
 import { jobRepository } from '~/repository/job'
 import type { GenericObject } from '~/ts/types/general.types'
-import type { OpenJobsPayload } from '~/ts/types/job.types'
+import type { AppliedJob, OpenJobsPayload, SearchResult } from '~/ts/types/job.types'
 
 export const useJobStore = defineStore('jobStore', () => {
   const jobRepo = jobRepository()
+  const jobsCount = ref<number>(0)
+  const jobResults = ref<SearchResult[]>([])
+  const markedJobs = ref<AppliedJob[]>([])
+  const appliedJobs = ref<AppliedJob[]>([])
   const { showError } = useMetruToast()
+
   const getOpenJobs = async (payload: OpenJobsPayload) => {
     try {
       const response = await jobRepo.getOpenJobs(payload)
-      console.log('response: ', response.data)
+      const allJobs = response.data
+      console.log('STORE JOBS: ', allJobs)
+      jobsCount.value = allJobs.Count[0]?.count || 0
+      jobResults.value = [...allJobs.SearchResult]
+      markedJobs.value = allJobs.Marked
+      appliedJobs.value = allJobs.Applied
       return response.data
     } catch (e) {
       if (isAxiosError(e)) {
@@ -20,6 +30,7 @@ export const useJobStore = defineStore('jobStore', () => {
       }
     }
   }
+
   const applyToJob = async (payload: GenericObject) => {
     try {
       await jobRepo.applyToJob(payload)
@@ -56,6 +67,10 @@ export const useJobStore = defineStore('jobStore', () => {
     bookmark,
     removeBookmark,
     applyToJob,
+    jobsCount,
+    jobResults,
+    appliedJobs,
+    markedJobs,
     getJobAdById,
   }
 })
