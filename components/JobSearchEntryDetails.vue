@@ -2,11 +2,11 @@
 <template>
   <div class="flex flex-col gap-2 border-red-100">
     <!-- LOCATION -->
-    <JobsearchDetail :detail="job.jobLocation" icon="pi-map-marker" />
+    <JobSearchDetail :detail="job.jobLocation" icon="pi-map-marker" />
     <!-- TIME -->
-    <JobsearchDetail :detail="job.employmentType" icon="pi-calendar-clock" />
+    <JobSearchDetail :detail="job.employmentType" icon="pi-calendar-clock" />
     <!-- BUSINESS TYPE -->
-    <JobsearchDetail :detail="job.businessType.join(', ')" icon="pi-building" />
+    <JobSearchDetail :detail="job.businessType.join(', ')" icon="pi-building" />
     <!-- DESCRIPTION -->
     <BaseAccordion
       expandIcon="pi pi-chevron-down text-secondary-500 mr-1"

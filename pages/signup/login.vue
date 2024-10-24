@@ -69,7 +69,7 @@ const login = handleSubmit(async values => {
       skipValidation: false,
     })
 
-    router.push(`/${queryParams.value}`)
+    router.push(`/${queryParams.value || ''}`)
   } catch (e) {
     console.error(e)
   }

@@ -34,7 +34,7 @@
         </div>
 
         <div v-if="jobAdDetail" class="col-span-3 max-h-[280px] overflow-hidden">
-          <JobsearchMedia :job="jobAdDetail" />
+          <JobSearchMedia :job="jobAdDetail" />
         </div>
       </div>
 

@@ -9,7 +9,7 @@
     <div v-if="pageState === 'error'" class="flex justify-center align-middle">
       {{ $t('global.error.noData') }}
     </div>
-    <PrimeTabs v-if="pageState === 'ready'" value="0" scrollable>
+    <PrimeTabs v-if="isLoggedIn && pageState === 'ready'" value="0" scrollable>
       <PrimeTabList>
         <PrimeTab
           v-for="(item, index) in tabItems"
@@ -45,7 +45,7 @@
                 pt:pcBadge="bg-primary-500"
               />
             </div>
-            <JobsearchResults
+            <JobSearchResults
               v-if="!fetchingJobs && jobResults.length"
               :results="jobResults"
               :marked-jobs="markedJobs"
@@ -74,7 +74,7 @@
         </PrimeTabPanel>
         <PrimeTabPanel value="1">
           <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
-            <JobsearchResults
+            <JobSearchResults
               :results="markedJobs"
               :marked-jobs="markedJobs"
               :remove-bookmark="handleRemoveBookmark"
@@ -97,7 +97,7 @@
             </h1>
           </div>
           <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
-            <JobsearchResults
+            <JobSearchResults
               :results="appliedJobs"
               :marked-jobs="markedJobs"
               :remove-bookmark="handleRemoveBookmark"
@@ -108,6 +108,54 @@
         </PrimeTabPanel>
       </PrimeTabPanels>
     </PrimeTabs>
+    <div v-else-if="pageState === 'ready'" class="mx-auto my-9 max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
+      <!-- <BaseButton severity="secondary" label="filters" badge="2" /> -->
+      <div class="flex flex-nowrap items-center justify-center">
+        <BaseInput
+          class="mb-4 mr-4 flex-1"
+          placeholder="Enter job title, position or company"
+          name="textSearch"
+          type="text"
+        />
+        <BaseButton class="mb-4 mr-4" label="Search" severity="secondary" @click="handleTextSearch" />
+        <BaseButton
+          label="Filters"
+          severity="secondary"
+          icon="pi pi-filter text-base"
+          class="mb-4"
+          :badge="`${filtersCount}`"
+          @click="toggleFilters"
+          :outlined="filtersCount === 0"
+          raised
+          pt:pcBadge="bg-primary-500"
+        />
+      </div>
+      <JobSearchResults
+        v-if="!fetchingJobs && jobResults.length"
+        :results="jobResults"
+        :marked-jobs="markedJobs"
+        :remove-bookmark="handleRemoveBookmark"
+        :add-to-bookmarks="handleAddToBookmark"
+        :tab="JobTabs.JOBS"
+      />
+      <div class="flex items-center justify-center" v-if="!fetchingJobs && jobResults.length === 0">
+        <p class="text-2xl text-gray-500">No jobs found</p>
+      </div>
+      <CardLoading :count="10" v-if="fetchingJobs" />
+      <JobSearchFilters
+        @filter="filter"
+        @clearFilter="clearFilter"
+        :showFilters="showFilters"
+        @toggleFilters="toggleFilters"
+      />
+      <BasePaginator
+        v-if="jobResults.length"
+        :rows="10"
+        :first="firstRowToShow"
+        :totalRecords="jobsCount"
+        @page="(event: any) => handlePageChange(+event.page + 1)"
+      />
+    </div>
   </div>
 </template>
 
@@ -118,21 +166,21 @@ import { JobTabs, type AppliedJob, type SearchResult } from '~/ts/types/job.type
 import noJobsFoundImg from '~/assets/images/jobs/no-jobs-found.png'
 import { IMPORTANCE } from '~/utils/promiseWithRetry'
 
-definePageMeta({
-  layout: 'candidate-layout',
-})
-
 const { t } = useI18n()
 const { getOpenJobs, bookmark, removeBookmark } = useJobStore()
 const { jobsCount, markedJobs, appliedJobs, jobResults } = storeToRefs(useJobStore())
 const pageState = ref<PageState>('loading')
 const { showSuccess } = useMetruToast()
 const showFilters = ref<boolean>(false)
-const { userEmail } = useAuthStore()
 const fetchingJobs = ref<boolean>(false)
+const { isLoggedIn } = useAuthStore()
 const params = useUrlSearchParams<Record<string, any>>('history', {
   removeFalsyValues: true,
   removeNullishValues: true,
+})
+
+definePageMeta({
+  layout: 'candidate-layout',
 })
 
 const { values, setFieldValue } = useForm({

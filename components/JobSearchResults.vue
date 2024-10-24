@@ -7,7 +7,7 @@
     <div
       class="md:mb-3 md:mr-4 md:mt-3 md:max-w-[280px] md:rounded-lg xl:mb-4 xl:mt-4 xl:flex xl:w-[480px] xl:max-w-none"
     >
-      <JobsearchMedia :job="job" />
+      <JobSearchMedia :job="job" />
     </div>
     <div class="w-full md:mr-4 md:border-r-4 md:border-r-gray-100">
       <!-- ENTRY HEADER -->
@@ -18,7 +18,7 @@
           imageClass="w-12 h-12 rounded-lg shadow-sm print:h-44 print:w-44 overflow-x-hidden brightness-90"
           preview
         />
-        <JobsearchEntryTitleSection :job="job" />
+        <JobSearchEntryTitleSection :job="job" />
         <div class="flex">
           <PrimeButton
             v-tooltip="
@@ -61,7 +61,7 @@
         </div>
       </div>
       <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
-      <JobsearchEntryDetails :job="job" :index="index" />
+      <JobSearchEntryDetails :job="job" :index="index" />
     </div>
   </div>
   <JobApplyDialog :isModalOpen="isModalOpen" @toggleModal="toggleModal" :job="applyingJob!" />
