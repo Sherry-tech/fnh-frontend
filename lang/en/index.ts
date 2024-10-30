@@ -13,6 +13,8 @@ import careerStage from './careerStage.json'
 import employeeNumbers from './employeeNumbers.json'
 import employmentTypes from './employmentTypes.json'
 import fieldsOfActivity from './fieldsOfActivity.json'
+import languageList from './languageList.json'
+import languageExpertLevel from './languageExpertLevel.json'
 
 export default defineI18nLocale(async () => {
   return {
@@ -32,5 +34,7 @@ export default defineI18nLocale(async () => {
     ...employeeNumbers,
     ...employmentTypes,
     ...fieldsOfActivity,
+    ...languageList,
+    ...languageExpertLevel
   }
 })

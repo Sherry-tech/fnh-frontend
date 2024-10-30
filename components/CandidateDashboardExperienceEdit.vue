@@ -1,11 +1,19 @@
 <template>
-  <form class="grid grid-cols-12 gap-4" @submit.prevent="handleSave">
-    <BaseInput class="col-span-6" name="position" type="text" label="Position" required />
+  <form class="grid grid-cols-12 gap-4" ref="form" @submit.prevent="handleSave">
+    <BaseInput
+      class="col-span-6"
+      name="position"
+      type="text"
+      :label="$t('candidate.dashboard.inputs.position')"
+      :placeholder="$t('candidate.dashboard.inputs.position')"
+      required
+    />
     <BaseSelect
       class="col-span-6"
       name="employmentType"
       type="text"
-      label="Employment Type"
+      :label="$t('candidate.dashboard.inputs.employmentLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.employmentLabel')"
       :options="employmentTypes"
       required
     />
@@ -13,7 +21,8 @@
       class="col-span-6"
       name="fieldOfActivity"
       type="text"
-      label="Field of Activity"
+      :label="$t('candidate.dashboard.inputs.fieldOfActivityLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.fieldOfActivityLabel')"
       :options="fieldsOfActivity"
       required
     />
@@ -21,7 +30,8 @@
       class="col-span-6"
       name="careerStage"
       type="text"
-      label="Career Stage"
+      :label="$t('candidate.dashboard.inputs.careerStageLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.careerStageLabel')"
       :options="careerStages"
       required
     />
@@ -30,7 +40,8 @@
       class="col-span-6"
       name="date"
       type="text"
-      label="Period"
+      :label="$t('candidate.dashboard.inputs.periodLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.periodLabel')"
       view="month"
       selectionMode="single"
       dateFormat="mm/yy"
@@ -41,28 +52,67 @@
       class="col-span-6"
       name="dateRange"
       type="text"
-      label="Period"
+      :label="$t('candidate.dashboard.inputs.periodLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.startEndPeriodLabel')"
       view="month"
       selectionMode="range"
       dateFormat="mm/yy"
       required
     />
-    <BaseCheckbox class="col-span-12" name="isPresent" :message="$t('I currently work here')" />
-    <BaseTextarea class="col-span-12" name="focus" type="text" label="Focus" required />
-    <BaseInput class="col-span-6" name="companyName" type="text" label="Company Name" required />
-    <BaseSelect class="col-span-6" name="industry" type="text" label="Industry" :options="industryList" required />
+    <BaseCheckbox class="col-span-12" name="isPresent" :message="$t('candidate.dashboard.inputs.currentExpLabel')" />
+    <BaseTextarea
+      class="col-span-12"
+      name="focus"
+      type="text"
+      :label="$t('candidate.dashboard.inputs.focusLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.focusLabel')"
+      required
+    />
+    <BaseInput
+      class="col-span-6"
+      name="companyName"
+      type="text"
+      :label="$t('candidate.dashboard.inputs.companyLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.companyLabel')"
+      required
+    />
+    <BaseSelect
+      class="col-span-6"
+      name="industry"
+      type="text"
+      :label="$t('candidate.dashboard.inputs.industryLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.industryLabel')"
+      :options="industryList"
+      required
+    />
     <BaseSelect
       class="col-span-6"
       name="numberofEmployees"
       type="text"
-      label="Number of Employees"
+      :label="$t('candidate.dashboard.inputs.numberOfEmployees')"
+      :placeholder="$t('candidate.dashboard.inputs.numberOfEmployees')"
       :options="employeeNumbers"
+      required
     />
-    <BaseInput class="col-span-6" name="website" type="text" label="Website" />
+    <BaseInput
+      class="col-span-6"
+      name="website"
+      type="text"
+      :label="$t('candidate.dashboard.inputs.website')"
+      :placeholder="$t('candidate.dashboard.inputs.website')"
+    />
     <div class="col-span-12 flex justify-end gap-4">
-      <BaseButton v-if="experience" severity="danger" @click="handleDelete">{{ $t('Delete') }}</BaseButton>
-      <BaseButton v-else @click="close">{{ $t('Close') }}</BaseButton>
-      <BaseButton type="submit" severity="secondary">{{ $t('Save') }}</BaseButton>
+      <BaseButton v-if="experience" severity="danger" @click="handleDelete">{{
+        $t('global.buttons.delete')
+      }}</BaseButton>
+      <BaseButton v-else @click="close">{{ $t('global.buttons.close') }}</BaseButton>
+      <BaseButton
+        type="submit"
+        severity="secondary"
+        :label="$t('global.buttons.save')"
+        :loading="isSubmitting"
+        @click="handleValidate"
+      />
     </div>
   </form>
 </template>
@@ -83,56 +133,54 @@ const { employmentTypes } = useEmploymentTypes()
 const { fieldsOfActivity } = useFieldsOfActivity()
 const { industryList } = useIndustryList()
 const { employeeNumbers } = useEmployeeNumbers()
+const form = ref<HTMLFormElement>()
 
 const { updateExperience, addExperience, deleteExperience, getDetails } = useCandidateStore()
 
-const selectInput = (errorMsg: string) =>
-  yup
-    .object()
-    .shape({
-      label: yup.string().required(errorMsg),
-      value: yup.string().required(errorMsg),
-    })
-    .required()
+const selectInput = () =>
+  yup.object().shape({
+    label: yup.string().required(),
+    value: yup.string().required(),
+  })
 
-const { handleSubmit, setValues, values } = useForm({
+const { handleSubmit, setValues, values, isSubmitting, validate } = useForm({
   keepValuesOnUnmount: true,
   validationSchema: toTypedSchema(
     yup.object({
       position: yup.string().required(),
-      employmentType: selectInput('Please select career stage'),
-      fieldOfActivity: selectInput('Please select career stage'),
-      careerStage: selectInput('Please select career stage'),
-      date: yup
-        .string()
-        .when('isPresent', {
-          is: true,
-          then: schema => schema.required(),
-          otherwise: schema => schema.optional(),
-        })
-        .required(),
-      dateRange: yup.array(yup.date()).when('isPresent', {
-        is: false,
+      employmentType: selectInput(),
+      fieldOfActivity: selectInput(),
+      careerStage: selectInput(),
+      date: yup.date().when('isPresent', {
+        is: true,
         then: schema => schema.required(),
+        otherwise: schema => schema.optional(),
+      }),
+      dateRange: yup.mixed<Date[]>().when('isPresent', {
+        is: false,
+        then: () =>
+          yup
+            .tuple([yup.date().required(), yup.date().required('Please select end period')])
+            .required(),
         otherwise: schema => schema.optional(),
       }),
       isPresent: yup.boolean().oneOf([true, false]).default(false),
       focus: yup.string().required(),
       companyName: yup.string().required(),
-      industry: selectInput('Please select career stage'),
-      numberofEmployees: selectInput('Please select career stage'),
+      industry: selectInput(),
+      numberofEmployees: selectInput(),
       website: yup.string(),
     }),
   ),
 })
 
-const datesArray = (params: { fromMonth?: string; fromYear?: string; toMonth?: string; toYear?: string }) => {
-  return params.toMonth === '-1'
-    ? undefined
-    : [
-        $dayjs(`${params.fromMonth}/${params.fromYear}`, 'MM/YYYY').toDate(),
-        $dayjs(`${params.toMonth}/${params.toYear}`, 'MM/YYYY').toDate(),
-      ]
+const datesArray = (params: { fromMonth: string; fromYear: string; toMonth: string; toYear: string }) => {
+  const isCurrentExperience = ['', '-1'].includes(params.toMonth)
+  if (isCurrentExperience && !values.isPresent) return undefined
+  return [
+    $dayjs(`${params.fromMonth}/${params.fromYear}`, 'MM/YYYY').toDate(),
+    $dayjs(`${params.toMonth}/${params.toYear}`, 'MM/YYYY').toDate(),
+  ]
 }
 
 const setSelectValue = (selectArray: ComputedRef<{ label: string; value: string }[]>, value: string) => {
@@ -145,14 +193,14 @@ if (props.experience)
     employmentType: setSelectValue(employmentTypes, props.experience.employmentType),
     fieldOfActivity: setSelectValue(fieldsOfActivity, props.experience?.fieldOfActivity),
     careerStage: setSelectValue(careerStages, props.experience?.careerStage),
-    date: `${props.experience?.fromMonth}/${props.experience?.fromYear}`,
+    isPresent: ['', '-1'].includes(props.experience?.toMonth),
+    date: $dayjs(`${props.experience.fromMonth}/${props.experience.fromYear}`, 'MM/YYYY').toDate(),
     dateRange: datesArray({
       fromMonth: props.experience?.fromMonth,
       fromYear: props.experience?.fromYear,
       toMonth: props.experience?.toMonth,
       toYear: props.experience?.toYear,
     }),
-    isPresent: props.experience?.toMonth === '-1' ? true : false,
     focus: props.experience?.focus,
     companyName: props.experience?.companyName,
     industry: { label: props.experience?.industry, value: props.experience?.industry },
@@ -168,23 +216,26 @@ const close = () => {
   emit('close', true)
 }
 
+const handleValidate = async () => {
+  const { valid } = await validate()
+  if (!valid) form.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
 const handleSave = handleSubmit(async values => {
-  if (!props.experience) return
   const mapDates = () => {
     const dates = {
       fromMonth: '',
       fromYear: '',
-      toMonth: '',
-      toYear: '',
+      toMonth: '-1',
+      toYear: '-1',
     }
     if (values.isPresent) {
-      const fromDate = values.date.split('/')
-      dates.fromMonth = fromDate[0]
-      dates.fromYear = fromDate[1]
-    }
-    if (values.dateRange) {
-      const fromDate = $dayjs(values.dateRange[0])
-      const toDate = $dayjs(values.dateRange[1])
+      const fromDate = $dayjs(values.date)
+      dates.fromMonth = fromDate.format('MM')
+      dates.fromYear = fromDate.format('YYYY')
+    } else {
+      const fromDate = $dayjs(values.dateRange?.[0])
+      const toDate = $dayjs(values.dateRange?.[1])
       dates.fromMonth = fromDate.format('MM')
       dates.fromYear = fromDate.format('YYYY')
       dates.toMonth = toDate.format('MM')
@@ -195,7 +246,7 @@ const handleSave = handleSubmit(async values => {
 
   try {
     const payload: AddExperiencePayload = {
-      id: props.experience._id.$oid,
+      id: props.experience?._id.$oid || '',
       position: values.position,
       employmentType: values.employmentType.value,
       fieldOfActivity: values.fieldOfActivity.value,
@@ -217,8 +268,8 @@ const handleSave = handleSubmit(async values => {
 
 const handleDelete = async () => {
   const confirmResponse = await confirm({
-    title: t('Delete Experience?'),
-    message: t('Are you sure you want to delete this Experience?'),
+    title: t('candidate.dashboard.experience.confirmExpDeleteTitle'),
+    message: t('candidate.dashboard.experience.confirmExpDeleteMsg'),
   })
   if (confirmResponse.rejected) return
   if (!props.experience) return

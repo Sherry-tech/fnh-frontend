@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseSection :title="$t('Certificates and other documents')">
+    <BaseSection :title="$t('candidate.dashboard.certificates.title')">
       <template v-if="isEditable" #icons>
         <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="toggleEdit" />
         <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
@@ -8,7 +8,7 @@
       <CandidateDashboardCertificatesEdit v-if="isEditing" @close="toggleEdit"/>
       <div v-else class="grid grid-cols-10 gap-4">
         <PdfViewer
-          v-for="doc in candidateDetails?.canDocs"
+          v-for="doc in candidateDocs"
           :key="doc._id.$oid"
           :isEditable="isEditable"
           :document="doc"
@@ -20,12 +20,12 @@
 </template>
 
 <script setup lang="ts">
+import type { CandidateDoc } from '~/ts/types/candidate.types';
 
 defineProps<{
   isEditable: boolean
+  candidateDocs?: CandidateDoc[]
 }>()
-
-const { candidateDetails } = storeToRefs(useCandidateStore())
 
 const isEditing = ref(false)
 const toggleEdit = () => {

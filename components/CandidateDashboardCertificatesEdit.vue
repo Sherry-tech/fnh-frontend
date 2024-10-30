@@ -1,7 +1,7 @@
 <template>
   <div class="text-center text-surface-600">
-    <h5 class="mb-4 text-2xl">{{ $t('Upload') }}</h5>
-    <h5 class="mb-4">{{ $t('Add your metru profile relevant documents.') }}</h5>
+    <h5 class="mb-4 text-2xl">{{ $t('global.buttons.upload') }}</h5>
+    <h5 class="mb-4">{{ $t('candidate.dashboard.certificates.uploadMessage') }}</h5>
     <label
       ref="dropZoneRef"
       class="mb-4 flex w-full cursor-pointer flex-col items-center justify-center rounded-md border-surface-400 bg-surface-100 p-10 hover:border-2 hover:border-dotted"
@@ -27,20 +27,20 @@
         </div>
       </div>
       <p class="mb-4">
-        {{ $t('Click here to select files or drag and drop files directly in this window.') }}
+        {{ $t('candidate.dashboard.certificates.uploadDragMessage') }}
       </p>
       <small class="block">
-        {{ $t('Maximum filesize') }}:
+        {{ $t('candidate.dashboard.certificates.uploadfileSizeMessage') }}:
         <strong>5 MB</strong>
       </small>
       <small class="mb-4 block">
-        {{ $t('File Types') }}:
+        {{ $t('candidate.dashboard.certificates.uploadFileType') }}:
         <strong>PDF</strong>
       </small>
     </label>
 
     <BaseButton type="button" severity="secondary" @click="handleUpload">
-      {{ $t('Upload') }}
+      {{ $t('global.buttons.upload') }}
     </BaseButton>
   </div>
 </template>

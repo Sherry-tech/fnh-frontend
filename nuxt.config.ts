@@ -43,6 +43,7 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@formkit/auto-animate/nuxt',
     'nuxt-svgo-loader',
+    'nuxt-svgo-loader',
   ],
 
   ssr: false,
@@ -91,6 +92,9 @@ export default defineNuxtConfig({
     strategy: 'no_prefix',
     defaultLocale: 'en',
     vueI18n: './i18n.config.ts', // Reference the Vue I18n config file
+    compilation: {
+      strictMessage: false
+    }
   },
   tailwindcss: {
     cssPath: '@/assets/scss/tailwind.scss',

@@ -3,34 +3,63 @@
     <div v-auto-animate class="flex flex-row flex-wrap gap-8 pt-10">
       <BaseLoginSelect name="userType" label="Register as" required :options="userTypes" placeholder="Register As" />
 
-      <BaseLoginInput name="firstname" label="First name" type="text" placeholder="Enter first name" required />
-      <BaseLoginInput name="lastname" label="Last name" type="text" placeholder="Enter last name" required />
-      <BaseLoginInput name="email" label="Email" type="email" placeholder="Enter Email" required />
-      <BaseLoginInput name="password" label="Password" type="password" placeholder="Enter password" required />
+      <BaseLoginInput
+        name="firstname"
+        :label="$t('signup.firstNameLabel')"
+        type="text"
+        :placeholder="$t('signup.firstNamePlaceholder')"
+        required
+      />
+      <BaseLoginInput
+        name="lastname"
+        :label="$t('signup.lastNameLabel')"
+        type="text"
+        :placeholder="$t('signup.lastNamePlaceholder')"
+        required
+      />
+      <BaseLoginInput
+        name="email"
+        :label="$t('signup.emailInputLabel')"
+        type="email"
+        :placeholder="$t('signup.emailInputPlaceholder')"
+        required
+      />
+      <BaseLoginInput
+        name="password"
+        :label="$t('signup.passwordInputLabel')"
+        type="password"
+        :placeholder="$t('signup.passwordInputPlaceholder')"
+        required
+      />
 
       <template v-if="values.userType?.value === 'Recruiter'">
-        <BaseLoginInput name="company" label="Company name" type="text" placeholder="Company name" required />
-        <BaseLoginSelect name="industry" label="Industry" required :options="industryList" placeholder="Industry" />
+        <BaseLoginInput
+          name="company"
+          :label="$t('signup.companyLabel')"
+          type="text"
+          :placeholder="$t('signup.companyLabel')"
+          required
+        />
+        <BaseLoginSelect
+          name="industry"
+          :label="$t('signup.industryLabel')"
+          required
+          :options="industryList"
+          :placeholder="$t('signup.industryLabel')"
+        />
         <BaseLoginSelect
           name="employees"
-          label="Number of employees"
+          :label="$t('signup.employeesLabel')"
           required
           :options="employeeNumbers"
-          placeholder="Number of Employees"
+          :placeholder="$t('signup.employeesLabel')"
         />
       </template>
 
-      <BaseLoginCheckbox
-        name="consent"
-        :message="
-          $t(
-            `By clicking on 'Register', you agree to the <a href='/terms-and-conditions' target='_blank'>terms and conditions</a>, the <a href='/privacy-policy' target='_blank'>privacy policy</a> and the <a href='/privacy-policy' target='_blank'>cookie policy</a> of metru`,
-          )
-        "
-      />
+      <BaseLoginCheckbox name="consent" :message="$t('signup.consentLabel')" />
 
       <div class="mt-4 w-full">
-        <BaseButton size="small" class="block w-full" type="submit">Register</BaseButton>
+        <BaseButton size="small" class="block w-full" type="submit">{{$t('signup.registerButton')}}</BaseButton>
       </div>
     </div>
   </form>

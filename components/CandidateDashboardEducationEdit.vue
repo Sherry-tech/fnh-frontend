@@ -1,12 +1,27 @@
 <template>
-  <form class="grid grid-cols-12 gap-4" @submit.prevent="handleSave">
-    <BaseInput class="col-span-6" name="university" type="text" label="University" required />
-    <BaseInput class="col-span-6" name="courseName" type="text" label="Course of studies" required />
+  <form ref="form" class="grid grid-cols-12 gap-4" @submit.prevent="handleSave">
+    <BaseInput
+      class="col-span-6"
+      name="university"
+      type="text"
+      :label="$t('candidate.dashboard.inputs.universityLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.universityLabel')"
+      required
+    />
+    <BaseInput
+      class="col-span-6"
+      name="courseName"
+      type="text"
+      :label="$t('candidate.dashboard.inputs.courseLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.courseLabel')"
+      required
+    />
     <BaseSelect
       class="col-span-6"
       name="graduationType"
       type="text"
-      label="Graduation Type"
+      :label="$t('candidate.dashboard.inputs.graduationTypeLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.graduationTypeLabel')"
       :options="graduationTypes"
       required
     />
@@ -15,7 +30,8 @@
       class="col-span-6"
       name="date"
       type="text"
-      label="Period"
+      :label="$t('candidate.dashboard.inputs.periodLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.periodLabel')"
       view="month"
       selectionMode="single"
       dateFormat="mm/yy"
@@ -26,19 +42,39 @@
       class="col-span-6"
       name="dateRange"
       type="text"
-      label="Period"
+      :label="$t('candidate.dashboard.inputs.periodLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.startEndPeriodLabel')"
       view="month"
       selectionMode="range"
       dateFormat="mm/yy"
       required
     />
-    <BaseCheckbox class="col-span-12" name="isPresent" :message="$t('I currently study here')" />
-    <BaseTextarea class="col-span-12" name="focus" type="text" label="Focus" required />
+    <BaseCheckbox
+      class="col-span-6 col-start-7"
+      name="isPresent"
+      :message="$t('candidate.dashboard.inputs.currentStudyLabel')"
+    />
+    <BaseTextarea
+      class="col-span-12"
+      name="focus"
+      type="text"
+      :label="$t('candidate.dashboard.inputs.focusLabel')"
+      :placeholder="$t('candidate.dashboard.inputs.focusLabel')"
+      required
+    />
 
     <div class="col-span-12 flex justify-end gap-4">
-      <BaseButton v-if="education" severity="danger" @click="handleDelete">{{ $t('Delete') }}</BaseButton>
-      <BaseButton v-else @click="close">{{ $t('Close') }}</BaseButton>
-      <BaseButton type="submit" severity="secondary">{{ $t('Save') }}</BaseButton>
+      <BaseButton v-if="education" severity="danger" @click="handleDelete">{{
+        $t('global.buttons.delete')
+      }}</BaseButton>
+      <BaseButton v-else @click="close">{{ $t('global.buttons.close') }}</BaseButton>
+      <BaseButton
+        type="submit"
+        severity="secondary"
+        :label="$t('global.buttons.save')"
+        :loading="isSubmitting"
+        @click="handleValidate"
+      />
     </div>
   </form>
 </template>
@@ -56,34 +92,32 @@ const { t } = useI18n()
 const { confirm } = useConfirm()
 const { graduationTypes } = useGraduationTypes()
 const { updateEducation, addEducation, deleteEducation, getDetails } = useCandidateStore()
+const form = ref<HTMLFormElement>()
 
-const selectInput = (errorMsg: string) =>
-  yup
-    .object()
-    .shape({
-      label: yup.string().required(errorMsg),
-      value: yup.string().required(errorMsg),
-    })
-    .required()
+const selectInput = () =>
+  yup.object().shape({
+    label: yup.string().required(),
+    value: yup.string().required(),
+  })
 
-const { handleSubmit, setValues, values } = useForm({
+const { handleSubmit, setValues, values, isSubmitting, validate } = useForm({
   keepValuesOnUnmount: true,
   validationSchema: toTypedSchema(
     yup.object({
       university: yup.string().required(),
       courseName: yup.string().required(),
-      graduationType: selectInput('Please select career stage'),
+      graduationType: selectInput(),
       date: yup
-        .string()
+        .date()
         .when('isPresent', {
           is: true,
           then: schema => schema.required(),
           otherwise: schema => schema.optional(),
         })
         .required(),
-      dateRange: yup.array(yup.date()).when('isPresent', {
+      dateRange: yup.mixed<Date[]>().when('isPresent', {
         is: false,
-        then: schema => schema.required(),
+        then: () => yup.tuple([yup.date().required(), yup.date().required('Please select end period')]).required(),
         otherwise: schema => schema.optional(),
       }),
       isPresent: yup.boolean().oneOf([true, false]).default(false),
@@ -92,13 +126,13 @@ const { handleSubmit, setValues, values } = useForm({
   ),
 })
 
-const datesArray = (params: { fromMonth?: string; fromYear?: string; toMonth?: string; toYear?: string }) => {
-  return params.toMonth === '-1'
-    ? undefined
-    : [
-        $dayjs(`${params.fromMonth}/${params.fromYear}`, 'MM/YYYY').toDate(),
-        $dayjs(`${params.toMonth}/${params.toYear}`, 'MM/YYYY').toDate(),
-      ]
+const datesArray = (params: { fromMonth: string; fromYear: string; toMonth: string; toYear: string }) => {
+  const isCurrentEducation = ['', '-1'].includes(params.toMonth)
+  if (isCurrentEducation && !values.isPresent) return undefined
+  return [
+    $dayjs(`${params.fromMonth}/${params.fromYear}`, 'MM/YYYY').toDate(),
+    $dayjs(`${params.toMonth}/${params.toYear}`, 'MM/YYYY').toDate(),
+  ]
 }
 
 if (props.education)
@@ -106,14 +140,14 @@ if (props.education)
     university: props.education?.university,
     courseName: props.education?.courseName,
     graduationType: graduationTypes.value.find((item: SelectValue) => item.value === props.education?.graduationType),
-    date: `${props.education?.courseFromMonth}/${props.education?.courseFromYear}`,
+    date: $dayjs(`${props.education.courseFromMonth}/${props.education.courseFromYear}`, 'MM/YYYY').toDate(),
     dateRange: datesArray({
       fromMonth: props.education?.courseFromMonth,
       fromYear: props.education?.courseFromYear,
       toMonth: props.education?.courseToMonth,
       toYear: props.education?.courseToYear,
     }),
-    isPresent: props.education?.courseToMonth === '-1' ? true : false,
+    isPresent: ['', '-1'].includes(props.education?.courseToMonth) ? true : false,
     focus: props.education?.focus,
   })
 
@@ -125,22 +159,25 @@ const close = () => {
   emit('close', true)
 }
 
+const handleValidate = async () => {
+  const { valid } = await validate()
+  if (!valid) form.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
 const handleSave = handleSubmit(async values => {
-  if (!props.education) return
   const mapDates = () => {
     const dates = {
       courseFromMonth: '',
       courseFromYear: '',
-      courseToMonth: '',
-      courseToYear: '',
+      courseToMonth: '-1',
+      courseToYear: '-1',
     }
 
     if (values.isPresent) {
-      const fromDate = values.date.split('/')
-      dates.courseFromMonth = fromDate[0]
-      dates.courseFromYear = fromDate[1]
-    }
-    if (values.dateRange) {
+      const fromDate = $dayjs(values.date)
+      dates.courseFromMonth = fromDate.format('MM')
+      dates.courseFromYear = fromDate.format('YYYY')
+    } else if (values.dateRange) {
       const fromDate = $dayjs(values.dateRange[0])
       const toDate = $dayjs(values.dateRange[1])
       dates.courseFromMonth = fromDate.format('MM')
@@ -154,7 +191,7 @@ const handleSave = handleSubmit(async values => {
 
   try {
     const payload: AddEducationPayload = {
-      id: props.education?._id.$oid,
+      id: props.education?._id.$oid || '',
       university: values.university,
       courseName: values.courseName,
       graduationType: values.graduationType.value,
@@ -171,8 +208,8 @@ const handleSave = handleSubmit(async values => {
 
 const handleDelete = async () => {
   const confirmResponse = await confirm({
-    title: t('Delete Education?'),
-    message: t('Are you sure you want to delete this education?'),
+    title: t('candidate.dashboard.education.confirmEduDeleteTitle'),
+    message: t('candidate.dashboard.education.confirmEduDeleteMsg'),
   })
   if (confirmResponse.rejected) return
   if (!props.education) return
