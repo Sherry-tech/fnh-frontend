@@ -26,9 +26,14 @@
       >
     </div>
   </div>
-  <div class="mx-auto flex mt-6 max-w-72 flex-col items-center justify-center md:hidden">
+  <div class="mx-auto mt-6 flex max-w-72 flex-col items-center justify-center md:hidden">
     <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
-    <BaseButton class="mb-2 w-full leading-none"> BUY NOW </BaseButton>
+    <BaseButton
+      class="mb-2 w-full leading-none"
+      :disabled="closeupDetails?.closeUpEnrollType || closeupDetails?.closeUpEnrollType !== 'Free'"
+    >
+      BUY NOW
+    </BaseButton>
     <BaseButton
       severity="secondary"
       class="mb-2 w-full leading-none"

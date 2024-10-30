@@ -1,6 +1,6 @@
-import type { RoutePathSchema } from '@typed-router'
 import type { ApiDate, DefaultLanguage, ID, ProgressFlowUpdateAction } from './general.types'
 import type { CloseupPages } from './closeup.types'
+import type { RouteLocationRaw } from 'vue-router'
 
 /**
  * Response type for API endpoint V1 "https://mdevstage.de/v1/profile/candidate/candidateinfo"
@@ -67,8 +67,8 @@ export type CandidateDetailsResponse = {
 }
 
 export type CandidateDetailsByIdResponse = CandidateDetailsResponse & {
-  Closeup?: CandidateDetailsResponse['CandidateCloseUp']
-  CloseupPages?: CandidateDetailsPrivateResponse['CloseupPages']
+  Closeup: CandidateDetailsResponse['CandidateCloseUp']
+  CloseupPages: CandidateDetailsPrivateResponse['CloseupPages']
 }
 
 export type CandidateDetailsPrivateResponse = {
@@ -502,7 +502,7 @@ export type CorporateInfo = {
 }
 
 export type CloseupCard = {
-  to: RoutePathSchema
+  to: RouteLocationRaw
   backgroundUrl: string
   heading: string
   description: string

@@ -25,7 +25,7 @@
             :disabled="!isCUContentAvailable || !isPurchased"
             >Copy Link</BaseButton
           >
-          <BaseButton :loading="downloading" class="leading-none" label="Download PDF" @click="downloadPDF"/>
+          <BaseButton :loading="downloading" :disabled="isDownloadDisabled" class="leading-none" label="Download PDF" @click="downloadPDF"/>
         </div>
       </div>
     </template>
@@ -47,7 +47,7 @@
             :disabled="!isCUContentAvailable || !isPurchased"
             >Copy Link</BaseButton
           >
-          <BaseButton class="leading-none">Download PDF</BaseButton>
+          <BaseButton :loading="downloading" :disabled="isDownloadDisabled" class="leading-none" label="Download PDF" @click="downloadPDF"/>
         </div>
       </div>
     </template>
@@ -81,6 +81,14 @@ const downloadPDF = () => {
   toggleDownloading(true)
   pdf.value?.downloadPDF()
 }
+
+const isDownloadDisabled = computed(() => {
+  return (
+    !closeupDetails.value?.metruPDF ||
+    !closeupDetails.value.closeUpEnrollType ||
+    closeupDetails.value.closeUpEnrollType === 'Free'
+  )
+})
 
 const _url = computed(() => {
   return `${window.location.origin}/closeup/${candidateDetails.value!._id!}`

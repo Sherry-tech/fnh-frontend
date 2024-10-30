@@ -54,7 +54,7 @@ const {
   videoUrl,
   customStyles,
 } = defineProps<{
-  videoUrl: string
+  videoUrl?: string
   isVideoProcessing?: boolean
   posterImage?: string
   showPlayIcon?: boolean
@@ -83,7 +83,7 @@ const pause = () => {
 }
 
 const handleTimeChange = (val: number) => {
-  if (!isVideoPaused) {
+  if (!isVideoPaused.value) {
     pause()
   }
   videoPlayer.value!.currentTime = (val / 100) * videoPlayer.value!.duration
@@ -91,7 +91,7 @@ const handleTimeChange = (val: number) => {
 }
 
 const updateBar = () => {
-  let percentage = Math.floor((100 / videoPlayer.value!.duration) * videoPlayer.value!.currentTime)
+  const percentage = Math.floor((100 / videoPlayer.value!.duration) * videoPlayer.value!.currentTime)
   sliderVal.value = percentage
 }
 

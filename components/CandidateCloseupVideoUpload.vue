@@ -4,8 +4,9 @@
   </div>
 
   <div class="hidden md:block">
-    <h1 class="text-2xl font-bold">Your Close-up
-      <span class="h-[5px] mt-2 block rounded-md bg-secondary-500" />
+    <h1 class="text-2xl font-bold">
+      Your Close-up
+      <span class="mt-2 block h-[5px] rounded-md bg-secondary-500" />
     </h1>
   </div>
 
@@ -37,12 +38,22 @@
       @change="change"
     />
     <div class="text-center">
-      <BaseButton class="md:mb-12 w-full leading-none" disabled> Upgrade </BaseButton>
+      <BaseButton class="w-full leading-none md:mb-12" disabled> Upgrade </BaseButton>
     </div>
     <div class="hidden flex-col items-center justify-center md:flex">
       <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
-      <BaseButton class="mb-2 w-full leading-none"> BUY NOW </BaseButton>
-      <BaseButton severity="secondary" class="mb-2 w-full leading-none" :disabled="!closeupDetails?.metruPDF" @click="emit('togglePreview')">
+      <BaseButton
+        class="mb-2 w-full leading-none"
+        :disabled="candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
+      >
+        BUY NOW
+      </BaseButton>
+      <BaseButton
+        severity="secondary"
+        class="mb-2 w-full leading-none"
+        :disabled="!closeupDetails?.metruPDF"
+        @click="emit('togglePreview')"
+      >
         Preview
       </BaseButton>
     </div>
