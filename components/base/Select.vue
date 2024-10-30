@@ -1,15 +1,16 @@
 <template>
-  <div v-auto-animate class="w-full" :class="{'grid grid-cols-6 gap-2 items-center': labelPosition === 'left'}">
-    <p v-if="label" class="text-surface-700 font-semibold col-span-2" :class="{'mb-3': labelPosition !== 'left'}">
+  <div v-auto-animate class="w-full" :class="{ 'grid grid-cols-6 items-center gap-2': labelPosition === 'left' }">
+    <p v-if="label" class="col-span-2 font-semibold text-surface-700" :class="{ 'mb-3': labelPosition !== 'left' }">
       {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
     </p>
     <PrimeSelect
+      v-bind="$attrs"
       :id="name"
       v-model="value"
       :options="options"
       :optionLabel="optionLabel || 'label'"
       :placeholder="placeholder"
-      class="w-full shadow-none col-span-4"
+      class="col-span-4 w-full shadow-none"
       :invalid="!!errorMessage"
     />
     <small v-if="!!errorMessage" class="text-red-400">{{ errorMessage }}</small>
@@ -18,7 +19,7 @@
 
 <script setup lang="ts">
 import { useField } from 'vee-validate'
-import type { SelectValue } from '~/ts/types/general.types';
+import type { SelectValue } from '~/ts/types/general.types'
 const props = defineProps<{
   name: string
   options: SelectValue[]

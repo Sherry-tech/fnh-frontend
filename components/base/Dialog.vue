@@ -6,7 +6,7 @@
     pt:mask:class="backdrop-blur-sm !pointer-events-auto"
     blockScroll
   >
-    <slot/>
+    <slot />
     <template v-if="$slots['container']" #container>
       <slot name="container" />
     </template>

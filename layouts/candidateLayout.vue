@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-surface-100">
     <Navbar />
-    <div class="flex px-6 py-6 lg:gap-6 2xl:container">
+    <div class="flex px-6 py-6 2xl:container lg:gap-6">
       <Sidebar
         :items="sidebarProps"
         :userType="userType"
@@ -39,6 +39,7 @@ const sidebarProps = computed(() => [
   {
     label: t('candidate.sidebar.closeup'),
     icon: 'ph-file-video',
+    route: '/candidate/closeup/howToCloseup',
   },
 ])
 </script>
