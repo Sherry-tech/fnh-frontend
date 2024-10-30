@@ -13,7 +13,7 @@
         class="border-1 relative mb-2 border-gray-500"
         :class="`page preview-page page${index + 1}`"
       >
-        <img :src="page" :alt="`closeup-image-${index + 1}`" />
+        <img :src="page" :alt="`closeup-image-${index + 1}`" >
         <BaseCustomVideoPlayer
           showPlayIcon
           :videoUrl="getRelevantVideoLink(index + 1)!"
@@ -32,14 +32,12 @@
 <script setup lang="ts">
 const candidateStore = useCandidateStore()
 const { closeupPrivateDetails: closeup, candidateDetails } = storeToRefs(candidateStore)
-console.log('closeup: ', closeup)
 const props = defineProps<{
   preview: boolean
 }>()
 const emit = defineEmits(['closeDialog'])
 const isModalVisible = ref<boolean>(props.preview)
 
-console.log('props', props.preview)
 watch(
   () => props.preview,
   newVal => {

@@ -93,8 +93,9 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const getDetailsByIdPrivate = async (candidate_id: string) => {
     try {
       const response = await candidateRepo.getDetailsByIdPrivate(candidate_id)
+      console.log(response)
       closeupPrivateDetails.value = { ...response.data[0], pages: extractCloseupPages(response.data[0].CloseupPages) }
-      return response.data[0]
+      return closeupPrivateDetails
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data

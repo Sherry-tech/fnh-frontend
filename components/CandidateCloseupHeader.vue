@@ -1,60 +1,70 @@
 <template>
-  <BaseCard class="mb-4" pt:body:class="p-[15px] block">
+  <BaseCard class="mb-6">
     <template #content>
       <div class="flex items-center justify-between">
         <div class="flex flex-wrap items-center gap-4">
-          <div class="flex items-center justify-center text-xl font-semibold md:text-2xl">
-            <i class="iconify prime-eye text-xl md:text-2xl" />
-            {{ closeupCount }}
+          <div class="mr-4 flex items-center justify-center text-xl font-semibold md:text-2xl">
+            <BaseIcon class="mr-2 text-xl prime-eye md:text-2xl" />
+            <span class="text-4xl">{{ closeupCount }}</span>
           </div>
           <div class="flex items-center justify-center text-xl font-semibold md:text-2xl">
-            <i class="iconify prime-clock text-xl md:text-2xl" />
-            {{ totalWatchTime }}
+            <BaseIcon class="mr-2 text-xl prime-clock md:text-2xl" />
+            <span class="text-4xl">{{ totalWatchTime }}</span>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-4">
           <div class="text-[14px] md:text-2xl">Connect my profile</div>
-          <BaseToggleSwitch
-            size="small"
-            :modelValue="candidateDetails?.closeUpConnected"
-            @update:modelValue="handleConnect"
-          />
+          <BaseToggleSwitch size="small" :modelValue="candidateDetails?.closeUpConnected" @update="handleConnect" />
         </div>
 
         <div class="hidden flex-wrap items-center gap-4 md:flex">
           <BaseButton
-            class="border-secondary-500 bg-secondary-500 hover:bg-secondary-600"
-            size="small"
+            severity="secondary"
+            class="leading-none"
             :disabled="!isCUContentAvailable || !isPurchased"
             >Copy Link</BaseButton
           >
-          <BaseButton disabled size="small">Download PDF</BaseButton>
+          <BaseButton :loading="downloading" class="leading-none" label="Download PDF" @click="downloadPDF"/>
         </div>
       </div>
     </template>
   </BaseCard>
-  <div class="my-5 flex items-center justify-center gap-9 md:hidden">
-    <img src="@/assets/images/user/default-pic.png" alt="default pic" class="h-[150px] w-[150px] rounded-full" />
 
-    <div class="flex flex-col gap-3">
-      <BaseButton
-        class="border-secondary-500 bg-secondary-500 hover:bg-secondary-600"
-        size="small"
-        :disabled="!isCUContentAvailable || !isPurchased"
-        >Copy Link</BaseButton
-      >
-      <BaseButton size="small">Download PDF</BaseButton>
-    </div>
-  </div>
+  <BaseCard class="mb-6 md:hidden">
+    <template #content>
+      <div class="my-5 flex items-center justify-center gap-9">
+        <img
+          :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
+          alt="default pic"
+          class="h-44 w-44 rounded-full"
+        >
+
+        <div class="flex flex-col gap-3">
+          <BaseButton
+            severity="secondary"
+            class="leading-none"
+            :disabled="!isCUContentAvailable || !isPurchased"
+            >Copy Link</BaseButton
+          >
+          <BaseButton class="leading-none">Download PDF</BaseButton>
+        </div>
+      </div>
+    </template>
+  </BaseCard>
+  <CandidateCloseupPdfDownload ref="pdf" @pdf-generated="toggleDownloading(false)"/>
 </template>
 
 <script setup lang="ts">
+import CandidateCloseupPdfDownload from '@/components/CandidateCloseupPdfDownload.vue'
 const candidateStore = useCandidateStore()
-const { closeupCount, closeupDetails, candidateDetails } = storeToRefs(candidateStore)
 const closeupStore = useCloseupStore()
+const { closeupCount, closeupDetails, candidateDetails } = storeToRefs(candidateStore)
 const { totalWatchTime } = storeToRefs(closeupStore)
-const connectingCU = ref<boolean>(false)
+const pdf = ref<InstanceType<typeof CandidateCloseupPdfDownload>>()
+
+const [_connecting, toggleConnecting] = useToggle()
+const [downloading, toggleDownloading] = useToggle()
 const emit = defineEmits(['handleChange'])
 
 const isCUContentAvailable = computed(() => {
@@ -67,30 +77,32 @@ const isCUContentAvailable = computed(() => {
   )
 })
 
-const url = computed(() => {
+const downloadPDF = () => {
+  toggleDownloading(true)
+  pdf.value?.downloadPDF()
+}
+
+const _url = computed(() => {
   return `${window.location.origin}/closeup/${candidateDetails.value!._id!}`
 })
-
-console.log('isCUContentAvailable: ', isCUContentAvailable.value)
 
 const isPurchased = computed(() => {
   if (!closeupDetails.value) return false
   return closeupDetails.value.closeUpEnrollType || closeupDetails.value.closeUpEnrollType !== 'Free'
 })
-console.log('isPurchased: ', isPurchased.value)
 
 const handleConnect = async (val: boolean) => {
-  console.log('val: ', val)
   try {
-    connectingCU.value = true
+    if (!candidateDetails.value) return
+    toggleConnecting(true)
     await candidateStore.updateProfile({
-      careerStage: candidateDetails.value?.careerStage!,
+      careerStage: candidateDetails.value.careerStage,
       closeUpConnected: val,
     })
-    connectingCU.value = false
+    toggleConnecting(false)
     emit('handleChange')
   } catch (e) {
-    console.log('e: ', e)
+    console.error(e)
   }
 }
 </script>

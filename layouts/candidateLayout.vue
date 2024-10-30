@@ -39,7 +39,7 @@ const sidebarProps = computed(() => [
   {
     label: t('candidate.sidebar.closeup'),
     icon: 'ph-file-video',
-    route: '/candidate/closeUp',
+    route: '/candidate/closeup/howToCloseup',
   },
 ])
 </script>

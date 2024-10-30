@@ -42,7 +42,7 @@ export type CandidateDetailsResponse = {
   interCourseofStudies: string
   cProfileVideoView: number
   canLang: CandidateLang[]
-  userEmail?: string
+  userEmail: string
   canEdu: CandidateEducation[]
   CandidateCloseUp: CandidateCloseUp[]
   cAddress: string
@@ -103,7 +103,7 @@ export type CandidateDetailsPrivateResponse = {
   metruVideoCV: string
   upgradeCount: number
   evaluatedCount: number
-  evaluatedResult: any[]
+  evaluatedResult: unknown[]
 }
 
 export type UpdateCandidateProfileResponse = {

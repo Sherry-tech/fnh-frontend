@@ -4,9 +4,8 @@
     activeClass="after:absolute after:top-0 after:bottom-0 after:left-0 after:right-0 after:border-8 after:rounded-lg after:border-primary-500"
   >
     <BaseCard
-      pt:body="block p-0 h-full"
-      pt:root="h-full"
-      pt:caption="hidden"
+      class="h-full"
+      pt:body="p-0"
       :pt:content="[
         'flex p-0 relative flex-row gap-8 md:flex-col justify-between md:justify-normal text-center h-full',
         reversed ? 'flex-row-reverse' : '',

@@ -4,16 +4,17 @@
   </div>
 
   <div class="hidden md:block">
-    <div class="text-2xl font-bold">Your Close-up</div>
-    <div class="mx-auto my-1 h-[5px] w-[140px] rounded-md bg-secondary-500" />
+    <h1 class="text-2xl font-bold">Your Close-up
+      <span class="h-[5px] mt-2 block rounded-md bg-secondary-500" />
+    </h1>
   </div>
 
-  <div>
+  <div class="max-w-72 md:w-full">
     <img
       :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
       alt="default pic"
-      class="mx-auto my-10 hidden h-[150px] w-[150px] rounded-full object-cover md:block"
-    />
+      class="mx-auto my-10 hidden h-44 w-44 rounded-full object-cover md:block"
+    >
     <CandidateCloseupVideo
       :page="closeupDetails?.metruVideoCoverLetterPage || 1"
       videoName="CoverLetter"
@@ -35,16 +36,16 @@
       :videoLink="closeupDetails?.metruVideoSkills || ''"
       @change="change"
     />
-  </div>
-  <div class="w-[150px] text-center md:w-full">
-    <BaseButton size="small" class="md:mb-12"> Upgrade </BaseButton>
-  </div>
-  <div class="hidden w-full flex-col items-center justify-center md:flex">
-    <BaseButton size="small" class="mb-2"> Video Script </BaseButton>
-    <BaseButton size="small" class="mb-2"> Buy Now </BaseButton>
-    <BaseButton size="small" class="mb-2" :disabled="!closeupDetails?.metruPDF" @click="emit('togglePreview')">
-      Preview
-    </BaseButton>
+    <div class="text-center">
+      <BaseButton class="md:mb-12 w-full leading-none" disabled> Upgrade </BaseButton>
+    </div>
+    <div class="hidden flex-col items-center justify-center md:flex">
+      <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
+      <BaseButton class="mb-2 w-full leading-none"> BUY NOW </BaseButton>
+      <BaseButton severity="secondary" class="mb-2 w-full leading-none" :disabled="!closeupDetails?.metruPDF" @click="emit('togglePreview')">
+        Preview
+      </BaseButton>
+    </div>
   </div>
 </template>
 

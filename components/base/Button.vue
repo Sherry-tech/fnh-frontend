@@ -10,7 +10,7 @@
               props.severity === 'secondary' && !props.text && !props.outlined && !props.plain,
           },
           {
-            'w-36': !props.rounded,
+            'min-w-36': !props.rounded,
           },
         ],
       })
