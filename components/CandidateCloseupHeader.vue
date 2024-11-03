@@ -19,13 +19,16 @@
         </div>
 
         <div class="hidden flex-wrap items-center gap-4 md:flex">
-          <BaseButton
-            severity="secondary"
-            class="leading-none"
-            :disabled="!isCUContentAvailable || !isPurchased"
+          <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased"
             >Copy Link</BaseButton
           >
-          <BaseButton :loading="downloading" :disabled="isDownloadDisabled" class="leading-none" label="Download PDF" @click="downloadPDF"/>
+          <BaseButton
+            :loading="downloading"
+            :disabled="isDownloadDisabled"
+            class="leading-none"
+            label="Download PDF"
+            @click="downloadPDF"
+          />
         </div>
       </div>
     </template>
@@ -38,25 +41,29 @@
           :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
           alt="default pic"
           class="h-44 w-44 rounded-full"
-        >
+        />
 
         <div class="flex flex-col gap-3">
-          <BaseButton
-            severity="secondary"
-            class="leading-none"
-            :disabled="!isCUContentAvailable || !isPurchased"
+          <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased"
             >Copy Link</BaseButton
           >
-          <BaseButton :loading="downloading" :disabled="isDownloadDisabled" class="leading-none" label="Download PDF" @click="downloadPDF"/>
+          <BaseButton
+            :loading="downloading"
+            :disabled="isDownloadDisabled"
+            class="leading-none"
+            label="Download PDF"
+            @click="downloadPDF"
+          />
         </div>
       </div>
     </template>
   </BaseCard>
-  <CandidateCloseupPdfDownload ref="pdf" @pdf-generated="toggleDownloading(false)"/>
+  <CandidateCloseupPdfDownload ref="pdf" @pdf-generated="toggleDownloading(false)" />
 </template>
 
 <script setup lang="ts">
 import CandidateCloseupPdfDownload from '@/components/CandidateCloseupPdfDownload.vue'
+import { useCloseupStore } from '~/stores/closeupStore'
 const candidateStore = useCandidateStore()
 const closeupStore = useCloseupStore()
 const { closeupCount, closeupDetails, candidateDetails } = storeToRefs(candidateStore)

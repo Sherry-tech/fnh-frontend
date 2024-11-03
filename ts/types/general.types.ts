@@ -18,6 +18,8 @@ export type ID = {
 
 export type UserType = 'Candidate' | 'Recruiter' | ''
 
+export type GenericObject = Record<string, any>
+
 export type DefaultLanguage = 'en' | 'de' | 'es'
 
 export type MergeStatus = '' | 'processing' | 'done'

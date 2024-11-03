@@ -19,6 +19,7 @@
     "nuxt-viewport": "^2.1.5",
     "primevue": "^4.0.5",
     "qrcode": "^1",
+    "qs": "^6.13.0",
     "tailwindcss-primeui": "^0.3.4",
     "vue": "^3.4.38",
     "vue-advanced-cropper": "^2.8.9",

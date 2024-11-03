@@ -15,7 +15,7 @@
       class="absolute right-4 top-4 cursor-pointer text-2xl text-primary-500 prime-times"
       @click="deletePDF"
     />
-    <input ref="filePDF" type="file" class="hidden" accept="application/pdf" @change="onPDFFileChange" >
+    <input ref="filePDF" type="file" class="hidden" accept="application/pdf" @change="onPDFFileChange" />
     <div v-if="pdf" class="overflow-scroll rounded-lg border">
       <img
         v-for="(page, index) in closeupPrivateDetails?.pages"
@@ -23,7 +23,7 @@
         class="mb-4"
         :src="page"
         :alt="`closeup-image-${index + 1}`"
-      >
+      />
     </div>
   </div>
   <div class="mx-auto mt-6 flex max-w-72 flex-col items-center justify-center md:hidden">
@@ -46,6 +46,8 @@
 </template>
 
 <script setup lang="ts">
+import { useCloseupStore } from '~/stores/closeupStore'
+
 const { showError, showSuccess } = useMetruToast()
 const candidateStore = useCandidateStore()
 const { closeupDetails, closeupPrivateDetails } = storeToRefs(candidateStore)

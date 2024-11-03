@@ -21,6 +21,8 @@
 </template>
 
 <script setup lang="ts">
+import { useCloseupStore } from '~/stores/closeupStore'
+
 const candidateStore = useCandidateStore()
 const { candidateDetails } = storeToRefs(useCandidateStore())
 const closeupStore = useCloseupStore()
@@ -33,7 +35,7 @@ const toggleDialog = () => {
 onMounted(async () => {
   try {
     await candidateStore.getDetails()
-    if(!candidateDetails.value) return
+    if (!candidateDetails.value) return
     await closeupStore.getWatchTime(candidateDetails.value.userEmail)
     await candidateStore.getDetailsByIdPrivate(candidateDetails.value?._id.$oid)
   } catch (e) {
@@ -44,7 +46,7 @@ onMounted(async () => {
 const handleChange = async () => {
   try {
     await candidateStore.getDetails()
-    if(!candidateDetails.value) return
+    if (!candidateDetails.value) return
     await candidateStore.getDetailsByIdPrivate(candidateDetails.value._id.$oid!)
   } catch (e) {
     console.error(e)

@@ -506,8 +506,9 @@ export type CloseupCard = {
   backgroundUrl: string
   heading: string
   description: string
-  isShopCard: boolean
+  isShopCard?: boolean
   price?: string
   reversed?: boolean
   imgRT?: boolean
+  imgCenter?: boolean
 }

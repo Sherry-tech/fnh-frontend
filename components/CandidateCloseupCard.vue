@@ -17,8 +17,9 @@
             backgroundImage: `url('${backgroundUrl}')`,
           }"
           :class="[
-            `h-[130px] w-[130px] bg-contain bg-left-top bg-no-repeat md:h-[170px] md:w-full md:bg-left-top xl:h-[240px]`,
+            `h-[130px] w-[130px] bg-contain bg-left-top bg-no-repeat md:h-[170px] md:w-full md:bg-left-top xl:h-[260px]`,
             reversed ? 'bg-right-top md:bg-right-top' : '',
+            imgCenter ? '!md:bg-center !bg-center' : '',
             imgRT ? 'bg-right-top md:bg-right-top' : '',
           ]"
         />
@@ -48,5 +49,6 @@
 <script setup lang="ts">
 import type { CloseupCard } from '~/ts/types/candidate.types'
 
-const { to, backgroundUrl, description, heading, isShopCard, reversed, price, imgRT } = defineProps<CloseupCard>()
+const { to, backgroundUrl, description, heading, isShopCard, reversed, price, imgRT, imgCenter } =
+  defineProps<CloseupCard>()
 </script>
