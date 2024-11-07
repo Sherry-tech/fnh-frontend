@@ -62,8 +62,8 @@ const downloadPdf = () => {
 
 const deletePdf = async () => {
   const confirmResponse = await confirm({
-    title: t('Delete Certificate?'),
-    message: t('Are you sure you want to delete this document?'),
+    title: t('candidate.dashboard.certificates.confirmCertDeleteTitle'),
+    message: t('candidate.dashboard.certificates.confirmCertDeleteMsg'),
   })
 
   if (confirmResponse.rejected) return

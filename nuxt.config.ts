@@ -22,6 +22,7 @@ export default defineNuxtConfig({
     build: {
       target: 'es2022',
     },
+    
   },
 
   // app: {
@@ -42,7 +43,8 @@ export default defineNuxtConfig({
     '@pinia-plugin-persistedstate/nuxt',
     '@nuxt/eslint',
     '@formkit/auto-animate/nuxt',
-    'nuxt-svgo-loader',
+    // 'nuxt-svgo-loader',
+    'nuxt-svgo',
   ],
 
   ssr: false,
@@ -55,6 +57,10 @@ export default defineNuxtConfig({
     'prerender:routes'({ routes }) {
       routes.clear() // Do not generate any routes (except the defaults)
     },
+  },
+  svgo: {
+    autoImportPath: false,
+    defaultImport: 'component',
   },
   dayjs: {
     plugins: ['relativeTime', 'utc', 'timezone', 'duration', 'customParseFormat'],
@@ -91,6 +97,9 @@ export default defineNuxtConfig({
     strategy: 'no_prefix',
     defaultLocale: 'en',
     vueI18n: './i18n.config.ts', // Reference the Vue I18n config file
+    compilation: {
+      strictMessage: false
+    }
   },
   tailwindcss: {
     cssPath: '@/assets/scss/tailwind.scss',
@@ -100,35 +109,6 @@ export default defineNuxtConfig({
   primevue: {
     importTheme: { from: '@/themes/metruTheme.ts' },
     components: {
-      include: [
-        'Button',
-        'Checkbox',
-        'InputText',
-        'Password',
-        'IconField',
-        'InputIcon',
-        'Select',
-        'MenuBar',
-        'Toast',
-        'Dialog',
-        'Card',
-        'Menu',
-        'Divider',
-        'ProgressBar',
-        'ProgressSpinner',
-        'Divider',
-        'Skeleton',
-        'ToggleSwitch',
-        'ToolTip',
-        'Dialog',
-        'Slider',
-        'Stepper',
-        'StepList',
-        'StepPanels',
-        'StepItem',
-        'Step',
-        'StepPanel',
-      ],
       prefix: 'Prime',
     },
     composables: {

@@ -1,12 +1,21 @@
 {
   "welcomeText": "Willkommen",
   "loginButton": "Anmelden",
-  "newAccountButton": "Neues Konto",
+  "newAccountButton": "Neuer Account",
   "forgotPasswordButton": "Passwort vergessen",
   "emailInputLabel": "E-Mail",
   "emailInputPlaceholder": "E-Mail eingeben",
   "passwordInputLabel": "Passwort",
   "passwordInputPlaceholder": "Passwort eingeben",
   "newHere": "Neu hier?",
-  "createAccountButton": "Neues Konto erstellen"
+  "createAccountButton": "Neues Konto erstellen",
+  "firstNameLabel": "Vorname",
+  "lastNameLabel": "Nachname",
+  "companyLabel": "Unternehmen",
+  "industryLabel": "Branche",
+  "employeesLabel": "Mitarbeiteranzahl",
+  "firstNamePlaceholder": "Vorname eingeben",
+  "lastNamePlaceholder": "Nachname eingeben",
+  "registerButton": "Registrieren",
+  "consentLabel": "Durch Klicken auf 'Registrieren' erklären Sie sich mit den <a href='/terms-and-conditions' target='_blank'>Allgemeinen Geschäftsbedingungen</a>, den <a href='/privacy-policy' target='_blank'>Datenschutzbestimmungen</a> und den <a href='/privacy-policy' target='_blank'>Cookie-Richtlinien</a> von metru einverstanden."
 }

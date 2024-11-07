@@ -1,14 +1,36 @@
 {
-	"error": {
-		"noData": "Beim Abrufen der Daten ist ein Fehler aufgetreten."
-	},
-	"candidate": {
-		"personalInfo": "Persönliche Informationen",
-		"experience": "Berufliche Erfahrung",
-		"education": "Ausbildung",
-		"skillsLangs": "Fähigkeiten und Sprachen",
-		"skills": "Fähigkeiten",
-		"languages": "Sprachen",
-		"reference": "Referenz"
-	}
+  "error": {
+    "noData": "Beim Abrufen der Daten ist ein Fehler aufgetreten."
+  },
+  "candidate": {
+    "personalInfo": "Persönliche Informationen",
+    "experience": "Berufliche Erfahrung",
+    "education": "Ausbildung",
+    "skillsLangs": "Fähigkeiten und Sprachen",
+    "skills": "Fähigkeiten",
+    "languages": "Sprachen",
+    "reference": "Referenz"
+  },
+  "yup": {
+    "required": "Pflichtfeld",
+    "email": "Bitte eine gültige E-Mail eintragen",
+    "min": "Es sind mindestens {value} Zeichen erforderlich.",
+    "max": "Sie haben die Zeichenbeschränkung überschritten.",
+    "no_spaces": "Keine Leerzeichen erlaubt",
+    "alpha_num": "Es sind nur alphanumerische Zeichen zulässig",
+    "alpha_spaces": "Es sind nur alphabetische Zeichen und Leerzeichen zulässig",
+    "is_password_equal": "Passwörter stimmen nicht überein, bitte erneut eingeben"
+  },
+  "buttons": {
+    "no": "Nein",
+    "yes": "Ja",
+    "add": "Hinzufügen",
+    "save": "Speichern",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "upload": "Hochladen",
+    "delete": "Löschen"
+  }
 }

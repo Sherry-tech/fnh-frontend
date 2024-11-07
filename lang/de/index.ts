@@ -2,6 +2,7 @@ import global from './global.json'
 import signup from './signup.json'
 import footer from './footer.json'
 import aboutUs from './aboutUs.json'
+import candidate from './candidate.json'
 import candidateProfileFaq from './candidateProfileFaq.json'
 import closeupFaq from './closeupFaq.json'
 import jobInterviewFaq from './jobInterviewFaq.json'
@@ -12,6 +13,8 @@ import careerStage from './careerStage.json'
 import employeeNumbers from './employeeNumbers.json'
 import employmentTypes from './employmentTypes.json'
 import fieldsOfActivity from './fieldsOfActivity.json'
+import languageList from './languageList.json'
+import languageExpertLevel from './languageExpertLevel.json'
 
 export default defineI18nLocale(async () => {
   return {
@@ -19,6 +22,7 @@ export default defineI18nLocale(async () => {
     signup,
     footer,
     aboutUs,
+    candidate,
     candidateProfileFaq,
     closeupFaq,
     jobInterviewFaq,
@@ -30,5 +34,7 @@ export default defineI18nLocale(async () => {
     ...employeeNumbers,
     ...employmentTypes,
     ...fieldsOfActivity,
+    ...languageList,
+    ...languageExpertLevel
   }
 })

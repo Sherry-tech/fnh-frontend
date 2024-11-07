@@ -1,6 +1,6 @@
 <template>
   <div
-    class="relative flex h-[800px] flex-col items-center justify-center overflow-y-auto rounded-md bg-[#e1e2e4] md:h-[1200px]"
+    class="relative flex h-[800px] flex-col items-center justify-center overflow-y-auto rounded-md bg-surface-100 md:h-[1300px]"
     :class="[
       pdf ? '' : 'cursor-pointer bg-[url(@/assets/images/candidate/closeup/pdf-upload.svg)] bg-center bg-no-repeat',
     ]"
@@ -9,33 +9,35 @@
     <div v-if="uploading">
       <div class="text-xl">Uploading PDF, Please wait...</div>
     </div>
-    <BaseProgressSpinner pt:spinner:class="bg-secondary-400" v-if="uploading" />
-    <i
+    <BaseProgressSpinner v-if="uploading" pt:spinner:class="bg-secondary-400" />
+    <BaseIcon
       v-if="pdf"
-      class="iconify absolute right-4 top-4 cursor-pointer text-2xl text-primary-500 prime-times"
+      class="absolute right-4 top-4 cursor-pointer text-2xl text-primary-500 prime-times"
       @click="deletePDF"
     />
-    <input type="file" ref="filePDF" class="hidden" accept="application/pdf" @change="onPDFFileChange" />
-    <div v-if="pdf">
-      <div v-for="(page, index) in closeupPrivateDetails?.pages" :key="index" class="mb-4">
-        <img :src="page" :alt="`closeup-image-${index + 1}`" />
-      </div>
+    <input ref="filePDF" type="file" class="hidden" accept="application/pdf" @change="onPDFFileChange" >
+    <div v-if="pdf" class="overflow-scroll rounded-lg border">
+      <img
+        v-for="(page, index) in closeupPrivateDetails?.pages"
+        :key="index"
+        class="mb-4"
+        :src="page"
+        :alt="`closeup-image-${index + 1}`"
+      >
     </div>
   </div>
-  <div class="mx-auto mt-9 block w-[150px] md:hidden">
-    <BaseButton pt:root:class="w-full" size="small" class="mb-2"> Video Script </BaseButton>
+  <div class="mx-auto mt-6 flex max-w-72 flex-col items-center justify-center md:hidden">
+    <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
     <BaseButton
-      pt:root:class="w-full"
-      size="small"
-      class="mb-2"
+      class="mb-2 w-full leading-none"
+      :disabled="closeupDetails?.closeUpEnrollType || closeupDetails?.closeUpEnrollType !== 'Free'"
       @click="navigateTo('/candidate/closeupShop/closeupBasic')"
     >
-      Buy Now
+      BUY NOW
     </BaseButton>
     <BaseButton
-      pt:root:class="w-full"
-      size="small"
-      class="mb-2"
+      severity="secondary"
+      class="mb-2 w-full leading-none"
       :disabled="!closeupDetails?.metruPDF"
       @click="emit('togglePreview')"
     >

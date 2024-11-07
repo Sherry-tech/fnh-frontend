@@ -18,3 +18,9 @@
     </section>
   </NuxtLayout>
 </template>
+
+<script setup lang="ts">
+const {applyDefaultColor} = useCIStyle()
+
+applyDefaultColor()
+</script>

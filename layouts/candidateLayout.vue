@@ -20,25 +20,26 @@
 <script setup lang="ts">
 const { candidateInfo, candidateDetails } = storeToRefs(useCandidateStore())
 const { userType } = useAuthStore()
+const { t } = useI18n()
 
-const sidebarProps = ref([
+const sidebarProps = computed(() => [
   {
-    label: 'My Profile',
+    label: t('candidate.sidebar.myProfile'),
     icon: 'prime-user',
     route: '/candidate/dashboard',
   },
   {
-    label: 'Job Search',
+    label: t('candidate.sidebar.jobSearch'),
     icon: 'prime-search',
   },
   {
-    label: 'Inbox',
+    label: t('candidate.sidebar.inbox'),
     icon: 'prime-comments',
   },
   {
-    label: 'Close-up',
+    label: t('candidate.sidebar.closeup'),
     icon: 'ph-file-video',
-    route: '/candidate/closeUp',
+    route: '/candidate/closeup/howToCloseup',
   },
 ])
 </script>

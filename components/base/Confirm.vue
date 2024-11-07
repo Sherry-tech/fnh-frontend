@@ -17,8 +17,8 @@
           <p class="text-xl">{{ options?.message || $t('Please confirm if you want to continue?') }}</p>
         </div>
         <div v-if="!options?.buttons" class="flex items-center justify-center gap-6">
-          <BaseButton class="w-36" :label="$t('No')" @click="reject" />
-          <BaseButton class="w-36" severity="secondary" :label="$t('Yes')" @click="accept" />
+          <BaseButton class="w-36" :label="$t('global.buttons.no')" @click="reject" />
+          <BaseButton class="w-36" severity="secondary" :label="$t('global.buttons.yes')" @click="accept" />
         </div>
         <div v-else class="flex items-center justify-center gap-6">
           <BaseButton

@@ -3,7 +3,7 @@
     <p v-if="label" class="col-span-2 font-semibold text-surface-700" :class="{ 'mb-3': labelPosition !== 'left' }">
       {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
     </p>
-    <div class="col-span-4">
+    <div v-auto-animate class="col-span-4">
       <PrimeIconField>
         <PrimeInputText
           :id="name"

@@ -1,13 +1,13 @@
 <template>
   <div>
-    <BaseSection :title="$t('Languages')">
+    <BaseSection :title="$t('candidate.dashboard.langauages.title')">
       <template v-if="isEditable" #icons>
         <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="toggleEdit" />
         <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
       </template>
 
       <CandidateDashboardLanguageEdit
-        v-for="lang in candidateDetails?.canLang.sort((a, b) => b.expertLevelScore - a.expertLevelScore)"
+        v-for="lang in sortedLanguages"
         :key="lang._id.$oid"
         :lang="lang"
         :isEditing="isEditing"
@@ -20,21 +20,21 @@
       >
         <BaseSelect
           name="language"
-          :label="$t('Add Language')"
+          :label="$t('candidate.dashboard.inputs.languageSelectLabel')"
           required
           :options="languageList"
-          :placeholder="$t('Add Language')"
+          :placeholder="$t('candidate.dashboard.inputs.languageSelectLabel')"
           class="col-span-12 sm:col-span-5"
         />
         <BaseSelect
           name="languageExpertLevel"
-          :label="$t('Select language level')"
+          :label="$t('candidate.dashboard.inputs.languageExpertLabel')"
           required
           :options="languageExpertLevel"
-          :placeholder="$t('Select language level')"
+          :placeholder="$t('candidate.dashboard.inputs.languageExpertLabel')"
           class="col-span-12 sm:col-span-5"
         />
-        <BaseButton type="submit" class="col-span-2" :loading="loading" severity="secondary" :label="$t('Add')" />
+        <BaseButton type="submit" class="col-span-2" :loading="loading" severity="secondary" :label="$t('global.buttons.add')" />
       </form>
     </BaseSection>
   </div>
@@ -42,13 +42,15 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
+import type { CandidateLang } from '~/ts/types/candidate.types';
 
 const { addLanguage, getDetails } = useCandidateStore()
-const { candidateDetails } = storeToRefs(useCandidateStore())
+// const { candidateDetails } = storeToRefs(useCandidateStore())
 const { languageList, languageExpertLevel } = useLanguageList()
 
-defineProps<{
-  isEditable: boolean
+const props = defineProps<{
+  isEditable: boolean,
+  candidateLanguages?: CandidateLang[]
 }>()
 
 const isEditing = ref(false)
@@ -56,18 +58,22 @@ const toggleEdit = () => {
   isEditing.value = !isEditing.value
 }
 
+const sortedLanguages = computed(() => {
+  return props?.candidateLanguages?.toSorted((a, b) => b.expertLevelScore - a.expertLevelScore)
+})
+
 const [loading, toggleLoading] = useToggle()
 
-const { handleSubmit } = useForm({
+const { handleSubmit, resetForm } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
       language: yup.object().shape({
-        label: yup.string().required('Please select a language'),
-        value: yup.string().required('Please select a language'),
+        label: yup.string().required(),
+        value: yup.string().required(),
       }),
       languageExpertLevel: yup.object().shape({
-        label: yup.string().required('Please select language expert level'),
-        value: yup.number().required('Please select language expert level'),
+        label: yup.string().required(),
+        value: yup.number().required(),
       }),
     }),
   ),
@@ -82,6 +88,7 @@ const addNewLanguage = handleSubmit(async values => {
       expertLevelScore: values.languageExpertLevel.value,
     })
     await getDetails({ disableLoader: true })
+    resetForm()
     toggleLoading(false)
   } catch (e) {
     toggleLoading(false)

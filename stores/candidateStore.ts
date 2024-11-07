@@ -56,7 +56,7 @@ export const useCandidateStore = defineStore('candidateStore', () => {
       closeupCount.value = response.data[0].closeUpView
       candidateDetails.value = response.data[0]
       setLoading(false)
-      return response.data[0]
+      return candidateDetails
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -93,8 +93,8 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const getDetailsByIdPrivate = async (candidate_id: string) => {
     try {
       const response = await candidateRepo.getDetailsByIdPrivate(candidate_id)
-      closeupPrivateDetails.value = { ...response.data[0], pages: extractCloseupPages(response.data[0].CloseupPages) }
-      return response.data[0]
+      closeupPrivateDetails.value = { ...response.data[0], pages: extractCloseupPages(response.data[0].CloseupPages[0]) }
+      return closeupPrivateDetails
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data

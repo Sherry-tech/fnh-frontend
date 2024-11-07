@@ -1,14 +1,36 @@
 {
-	"error": {
-		"noData": "An error occurred while fetching the data."
-	},
-	"candidate": {
-		"personalInfo": "Personal Information",
-		"experience": "Experience",
-		"education": "Education",
-		"skillsLangs": "Skills and Languages",
-		"skills": "Skills",
-		"languages": "Languages",
-		"reference": "Reference"
-	}
+  "error": {
+    "noData": "An error occurred while fetching the data."
+  },
+  "candidate": {
+    "personalInfo": "Personal Information",
+    "experience": "Experience",
+    "education": "Education",
+    "skillsLangs": "Skills and Languages",
+    "skills": "Skills",
+    "languages": "Languages",
+    "reference": "Reference"
+  },
+  "yup": {
+    "required": "Mandatory field",
+    "email": "The email field must be a valid email.",
+    "min": "A min of {value} characters is required.",
+    "max": "You have exceeded character limitation.",
+    "alpha_spaces": "Only alphabetic characters and spaces are allowed",
+    "is_password_equal": "Passwords do not match, Please re-enter",
+    "alpha_num": "Only alphanumeric characters are allowed",
+    "no_spaces": "No spaces allowed"
+  },
+  "buttons": {
+    "no": "No",
+    "yes": "Yes",
+    "add": "Add",
+    "save": "Save",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close",
+    "cancel": "Cancel",
+    "upload": "Upload",
+    "delete": "Delete"
+  }
 }

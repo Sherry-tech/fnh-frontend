@@ -18,12 +18,12 @@
         <PrimeMenu id="overlay_menu" ref="menu" :model="items" :popup="true">
           <template #item="{ item, props, hasSubmenu }">
             <NuxtLink v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
-              <a v-ripple :href="href" v-bind="props.action" @click="navigate">
+              <a v-ripple :href="href" v-bind="props.action" aria-hidden="false" @click="navigate">
                 <BaseIcon :class="item.icon" />
                 <span>{{ item.label }}</span>
               </a>
             </NuxtLink>
-            <a v-else v-ripple :href="item.url" :target="item.target" v-bind="props.action">
+            <a v-else v-ripple :href="item.url" :target="item.target" v-bind="props.action" aria-hidden="false">
               <BaseIcon :class="item.icon" />
               <span>{{ item.label }}</span>
               <span v-if="hasSubmenu" class="pi pi-fw pi-angle-down ml-2" />

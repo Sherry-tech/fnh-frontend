@@ -1,9 +1,9 @@
 <template>
   <div>
-    <div class="relative mx-auto mt-10 overflow-hidden rounded">
+    <div class="relative mx-auto mb-6 overflow-hidden rounded-lg">
       <div
         v-if="false"
-        class="z-100 absolute flex h-full w-full flex-col items-center justify-center bg-[#444444] text-white opacity-85"
+        class="z-100 absolute flex h-full w-full flex-col items-center justify-center bg-surface-100 text-white opacity-85"
       >
         <div class="text-xl font-medium">Upgrading...</div>
         <div>We are working on your videos</div>
@@ -15,14 +15,15 @@
 
       <div
         v-if="!videoLink"
-        class="flex h-[200px] cursor-pointer items-center justify-center bg-[#e1e2e4] pb-5 pt-10"
+        class="flex h-[160px] cursor-pointer items-center justify-center bg-surface-100 pb-5 pt-10"
         :class="[uploading || deleting ? 'blur-sm' : '']"
       >
-        <div class="p-3 text-[#979797]" @click="inputRef?.click()">
-          <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" />
-          <p class="mx-auto mt-[2px] text-center">Upload your video or record it in the metru app</p>
+        <div class="p-3 text-surface-400" @click="inputRef?.click()">
+          <!-- <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" /> -->
+          <BaseIcon class="ph-camera-plus text-2xl w-full"/>
+          <p class="mx-auto mt-1 text-center">Upload your video or record it in the metru app</p>
         </div>
-        <input ref="inputRef" type="file" class="hidden" accept="video/mp4, video/quicktime" @change="onFileChange" />
+        <input ref="inputRef" type="file" class="hidden" accept="video/mp4, video/quicktime" @change="onFileChange" >
         <video ref="videoPlayer" class="hidden" />
       </div>
 
@@ -37,29 +38,30 @@
           @click="handleDelete"
         />
       </div>
-    </div>
-    <div
-      class="mb-10 flex items-center justify-between bg-secondary-500 text-white"
-      :class="[videoName === 'CoverLetter' ? 'py-1' : '']"
-    >
-      <div class="m-1 text-[16px]">
-        {{ videoName }}
-      </div>
-      <div v-if="videoName !== 'CoverLetter'" class="mr-1 flex items-center">
-        <BaseSelect
-          pt:root:class="border-0 bg-transparent"
-          pt:dropdown:class="text-white"
-          name="pageNumber"
-          pt:label:class="text-white"
-          optionValue="value"
-          :options="
-            Array.from(Array(numberOfPages).keys()).map(num => {
-              return { label: `Page ${num + 1}`, value: num + 1 }
-            })
-          "
-          :loading="uploading || deleting"
-          @change="handlePageChange"
-        />
+
+      <div
+        class="flex items-center justify-between bg-secondary-500 text-white"
+        :class="[videoName === 'CoverLetter' ? 'py-1' : '']"
+      >
+        <h4 class="text-lg px-2">
+          {{ videoName }}
+        </h4>
+        <div v-if="videoName !== 'CoverLetter'" class="mr-1 flex items-center">
+          <BaseSelect
+            pt:root:class="border-0 bg-transparent"
+            pt:dropdown:class="text-white"
+            name="pageNumber"
+            pt:label:class="text-white"
+            optionValue="value"
+            :options="
+              Array.from(Array(numberOfPages).keys()).map(num => {
+                return { label: `Page ${num + 1}`, value: num + 1 }
+              })
+            "
+            :loading="uploading || deleting"
+            @change="handlePageChange"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -214,6 +216,4 @@ const pagesUtilized = computed((): number[] | undefined => {
     return [closeup.value.metruVideoCVPage, closeup.value.metruVideoSkillsPage, closeup.value.metruVideoCoverLetterPage]
   } else return undefined
 })
-
-console.log('pages utilized', pagesUtilized.value)
 </script>

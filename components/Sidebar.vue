@@ -8,7 +8,7 @@
     ]"
     @click="toggleSidebar"
   >
-    <BaseCard class="z-20 min-h-full min-w-80 max-w-80 bg-white lg:h-fit" pt:body="p-0">
+    <BaseCard class="z-20 min-h-full min-w-80 max-w-80 bg-white lg:h-fit" pt:body="p-0 py-6">
       <template #content>
         <PrimeMenu
           :model="sidebarProps.items"

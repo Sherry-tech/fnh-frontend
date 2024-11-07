@@ -1,6 +1,7 @@
 <template>
   <PrimeButton
     loadingIcon="iconify prime-spinner text-sm animate-spin"
+    pt:label="font-normal"
     :pt:root="
       ({ props }: ButtonPassThroughMethodOptions<any>) => ({
         class: [
@@ -9,7 +10,7 @@
               props.severity === 'secondary' && !props.text && !props.outlined && !props.plain,
           },
           {
-            'w-36': !props.rounded,
+            'min-w-36': !props.rounded,
           },
         ],
       })
