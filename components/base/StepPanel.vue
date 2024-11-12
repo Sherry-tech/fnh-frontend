@@ -1,5 +1,5 @@
 <template>
-  <PrimeStepPanel>
+  <PrimeStepPanel :v-bind="$attrs">
     <slot />
   </PrimeStepPanel>
 </template>

@@ -2,19 +2,19 @@
   <div class="col-span-12">
     <BaseCard class="mb-6" pt:body:class="text-center">
       <template #content>
-        <div class="text-3xl font-semibold">Products</div>
+        <div class="text-4xl font-medium text-center py-2">Products</div>
       </template>
     </BaseCard>
 
-    <div class="mb-6 grid grid-cols-1 grid-rows-3 gap-8 md:grid-cols-3 md:grid-rows-1 md:gap-14">
+    <div class="mb-6 grid grid-cols-1 grid-rows-3 gap-6 md:grid-cols-3 md:grid-rows-1 md:gap-6">
       <template v-for="(closeupCard, index) in closeupCards" :key="index">
-        <div class="relative md:max-w-[350px]">
+        <div class="relative">
           <CandidateCloseupCard v-bind="closeupCard" />
         </div>
       </template>
     </div>
 
-    <div>
+    <div v-auto-animate>
       <NuxtPage />
     </div>
   </div>
@@ -22,13 +22,13 @@
 
 <script setup lang="ts">
 import type { CloseupCard } from '~/ts/types/candidate.types'
-import CUBasic from '~/assets/images/candidate/closeup/close-up-basic-bg.svg?url'
-import CUPro from '~/assets/images/candidate/closeup/close-up-pro-bg.svg?url'
-import CUPremium from '~/assets/images/candidate/closeup/close-up-premium-bg.svg?url'
+import CUBasic from '~/assets/images/candidate/closeup/closeupBasicBG.svg?url'
+import CUPro from '~/assets/images/candidate/closeup/closeupProBG.svg?url'
+import CUPremium from '~/assets/images/candidate/closeup/closeupPremiumBG.svg?url'
 
 const closeupCards = computed((): CloseupCard[] => [
   {
-    to: '/candidate/closeup/closeupBasic',
+    to: '/candidate/closeupShop/closeupBasic',
     backgroundUrl: CUBasic,
     description: 'Close-up + CV templates + Do it yourself!',
     heading: 'Close-up Basic',
@@ -38,7 +38,7 @@ const closeupCards = computed((): CloseupCard[] => [
     reversed: false,
   },
   {
-    to: '/candidate/closeup/closeupPro',
+    to: '/candidate/closeupShop/closeupPro',
     backgroundUrl: CUPro,
     description: 'Close-up + Color Grading + Sound Design!',
     heading: 'Close-up Pro',
@@ -47,7 +47,7 @@ const closeupCards = computed((): CloseupCard[] => [
     reversed: true,
   },
   {
-    to: '/candidate/closeup/closeupPremium',
+    to: '/candidate/closeupShop/closeupPremium',
     description: 'Close-up + Color Grading + Video Production + Sound Design + AI Analysis!',
     heading: 'Close-up Premium',
     isShopCard: true,
