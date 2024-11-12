@@ -45,7 +45,6 @@
       <BaseButton
         class="mb-2 w-full leading-none"
         :disabled="candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
-        @click="navigateTo('/candidate/closeupShop/closeupBasic')"
       >
         BUY NOW
       </BaseButton>
