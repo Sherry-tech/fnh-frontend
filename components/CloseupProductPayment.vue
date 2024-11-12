@@ -1,5 +1,5 @@
 <template>
-  <BaseCard pt:root:class="w-unset md:w-[450px] mx-auto">
+  <BaseCard class="md:w-[450px] mx-auto">
     <template #content>
       <div class="mx-7 mb-5 rounded-md border-2 border-gray-300 p-5">
         <div class="mb-10 text-2xl text-gray-600">Order Summary</div>

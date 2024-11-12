@@ -2,13 +2,13 @@
   <div class="col-span-12">
     <BaseCard class="mb-6" pt:body:class="text-center">
       <template #content>
-        <div class="text-3xl font-semibold">Products</div>
+        <div class="text-4xl font-medium text-center py-2">Products</div>
       </template>
     </BaseCard>
 
-    <div class="mb-6 grid grid-cols-1 grid-rows-3 gap-8 md:grid-cols-3 md:grid-rows-1 md:gap-14">
+    <div class="mb-6 grid grid-cols-1 grid-rows-3 gap-6 md:grid-cols-3 md:grid-rows-1 md:gap-6">
       <template v-for="(closeupCard, index) in closeupCards" :key="index">
-        <div class="relative md:max-w-[350px]">
+        <div class="relative">
           <CandidateCloseupCard v-bind="closeupCard" />
         </div>
       </template>

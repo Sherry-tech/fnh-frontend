@@ -14,8 +14,8 @@ const products = [
         'The Close-up will be available for 1 year.',
       ],
     },
-    imgUrl: '/_nuxt/assets/images/candidate/closeup/closeupBasicBG.svg',
-    iconUrl: '/_nuxt/assets/images/candidate/closeup/closeupBasicIcon.svg',
+    imgUrl: '/candidate/closeup/closeupBasicBG.svg',
+    iconUrl: '/candidate/closeup/closeupBasicIcon.svg',
     imgPosition: 'right',
   },
   {
@@ -35,8 +35,8 @@ const products = [
         'The Close-up will be available for 1 year.',
       ],
     },
-    imgUrl: '/_nuxt/assets/images/candidate/closeup/closeupProBG.svg',
-    iconUrl: '/_nuxt/assets/images/candidate/closeup/closeupProIcon.svg',
+    imgUrl: '/candidate/closeup/closeupProBG.svg',
+    iconUrl: '/candidate/closeup/closeupProIcon.svg',
     imgPosition: 'right',
   },
   {
@@ -58,8 +58,8 @@ const products = [
         'The Close-up will be available for 1 year.',
       ],
     },
-    imgUrl: '/_nuxt/assets/images/candidate/closeup/closeupPremiumBG.svg',
-    iconUrl: '/_nuxt/assets/images/candidate/closeup/closeupPremiumIcon.svg',
+    imgUrl: '/candidate/closeup/closeupPremiumBG.svg',
+    iconUrl: '/candidate/closeup/closeupPremiumIcon.svg',
     imgPosition: 'left',
   },
 ]

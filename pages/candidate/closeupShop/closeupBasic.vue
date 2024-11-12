@@ -3,5 +3,5 @@
 </template>
 
 <script setup lang="ts">
-import products from '@/configs/closeupProducts.js'
+import products from '@/configs/closeupProducts'
 </script>

@@ -5,12 +5,12 @@
     </template>
   </BaseCard>
   <div class="flex flex-col justify-center">
-    <BaseStepper :value="step" pt:root:class="flex justify-center">
-      <BaseStepList pt:root:class="my-8 flex flex-row items-center justify-center  w-unset md:w-[450px]">
-        <template v-for="(productStep, indx) in productSteps">
+    <BaseStepper :value="step" class="flex justify-center">
+      <BaseStepList class="my-8 flex flex-row items-center justify-center md:w-[450px]">
+        <template v-for="(productStep, indx) in productSteps" :key="indx">
           <BaseStep :value="indx + 1" asChild>
             <div class="flex flex-row gap-2" :class="[indx === 1 ? '!flex-1' : '']">
-              <BaseDivider v-if="indx == 1" />
+              <BaseDivider v-if="indx == 1" class="mt-0" />
               <div class="flex flex-col items-center justify-center">
                 <div class="inline-flex flex-col items-center justify-center border-0 bg-transparent">
                   <span
@@ -18,7 +18,7 @@
                       'flex h-16 w-16 items-center justify-center rounded-full border-2',
                       {
                         'border-secondary-500 bg-secondary-500 text-primary-contrast': indx + 1 <= step,
-                        'border-surface-200 dark:border-surface-700': indx + 1 > step,
+                        'border-surface-200': indx + 1 > step,
                       },
                     ]"
                   >
@@ -29,7 +29,7 @@
                   }}</span>
                 </div>
               </div>
-              <BaseDivider v-if="indx == 1" />
+              <BaseDivider v-if="indx == 1" class="mt-0" />
             </div>
           </BaseStep>
         </template>
@@ -61,15 +61,15 @@ const productSteps = computed(() => {
   return [
     {
       name: 'product',
-      iconUrl: '/_nuxt/assets/images/candidate/closeup/cursorIcon.svg',
+      iconUrl: '/candidate/closeup/cursorIcon.svg',
     },
     {
       name: 'purchase',
-      iconUrl: '/_nuxt/assets/images/candidate/closeup/cartIcon.svg',
+      iconUrl: '/candidate/closeup/cartIcon.svg',
     },
     {
       name: 'payment',
-      iconUrl: '/_nuxt/assets/images/candidate/closeup/creditCardIcon.svg',
+      iconUrl: '/candidate/closeup/creditCardIcon.svg',
     },
   ]
 })

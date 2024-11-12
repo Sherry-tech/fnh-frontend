@@ -5,7 +5,7 @@
   >
     <BaseCard
       class="h-full"
-      pt:body="p-0"
+      pt:body="p-0 h-full"
       :pt:content="[
         'flex p-0 relative flex-row gap-8 md:flex-col justify-between md:justify-normal text-center h-full',
         reversed ? 'flex-row-reverse' : '',
@@ -23,17 +23,17 @@
           ]"
         />
 
-        <div class="relative h-full w-[170px] self-start p-3 pb-16 md:w-full md:flex-1 md:pb-24">
+        <div class="relative h-full self-start p-3 md:flex-1 w-full md:min-h-40">
           <div class="my-4 font-bold lg:text-2xl">{{ heading }}</div>
-          <div class="text-sm md:text-base">{{ description }}</div>
-          <div v-if="isShopCard" class="absolute bottom-2 left-0 right-0 mt-3">
-            <div class="text-xl font-bold text-primary-500 md:mb-2 md:text-2xl">{{ price }} €<sup>*</sup></div>
-            <div
-              class="mr-3 text-sm font-normal text-gray-500"
-              :class="[reversed ? 'text-left md:text-right' : 'text-right']"
-            >
-              <sup>*</sup>One year validity
-            </div>
+          <div class="text-sm md:text-base" :class="[isShopCard? 'px-24': 'pb-16']">{{ description }}</div>
+        </div>
+        <div v-if="isShopCard" class="pb-3 px-2">
+          <div class="text-xl font-bold text-primary-500 md:mb-2 md:text-3xl">{{ price }} €<sup>*</sup></div>
+          <div
+            class="mr-3 text-sm font-normal text-gray-500"
+            :class="[reversed ? 'text-left md:text-right' : 'text-right']"
+          >
+            <sup>*</sup>One year validity
           </div>
         </div>
       </template>

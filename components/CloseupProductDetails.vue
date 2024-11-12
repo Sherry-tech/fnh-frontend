@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseCard pt:content:class="text-center" pt:root:class="w-unset md:w-[450px] mx-auto">
+    <BaseCard pt:content:class="text-center" class="md:w-[450px] mx-auto">
       <template #content>
         <h2 class="text-3xl text-secondary-500" v-html="product.name" />
 
@@ -13,7 +13,7 @@
           </div>
           <ul class="mt-4 px-2 text-left">
             <li
-              :class="`m-0 list-none bg-[url('/_nuxt/assets/images/candidate/closeup/stepIcon.svg')] bg-[length:30px_30px] bg-left bg-no-repeat py-3 pl-14 text-[16px]`"
+              :class="`m-0 list-none bg-[url('/candidate/closeup/stepIcon.svg')] bg-[length:30px_30px] bg-left bg-no-repeat py-3 pl-14 text-[16px]`"
               v-for="feature in product.features.list"
               :key="feature"
             >
@@ -37,7 +37,7 @@
               <BaseButton
                 v-if="discountAmount === 0"
                 :disabled="!coupon"
-                rounded
+                class="min-w-12"
                 severity="secondary"
                 @click="applyCoupon"
               >
