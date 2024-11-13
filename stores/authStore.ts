@@ -23,9 +23,9 @@ export const useAuthStore = defineStore(
     const isLoggedIn = ref(false)
     const isPasswordResetInitiated = ref(false)
     const verification_token = ref('')
+    const userEmail = ref<string | undefined>()
     const userType = ref<LoginResponse['userType']>('')
     const userData = ref<RegistrationReponse | undefined>()
-    const userEmail = ref('')
     const isCandidate = computed(() => userType.value === 'Candidate')
     const isRecruiter = computed(() => userType.value === 'Recruiter')
 
@@ -33,7 +33,6 @@ export const useAuthStore = defineStore(
       try {
         const response = await auth.login(loginCredentials)
         const loginResponse = response.data
-        console.log('loginResponse: ', loginResponse)
         isLoggedIn.value = true
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType
@@ -211,6 +210,7 @@ export const useAuthStore = defineStore(
       isCandidate,
       isRecruiter,
       getSettings,
+      userEmail,
       userData,
       verification_token,
       resetPassword,
@@ -223,7 +223,6 @@ export const useAuthStore = defineStore(
       registerCandidate,
       registerRecruiter,
       requestNewActivationlink,
-      userEmail,
     }
   },
   { persist: true },

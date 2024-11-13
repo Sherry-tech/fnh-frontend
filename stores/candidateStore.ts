@@ -9,6 +9,7 @@ import type {
   AddExperiencePayload,
   AddLanguagePayload,
   AddSkillPayload,
+  CandidateDetailsPrivateResponse,
   CandidateDetailsResponse,
   CandidateInfoResponse,
   CreateDocumentPayload,
@@ -20,7 +21,12 @@ export const useCandidateStore = defineStore('candidateStore', () => {
   const candidateRepo = candidateRepository()
   const { showError } = useMetruToast()
   const candidateInfo = ref<CandidateInfoResponse>()
+  const closeupDetails = ref<
+    (CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string }) | undefined
+  >()
+  const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse & { pages: string[] }>()
   const candidateDetails = ref<CandidateDetailsResponse>()
+  const closeupCount = ref<number>(0)
   const isLoading = ref<boolean>(false)
 
   const setLoading = (value: boolean) => (isLoading.value = value)
@@ -42,10 +48,12 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     }
   }
 
-  const getDetails = async (options?: {disableLoader?: boolean}) => {
+  const getDetails = async (options?: { disableLoader?: boolean }) => {
     try {
-      if(!options?.disableLoader) setLoading(true)
+      if (!options?.disableLoader) setLoading(true)
       const response = await candidateRepo.getDetails()
+      closeupDetails.value = setCloseupDetails(response.data[0])
+      closeupCount.value = response.data[0].closeUpView
       candidateDetails.value = response.data[0]
       setLoading(false)
       return candidateDetails
@@ -59,13 +67,34 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     }
   }
 
+  const setCloseupDetails = (
+    candidateDetails: CandidateDetailsResponse,
+  ): CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string } => {
+    const details = candidateDetails.CandidateCloseUp[0]
+    return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
+  }
+
   const getDetailsById = async (candidate_id: string) => {
     try {
       setLoading(true)
       const response = await candidateRepo.getDetailsById(candidate_id)
-      candidateDetails.value = response.data[0]
       setLoading(false)
-      return candidateDetails
+      return response.data[0]
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showError({ message })
+        throw e
+      }
+    }
+  }
+
+  const getDetailsByIdPrivate = async (candidate_id: string) => {
+    try {
+      const response = await candidateRepo.getDetailsByIdPrivate(candidate_id)
+      closeupPrivateDetails.value = { ...response.data[0], pages: extractCloseupPages(response.data[0].CloseupPages[0]) }
+      return closeupPrivateDetails
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -330,6 +359,8 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     isLoading,
     getInfo,
     getDetails,
+    closeupDetails,
+    closeupPrivateDetails,
     getDetailsById,
     createProfile,
     updateProfile,
@@ -345,7 +376,9 @@ export const useCandidateStore = defineStore('candidateStore', () => {
     addSkill,
     deleteSkill,
     createDoc,
+    getDetailsByIdPrivate,
     updateDoc,
+    closeupCount,
     deleteDoc,
     deleteProfilePicture,
     deleteProfileVideo,

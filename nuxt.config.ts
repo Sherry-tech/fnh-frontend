@@ -2,9 +2,6 @@
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
-  devServer: {
-    port: 8081,
-  },
   experimental: {
     typedPages: true,
   },
@@ -24,6 +21,7 @@ export default defineNuxtConfig({
     build: {
       target: 'es2022',
     },
+    
   },
 
   // app: {
@@ -44,8 +42,10 @@ export default defineNuxtConfig({
     '@pinia-plugin-persistedstate/nuxt',
     '@nuxt/eslint',
     '@formkit/auto-animate/nuxt',
-    'nuxt-svgo-loader',
+    // 'nuxt-svgo-loader',
+    'nuxt-svgo',
   ],
+
   ssr: false,
   runtimeConfig: {
     public: {
@@ -56,6 +56,10 @@ export default defineNuxtConfig({
     'prerender:routes'({ routes }) {
       routes.clear() // Do not generate any routes (except the defaults)
     },
+  },
+  svgo: {
+    autoImportPath: false,
+    defaultImport: 'component',
   },
   dayjs: {
     plugins: ['relativeTime', 'utc', 'timezone', 'duration', 'customParseFormat'],

@@ -1,5 +1,7 @@
 import type { CorporateIdentityStyleDetail } from './company.types'
 import type { ApiDate, DefaultLanguage, ID, ProgressFlowUpdateAction } from './general.types'
+import type { CloseupPages } from './closeup.types'
+import type { RouteLocationRaw } from 'vue-router'
 
 /**
  * Response type for API endpoint V1 "https://mdevstage.de/v1/profile/candidate/candidateinfo"
@@ -41,7 +43,7 @@ export type CandidateDetailsResponse = {
   interCourseofStudies: string
   cProfileVideoView: number
   canLang: CandidateLang[]
-  userEmail?: string
+  userEmail: string
   canEdu: CandidateEducation[]
   CandidateCloseUp: CandidateCloseUp[]
   cAddress: string
@@ -63,6 +65,46 @@ export type CandidateDetailsResponse = {
   mergeStatus: string
   companyId: string
   closeUpConnected: boolean
+}
+
+export type CandidateDetailsByIdResponse = CandidateDetailsResponse & {
+  Closeup: CandidateDetailsResponse['CandidateCloseUp']
+  CloseupPages: CandidateDetailsPrivateResponse['CloseupPages']
+}
+
+export type CandidateDetailsPrivateResponse = {
+  updatedBy: string
+  metruAccessible: true
+  metruVideoCVPage: number
+  createdAt: ApiDate
+  upgradeDone: false
+  candidateVideoSkills: string
+  skillText: string
+  candidatePDF: string
+  metruVideoCoverLetterPage: number
+  evaluatedField: string
+  CloseupPages: CloseupPages[]
+  updatedAt: ApiDate
+  metruVideoSkills: string
+  metruVideoSkillsPage: number
+  expiryNotyficationCount: number
+  candidateAccessible: boolean
+  metruVideoCoverLetter: string
+  candidateVideoCoverLetter: string
+  _id: ID
+  evaluatedLanguage: string
+  candidateEmail: string
+  metruPDF: string
+  closeUpExpired: boolean
+  coverLetterText: string
+  cvText: string
+  candidateVideoCV: string
+  createdBy: string
+  PurchaseRenewDate: ApiDate
+  metruVideoCV: string
+  upgradeCount: number
+  evaluatedCount: number
+  evaluatedResult: unknown[]
 }
 
 export type UpdateCandidateProfileResponse = {
@@ -111,8 +153,8 @@ export type UpdateCandidateProfilePayload = {
   preferdTypeOfHiring?: string
   profession?: string
   company?: string
-  interCourseofStudies?: string,
-  universityName?: string,
+  interCourseofStudies?: string
+  universityName?: string
   cAddress?: string
   cTelephone?: string
   profileSharing?: boolean
@@ -447,4 +489,15 @@ export type CorporateInfo = {
   companyPrivacy: string
   dossierValidityDays: number
   videoInterviewDownload: boolean
+}
+
+export type CloseupCard = {
+  to: RouteLocationRaw
+  backgroundUrl: string
+  heading: string
+  description: string
+  isShopCard: boolean
+  price?: string
+  reversed?: boolean
+  imgRT?: boolean
 }

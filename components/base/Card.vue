@@ -1,18 +1,19 @@
 <template>
   <PrimeCard v-bind="$attrs" pt:root="shadow-none overflow-hidden">
-    <template #header>
+    <template v-if="$slots['header']" #header>
       <slot name="header" />
     </template>
     <template #title>
+    <template v-if="$slots['title']" #title>
       <slot name="title" />
     </template>
-    <template #subtitle>
+    <template v-if="$slots['subtitle']" #subtitle>
       <slot name="subtitle" />
     </template>
-    <template #content>
+    <template v-if="$slots['content']" #content>
       <slot name="content" />
     </template>
-    <template #footer>
+    <template v-if="$slots['footer']" #footer>
       <slot name="footer" />
     </template>
   </PrimeCard>

@@ -7,6 +7,8 @@ import type {
   AddLanguageResponse,
   AddSkillPayload,
   AddSkillResponse,
+  CandidateDetailsByIdResponse,
+  CandidateDetailsPrivateResponse,
   CandidateDetailsResponse,
   CandidateInfoResponse,
   CreateDocumentPayload,
@@ -15,6 +17,7 @@ import type {
   UpdateCandidateProfileResponse,
 } from '~/ts/types/candidate.types'
 import type { ApiDeleteResponse } from '~/ts/types/general.types'
+import { convertToFormData } from '~/utils/convertToFormData'
 
 const basePath = '/profile/candidate'
 
@@ -32,9 +35,16 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
     })
   },
   getDetailsById(candidate_id: string) {
-    return $apiV2<CandidateDetailsResponse[]>({
+    return $apiV2<CandidateDetailsByIdResponse[]>({
       method: 'GET',
       url: `${basePath}/findbyid?candidate_id=${candidate_id}`,
+    })
+  },
+
+  getDetailsByIdPrivate(candidate_id: string) {
+    return $apiV2<CandidateDetailsPrivateResponse[]>({
+      method: 'GET',
+      url: `${basePath}/private/findbyid?candidate_id=${candidate_id}`,
     })
   },
   createProfile(payload: UpdateCandidateProfilePayload) {
@@ -50,8 +60,8 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: `${basePath}/update`,
       data: payload,
       headers: {
-        "Content-Type": 'multipart/form-data'
-      }
+        'Content-Type': 'multipart/form-data',
+      },
     })
   },
   addExperience(payload: AddExperiencePayload) {
@@ -137,8 +147,8 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: `${basePath}/create/doc`,
       data: convertToFormData(payload),
       headers: {
-        "Content-Type": 'multipart/form-data'
-      }
+        'Content-Type': 'multipart/form-data',
+      },
     })
   },
   updateDoc(payload: CreateDocumentPayload) {
@@ -147,8 +157,8 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: `${basePath}/update/doc`,
       data: convertToFormData(payload),
       headers: {
-        "Content-Type": 'multipart/form-data'
-      }
+        'Content-Type': 'multipart/form-data',
+      },
     })
   },
   deleteDoc(payload: DeleteDocPayload) {
