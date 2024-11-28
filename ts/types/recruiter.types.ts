@@ -1,0 +1,71 @@
+type CorporateInfo = {
+  showRoomBusinessTerms: string
+  companyTelephone: string
+  dossierValidityDays: number
+  hrAgency: string
+  numberofEmployees: string
+  enableShowRoom: boolean
+  companyTermsCondition: string
+  companyImprints: string
+  videoInterviewDownload: boolean
+  companyId: string
+  compType: string
+  companyPrivacy: string
+  progressFlowEnabled: boolean
+  companyCloseUp: boolean
+  companyPreviewImage: string
+  companyFoundingDate: string
+  compName: string
+  companyWebsite: string
+  openerVideo: string
+  companyUploadedVideo: string
+  corporateIdentityStyle: boolean
+  bookingEnabled: boolean
+  candidateEdit: boolean
+  showRoomPrivacyTerms: string
+  isActive: boolean
+  companyDepartment: any[] // Array of departments (can be typed more specifically if needed)
+  companyImageGallery: any[] // Array of images (can be typed more specifically if needed)
+  webexIntgreation: boolean
+  companyThumbnail: string
+  prescreeIntegration: boolean
+  corporateIdentityStyleDetails: any[] // Array of identity style details (can be typed more specifically if needed)
+  dossierEnabled: boolean
+  companyHeadquater: string
+  companyLocations: any[] // Array of locations (can be typed more specifically if needed)
+  dossierEnabledDate: string
+  createdDate: string
+  companyEmbedVideo: string
+  corporateIdentityLink: string
+  outroVideo: string
+  reuseVideoInterview: boolean
+  companyLogo: string
+  _id: string
+}
+
+export type RecruiterInfo = {
+  id: string
+  rsSubscriptionId: string
+  rsSubscriptionAmt: number
+  rsTaxAmt: number
+  userType: 'Recruiter'
+  Type: string
+  rsSubscriptionPeriod: string
+  Company: string
+  rsIntervalType: string
+  rsSubscriptionStatus: string
+  Employees: string
+  lastName: string
+  rsEnabled: boolean
+  firstName: string
+  createdDate: string
+  rsStartDate: string
+  profilePic: string
+  email: string
+  recruiterRole: string
+  recruiterDepartment: any[] // Array of departments (can be typed more specifically if needed)
+  rsTaxPercentage: number
+  companyLogo: string
+  rsSubscriptionCount: number
+  corporateInfo: CorporateInfo
+}

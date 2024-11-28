@@ -18,6 +18,7 @@
     "mitt": "^3.0.1",
     "nuxt-viewport": "^2.1.5",
     "primevue": "^4.0.5",
+    "promise-retry": "^2.0.1",
     "qrcode": "^1",
     "qs": "^6.13.0",
     "tailwindcss-primeui": "^0.3.4",

@@ -1,5 +1,156 @@
 <template>
-  <div>Search</div>
+  <div class="flex flex-nowrap items-center justify-center">
+    <BaseInput
+      class="mb-4 mr-4 flex-1"
+      placeholder="Enter job title, position or company"
+      name="textSearch"
+      type="text"
+    />
+    <BaseButton class="mb-4 mr-4" label="Search" severity="secondary" @click="handleTextSearch" />
+    <BaseButton
+      label="Filters"
+      severity="secondary"
+      icon="pi pi-filter text-base"
+      class="mb-4"
+      :badge="`${filtersCount}`"
+      @click="toggleFilters"
+      :outlined="filtersCount === 0"
+      raised
+      pt:pcBadge="bg-primary-500"
+    />
+  </div>
+  <template v-if="!fetchingCandidates && results.length" v-for="(candidate, indx) in results" :key="candidate._id.$oid">
+    <RecruitingSearchCard
+      :forFavorite="false"
+      :likes="candidate.rsLikes"
+      :candidateDetails="candidate"
+      :candidateEmail="candidate.userEmail"
+      :isLiked="!!favoriteEmails?.includes(candidate.userEmail)"
+    />
+  </template>
+  <CardLoading :count="10" v-if="fetchingCandidates" />
+  <BasePaginator
+    v-if="!fetchingCandidates && !noResult"
+    :rows="10"
+    :first="firstRowToShow"
+    :totalRecords="totalCount"
+    @page="(event: any) => handlePageChange(+event.page + 1)"
+  />
+  <RecruitingSearchFilters
+    @filter="filter"
+    @clearFilter="clearFilter"
+    :showFilters="showFilters"
+    @toggleFilters="toggleFilters"
+  />
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import * as yup from 'yup'
+const params = useUrlSearchParams<Record<string, any>>('history', {
+  removeFalsyValues: true,
+  removeNullishValues: true,
+})
+const RSStore = useRSStrore()
+const { totalCount, results, noResult, favoriteEmails } = storeToRefs(RSStore)
+const { recruiterInfo } = useRecruiterStore()
+const { showSuccess, showInfo } = useMetruToast()
+const showFilters = ref<boolean>(false)
+const route = useRoute()
+const fetchingCandidates = ref<boolean>(false)
+const { values, setFieldValue } = useForm({
+  validationSchema: toTypedSchema(
+    yup.object({
+      textSearch: yup.string().trim(),
+    }),
+  ),
+})
+
+onMounted(async () => {
+  try {
+    if (!recruiterInfo?.rsEnabled) {
+      navigateTo('/recruiter/recruitingSearchSubscriptionDetail')
+    }
+    if (route.query.approved) {
+      await RSStore.updateSubscription({ status: 'APPROVED' })
+      showSuccess({
+        title: 'Subscription successful',
+        message:
+          'Thank you, for subscribing to Recruiting Search. We wish you lots of success in recruiting your new employees.',
+      })
+    } else if (route.query.cancelled) {
+      await RSStore.updateSubscription({ status: 'CANCELLED' })
+      showInfo({
+        title: 'Subscription cancelled',
+        message: 'Your subscription is ended',
+      })
+    }
+    setFieldValue('textSearch', params.textSearch || '')
+    fetchingCandidates.value = true
+    await RSStore.searchCandidates({ ...params, page: +params.page || 1, count: 10 })
+    await RSStore.getFavorites()
+    fetchingCandidates.value = false
+  } catch (e) {
+    console.error('Error fetching data: ', e)
+  }
+})
+
+const filtersCount = computed(() => {
+  let filters = { ...params }
+  if (filters.page) delete filters.page
+  if (filters.textSearch) delete filters.textSearch
+  for (let key in filters) {
+    if (!filters[key]) delete filters[key]
+  }
+  return Object.keys(filters).length
+})
+
+const handleTextSearch = async () => {
+  params.page = '1'
+  params.textSearch = values.textSearch || null
+  fetchingCandidates.value = true
+  await RSStore.searchCandidates({ ...params, count: 10, page: 1 })
+  fetchingCandidates.value = false
+}
+
+const firstRowToShow = computed(() => {
+  if (!params.page) return 0
+  const row = (+params.page - 1) * 10
+  return row
+})
+
+const filter = async (values: Record<string, any>) => {
+  for (let key in values) {
+    if (values[key]) params[key] = values[key]
+  }
+  params.page = '1'
+  fetchingCandidates.value = true
+  await RSStore.searchCandidates({ ...params, count: 10, page: 1 })
+  fetchingCandidates.value = false
+}
+
+const clearFilter = async (values: Record<string, any>) => {
+  for (let key in values) {
+    params[key] = null
+  }
+  params.page = '1'
+  fetchingCandidates.value = true
+  await RSStore.searchCandidates({ ...params, count: 10, page: 1 })
+  fetchingCandidates.value = false
+}
+
+const handlePageChange = async (pageNum: number) => {
+  try {
+    params.page = `${pageNum}`
+    document.getElementById('JSCon')?.scrollIntoView({ behavior: 'smooth' })
+    fetchingCandidates.value = true
+    await RSStore.searchCandidates({ ...params, count: 10, page: pageNum })
+    fetchingCandidates.value = false
+  } catch (e) {
+    console.error('Error fetching data: ', e)
+  }
+}
+
+const toggleFilters = (state: boolean) => {
+  showFilters.value = state
+}
+</script>

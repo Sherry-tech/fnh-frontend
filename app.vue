@@ -17,12 +17,27 @@
 
 <script setup lang="ts">
 useHead({
-  meta: [{
-    name: 'viewport', content: 'width=device-width, initial-scale=1'
-  }]  
+  meta: [
+    {
+      name: 'viewport',
+      content: 'width=device-width, initial-scale=1',
+    },
+  ],
 })
 
-const {applyDefaultColor} = useCIStyle()
+onMounted(async () => {
+  try {
+    if (userType.value === 'Recruiter') {
+      await getRecInfo()
+    }
+  } catch (e) {
+    console.log('e: ', e)
+  }
+})
+
+const { applyDefaultColor } = useCIStyle()
+const { userType } = storeToRefs(useAuthStore())
+const { getInfo: getRecInfo } = useRecruiterStore()
 
 applyDefaultColor()
 </script>
