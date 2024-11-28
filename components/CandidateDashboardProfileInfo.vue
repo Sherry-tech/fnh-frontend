@@ -22,7 +22,7 @@
             {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
           </h1>
           <h1 class="text-left text-xl text-surface-500">
-            {{ $t(candidateDetails.preferdTypeOfHiring) }} - {{ $t(candidateDetails.careerStage?.split(' ')[0]) }}
+            {{ $t(candidateDetails?.preferdTypeOfHiring || '-') }} - {{ $t(candidateDetails?.careerStage?.split(' ')[0] || '-') }}
           </h1>
           <BaseDivider class="before:border-primary-500" />
           <div class="flex flex-col md:flex-row">
@@ -48,7 +48,7 @@
             <div class="w-full md:w-1/2">
               <template v-if="isProfessional">
                 <h1 class="mb-3 flex items-center text-surface-500">
-                  <i class="iconify mr-2 prime-briefcase" /> {{ $t(candidateDetails?.profession) || '---' }}
+                  <i class="iconify mr-2 prime-briefcase" /> {{ $t(candidateDetails?.profession || '---') }}
                 </h1>
                 <h1 class="mb-3 flex items-center text-surface-500">
                   <i class="iconify mr-2 prime-building" /> {{ candidateDetails?.company || '---' }}
@@ -57,17 +57,17 @@
               <template v-else>
                 <h1 class="mb-3 flex items-center text-surface-500">
                   <i class="iconify mr-2 prime-graduation-cap" />
-                  {{ $t(candidateDetails?.interCourseofStudies) || '---' }}
+                  {{ $t(candidateDetails?.interCourseofStudies || '---') }}
                 </h1>
                 <h1 class="mb-3 flex items-center text-surface-500">
                   <i class="iconify mr-2 prime-building-columns" /> {{ candidateDetails?.universityName || '---' }}
                 </h1>
               </template>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 ph-certificate" /> {{ $t(candidateDetails?.interHigestGraduation) || '---' }}
+                <i class="iconify mr-2 ph-certificate" /> {{ $t(candidateDetails?.interHigestGraduation || '---') }}
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 prime-flag" /> {{ $t(candidateDetails?.candidateNationality) || '---' }}
+                <i class="iconify mr-2 prime-flag" /> {{ $t(candidateDetails?.candidateNationality || '---') }}
               </h1>
             </div>
           </div>
