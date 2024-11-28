@@ -37,7 +37,7 @@
               <BaseButton
                 v-if="discountAmount === 0"
                 :disabled="!coupon"
-                class="min-w-12"
+                class="!min-w-12"
                 severity="secondary"
                 @click="applyCoupon"
               >
@@ -177,14 +177,14 @@ const checkVoucher = async () => {
       title: 'Invalid Voucher',
       message: 'This voucher has expired.',
     })
-    return e
+    console.error(e)
   }
 }
 
 const applyCoupon = async () => {
   invalidVoucher.value = false
   const voucherInfo = await checkVoucher()
-  if (voucherInfo.voucherCode === coupon.value) {
+  if (voucherInfo?.voucherCode === coupon.value) {
     const remainingRuntime = getRemainingRuntime(voucherInfo.createdAt.$date, voucherInfo.runTime)
     const usesLeft = voucherInfo.numberOfUses - voucherInfo.alreadyUsed
 
