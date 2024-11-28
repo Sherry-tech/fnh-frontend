@@ -2,7 +2,7 @@
   <div class="col-span-12">
     <BaseCard class="mb-6" pt:body:class="text-center">
       <template #content>
-        <div class="text-4xl font-medium text-center py-2">Products</div>
+        <div class="py-2 text-center text-4xl font-medium">Products</div>
       </template>
     </BaseCard>
 
@@ -42,7 +42,7 @@ const closeupCards = computed((): CloseupCard[] => [
     backgroundUrl: CUPro,
     description: 'Close-up + Color Grading + Sound Design!',
     heading: 'Close-up Pro',
-    price: '79',
+    price: '99',
     isShopCard: true,
     reversed: true,
   },
