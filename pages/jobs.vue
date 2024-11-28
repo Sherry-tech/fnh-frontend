@@ -10,7 +10,7 @@
       {{ $t('global.error.noData') }}
     </div>
     <PrimeTabs v-if="isLoggedIn && pageState === 'ready'" value="0" scrollable>
-      <PrimeTabList>
+      <PrimeTabList class="rounded-lg mb-6">
         <PrimeTab
           v-for="(item, index) in tabItems"
           :key="item.label"
@@ -21,23 +21,23 @@
           <span>{{ item.label }}</span>
         </PrimeTab>
       </PrimeTabList>
-      <PrimeTabPanels>
-        <PrimeTabPanel value="0">
-          <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
+      <PrimeTabPanels class="bg-transparent p-0">
+        <PrimeTabPanel value="0" class="rounded-lg">
+          <div class="mx-auto grid gap-6">
             <!-- <BaseButton severity="secondary" label="filters" badge="2" /> -->
-            <div class="flex flex-nowrap items-center justify-center">
+            <div class="flex flex-nowrap gap-6 items-center justify-center rounded-lg bg-white p-6">
               <BaseInput
-                class="mb-4 mr-4 flex-1"
+                class="flex-1"
                 placeholder="Enter job title, position or company"
                 name="textSearch"
                 type="text"
               />
-              <BaseButton class="mb-4 mr-4" label="Search" severity="secondary" @click="handleTextSearch" />
+              <BaseButton class="" label="Search" severity="secondary" @click="handleTextSearch" />
               <BaseButton
                 label="Filters"
                 severity="secondary"
                 icon="pi pi-filter text-base"
-                class="mb-4"
+                class="shadow-none"
                 :badge="`${filtersCount}`"
                 @click="toggleFilters"
                 :outlined="filtersCount === 0"
@@ -73,7 +73,7 @@
           </div>
         </PrimeTabPanel>
         <PrimeTabPanel value="1">
-          <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
+          <div class="mx-auto grid gap-6">
             <JobSearchResults
               :results="markedJobs"
               :marked-jobs="markedJobs"
@@ -96,7 +96,7 @@
               {{ $t('global.candidate.noApplications') }}
             </h1>
           </div>
-          <div class="mx-auto max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
+          <div class="mx-auto grid gap-6">
             <JobSearchResults
               :results="appliedJobs"
               :marked-jobs="markedJobs"
@@ -314,16 +314,13 @@ const handlePageChange = async (pageNum: number) => {
 </script>
 
 <style>
-.p-tablist-tab-list {
+/* .p-tablist-tab-list {
   @apply mx-auto md:mb-6 md:pl-2 lg:rounded-lg xl:max-w-[1080px];
-}
+} */
 .p-tab {
   @apply border-b-2 border-t-0 bg-transparent;
 }
 .p-tab-active {
   @apply border-t-0 border-b-primary-500;
-}
-.p-tabpanels {
-  @apply bg-transparent p-0;
 }
 </style>

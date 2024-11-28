@@ -9,8 +9,8 @@
     <JobSearchDetail :detail="job.businessType.join(', ')" icon="pi-building" />
     <!-- DESCRIPTION -->
     <BaseAccordion
-      expandIcon="pi pi-chevron-down text-secondary-500 mr-1"
-      collapseIcon="pi pi-chevron-up text-secondary-500 mr-1"
+      expandIcon="pi pi-chevron-up text-secondary-500 mr-1"
+      collapseIcon="pi pi-chevron-down text-secondary-500 mr-1"
     >
       <BaseAccordionPanel :value="`${index}`">
         <BaseAccordionHeader>

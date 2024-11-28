@@ -2,7 +2,7 @@
   <div
     v-for="(job, index) in results"
     :key="index"
-    class="group mb-5 border-b-[20px] border-gray-200 bg-white pb-4 md:mb-10 md:flex md:flex-row-reverse md:border-none md:pb-0 lg:mb-6 lg:overflow-hidden lg:rounded-lg lg:pb-0"
+    class="group border-b-[20px] border-gray-200 bg-white pb-4 md:flex md:flex-row-reverse md:border-none md:pb-0 lg:overflow-hidden lg:rounded-lg lg:pb-0"
   >
     <div
       class="md:mb-3 md:mr-4 md:mt-3 md:max-w-[280px] md:rounded-lg xl:mb-4 xl:mt-4 xl:flex xl:w-[480px] xl:max-w-none"

@@ -57,7 +57,7 @@ const route = useRoute()
 const queryParams = computed(() => {
   if (Object.keys(route.query).length) {
     return '?' + qs.stringify(route.query)
-  } else ''
+  } else return ''
 })
 
 const showButtons = computed(() => {

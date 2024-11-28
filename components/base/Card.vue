@@ -3,7 +3,6 @@
     <template v-if="$slots['header']" #header>
       <slot name="header" />
     </template>
-    <template #title>
     <template v-if="$slots['title']" #title>
       <slot name="title" />
     </template>
