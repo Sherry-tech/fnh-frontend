@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen">
+  <div class="min-h-screen w-screen bg-surface-100">
     <Navbar />
     <slot />
     <Footer />

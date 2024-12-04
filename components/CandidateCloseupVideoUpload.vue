@@ -42,12 +42,15 @@
     </div>
     <div class="hidden flex-col items-center justify-center md:flex">
       <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
-      <BaseButton
-        class="mb-2 w-full leading-none"
-        :disabled="candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
-      >
-        BUY NOW
-      </BaseButton>
+
+      <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
+        <BaseButton
+          class="mb-2 w-full leading-none"
+          :disabled="candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
+        >
+          BUY NOW
+        </BaseButton>
+      </NuxtLink>
       <BaseButton
         severity="secondary"
         class="mb-2 w-full leading-none"

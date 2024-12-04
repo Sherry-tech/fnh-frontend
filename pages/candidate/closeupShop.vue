@@ -22,14 +22,11 @@
 
 <script setup lang="ts">
 import type { CloseupCard } from '~/ts/types/candidate.types'
-import CUBasic from '~/assets/images/candidate/closeup/closeupBasicBG.svg?url'
-import CUPro from '~/assets/images/candidate/closeup/closeupProBG.svg?url'
-import CUPremium from '~/assets/images/candidate/closeup/closeupPremiumBG.svg?url'
 
 const closeupCards = computed((): CloseupCard[] => [
   {
     to: '/candidate/closeupShop/closeupBasic',
-    backgroundUrl: CUBasic,
+    backgroundUrl: '/candidate/closeup/closeupBasicBG.svg',
     description: 'Close-up + CV templates + Do it yourself!',
     heading: 'Close-up Basic',
     price: '34',
@@ -39,7 +36,7 @@ const closeupCards = computed((): CloseupCard[] => [
   },
   {
     to: '/candidate/closeupShop/closeupPro',
-    backgroundUrl: CUPro,
+    backgroundUrl: '/candidate/closeup/closeupProBG.svg',
     description: 'Close-up + Color Grading + Sound Design!',
     heading: 'Close-up Pro',
     price: '99',
@@ -51,7 +48,7 @@ const closeupCards = computed((): CloseupCard[] => [
     description: 'Close-up + Color Grading + Video Production + Sound Design + AI Analysis!',
     heading: 'Close-up Premium',
     isShopCard: true,
-    backgroundUrl: CUPremium,
+    backgroundUrl: '/candidate/closeup/closeupPremiumBG.svg',
     price: '124',
     reversed: false,
   },

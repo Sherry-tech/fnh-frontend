@@ -16,13 +16,17 @@
 </template>
 
 <script setup lang="ts">
+const { isLoggedIn } = storeToRefs(useAuthStore())
 useHead({
-  meta: [{
-    name: 'viewport', content: 'width=device-width, initial-scale=1'
-  }]  
+  meta: [
+    {
+      name: 'viewport',
+      content: 'width=device-width, initial-scale=1',
+    },
+  ],
 })
 
-const {applyDefaultColor} = useCIStyle()
+const { applyDefaultColor } = useCIStyle()
 
 applyDefaultColor()
 </script>

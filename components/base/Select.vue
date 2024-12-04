@@ -9,6 +9,7 @@
       v-model="value"
       :options="options"
       :optionLabel="optionLabel || 'label'"
+      :optionValue="optionValue || null"
       :placeholder="placeholder"
       class="col-span-4 w-full shadow-none"
       :invalid="!!errorMessage"
@@ -24,6 +25,7 @@ const props = defineProps<{
   name: string
   options: SelectValue[]
   optionLabel?: string
+  optionValue?: string
   label?: string
   placeholder?: string
   required?: boolean

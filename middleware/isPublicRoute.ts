@@ -1,9 +1,19 @@
 import type { RouteLocation, RouteLocationNormalized } from 'vue-router'
 
-export const publicRoutes: RouteLocation['name'][] = ['aboutUs', 'signup-resetPassword', 'candidate-profile-id', 'candidate-profiles']
+export const publicRoutes: RouteLocation['name'][] = [
+  'aboutUs',
+  'signup-resetPassword',
+  'candidate-profile-id',
+  'candidate-profiles',
+  'jobs',
+  'job-bookingId-companyId',
+]
 
 export const isPublicRoute = (to: RouteLocationNormalized) => {
+  const { isLoggedIn } = useAuthStore()
   // Allow routing to public routes for all users
-  if (to.path.includes('/public') || publicRoutes.includes(to.name)) return true
-  else return false
+  if (to.path.includes('/public') || publicRoutes.includes(to.name)) {
+    if ((to.name === 'jobs' || to.name === 'job-bookingId-companyId') && !isLoggedIn) setPageLayout('default')
+    return true
+  } else return false
 }

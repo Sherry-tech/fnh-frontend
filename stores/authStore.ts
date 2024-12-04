@@ -33,10 +33,10 @@ export const useAuthStore = defineStore(
       try {
         const response = await auth.login(loginCredentials)
         const loginResponse = response.data
-        userEmail.value = loginCredentials.username
         isLoggedIn.value = true
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType
+        userEmail.value = loginCredentials.username
         showSuccess({ message: 'Welcome to Metru' })
         return loginResponse
       } catch (error: unknown) {

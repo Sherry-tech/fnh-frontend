@@ -2,7 +2,6 @@
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
-
   experimental: {
     typedPages: true,
   },
@@ -22,7 +21,6 @@ export default defineNuxtConfig({
     build: {
       target: 'es2022',
     },
-    
   },
 
   // app: {
@@ -98,14 +96,14 @@ export default defineNuxtConfig({
     defaultLocale: 'en',
     vueI18n: './i18n.config.ts', // Reference the Vue I18n config file
     compilation: {
-      strictMessage: false
-    }
+      strictMessage: false,
+    },
   },
   tailwindcss: {
     cssPath: '@/assets/scss/tailwind.scss',
     configPath: '@/tailwind.config.ts',
   },
-  css: ['@/assets/scss/base.scss'],
+  css: ['@/assets/scss/base.scss', 'primeicons/primeicons.css'],
   primevue: {
     importTheme: { from: '@/themes/metruTheme.ts' },
     components: {
