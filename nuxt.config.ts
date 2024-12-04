@@ -21,7 +21,6 @@ export default defineNuxtConfig({
     build: {
       target: 'es2022',
     },
-    
   },
 
   // app: {
@@ -108,33 +107,6 @@ export default defineNuxtConfig({
   primevue: {
     importTheme: { from: '@/themes/metruTheme.ts' },
     components: {
-      include: [
-        'Button',
-        'Checkbox',
-        'InputText',
-        'Password',
-        'IconField',
-        'InputIcon',
-        'Select',
-        'MenuBar',
-        'Toast',
-        'Dialog',
-        'Card',
-        'Menu',
-        'Divider',
-        'ProgressBar',
-        'ProgressSpinner',
-        'Divider',
-        'Skeleton',
-        'ToggleSwitch',
-        'ToolTip',
-        'Paginator',
-        'Tabs',
-        'TabList',
-        'Tab',
-        'TabPanel',
-        'TabPanels',
-      ],
       prefix: 'Prime',
     },
     composables: {
