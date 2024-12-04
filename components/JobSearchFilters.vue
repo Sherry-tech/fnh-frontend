@@ -18,6 +18,7 @@
           label="Industry"
           placeholder="Select industry"
           optionValue="value"
+          showClear
           :options="industryList"
         />
         <BaseSelect
@@ -25,6 +26,7 @@
           label="Employment type"
           optionValue="value"
           placeholder="Select employment type"
+          showClear
           :options="employmentTypes"
         />
         <BaseSelect
@@ -32,6 +34,7 @@
           label="Career stage"
           optionValue="value"
           placeholder="select career stage"
+          showClear
           :options="careerStages"
         />
         <BaseSelect
@@ -39,6 +42,7 @@
           label="Graduation"
           optionValue="value"
           placeholder="Select the required graduation"
+          showClear
           :options="graduationTypes"
         />
       </div>
@@ -61,15 +65,18 @@ const { industryList } = useIndustryList()
 const { employmentTypes } = useEmploymentTypes()
 const { careerStages } = useCareerStage()
 const { graduationTypes } = useGraduationTypes()
-const params = useUrlSearchParams('history', {
-  removeFalsyValues: true,
-  removeNullishValues: true,
-})
 
 watch(
   () => props.showFilters,
   newVal => {
-    if (newVal) setValues(params)
+    const params = useUrlSearchParams('history', {
+      removeFalsyValues: true,
+      removeNullishValues: true,
+    })
+    if (newVal) {
+      console.log('PARAMS', toRaw(params))
+      setValues(params)
+    }
     visible.value = newVal
   },
 )
@@ -81,10 +88,10 @@ const { handleSubmit, resetForm, setValues, values } = useForm({
       companyName: yup.string().trim(),
       jobLocation: yup.string().trim(),
       position: yup.string().trim(),
-      businessType: yup.string().trim(),
-      careerStage: yup.string().trim(),
-      emloymentType: yup.string().trim(),
-      graduation: yup.string().trim(),
+      businessType: yup.string().trim().nullable(),
+      careerStage: yup.string().trim().nullable(),
+      emloymentType: yup.string().trim().nullable(),
+      graduation: yup.string().trim().nullable(),
     }),
   ),
 })

@@ -10,7 +10,7 @@
       {{ $t('global.error.noData') }}
     </div>
     <PrimeTabs v-if="isLoggedIn && pageState === 'ready'" value="0" scrollable>
-      <PrimeTabList class="rounded-lg mb-6">
+      <PrimeTabList class="mb-6 rounded-lg">
         <PrimeTab
           v-for="(item, index) in tabItems"
           :key="item.label"
@@ -25,7 +25,7 @@
         <PrimeTabPanel value="0" class="rounded-lg">
           <div class="mx-auto grid gap-6">
             <!-- <BaseButton severity="secondary" label="filters" badge="2" /> -->
-            <div class="flex flex-nowrap gap-6 items-center justify-center rounded-lg bg-white p-6">
+            <div class="flex flex-nowrap items-center justify-center gap-6 rounded-lg bg-white p-6">
               <BaseInput
                 class="flex-1"
                 placeholder="Enter job title, position or company"
@@ -39,7 +39,7 @@
                 icon="pi pi-filter text-base"
                 class="shadow-none"
                 :badge="`${filtersCount}`"
-                @click="toggleFilters"
+                @click="() => toggleFilters(!showFilters)"
                 :outlined="filtersCount === 0"
                 raised
                 pt:pcBadge="bg-primary-500"
@@ -124,7 +124,7 @@
           icon="pi pi-filter text-base"
           class="mb-4"
           :badge="`${filtersCount}`"
-          @click="toggleFilters"
+          @click="() => toggleFilters(!showFilters)"
           :outlined="filtersCount === 0"
           raised
           pt:pcBadge="bg-primary-500"
@@ -218,8 +218,10 @@ const filtersCount = computed(() => {
 })
 
 const filter = async (values: Record<string, any>) => {
+  console.log('values: ', values)
   for (let key in values) {
     if (values[key]) params[key] = values[key]
+    else params[key] = null
   }
   params.page = '1'
   fetchingJobs.value = true
@@ -237,6 +239,7 @@ const handleTextSearch = async () => {
 
 const clearFilter = async (values: Record<string, any>) => {
   for (let key in values) {
+    if (key === 'textSearch') continue
     params[key] = null
   }
   params.page = '1'
