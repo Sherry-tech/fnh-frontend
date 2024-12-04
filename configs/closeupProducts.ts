@@ -10,6 +10,7 @@ const products = [
       list: [
         'Use our design templates for your application.',
         'Record the video from the comfort of your home.',
+        'Speech on cue, Eyes on your - Teleprompt it!',
         'We provide a PDF and a shareable link.',
         'The Close-up will be available for 1 year.',
       ],
@@ -21,7 +22,7 @@ const products = [
   {
     canBeDisabled: false,
     name: 'Close-up <b>Pro</b>',
-    price: 66.39,
+    price: 83.19,
     closeupenrolltype: 'Pro',
     description: 'Close-up + Color Grading + Sound Design!',
     features: {
@@ -29,10 +30,11 @@ const products = [
       list: [
         'Use our design templates for your application.',
         'Record the video from the comfort of your home.',
-        'We do the colour correction and clean up the background-noise.',
-        'This way we achieve the best result for you.',
+        'Speech on cue, Eyes on your - Teleprompt it!',
         'We provide a PDF and a shareable link.',
-        'The Close-up will be available for 1 year.',
+        'Your Close-up will be available for 1 year.',
+        'With the competence affect analysis of our AI solution we optimize your videoscript.',
+        'This way we achieve the best result for you!',
       ],
     },
     imgUrl: '/candidate/closeup/closeupProBG.svg',
@@ -48,14 +50,14 @@ const products = [
     features: {
       title: 'Visit us at the studio!',
       list: [
-        'with the competence effect analysis of our AI solution we optimize your video script.',
         'Use our design templates for your application.',
-        'We record your videos professionally in one of our studios.',
-        'Teleprompter included.',
-        'We do the colour correction.',
-        'This way we achieve the best result for you.',
+        'Record the video from the comfort of your home.',
+        'Speech on cue, Eyes on your - Teleprompt it!',
         'We provide a PDF and a shareable link.',
-        'The Close-up will be available for 1 year.',
+        'Your Close-up will be available for 1 year.',
+        'With the competence affect analysis of our AI solution we optimize your videoscript.',
+        'This way we achieve the best result for you!',
+        'We do the colour correction and clean up the background noise.',
       ],
     },
     imgUrl: '/candidate/closeup/closeupPremiumBG.svg',
