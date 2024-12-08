@@ -135,4 +135,65 @@ export type RSPlan = {
   intervalType: string
 }
 
+export type SubscriptionDetail = {
+  status: string // e.g., "ACTIVE"
+  status_update_time: string // ISO 8601 timestamp
+  id: string // Subscription ID
+  plan_id: string // Plan ID
+  start_time: string // ISO 8601 timestamp
+  quantity: string // Quantity as a string
+  shipping_amount: {
+    currency_code: string // Currency code (e.g., "EUR")
+    value: string // Value as a string
+  }
+  subscriber: {
+    email_address: string // Subscriber email
+    payer_id: string // Payer ID
+    name: {
+      given_name: string // First name
+      surname: string // Last name
+    }
+    shipping_address: {
+      address: {
+        address_line_1: string // Address line
+        admin_area_2: string // City
+        admin_area_1: string // State/Region
+        postal_code: string // Postal code
+        country_code: string // Country code
+      }
+    }
+  }
+  billing_info: {
+    outstanding_balance: {
+      currency_code: string // Currency code
+      value: string // Value as a string
+    }
+    cycle_executions: {
+      tenure_type: string // Type of tenure (e.g., "TRIAL", "REGULAR")
+      sequence: number // Sequence number
+      cycles_completed: number // Completed cycles
+      cycles_remaining: number // Remaining cycles
+      total_cycles: number // Total cycles
+      current_pricing_scheme_version?: number // Optional, version of the pricing scheme
+    }[]
+    last_payment?: {
+      amount: {
+        currency_code: string // Currency code
+        value: string // Value as a string
+      }
+      time: string // ISO 8601 timestamp
+    }
+    next_billing_time?: string // ISO 8601 timestamp
+    failed_payments_count: number // Count of failed payments
+  }
+  create_time: string // ISO 8601 timestamp
+  update_time: string // ISO 8601 timestamp
+  plan_overridden: boolean // Whether the plan was overridden
+  links: {
+    href: string // URL of the link
+    rel: string // Relationship type (e.g., "cancel", "edit")
+    method: string // HTTP method (e.g., "POST", "PATCH", "GET")
+  }[]
+}
+
 export type RSPlansObj = Record<Plan, RSPlan>

@@ -11,14 +11,16 @@
         <BaseSelect
           name="nationality"
           label="Industry"
-          placeholder="Select industry"
+          placeholder="Select nationality"
           optionValue="value"
+          showClear
           :options="countriesList"
         />
         <BaseSelect
           name="employmenttype"
           label="Employment type"
           optionValue="value"
+          showClear
           placeholder="Select employment type"
           :options="employmentTypes"
         />
@@ -26,6 +28,7 @@
           name="careerstage"
           label="Career stage"
           optionValue="value"
+          showClear
           placeholder="select career stage"
           :options="careerStages"
         />
@@ -33,6 +36,7 @@
           name="highesteducation"
           label="Graduation"
           optionValue="value"
+          showClear
           placeholder="Select the required graduation"
           :options="graduationTypes"
         />
@@ -56,15 +60,17 @@ const { countriesList } = useCountriesList()
 const { employmentTypes } = useEmploymentTypes()
 const { careerStages } = useCareerStage()
 const { graduationTypes } = useGraduationTypes()
-const params = useUrlSearchParams('history', {
-  removeFalsyValues: true,
-  removeNullishValues: true,
-})
 
 watch(
   () => props.showFilters,
   newVal => {
-    if (newVal) setValues(params)
+    const params = useUrlSearchParams('history', {
+      removeFalsyValues: true,
+      removeNullishValues: true,
+    })
+    if (newVal) {
+      setValues(params)
+    }
     visible.value = newVal
   },
 )
@@ -72,10 +78,10 @@ watch(
 const { handleSubmit, resetForm, setValues, values } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
-      nationality: yup.string().trim(),
-      employmenttype: yup.string().trim(),
-      careerstage: yup.string().trim(),
-      highesteducation: yup.string().trim(),
+      nationality: yup.string().trim().nullable(),
+      employmenttype: yup.string().trim().nullable(),
+      careerstage: yup.string().trim().nullable(),
+      highesteducation: yup.string().trim().nullable(),
     }),
   ),
 })

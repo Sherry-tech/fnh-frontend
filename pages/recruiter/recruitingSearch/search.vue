@@ -1,17 +1,11 @@
 <template>
-  <div class="flex flex-nowrap items-center justify-center">
-    <BaseInput
-      class="mb-4 mr-4 flex-1"
-      placeholder="Enter job title, position or company"
-      name="textSearch"
-      type="text"
-    />
-    <BaseButton class="mb-4 mr-4" label="Search" severity="secondary" @click="handleTextSearch" />
+  <div class="mb-4 flex flex-nowrap items-center justify-center">
+    <BaseInput class="mr-4 flex-1" placeholder="Enter job title, position or company" name="textSearch" type="text" />
+    <BaseButton class="mr-4" label="Search" severity="secondary" @click="handleTextSearch" />
     <BaseButton
       label="Filters"
       severity="secondary"
       icon="pi pi-filter text-base"
-      class="mb-4"
       :badge="`${filtersCount}`"
       @click="toggleFilters"
       :outlined="filtersCount === 0"
@@ -67,8 +61,13 @@ const { values, setFieldValue } = useForm({
 
 onMounted(async () => {
   try {
+    if (!localStorage.getItem('rsExplainerViewed')) {
+      navigateTo('/recruiter/recruitingSearchExplainer')
+      return
+    }
     if (!recruiterInfo?.rsEnabled) {
       navigateTo('/recruiter/recruitingSearchSubscriptionDetail')
+      return
     }
     if (route.query.approved) {
       await RSStore.updateSubscription({ status: 'APPROVED' })
@@ -120,7 +119,7 @@ const firstRowToShow = computed(() => {
 
 const filter = async (values: Record<string, any>) => {
   for (let key in values) {
-    if (values[key]) params[key] = values[key]
+    params[key] = values[key]
   }
   params.page = '1'
   fetchingCandidates.value = true

@@ -59,7 +59,7 @@ export const recruitingSearchRepo = ({ $apiV2, $apiV1, $api } = useNuxtApp()) =>
   },
   fetchSubscriptionDetail(data: GenericObject) {
     return $api({
-      method: 'POST',
+      method: 'GET',
       url: `/rs/subscription/details?subscriptionId=${data.subscriptionId}`,
       data: data,
     })

@@ -1,11 +1,12 @@
 import { isAxiosError } from 'axios'
 import { recruitingSearchRepo } from '~/repository/recruitingSearch'
 import type { GenericObject } from '~/ts/types/general.types'
-import type { CandidateProfile, FavoriteListResponse } from '~/ts/types/recruitingSearch.types'
+import type { CandidateProfile, FavoriteListResponse, SubscriptionDetail } from '~/ts/types/recruitingSearch.types'
 
 export const useRSStrore = defineStore('RSStore', () => {
   const RSRepo = recruitingSearchRepo()
   const noResult = ref<boolean>(false)
+  const subscriptionDetail = ref<SubscriptionDetail>()
   const favorites = ref<FavoriteListResponse[]>()
   const favoriteEmails = ref<string[]>()
   const results = ref<CandidateProfile[] | []>([])
@@ -129,7 +130,8 @@ export const useRSStrore = defineStore('RSStore', () => {
 
   const fetchSubscriptionDetails = async (data: GenericObject) => {
     try {
-      await RSRepo.fetchSubscriptionDetail(data)
+      const res = await RSRepo.fetchSubscriptionDetail(data)
+      subscriptionDetail.value = res.data
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -161,6 +163,7 @@ export const useRSStrore = defineStore('RSStore', () => {
     verifyVoucher,
     cancelSubscription,
     updateSubscription,
+    subscriptionDetail,
     createSubscription,
     favoriteEmails,
     favorites,
