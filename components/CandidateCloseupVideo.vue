@@ -20,10 +20,10 @@
       >
         <div class="p-3 text-surface-400" @click="inputRef?.click()">
           <!-- <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" /> -->
-          <BaseIcon class="ph-camera-plus text-2xl w-full"/>
+          <BaseIcon class="w-full text-2xl ph-camera-plus" />
           <p class="mx-auto mt-1 text-center">Upload your video or record it in the metru app</p>
         </div>
-        <input ref="inputRef" type="file" class="hidden" accept="video/mp4, video/quicktime" @change="onFileChange" >
+        <input ref="inputRef" type="file" class="hidden" accept="video/mp4, video/quicktime" @change="onFileChange" />
         <video ref="videoPlayer" class="hidden" />
       </div>
 
@@ -34,7 +34,7 @@
       >
         <BaseVideoPlayer :videoUrl="videoLink" showDownload showPlayIcon />
         <i
-          class="iconify prime-times absolute right-2 top-2 z-[6] cursor-pointer text-primary-500"
+          class="iconify absolute right-2 top-2 z-[6] cursor-pointer text-primary-500 prime-times"
           @click="handleDelete"
         />
       </div>
@@ -43,7 +43,7 @@
         class="flex items-center justify-between bg-secondary-500 text-white"
         :class="[videoName === 'CoverLetter' ? 'py-1' : '']"
       >
-        <h4 class="text-lg px-2">
+        <h4 class="px-2 text-lg">
           {{ videoName }}
         </h4>
         <div v-if="videoName !== 'CoverLetter'" class="mr-1 flex items-center">
@@ -166,9 +166,10 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       candidateEmail: auth.userEmail,
       candidateAccessible: true,
       metruAccessible: true,
-      [`metruVideo${props.videoName}Page`]: pageSelected.value,
+      [`metruVideo${props.videoName}Page`]: e.value,
     })
     showSuccess({ message: 'Page number update successfully!' })
+    emit('change')
     uploading.value = false
   } catch (e) {
     console.log(e)
