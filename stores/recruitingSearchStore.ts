@@ -7,7 +7,7 @@ export const useRSStrore = defineStore('RSStore', () => {
   const RSRepo = recruitingSearchRepo()
   const noResult = ref<boolean>(false)
   const subscriptionDetail = ref<SubscriptionDetail>()
-  const favorites = ref<FavoriteListResponse[]>()
+  const favorites = ref<FavoriteListResponse[]>([])
   const favoriteEmails = ref<string[]>()
   const results = ref<CandidateProfile[] | []>([])
   const totalCount = ref<number>(0)

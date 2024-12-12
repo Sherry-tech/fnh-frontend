@@ -1,9 +1,9 @@
 <template>
-  <CardLoading v-if="fetchingFavorites" />
+  <CardLoading v-if="fetchingFavorites" :count="10" />
 
   <template v-if="favorites?.length">
     <BaseCard class="mb-4">
-      <template #content> {{ favorites.length }} liked Candidates </template>
+      <template #content> {{ favorites.length }} {{ $t('recruitingSearch.likedCandidates') }} </template>
     </BaseCard>
     <RecruitingSearchCard
       v-for="candidate in favorites"
@@ -14,6 +14,9 @@
       :likes="candidate.Candidate[0].rsLikes"
     />
   </template>
+  <BaseCard class="mb-4 text-center" v-else>
+    <template #content>{{ $t('recruitingSearch.noCandidates') }} </template>
+  </BaseCard>
 </template>
 
 <script setup lang="ts">

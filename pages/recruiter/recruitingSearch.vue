@@ -2,7 +2,7 @@
   <div class="col-span-12">
     <BaseCard class="mb-6">
       <template #content>
-        <div class="py-2 text-center text-4xl font-medium">Recruiting search</div>
+        <div class="py-2 text-center text-4xl font-medium">{{ $t('recruitingSearch.heading') }}</div>
       </template>
     </BaseCard>
 
@@ -23,28 +23,29 @@
 <script setup lang="ts">
 import CandidateCloseupCard from '~/components/CandidateCloseupCard.vue'
 import type { RSCard } from '~/ts/types/recruitingSearch.types'
+const { t } = useI18n()
 
 const cards = computed((): RSCard[] => [
   {
     to: '/recruiter/recruitingSearch/search',
     backgroundUrl: '/recruiter/recruitingSearch/RS.svg',
-    description: 'Find the candidates for your recruiting',
-    heading: 'Recruiting Search',
+    description: t('recruitingSearch.searchCardDes'),
+    heading: t('recruitingSearch.searchCardHeading'),
     largeImg: true,
     imgCenter: true,
   },
   {
     to: '/recruiter/recruitingSearch/favorites',
     backgroundUrl: '/recruiter/recruitingSearch/fav.svg',
-    description: 'Your liked candidates',
-    heading: 'Favorites',
+    description: t('recruitingSearch.favCardDes'),
+    heading: t('recruitingSearch.favCardHeading'),
     reversed: true,
     largeImg: true,
   },
   {
     to: '/recruiter/recruitingSearch/subscription',
-    description: 'Your subscription and payment details',
-    heading: 'Subscription',
+    description: t('recruitingSearch.subscriptionCardDes'),
+    heading: t('recruitingSearch.subscriptionCardHeading'),
     backgroundUrl: '/recruiter/recruitingSearch/subscription.svg',
     imgRT: true,
     largeImg: true,

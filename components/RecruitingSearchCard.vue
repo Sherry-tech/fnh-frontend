@@ -14,6 +14,7 @@
             <BaseIcon class="mr-2 cursor-pointer text-2xl ph-chats-circle-fill" />
             <BaseIcon
               class="cursor-pointer text-2xl"
+              v-tooltip.top="!liked ? 'like' : 'dislike'"
               :class="[
                 !liked ? 'ph-thumbs-up-light' : 'text-secondary-500 ph-thumbs-up-fill',
                 totalLikes > 30 ? 'mr-2' : '',

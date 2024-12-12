@@ -34,26 +34,27 @@
 import { Plan } from '~/ts/types/recruitingSearch.types'
 
 const activePlan = ref<Plan>(Plan.MONTHLY)
+const { t } = useI18n()
 const setActivePlan = (plan: Plan) => {
   activePlan.value = plan
 }
 const plans = computed(() => {
   return {
     monthly: {
-      headline: 'Monthly Plan',
-      description: 'Free 30-day trial',
-      description2: 'then 89.00 € per month (+ tax)',
-      description3: '89.00 € per month (+ tax)',
+      headline: t('recruitingSearch.monthlySubscriptionHeadline'),
+      description: t('recruitingSearch.monthlySubscriptionDescription'),
+      description2: t('recruitingSearch.monthlySubscriptionDescription2'),
+      description3: t('recruitingSearch.monthlySubscriptionDescription3'),
       price: 105.91,
-      intervalType: 'Month',
+      intervalType: t('recruitingSearch.monthlySubscriptionIntervalType'),
     },
     annual: {
-      headline: 'Annual Plan',
-      description: 'Free 30-day trial',
-      description2: 'then 890.00 € per year (+ tax)',
-      description3: '890.00 € per year (+ tax)',
+      headline: t('recruitingSearch.monthlySubscriptionHeadline'),
+      description: t('recruitingSearch.monthlySubscriptionDescription'),
+      description2: t('recruitingSearch.monthlySubscriptionDescription2'),
+      description3: t('recruitingSearch.monthlySubscriptionDescription3'),
       price: 1059.1,
-      intervalType: 'Year',
+      intervalType: t('recruitingSearch.monthlySubscriptionIntervalType'),
     },
   }
 })

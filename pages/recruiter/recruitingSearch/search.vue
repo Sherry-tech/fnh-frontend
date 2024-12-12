@@ -1,9 +1,19 @@
 <template>
   <div class="mb-4 flex flex-nowrap items-center justify-center">
-    <BaseInput class="mr-4 flex-1" placeholder="Enter job title, position or company" name="textSearch" type="text" />
-    <BaseButton class="mr-4" label="Search" severity="secondary" @click="handleTextSearch" />
+    <BaseInput
+      class="mr-4 flex-1"
+      :placeholder="$t('recruitingSearch.searchInputPlaceholder')"
+      name="textSearch"
+      type="text"
+    />
     <BaseButton
-      label="Filters"
+      class="mr-4"
+      :label="$t('recruitingSearch.searchBtnText')"
+      severity="secondary"
+      @click="handleTextSearch"
+    />
+    <BaseButton
+      :label="$t('recruitingSearch.filterBtnText')"
       severity="secondary"
       icon="pi pi-filter text-base"
       :badge="`${filtersCount}`"

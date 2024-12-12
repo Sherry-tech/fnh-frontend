@@ -3,7 +3,9 @@
     <template #content>
       <div>
         <div class="flex justify-between">
-          <h5>{{ recruiterInfo!.rsSubscriptionCount < 1 ? $t('Fee after free trial') : $t('Subtotal') }}</h5>
+          <h5>
+            {{ recruiterInfo!.rsSubscriptionCount < 1 ? $t('recruitingSearch.fees') : $t('recruitingSearch.subtotal') }}
+          </h5>
           <h5>{{ toAmount(subTotal) }} €</h5>
         </div>
         <div class="flex justify-between">
@@ -11,19 +13,25 @@
           <h5>{{ toAmount(vatAmount) }} €</h5>
         </div>
         <div class="flex justify-between">
-          <h5>{{ recruiterInfo!.rsSubscriptionCount < 1 ? $t('Total fee after free trial') : $t('Total') }}</h5>
+          <h5>
+            {{
+              recruiterInfo!.rsSubscriptionCount < 1
+                ? $t('recruitingSearch.feesAfterTrial')
+                : $t('recruitingSearch.total')
+            }}
+          </h5>
           <h5>{{ toAmount(total) }} €</h5>
         </div>
         <div class="flex justify-between">
-          <h5>{{ $t('Discount') }}</h5>
+          <h5>{{ $t('recruitingSearch.discount') }}</h5>
           <h5>{{ toAmount(discountAmount) }} €</h5>
         </div>
         <div v-if="plan.intervalType === 'Year'" class="flex justify-end text-secondary-500">
-          <p>* 178.00 € {{ $t('+ VAT saved by using an annual plan') }}</p>
+          <p>* 178.00 € {{ $t('recruitingSearch.savedAmount') }}</p>
         </div>
         <hr class="m-0 mb-1 mt-2 bg-primary-500" />
         <div class="flex justify-between">
-          <h4>{{ $t('Total today') }}</h4>
+          <h4>{{ $t('recruitingSearch.totalToday') }}</h4>
           <h4 class="price">
             <b>{{ recruiterInfo!.rsSubscriptionCount < 1 ? '0.00' : toAmount(total) }} €</b>
           </h4>
@@ -35,7 +43,7 @@
         <div class="mr-2 w-80">
           <BaseInput
             type="text"
-            placeholder="Enter Voucher"
+            :placeholder="$t('recruitingSearch.enterVoucher')"
             name="coupon"
             :modelValue="coupon"
             @update:modelValue="handleVoucherAdd"
@@ -48,7 +56,7 @@
           class="min-w-12"
           severity="secondary"
           @click="applyCoupon"
-          label="Apply"
+          :label="$t('recruitingSearch.applyBtn')"
           :loading="applyingVoucher"
         />
 
@@ -57,18 +65,14 @@
         </BaseButton>
       </div>
       <p class="mt-3">
-        {{
-          $t(
-            'Your free trial period ends after 30 days. If you wish to cancel the subscription, please do so before the end of the trial period, so that you do not incur any costs. You will receive an email reminder 7 days before the trial period expires.',
-          )
-        }}
+        {{ $t('recruitingSearch.T&C') }}
       </p>
     </template>
   </BaseCard>
   <BaseCard class="mb-6">
     <template #content>
       <div>
-        <div class="text-lg font-semibold">{{ $t('Check your order:') }}</div>
+        <div class="text-lg font-semibold">{{ $t('recruitingSearch.checkYourOrder') }}:</div>
         <ul class="ml-4 mt-4">
           <li class="mb-3">{{ $t('Your free trial period starts today and ends in 30 days.') }}</li>
           <li class="mb-3">
@@ -123,7 +127,7 @@
   </BaseCard>
   <BaseCard class="mb-6">
     <<template #content>
-      <div class="mb-3 text-lg font-semibold">Frequently asked questions:</div>
+      <div class="mb-3 text-lg font-semibold">{{ $t('recruitingSearch.faq') }}:</div>
       <div class="grid grid-rows-1 gap-3 sm:grid-cols-1 md:grid-cols-3">
         <div>
           <div class="mb-3 font-bold">{{ $t('Will I be charged during the free trial period?') }}</div>

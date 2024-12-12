@@ -11,7 +11,7 @@
         <BaseSelect
           name="nationality"
           label="Industry"
-          placeholder="Select nationality"
+          :placeholder="$t('recruitingSearch.nationalityPlaceholder')"
           optionValue="value"
           showClear
           :options="countriesList"
@@ -21,7 +21,7 @@
           label="Employment type"
           optionValue="value"
           showClear
-          placeholder="Select employment type"
+          :placeholder="$t('recruitingSearch.employmentPlaceholder')"
           :options="employmentTypes"
         />
         <BaseSelect
@@ -29,7 +29,7 @@
           label="Career stage"
           optionValue="value"
           showClear
-          placeholder="select career stage"
+          :placeholder="$t('recruitingSearch.careerStagePlaceholder')"
           :options="careerStages"
         />
         <BaseSelect
@@ -37,13 +37,13 @@
           label="Graduation"
           optionValue="value"
           showClear
-          placeholder="Select the required graduation"
+          :placeholder="$t('recruitingSearch.graduationPlaceholder')"
           :options="graduationTypes"
         />
       </div>
       <div class="mt-6 flex items-center justify-end">
-        <BaseButton @click="handleClearFilters" label="Clear" class="mr-2" />
-        <BaseButton severity="secondary" label="Apply" type="submit" />
+        <BaseButton @click="handleClearFilters" :label="$t('recruitingSearch.clearBtn')" class="mr-2" />
+        <BaseButton severity="secondary" :label="$t('recruitingSearch.applyBtn')" type="submit" />
       </div>
     </form>
   </BaseDialog>
