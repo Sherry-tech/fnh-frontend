@@ -36,7 +36,10 @@ export type SelectValue = { label: string; value: string | number }
 
 export type ConfirmOptions = {
   type?: 'confirm' | 'warning' | 'info'
+  acceptOnly?: boolean
   title?: string
+  acceptBtnLabel?: string
+  rejectBtnLabel?: string
   message?: string
   buttons?: { label: string; severity: 'primary' | 'secondary' | 'danger'; responseType: string }[]
 }
@@ -44,8 +47,23 @@ export type ConfirmOptions = {
 export type ConfirmResponse<T extends string = string> = {
   accepted?: boolean
   rejected?: boolean
-} & Record<T, boolean>
+} & Record<T, string>
 
 export type UseConfirm = {
   confirm: (option?: ConfirmOptions) => Promise<ConfirmResponse>
+}
+
+export type CompatibleBrowserList = {
+  name: string
+  downloadLink: string
+  img: string
+  supportedVersion: number
+}[]
+
+export type Platforms = {
+  Windows: CompatibleBrowserList
+  macOS: CompatibleBrowserList
+  Linux: CompatibleBrowserList
+  Android: CompatibleBrowserList
+  iOS: CompatibleBrowserList
 }
