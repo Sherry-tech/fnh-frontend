@@ -15,7 +15,7 @@
       :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
       alt="default pic"
       class="mx-auto my-10 hidden h-44 w-44 rounded-full object-cover md:block"
-    >
+    />
     <CandidateCloseupVideo
       :page="closeupDetails?.metruVideoCoverLetterPage || 1"
       videoName="CoverLetter"
@@ -46,7 +46,7 @@
       <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
         <BaseButton
           class="mb-2 w-full leading-none"
-          :disabled="candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
+          :disabled="!!candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
         >
           BUY NOW
         </BaseButton>
