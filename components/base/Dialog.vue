@@ -1,7 +1,7 @@
 <template>
   <PrimeDialog
     :header="' '"
-    pt:root="m-4"
+    pt:root="!m-4"
     pt:title="text-center w-full"
     pt:mask:class="backdrop-blur-sm !pointer-events-auto"
     blockScroll
@@ -10,7 +10,7 @@
     <template v-if="$slots['container']" #container>
       <slot name="container" />
     </template>
-    <template #footer>
+    <template v-if="$slots['footer']" #footer>
       <slot name="footer" />
     </template>
   </PrimeDialog>

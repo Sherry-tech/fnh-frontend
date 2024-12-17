@@ -8,7 +8,7 @@
         <purchaseBlob class="w-[240px]" />
       </div>
       <div class="mb-3 mt-5 text-3xl">Start your Close-up now!</div>
-      <NuxtLink to="/candidate/closeup/yourCloseup/closeupBasic" class="text-xl text-secondary-500 underline"
+      <NuxtLink to="/candidate/closeup/yourCloseup" class="text-xl text-secondary-500 underline"
         >Back to dashboard</NuxtLink
       >
     </template>

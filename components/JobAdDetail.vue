@@ -1,13 +1,13 @@
 <template>
   <div v-if="loading">
-    <BaseCard v-for="n in 5">
+    <BaseCard v-for="n in 5" :key="n">
       <template #content>
         <BaseSkeleton width="8rem" class="mb-2" />
         <BaseSkeleton height="10rem" class="mb-2" />
       </template>
     </BaseCard>
   </div>
-  <BaseCard v-else pt:body="block" pt:caption="hidden">
+  <BaseCard v-else>
     <template #content>
       <i
         v-tooltip.top="'Back to job search'"
@@ -42,7 +42,7 @@
     </template>
   </BaseCard>
 
-  <BaseCard v-if="jobAdDetail" pt:root="mt-4">
+  <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading text="General Information" />
       <div :class="[isJobcode(jobAdDetail) ? 'flex flex-nowrap gap-4' : '']">
@@ -62,28 +62,28 @@
     </template>
   </BaseCard>
 
-  <BaseCard v-if="jobAdDetail" pt:root="mt-4">
+  <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading :text="jobAdDetail.jobTitle" />
       <p>{{ jobAdDetail.presentYourCompany }}</p>
     </template>
   </BaseCard>
 
-  <BaseCard v-if="jobAdDetail" pt:root="mt-4">
+  <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading text="Tasks" />
       <p>{{ jobAdDetail.taskDescription }}</p>
     </template>
   </BaseCard>
 
-  <BaseCard v-if="jobAdDetail" pt:root="mt-4">
+  <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading text="Qualification" />
       <p>{{ jobAdDetail.requiredQualification }}</p>
     </template>
   </BaseCard>
 
-  <BaseCard v-if="jobAdDetail" pt:root="mt-4">
+  <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading text="Benefits" />
       <p>{{ jobAdDetail.employeeBenefits }}</p>

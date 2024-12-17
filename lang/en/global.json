@@ -27,6 +27,7 @@
   "buttons": {
     "no": "No",
     "yes": "Yes",
+    "ok": "OK",
     "add": "Add",
     "save": "Save",
     "copy": "Copy",
@@ -34,7 +35,8 @@
     "close": "Close",
     "cancel": "Cancel",
     "upload": "Upload",
-    "delete": "Delete"
+    "delete": "Delete",
+		"continue": "Continue"
   },
 	"general": {
 		"save": "Save",

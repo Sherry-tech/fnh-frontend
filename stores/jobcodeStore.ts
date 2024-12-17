@@ -1,0 +1,401 @@
+import { AxiosError } from 'axios'
+import { jobcodeRepository } from '~/repository/jobcode'
+import getBlobDuration from 'get-blob-duration'
+import type { ConfirmOptions, ConfirmResponse } from '~/ts/types/general.types'
+import type {
+  InterviewTrackingData,
+  InterviewTrackingDataParams,
+  InviteInfo,
+  Jobcode,
+  JobcodeOptinParams,
+  JobcodeRequestParams,
+  JobcodeResponse,
+  Question,
+  QuestionTrackRA,
+  RecordedVideo,
+} from '~/ts/types/jobcode.types'
+
+export const useJobcodeStore = defineStore(
+  'jobcodeStore',
+  () => {
+    const router = useRouter()
+    const jobcode = jobcodeRepository()
+    const { showError } = useMetruToast()
+    const { confirm } = useConfirm()
+
+    const jobcodeResponse = ref<JobcodeResponse>()
+    const jobcodeData = ref<Jobcode>()
+    const inviteInfo = ref<InviteInfo>()
+    const interviewTrackingData = ref<InterviewTrackingData>({
+      interviewState: 'In Progress',
+      questionTrackRA: [],
+      uniqueId: '',
+      candidateEmail: '',
+      jobCodeId: '',
+      bookingId: 0,
+      totalQuestions: 0,
+      restartAllowed: 0,
+      redosAllowed: 0,
+      attemptConsumed: 1,
+      forceRestartAmt: 0,
+      amtOfRequestAttempt: 0,
+      amtOfAttempt: 0,
+      companyId: '',
+    })
+    const restartsLeft = ref(0)
+    const noRedosLeft = ref(false)
+    const isEndlessRestartAndRedos = ref<number | boolean>(false)
+    const interviewQuestions = ref<Question[]>([])
+    const continueIL = ref(false)
+
+    const videosRecorded = ref<RecordedVideo[]>([])
+    const [showRequestAttemptDialog, toggleRequestAttemptDialog] = useToggle()
+
+    const getJobcodeById = async (params: JobcodeRequestParams) => {
+      try {
+        const response = await jobcode.getJobcodeById(params)
+        jobcodeResponse.value = response.data
+        jobcodeData.value = response.data[0] as Jobcode
+        inviteInfo.value = response.data[1] as InviteInfo
+        return jobcodeData
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const saveOptin = async (params: JobcodeOptinParams) => {
+      try {
+        const response = await jobcode.saveOptin(params)
+        interviewTrackingData.value = {
+          ...interviewTrackingData.value,
+          ...response.data,
+          companyId: jobcodeData.value?.companyId.$oid,
+        }
+
+        await setQuestionInfo()
+        await setRedosInfo()
+        await checkForRestartsOrContinue()
+        router.replace({ name: 'video-interview-id-questions' })
+        return interviewTrackingData
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const requestAttempt = async (params: InterviewTrackingDataParams) => {
+      try {
+        const response = await jobcode.requestAttempt(params)
+        interviewTrackingData.value = { ...interviewTrackingData.value, ...response.data }
+        toggleRequestAttemptDialog(true)
+        await showRequestSuccess()
+        return interviewTrackingData
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          showError({ message: 'Your Attempt request is pending' })
+          throw error
+        }
+      }
+    }
+
+    const saveInterviewTrackData = async (params: {
+      opt?: 'restart' | 'redos'
+      questions?: Partial<QuestionTrackRA>[]
+      callback?: () => void
+      interviewState?: 'F' | 'D' | 'T'
+    }) => {
+      // interviewState F = In progress, D = Recording finished, T = trimming finished
+      const data = { ...interviewTrackingData.value, interviewState: params.interviewState }
+      // data.webm = document.createElement('video').canPlayType('video/webm') === 'maybe'
+      if (params.opt === 'restart') {
+        data.questionTrackRA = []
+        data.attemptConsumed = 1
+      } else if (params.opt === 'redos') {
+        data.attemptConsumed = 0
+        if (params.questions) data.questionTrackRA = params.questions as QuestionTrackRA[]
+      }
+      try {
+        const res = await jobcode.requestAttempt(data)
+        interviewTrackingData.value = { ...data, ...res.data }
+        if (params.opt === 'restart') {
+          await setQuestionInfo()
+          await setRedosInfo()
+        }
+        if (params.callback) params.callback()
+      } catch (e) {
+        console.error(e)
+      }
+    }
+
+    const showRequestSuccess = async () => {
+      if (!jobcodeData.value || !interviewTrackingData.value) return
+      const hasEndlessRequestAttempts = jobcodeData.value.requestAttemptQty === -1
+      const hasRequestedAttempts =
+        interviewTrackingData.value.amtOfAttempt +
+          interviewTrackingData.value.amtOfRequestAttempt -
+          interviewTrackingData.value.attemptConsumed >
+        0
+      const isManualMode =
+        jobcodeData.value.requestAttemptQty === 0 ||
+        interviewTrackingData.value.amtOfRequestAttempt >= jobcodeData.value.requestAttemptQty
+      console.log('hasEndlessRequestAttempts = ', hasEndlessRequestAttempts)
+      console.log('hasRequestedAttempts = ', hasRequestedAttempts)
+      console.log('isManualMode = ', isManualMode)
+
+      const response = await confirm({
+        acceptOnly: true,
+        type: 'info',
+        title: 'Attempt request successful',
+        message:
+          hasEndlessRequestAttempts || hasRequestedAttempts || !isManualMode
+            ? 'Your request has been granted. Please click the Restart button.'
+            : 'Your request is submitted. You will receive the response via email.',
+        acceptBtnLabel: hasEndlessRequestAttempts || hasRequestedAttempts || !isManualMode ? 'Restart interview' : 'OK',
+      })
+      if (response.accepted) {
+        router.replace({ name: 'video-interview-id-questions' })
+      } else {
+        router.replace('/')
+      }
+    }
+
+    const setNumberOfRestarts = () => {
+      if (interviewTrackingData.value && jobcodeData.value) {
+        const hasEndlessAttempts = jobcodeData.value?.allowAttempts === -1
+        if (hasEndlessAttempts) restartsLeft.value = -1 // Endless Restarts
+        if (jobcodeData.value.allowAttempts > 0)
+          restartsLeft.value =
+            jobcodeData.value.allowAttempts +
+            interviewTrackingData.value.forceRestartAmt -
+            interviewTrackingData.value.attemptConsumed
+        if (
+          !hasEndlessAttempts &&
+          interviewTrackingData.value.attemptConsumed >
+            jobcodeData.value.allowAttempts + interviewTrackingData.value.forceRestartAmt
+        )
+          restartsLeft.value = 0
+      }
+      // console.log(`Restarts left: ${restartsLeft.value}`)
+    }
+    const setQuestionInfo = async () => {
+      if (!jobcodeData.value) return
+      const questions = jobcodeData.value.questions || []
+      interviewQuestions.value = []
+
+      const promises = questions.map(async (question, index) => {
+        const { video_path, questionViewTime, question_text } = question
+        if (!question_text) return
+        // What if video_path doesn't load video files? Place checks for !2xx network status video files.
+        let vidDuration = video_path
+          ? await getBlobDuration(video_path) // Get video duration, should come from back-end
+          : questionViewTime || 30
+        vidDuration = Math.round(vidDuration)
+
+        //Connect to Jupiter about this because questionTrackRA and jobcode.question don't have the same question numbers.
+        // Hence forced to used index from the loop to match
+        const questionTrack = interviewTrackingData.value.questionTrackRA[index]
+        const numberOfRedo =
+          questionTrack.amtOfTries === -1 ? -1 : questionTrack.amtOfTries - questionTrack.triesConsumed
+
+        interviewQuestions.value.push({
+          ...question,
+          arrIndex: index + 1,
+          vidDuration,
+          numberOfRedo,
+          questionAnswerTime: question.questionAnswerTime || 90,
+          questionViewTime: question.questionViewTime || 20,
+        })
+      })
+
+      await Promise.all(promises)
+      interviewQuestions.value.sort((a, b) => a.question_no - b.question_no)
+
+      // interviewQuestions.value = interviewQuestions.value.filter(item => item.numberOfRedo !== 0) // filter out question with all redos consumed
+    }
+    const setRedosInfo = () => {
+      noRedosLeft.value = interviewQuestions.value.some(item => item.numberOfRedo === 0)
+      isEndlessRestartAndRedos.value =
+        interviewQuestions.value.length && interviewQuestions.value[0].numberOfRedo === -1 && restartsLeft.value === -1
+    }
+
+    const checkForRestartsOrContinue = () => {
+      if (!interviewTrackingData.value || !jobcodeData.value) return
+      return new Promise((resolve: (value?: unknown) => void, reject: (value?: unknown) => void) => {
+        const triesLeft = interviewTrackingData.value.questionTrackRA
+          .filter(q => !q.uploaded)
+          .every(q => q.amtOfTries === -1 || q.amtOfTries - q.triesConsumed > 0)
+        const allAnswersUploaded = interviewTrackingData.value.questionTrackRA.every(q => q.uploaded)
+        if (interviewTrackingData.value.attemptConsumed > 0) {
+          // addSkipButton({ jobcodeId, uniqueId: uniqueId })
+
+          if (interviewTrackingData.value.forceRestartBool) {
+            // if jobcode gets updated by the recruiter then ask the candidate to restart the interview.
+            showForceRestartDialog(resolve, reject)
+            return
+          }
+
+          if (interviewTrackingData.value.pendingRA && jobcodeData.value?.requestAttemptQty !== -1 && !triesLeft) {
+            // if a manual request attempt is pending then show the pending dialog.
+            showRequestPendingDialog()
+            reject()
+            return
+          }
+
+          // if an attempt was consumed before then show skip button on onboarding screen.
+          // And continue with the dialogs depending on the cases.
+          const isRaGranted = interviewTrackingData.value.amtOfRequestAttempt > 0
+          const raNotUsedYet =
+            interviewTrackingData.value.attemptConsumed <
+            interviewTrackingData.value.amtOfRequestAttempt +
+              interviewTrackingData.value.amtOfAttempt +
+              interviewTrackingData.value.forceRestartAmt
+          if (isRaGranted && raNotUsedYet) {
+            // If Request attempt was granted and not used yet then show restart dialog
+            showRequestAttemptGrantedDialog(resolve, reject)
+          } else if (jobcodeData.value?.continueIL && triesLeft) {
+            /** if continue is enabled And non uploaded questions have tries left
+             * then show the continue opton.
+             */
+            showContinueDialog(resolve, reject)
+          } else {
+            if (allAnswersUploaded) showContinueDialog(resolve, reject)
+            // if 0 restarts, continue is disabled ask for request attempt.
+            else if (restartsLeft.value === 0) showRequestRetryDialog()
+            // if restarts more then 0 or endless and continue disabled then show restart dialog.
+            else if (restartsLeft.value > 0 || restartsLeft.value === -1) showRestartDialog(resolve, reject)
+            else {
+              reject()
+            }
+          }
+        } else resolve()
+      })
+    }
+    const showRequestRetryDialog = async () => {
+      const response = await confirm({
+        type: 'info',
+        title: 'Request Retry',
+        message: `You don’t have any restarts left, therefore you need to ask for another interview try.`,
+        acceptBtnLabel: 'Request Retry',
+        rejectBtnLabel: 'Cancel',
+      })
+      if (response.accepted) {
+        toggleRequestAttemptDialog(true)
+      } else return
+    }
+    const showContinueDialog = async (resolve: (value?: unknown) => void, reject: (value?: unknown) => void) => {
+      type ButtonResponses = 'continue' | 'restart' | 'cancel'
+
+      const buttons: ConfirmOptions['buttons'] = [
+        { label: 'Cancel', responseType: 'cancel', severity: 'primary' },
+        { label: 'Continue', responseType: 'restart', severity: 'secondary' },
+      ]
+      if (restartsLeft.value === -1) {
+        buttons.push({
+          label: 'Restart',
+          responseType: 'restart',
+          severity: 'secondary',
+        })
+      } else if (restartsLeft.value > 0) {
+        buttons.push({
+          label: `${restartsLeft.value} Restart${restartsLeft.value > 1 ? 's' : ''} left`,
+          responseType: 'restart',
+          severity: 'secondary',
+        })
+      }
+
+      const response: ConfirmResponse<ButtonResponses> = (await confirm({
+        type: 'info',
+        title: ' ',
+        message: `You already started the video interview.`,
+        buttons,
+      })) as ConfirmResponse<ButtonResponses>
+      if (response.continue) {
+        continueIL.value = true
+        resolve(true)
+      } else if (response.restart) {
+        resolve(true)
+      } else reject()
+    }
+    const showRestartDialog = async (resolve: (value?: unknown) => void, reject: (value?: unknown) => void) => {
+      const response = await confirm({
+        type: 'info',
+        title: 'Restart interview',
+        message: `You already started the video interview.`,
+        acceptBtnLabel:
+          restartsLeft.value === -1
+            ? 'Restart'
+            : `${restartsLeft.value} Restart${restartsLeft.value > 1 ? 's' : ''} left`,
+        rejectBtnLabel: 'Cancel',
+      })
+      if (response.accepted) {
+        resolve(true)
+      } else reject()
+    }
+    const showForceRestartDialog = async (resolve: (value?: unknown) => void, reject: (value?: unknown) => void) => {
+      const response = await confirm({
+        type: 'info',
+        title: 'Restart interview',
+        message: `This jobcode was updated by the recruiter, Please restart the interview`,
+        acceptBtnLabel: 'Restart',
+        rejectBtnLabel: 'Cancel',
+      })
+      if (response.accepted) {
+        resolve(true)
+      } else reject()
+    }
+    const showRequestPendingDialog = async () => {
+      showError({
+        title: 'Pending',
+        message: `Your Attempt request is pending`,
+      })
+    }
+    const showRequestAttemptGrantedDialog = async (
+      resolve: (value?: unknown) => void,
+      reject: (value?: unknown) => void,
+    ) => {
+      const response = await confirm({
+        type: 'info',
+        title: 'Attempt request successful',
+        message: `Your request for an attempt has been granted successfully. Please use the Restart button to proceed with the interview.`,
+        acceptBtnLabel: 'Restart interview',
+        rejectBtnLabel: 'Cancel',
+      })
+      if (response.accepted) {
+        resolve(true)
+      } else reject()
+    }
+
+    return {
+      jobcodeData,
+      inviteInfo,
+      interviewTrackingData,
+      restartsLeft,
+      noRedosLeft,
+      isEndlessRestartAndRedos,
+      interviewQuestions,
+      continueIL,
+      showRequestAttemptDialog,
+      videosRecorded,
+
+      getJobcodeById,
+      saveOptin,
+      requestAttempt,
+      saveInterviewTrackData,
+      setNumberOfRestarts,
+      setQuestionInfo,
+      setRedosInfo,
+      checkForRestartsOrContinue,
+      toggleRequestAttemptDialog,
+    }
+  },
+  { persist: true },
+)

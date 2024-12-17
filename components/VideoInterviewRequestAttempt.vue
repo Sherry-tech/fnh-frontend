@@ -1,0 +1,111 @@
+<template>
+  <BaseDialog v-model:visible="showRequestAttemptDialog" :header="$t('Request Attempt')" class="w-full md:w-1/3" @after-hide="toggleRequestAttemptDialog(false)">
+    <form @submit.prevent="handleRequestAttempt">
+      <BaseInput
+        name="firstName"
+        type="text"
+        :label="$t('signup.firstNameLabel')"
+        :placeholder="$t('signup.firstNamePlaceholder')"
+        required
+      />
+      <BaseInput
+        name="lastName"
+        type="text"
+        :label="$t('signup.lastNameLabel')"
+        :placeholder="$t('signup.lastNamePlaceholder')"
+        required
+      />
+      <BaseInput
+        name="email"
+        type="email"
+        :label="$t('signup.emailInputLabel')"
+        :placeholder="$t('signup.emailInputPlaceholder')"
+        :disabled="isLoggedIn"
+        required
+      />
+      <BaseTextarea name="message" :label="$t('Message')" :placeholder="$t('Message to the Recruiter')" required />
+
+      <BaseCheckbox 
+        name="consent"
+        message="Do you agree to our <a href='/terms-and-conditions' target='_blank'>business</a> & <a href='/privacy-policy' target='_blank'>privacy</a> terms."
+        class="mt-4"/>
+
+      <!-- <div :class="`agreement ${!checkBox && isCheckBoxTouched ? 'text-red' : ''}`">
+        <el-checkbox class="mr-1" v-model="checkBox" @change="touchCheckBox" />
+        <p
+          v-html="
+            $t(checkBoxText, {
+              companyTermsCondition: companyInfo.companyTermsCondition || '/terms-and-conditions',
+              companyPrivacy: companyInfo.companyPrivacy || '/privacy-policy',
+            })
+          "
+        ></p>
+      </div> -->
+
+      <div class="mt-4 flex items-center justify-center gap-6">
+        <BaseButton :label="$t('Cancel')" @click="toggleRequestAttemptDialog(false)" />
+        <BaseButton severity="secondary" type="submit" :label="$t('Request access')" />
+      </div>
+    </form>
+  </BaseDialog>
+</template>
+
+<script setup lang="ts">
+import * as yup from 'yup'
+
+const { userEmail, isLoggedIn } = storeToRefs(useAuthStore())
+const { candidateInfo } = storeToRefs(useCandidateStore())
+const { jobcodeData, showRequestAttemptDialog } = storeToRefs(useJobcodeStore())
+const { requestAttempt, toggleRequestAttemptDialog } = useJobcodeStore()
+
+// const [showRequestAttempt, toggleRequestAttempt] = useToggle()
+
+onMounted(() => {
+  setValues({
+    email: userEmail.value ? userEmail.value : ''
+  })
+  if(candidateInfo.value) {
+    setValues({
+      firstName: candidateInfo.value.firstName,
+      lastName: candidateInfo.value.lastName
+    })
+  }
+})
+
+const { handleSubmit, setValues } = useForm({
+  validationSchema: toTypedSchema(
+    yup.object({
+      firstName: yup.string().min(2).max(30).alpha_spaces().required(),
+      lastName: yup.string().min(2).max(30).alpha_spaces().required(),
+      email: yup.string().max(50).email().required().lowercase(),
+      message: yup.string().required(),
+      consent: yup.boolean().oneOf([true]).default(false)
+    }),
+  ),
+})
+
+
+const handleRequestAttempt = handleSubmit(async values => {
+  if(!jobcodeData.value) return
+  try {
+    await requestAttempt({
+      attemptRequest: true,
+      firstName: values.firstName,
+      lastName: values.lastName,
+      candidateEmail: values.email,
+      requestMessage: values.message,
+      bookingId: jobcodeData.value.Booking[0].bookingId,
+      companyId: jobcodeData.value.companyId.$oid,
+    })
+
+    toggleRequestAttemptDialog(false)
+  } catch (e) {
+    console.error(e)
+  }
+})
+
+onUnmounted(() => {
+  toggleRequestAttemptDialog(false)
+})
+
+</script>

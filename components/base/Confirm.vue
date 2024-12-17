@@ -16,9 +16,12 @@
           <h1 class="mb-6 text-4xl font-semibold">{{ options?.title || $t('Are you sure?') }}</h1>
           <p class="text-xl">{{ options?.message || $t('Please confirm if you want to continue?') }}</p>
         </div>
-        <div v-if="!options?.buttons" class="flex items-center justify-center gap-6">
-          <BaseButton class="w-36" :label="$t('global.buttons.no')" @click="reject" />
-          <BaseButton class="w-36" severity="secondary" :label="$t('global.buttons.yes')" @click="accept" />
+        <div v-if="options?.acceptOnly" class="flex items-center justify-center gap-6">
+          <BaseButton class="w-36" :label="$t('global.buttons.ok')" @click="accept" />
+        </div>
+        <div v-else-if="!options?.buttons" class="flex items-center justify-center gap-6">
+          <BaseButton class="w-36" :label="options?.rejectBtnLabel || $t('global.buttons.no')" @click="reject" />
+          <BaseButton class="w-36" severity="secondary" :label="options?.acceptBtnLabel || $t('global.buttons.yes')" @click="accept" />
         </div>
         <div v-else class="flex items-center justify-center gap-6">
           <BaseButton
@@ -97,7 +100,7 @@ onMounted(() => {
 //       { label: 'Button B', responseType: 'responseB', severity: 'secondary' },
 //       { label: 'Button C', responseType: 'responseC', severity: 'danger' },
 //     ],
-//   })
+//   }) as ConfirmResponse<ButtonResponses>
 //   console.log(response)
 // }
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <div :class="[!isLoggedIn ? 'my-9' : '']" class="mx-auto max-w-[1080px] px-4 lg:px-0">
+  <div :class="[!isLoggedIn ? 'my-9' : '']" class="mx-auto px-4 lg:px-0">
     <JobAdDetail :bookingId="route.params.bookingId" :companyId="route.params.companyId" />
   </div>
 </template>
