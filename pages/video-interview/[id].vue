@@ -5,7 +5,7 @@
     </div>
     <div v-else v-auto-animate class="h-full 2xl:container">
       <div class="flex w-full items-center justify-between p-6">
-        <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo" />
+        <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo">
         <BaseIcon v-show="route.name !== 'video-interview-id-onboarding'" class="cursor-pointer text-4xl prime-times" />
       </div>
       <NuxtPage />
@@ -54,11 +54,12 @@ onMounted(async () => {
   await checkDisabledInterview()
   await checkExpiredInterview()
   await setNumberOfRestarts()
-  currentRoute.name === 'video-interview-id'
-  router.push({
-    name: 'video-interview-id-onboarding',
-    params: { id: currentRoute.params.id },
-  })
+  if(currentRoute.name.includes('video-interview-id')) {
+    router.push({
+      name: 'video-interview-id-onboarding',
+      params: { id: currentRoute.params.id },
+    })
+  }
   toggleLoading(false)
 })
 

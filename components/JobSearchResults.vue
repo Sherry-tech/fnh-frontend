@@ -130,7 +130,8 @@ const menuItems = ref((job: SearchResult | AppliedJob) => [
     icon: 'pi pi-video text-secondary-500 mr-2',
     disabled: job.appliedCandidateEmail.includes(userEmail) || !isJobcode(job as SearchResult),
     command: () => {
-      console.log('Video Interview')
+      const jobItem = job as SearchResult
+      router.push(`/job-interview/${jobItem.JobCode[0]._id.$oid}`)
     },
   },
   {

@@ -1,26 +1,27 @@
-export const getVideoBlobDuration = (url: string) => {
-  let duration = 0
-  // let error = ''
+// Not useful as chromium return infinity duration for some reason. Use the import getBlobDuration from 'get-blob-duration' npm module instead
 
-  const calculateDuration = () => {
-    const video = document.createElement('video')
-    // video.src = URL.createObjectURL(blob)
-    video.src = url
+export const getVideoBlobDuration = (blob: File | string): Promise<number> => {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
 
-    video.addEventListener('loadedmetadata', () => {
-      duration = video.duration
-      URL.revokeObjectURL(video.src) // Release the object URL
+    video.onloadedmetadata = () => {
+      const duration = video.duration;
+      URL.revokeObjectURL(video.src);
       video.remove();
-    })
+      console.log(duration)
+      resolve(duration);
+    };
 
-    // video.addEventListener('error', () => {
-    //   error = 'Error loading video metadata'
-    //   URL.revokeObjectURL(video.src)
-    //   video.remove();
-    // })
-  }
+    video.onerror = () => {
+      reject(new Error('Error loading video'));
+    };
 
-  calculateDuration()
+    if (typeof blob === 'string') {
+      video.src = blob;
+    } else {
+      video.src = URL.createObjectURL(blob);
+    }
 
-  return duration
-}
+    video.preload = 'metadata';
+  });
+};

@@ -1,6 +1,7 @@
 import { AxiosError } from 'axios'
 import { jobcodeRepository } from '~/repository/jobcode'
-import type { ConfirmResponse } from '~/ts/types/general.types'
+import getBlobDuration from 'get-blob-duration'
+import type { ConfirmOptions, ConfirmResponse } from '~/ts/types/general.types'
 import type {
   InterviewTrackingData,
   InterviewTrackingDataParams,
@@ -10,6 +11,8 @@ import type {
   JobcodeRequestParams,
   JobcodeResponse,
   Question,
+  QuestionTrackRA,
+  RecordedVideo,
 } from '~/ts/types/jobcode.types'
 
 export const useJobcodeStore = defineStore(
@@ -37,21 +40,15 @@ export const useJobcodeStore = defineStore(
       forceRestartAmt: 0,
       amtOfRequestAttempt: 0,
       amtOfAttempt: 0,
+      companyId: '',
     })
     const restartsLeft = ref(0)
     const noRedosLeft = ref(false)
     const isEndlessRestartAndRedos = ref<number | boolean>(false)
-    const interviewQuestions = ref<
-      Question[] &
-        {
-          arrIndex: number
-          vidDuration: number
-          numberOfRedo: number
-          questionAnswerTime: number
-          questionViewTime: number
-        }[]
-    >([])
+    const interviewQuestions = ref<Question[]>([])
     const continueIL = ref(false)
+
+    const videosRecorded = ref<RecordedVideo[]>([])
     const [showRequestAttemptDialog, toggleRequestAttemptDialog] = useToggle()
 
     const getJobcodeById = async (params: JobcodeRequestParams) => {
@@ -73,8 +70,12 @@ export const useJobcodeStore = defineStore(
     const saveOptin = async (params: JobcodeOptinParams) => {
       try {
         const response = await jobcode.saveOptin(params)
-        interviewTrackingData.value = { ...interviewTrackingData.value, ...response.data }
-        // toggleOptin(true)
+        interviewTrackingData.value = {
+          ...interviewTrackingData.value,
+          ...response.data,
+          companyId: jobcodeData.value?.companyId.$oid,
+        }
+
         await setQuestionInfo()
         await setRedosInfo()
         await checkForRestartsOrContinue()
@@ -106,8 +107,36 @@ export const useJobcodeStore = defineStore(
       }
     }
 
+    const saveInterviewTrackData = async (params: {
+      opt?: 'restart' | 'redos'
+      questions?: Partial<QuestionTrackRA>[]
+      callback?: () => void
+      interviewState?: 'F' | 'D' | 'T'
+    }) => {
+      // interviewState F = In progress, D = Recording finished, T = trimming finished
+      const data = { ...interviewTrackingData.value, interviewState: params.interviewState }
+      // data.webm = document.createElement('video').canPlayType('video/webm') === 'maybe'
+      if (params.opt === 'restart') {
+        data.questionTrackRA = []
+        data.attemptConsumed = 1
+      } else if (params.opt === 'redos') {
+        data.attemptConsumed = 0
+        if (params.questions) data.questionTrackRA = params.questions as QuestionTrackRA[]
+      }
+      try {
+        const res = await jobcode.requestAttempt(data)
+        interviewTrackingData.value = { ...data, ...res.data }
+        if (params.opt === 'restart') {
+          await setQuestionInfo()
+          await setRedosInfo()
+        }
+        if (params.callback) params.callback()
+      } catch (e) {
+        console.error(e)
+      }
+    }
+
     const showRequestSuccess = async () => {
-      console.log('SHow Success')
       if (!jobcodeData.value || !interviewTrackingData.value) return
       const hasEndlessRequestAttempts = jobcodeData.value.requestAttemptQty === -1
       const hasRequestedAttempts =
@@ -167,7 +196,7 @@ export const useJobcodeStore = defineStore(
         if (!question_text) return
         // What if video_path doesn't load video files? Place checks for !2xx network status video files.
         let vidDuration = video_path
-          ? await getVideoBlobDuration(video_path) // Get video duration, should come from back-end
+          ? await getBlobDuration(video_path) // Get video duration, should come from back-end
           : questionViewTime || 30
         vidDuration = Math.round(vidDuration)
 
@@ -264,24 +293,30 @@ export const useJobcodeStore = defineStore(
     }
     const showContinueDialog = async (resolve: (value?: unknown) => void, reject: (value?: unknown) => void) => {
       type ButtonResponses = 'continue' | 'restart' | 'cancel'
+
+      const buttons: ConfirmOptions['buttons'] = [
+        { label: 'Cancel', responseType: 'cancel', severity: 'primary' },
+        { label: 'Continue', responseType: 'restart', severity: 'secondary' },
+      ]
+      if (restartsLeft.value === -1) {
+        buttons.push({
+          label: 'Restart',
+          responseType: 'restart',
+          severity: 'secondary',
+        })
+      } else if (restartsLeft.value > 0) {
+        buttons.push({
+          label: `${restartsLeft.value} Restart${restartsLeft.value > 1 ? 's' : ''} left`,
+          responseType: 'restart',
+          severity: 'secondary',
+        })
+      }
+
       const response: ConfirmResponse<ButtonResponses> = (await confirm({
         type: 'info',
-        title: 'Request Retry',
+        title: ' ',
         message: `You already started the video interview.`,
-        buttons: [
-          { label: 'Continue', responseType: 'restart', severity: 'primary' },
-          {
-            label:
-              restartsLeft.value === -1
-                ? 'Restart'
-                : restartsLeft.value > 0
-                  ? `${restartsLeft.value} Restart${restartsLeft.value > 1 ? 's' : ''} left`
-                  : '',
-            responseType: 'deny',
-            severity: 'secondary',
-          },
-          { label: 'Cancel', responseType: 'cancel', severity: 'danger' },
-        ],
+        buttons,
       })) as ConfirmResponse<ButtonResponses>
       if (response.continue) {
         continueIL.value = true
@@ -342,7 +377,6 @@ export const useJobcodeStore = defineStore(
     return {
       jobcodeData,
       inviteInfo,
-      // optedIn,
       interviewTrackingData,
       restartsLeft,
       noRedosLeft,
@@ -350,10 +384,12 @@ export const useJobcodeStore = defineStore(
       interviewQuestions,
       continueIL,
       showRequestAttemptDialog,
+      videosRecorded,
 
       getJobcodeById,
       saveOptin,
       requestAttempt,
+      saveInterviewTrackData,
       setNumberOfRestarts,
       setQuestionInfo,
       setRedosInfo,

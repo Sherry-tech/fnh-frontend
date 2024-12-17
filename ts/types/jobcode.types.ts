@@ -159,6 +159,12 @@ export type Question = {
   question_text: string
   _id: ID
   delete: boolean
+} & {
+  arrIndex: number
+  vidDuration: number
+  numberOfRedo: number
+  questionAnswerTime: number
+  questionViewTime: number
 }
 
 export type InterviewTrackingData = {
@@ -187,6 +193,7 @@ export type InterviewTrackingData = {
   totalQuestions?: number
   restartAllowed?: number
   redosAllowed?: number
+  companyId?: string
 }
 
 export type QuestionTrackRA = {
@@ -245,11 +252,25 @@ export type EmailSent = {
 export type JobcodeRequestParams = { id: string; uniqueId?: string }
 export type JobcodeOptinParams = { bookingId: number; email: string }
 export type InterviewTrackingDataParams = {
-  attemptRequest: boolean
-  firstName: string
-  lastName: string
-  requestMessage: string
-  bookingId: number
-  companyId: string
-  candidateEmail: string
+  attemptRequest?: boolean
+  firstName?: string
+  lastName?: string
+  requestMessage?: string
+  bookingId?: number
+  companyId?: string
+  candidateEmail?: string
+}
+
+export type RecordedVideo = {
+  file: File
+  fileName: string
+  duration: number
+  questionNo: number
+  arrIndex: number
+  videoFile?: string
+  videoLength?: number
+  isTrimmed?: boolean
+  trimStartTime?: number
+  trimEndTime?: number
+  isLastAnswer?: boolean
 }

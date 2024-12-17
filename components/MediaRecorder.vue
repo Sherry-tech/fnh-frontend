@@ -1,8 +1,8 @@
 <template>
   <div class="h-full w-full">
-    <video ref="video" muted autoplay class="h-full min-h-96 w-full -scale-x-100 rounded-xl object-cover" />
+    <video ref="video" muted autoplay class="h-full min-h-96 w-full -scale-x-100 rounded-xl object-cover bg-primary-500" />
     <div class="absolute top-0 z-10 flex h-full w-full items-center justify-center">
-      <img v-if="showMask" src="/assets/images/face-cutout-camera.png" class="aspect-auto w-48 lg:w-56" />
+      <img v-if="showMask" src="/assets/images/face-cutout-camera.png" class="aspect-auto w-48 lg:w-56" >
     </div>
     <p v-if="showBottomMessage" class="absolute bottom-4 w-full text-center text-base text-white sm:text-2xl">
       {{ $t('Position yourself within the camera mask') }}
@@ -22,6 +22,7 @@ const { showError } = useMetruToast()
 
 const video = ref<HTMLVideoElement>()
 const recorder = ref<InstanceType<typeof MediaRecorderAPI>>()
+const isRecording = ref(false)
 
 const { stream, start, stop } = useUserMedia({
   constraints: reactive({
@@ -50,7 +51,7 @@ const stopStream = async () => {
 
 const startStream = async () => {
   try {
-    return await start()
+    await start()
   } catch (e) {
     showError({
       title: `Camera or microphone not detected!`,
@@ -60,18 +61,24 @@ const startStream = async () => {
 }
 
 const startRecording = async () => {
+  await startStream()
+  isRecording.value = true
   return await recorder.value?.startRecording()
 }
 
 const stopRecording = async () => {
+  await stopStream()
+  isRecording.value = false
   return await recorder.value?.stopRecording()
 }
 
 const pauseRecording = async () => {
+  isRecording.value = false
   return await recorder.value?.pauseRecording()
 }
 
 const resumeRecording = async () => {
+  isRecording.value = true
   return await recorder.value?.resumeRecording()
 }
 
@@ -83,6 +90,7 @@ defineExpose({
   startStream,
   stopStream,
   stream,
+  isRecording,
   startRecording,
   stopRecording,
   pauseRecording,
