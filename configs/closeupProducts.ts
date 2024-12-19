@@ -48,7 +48,7 @@ const products = [
     closeupenrolltype: 'Premium',
     description: 'Close-up + Color Grading + Video Production + Sound Design + AI Analysis!',
     features: {
-      title: 'Visit us at the studio!',
+      title: 'Get the whole package',
       list: [
         'Use our design templates for your application.',
         'Record the video from the comfort of your home.',

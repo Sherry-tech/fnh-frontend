@@ -24,7 +24,7 @@
       accept="application/pdf"
       @click="handleClick"
       @change="onPDFFileChange"
-    />
+    //>
     <div v-if="pdf" class="relative overflow-scroll rounded-lg border" :class="[deleting ? 'blur-sm' : '']">
       <img
         v-for="(page, index) in closeupPrivateDetails?.pages"
@@ -42,7 +42,7 @@
     <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
       <BaseButton
         class="mb-2 w-full leading-none"
-        :disabled="closeupDetails?.closeUpEnrollType && closeupDetails?.closeUpEnrollType !== 'Free'"
+        :disabled="!!closeupDetails?.closeUpEnrollType && closeupDetails?.closeUpEnrollType !== 'Free'"
       >
         BUY NOW
       </BaseButton>
