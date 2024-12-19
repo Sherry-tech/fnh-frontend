@@ -3,7 +3,7 @@
     <div v-if="loading" class="flex h-screen items-center justify-center">
       <BaseProgressSpinner />
     </div>
-    <div v-else v-auto-animate class="h-full 2xl:container">
+    <div v-else v-auto-animate class="h-full pb-6 2xl:container">
       <div class="flex w-full items-center justify-between p-6">
         <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo">
         <BaseIcon v-show="route.name !== 'video-interview-id-onboarding'" class="cursor-pointer text-4xl prime-times" />
