@@ -56,6 +56,11 @@ export default defineNuxtConfig({
       routes.clear() // Do not generate any routes (except the defaults)
     },
   },
+  // router: {
+  //   options: {
+  //     scrollBehaviorType: 'smooth'
+  //   }
+  // },
   svgo: {
     autoImportPath: false,
     defaultImport: 'component',

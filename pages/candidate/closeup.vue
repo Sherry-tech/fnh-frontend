@@ -14,7 +14,7 @@
       </template>
     </div>
 
-    <div>
+    <div v-auto-animate class="min-h-screen">
       <NuxtPage />
     </div>
   </div>

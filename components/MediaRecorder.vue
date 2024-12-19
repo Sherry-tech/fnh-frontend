@@ -13,9 +13,10 @@
 <script setup lang="ts">
 import MediaRecorderAPI from '~/utils/MediaRecorderAPI'
 
-const { showMask = false, showBottomMessage = false } = defineProps<{
+const { showMask = false, showBottomMessage = false, portrait } = defineProps<{
   showMask?: boolean
   showBottomMessage?: boolean
+  portrait?: boolean
 }>()
 
 const { showError } = useMetruToast()
@@ -27,14 +28,14 @@ const isRecording = ref(false)
 const { stream, start, stop } = useUserMedia({
   constraints: reactive({
     video: {
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
+      width: { ideal: portrait ? 720 : 1280 },
+      height: { ideal: portrait ? 1280 : 720 },
       facingMode: 'user',
       aspectRatio: {
-        min: 16 / 9,
+        min: portrait ? 9 / 16 : 16 / 9,
       },
     },
-    audio: true
+    audio: { echoCancellation: true }
   }),
 })
 

@@ -1,20 +1,24 @@
 import { isAxiosError } from 'axios'
 import { closeupRepository } from '~/repository/closeup'
-import type { BillingInfo, CartInfo, CloseupWatchTime, PaypalResource } from '~/ts/types/closeup.types'
+import type { BillingInfo, CartInfo, Closeup, CloseupWatchTime, PaypalResource } from '~/ts/types/closeup.types'
 
 export const useCloseupStore = defineStore(
   'closeupStore',
   () => {
     const closeupRepo = closeupRepository()
+
+    const closeupData = ref<Closeup>()
     const totalWatchTime = ref<number>(0)
     const paypalResource = ref<PaypalResource | undefined>()
-    const paypalBiliingInfo = ref<Record<string, any> | undefined>()
+    const paypalBiliingInfo = ref<Record<string, unknown> | undefined>()
     const billingInfo = ref<BillingInfo | undefined>()
     const cartInfo = ref<CartInfo | undefined>()
-    const upload = async (payload: Record<string, any>) => {
+
+    const upload = async (payload: Record<string, unknown>) => {
       try {
         const response = await closeupRepo.CUUpload(payload)
-        return response.data[0]
+        closeupData.value = response.data
+        return closeupData
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
@@ -25,7 +29,7 @@ export const useCloseupStore = defineStore(
       }
     }
 
-    const CUdelete = async (payload: Record<string, any>) => {
+    const CUdelete = async (payload: Record<string, unknown>) => {
       try {
         const response = await closeupRepo.CUDelete(payload)
         return response.data[0]
@@ -39,7 +43,7 @@ export const useCloseupStore = defineStore(
       }
     }
 
-    const updateWatchTime = async (payload: Record<string, any>) => {
+    const updateWatchTime = async (payload: Record<string, unknown>) => {
       try {
         await closeupRepo.updateWatchTime(payload)
       } catch (e) {
@@ -52,7 +56,7 @@ export const useCloseupStore = defineStore(
       }
     }
 
-    const updateCandidateCloseupCount = async (payload: Record<string, any>) => {
+    const updateCandidateCloseupCount = async (payload: Record<string, unknown>) => {
       try {
         await closeupRepo.updateCandidateCloseupCount(payload)
       } catch (e) {
@@ -79,7 +83,7 @@ export const useCloseupStore = defineStore(
       }
     }
 
-    const createPaypalResource = async (payload: Record<string, any>) => {
+    const createPaypalResource = async (payload: Record<string, unknown>) => {
       try {
         const res = await closeupRepo.createPayPalResource(payload)
         paypalResource.value = res.data
@@ -93,9 +97,9 @@ export const useCloseupStore = defineStore(
       }
     }
 
-    const executePaypalPayment = async (payload: Record<string, any>) => {
+    const executePaypalPayment = async (payload: Record<string, unknown>) => {
       try {
-        const res = await closeupRepo.executePaypalPayment(payload)
+        await closeupRepo.executePaypalPayment(payload)
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
@@ -106,7 +110,7 @@ export const useCloseupStore = defineStore(
       }
     }
 
-    const updatePaypalPayment = async (payload: Record<string, any>) => {
+    const updatePaypalPayment = async (payload: Record<string, unknown>) => {
       try {
         const res = await closeupRepo.updatePaypalPayment(payload)
         paypalBiliingInfo.value = res.data
@@ -155,6 +159,7 @@ export const useCloseupStore = defineStore(
     return {
       upload,
       CUdelete,
+      closeupData,
       updateWatchTime,
       updateCandidateCloseupCount,
       getWatchTime,
@@ -170,5 +175,5 @@ export const useCloseupStore = defineStore(
       saveCartInfo,
     }
   },
-  { persist: { paths: ['billingInfo', 'paypalResource'] } },
+  { persist: { paths: ['billingInfo', 'paypalResource', 'closeupData'] } },
 )

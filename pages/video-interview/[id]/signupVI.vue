@@ -19,4 +19,14 @@
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const { isLoggedIn, isCandidate } = useAuthStore()
+const router = useRouter()
+
+onMounted(() => {
+  if(isLoggedIn && isCandidate) {
+    router.push({name: 'video-interview-id-completed'})
+  }
+})
+
+</script>

@@ -24,7 +24,8 @@
 <script setup lang="ts">
 
 const router = useRouter()
-const { jobcodeData } = storeToRefs(useJobcodeStore())
+// const { jobcodeData } = storeToRefs(useJobcodeStore())
+const { isCandidate, isLoggedIn } = useAuthStore()
 
 const sendApplication = () => {
   // if(!jobcodeData.value?.uploadIL) {
@@ -32,6 +33,8 @@ const sendApplication = () => {
   //   return
   // }
   // router.replace({name: 'video-interview-id-upload'})
-  router.replace({name: 'video-interview-id-signupVI'})
+  if(isLoggedIn && isCandidate) {
+    router.push({name: 'video-interview-id-completed'})
+  } else router.replace({name: 'video-interview-id-signupVI'})
 }
 </script>

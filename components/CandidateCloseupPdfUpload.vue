@@ -27,7 +27,9 @@
     </div>
   </div>
   <div class="mx-auto mt-6 flex max-w-72 flex-col items-center justify-center md:hidden">
-    <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
+    <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
+      <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
+      </NuxtLink>
     <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
       <BaseButton
         class="mb-2 w-full leading-none"

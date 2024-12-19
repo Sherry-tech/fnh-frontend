@@ -1,5 +1,39 @@
 import type { ApiDate, ID } from './general.types'
 
+export type Closeup = {
+  closeUpExpired:            boolean;
+  metruVideoSkillsPage:      number;
+  evaluatedLanguage:         string;
+  candidateEmail:            string;
+  candidateVideoSkills:      string;
+  metruAccessible:           boolean;
+  createdBy:                 string;
+  createdAt:                 Date;
+  coverLetterText:           string;
+  upgradeDone:               boolean;
+  evaluatedField:            string;
+  metruVideoSkills:          string;
+  cvText:                    string;
+  skilltext:                 string;
+  upgradeCount:              number;
+  candidatePDF:              string;
+  candidateVideoCoverLetter: string;
+  _id:                       string;
+  metruVideoCoverLetter:     string;
+  PurchaseRenewDate:         Date;
+  candidateVideoCV:          string;
+  expiryNotyficationCount:   number;
+  candidateAccessible:       boolean;
+  updatedBy:                 string;
+  metruVideoCoverLetterPage: number;
+  metruVideoCVPage:          number;
+  evaluatedResult:           unknown[];
+  evaluatedCount:            number;
+  updatedAt:                 Date;
+  metruPDF:                  string;
+  metruVideoCV:              string;
+}
+
 export type CloseupPages = {
   page2: string
   page5: string
