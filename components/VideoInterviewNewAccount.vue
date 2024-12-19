@@ -80,7 +80,7 @@ const register = handleSubmit(async values => {
       skipValidation: true,
     })
     // jobcodeData.value?.uploadIL ? router.replace({ name: 'video-interview-id-upload' }) : router.push('/')
-    router.push('/')
+    router.push({name: 'video-interview-id-completed'})
   } catch (e) {
     console.error(e)
   }

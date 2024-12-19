@@ -41,7 +41,9 @@
       <BaseButton class="w-full leading-none md:mb-12" disabled> Upgrade </BaseButton>
     </div>
     <div class="hidden flex-col items-center justify-center md:flex">
-      <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
+      <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
+      <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
+      </NuxtLink>
 
       <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
         <BaseButton

@@ -1,5 +1,5 @@
 <template>
-  <i class="iconify prime-info-circle cursor-pointer text-4xl text-[#979797]" @click="isModalVisible = true" />
+  <i class="iconify prime-info-circle cursor-pointer text-4xl text-surface-400" @click="isModalVisible = true" />
   <BaseDialog
     v-model:visible="isModalVisible"
     dismissableMask

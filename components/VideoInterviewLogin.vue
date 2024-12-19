@@ -73,7 +73,7 @@ const login = handleSubmit(async values => {
       return
     } else {
       // jobcodeData.value?.uploadIL ? router.replace({ name: 'video-interview-id-upload' }) : router.push('/')
-      router.push('/')
+      router.push({name: 'video-interview-id-completed'})
     }
 
   } catch (e) {
