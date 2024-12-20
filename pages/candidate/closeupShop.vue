@@ -27,7 +27,7 @@ const closeupCards = computed((): CloseupCard[] => [
   {
     to: '/candidate/closeupShop/closeupBasic',
     backgroundUrl: '/candidate/closeup/closeupBasicBG.svg',
-    description: 'Close-up + CV templates + Do it yourself!',
+    description: 'Close-up + CV templates + Teleprompter + Do it yourself!',
     heading: 'Close-up Basic',
     price: '34',
     isShopCard: true,
@@ -37,7 +37,7 @@ const closeupCards = computed((): CloseupCard[] => [
   {
     to: '/candidate/closeupShop/closeupPro',
     backgroundUrl: '/candidate/closeup/closeupProBG.svg',
-    description: 'Close-up + Color Grading + Sound Design!',
+    description: 'Close-up + AI Analysis + Teleprompter',
     heading: 'Close-up Pro',
     price: '99',
     isShopCard: true,
@@ -45,7 +45,7 @@ const closeupCards = computed((): CloseupCard[] => [
   },
   {
     to: '/candidate/closeupShop/closeupPremium',
-    description: 'Close-up + Color Grading + Video Production + Sound Design + AI Analysis!',
+    description: 'Close-up + Color grading + Teleprompter+ Sound Design + AI Analysis!',
     heading: 'Close-up Premium',
     isShopCard: true,
     backgroundUrl: '/candidate/closeup/closeupPremiumBG.svg',

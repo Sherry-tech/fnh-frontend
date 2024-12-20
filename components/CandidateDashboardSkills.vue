@@ -2,8 +2,8 @@
   <div>
     <BaseSection :title="$t('candidate.dashboard.skills.title')">
       <template v-if="isEditable" #icons>
-        <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="toggleEdit" />
-        <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
+        <BaseIcon v-if="!isEditing" class="cursor-pointer text-2xl prime-plus" @click="toggleEdit" />
+        <BaseIcon v-if="isEditing" class="cursor-pointer text-2xl prime-times" @click="toggleEdit" />
       </template>
 
       <div v-if="!candidateSkills" class="flex gap-4">
@@ -18,8 +18,14 @@
           >{{ skill.skillLabel }}</BaseChip
         >
         <form v-if="isEditing" class="flex items-center" @submit.prevent="addNewSkill">
-          <BaseInput v-model="newSkill" name="skill" type="text" :placeholder="$t('candidate.dashboard.inputs.skillInput')" class="max-w-52" />
-          <BaseButton type="submit" class="ml-4" severity="secondary">{{$t('global.buttons.add')}}</BaseButton>
+          <BaseInput
+            v-model="newSkill"
+            name="skill"
+            type="text"
+            :placeholder="$t('candidate.dashboard.inputs.skillInput')"
+            class="max-w-52"
+          />
+          <BaseButton type="submit" class="ml-4" severity="secondary">{{ $t('global.buttons.add') }}</BaseButton>
         </form>
       </div>
     </BaseSection>
@@ -27,12 +33,12 @@
 </template>
 
 <script setup lang="ts">
-import type { CandidateSkill } from '~/ts/types/candidate.types';
+import type { CandidateSkill } from '~/ts/types/candidate.types'
 
 const { addSkill, deleteSkill, getDetails } = useCandidateStore()
 
 defineProps<{
-  isEditable: boolean,
+  isEditable: boolean
   candidateSkills?: CandidateSkill[]
 }>()
 
@@ -50,6 +56,7 @@ const addNewSkill = handleSubmit(async values => {
     await addSkill({ skillLabel: values.skill })
     await getDetails({ disableLoader: true })
     resetForm()
+    newSkill.value = ''
   } catch (e) {
     console.error(e)
   }
@@ -59,5 +66,4 @@ const removeSkill = async (id: string) => {
   await deleteSkill(id)
   await getDetails({ disableLoader: true })
 }
-
 </script>
