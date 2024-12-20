@@ -15,6 +15,7 @@
       type="text"
       rows="10"
       :placeholder="$t('Text for your videoscript - type or paste')"
+      @input="emitChange"
     />
     <div v-if="!isUploaded" class="flex justify-end">
       <BaseButton severity="secondary" class="leading-none" :disabled="!userInput" @click="testMediaAccess">
@@ -69,11 +70,12 @@ const testMediaAccess = async () => {
 
 onMounted(() => {
   userInput.value = props.text || ''
-  console.log(userInput.value)
+  emitChange()
 })
 
-// emitInput(val) {
-//   // Emit the 'input' event with the userInput and header
-//   this.$emit('input', { header: this.header, userInput: this.userInput })
-// },
+const emit = defineEmits<{
+  change: [{[key: string]: string }]
+}>()
+
+const emitChange = () => emit('change', {[props.header]: userInput.value})
 </script>

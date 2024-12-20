@@ -6,8 +6,10 @@
       </div>
       <div v-if="closeupData && !answerUploading" class="relative flex items-center justify-center">
         <div :class="{ 'relative aspect-[9/16] h-svh max-h-[1024px]': isNotCoverLetter }">
-          <MediaRecorder ref="recorder" :portrait="isNotCoverLetter" />
-          <div v-if="!teleprompterStarted" class="absolute top-0 z-10 h-full w-full">
+          <MediaRecorder ref="recorder" :portrait="isNotCoverLetter">
+            <BaseIcon class="prime-times text-4xl text-red-500 cursor-pointer absolute top-2 right-2 z-50" @click=cancel />
+
+            <div v-if="!teleprompterStarted" class="absolute top-0 z-10 h-full w-full">
             <div class="teleprompter-text-size teleprompter-animation h-full text-center text-white">
               <p>
                 {{ $t('Please set up a convenient teleprompter speed') }}
@@ -55,7 +57,7 @@
               v-if="questionTimer.isRunning.value"
               class="absolute top-0 z-10 flex h-full w-full items-center justify-center"
             >
-              <img src="/assets/images/face-cutout-camera.png" class="aspect-auto w-48 lg:w-72" />
+              <img src="/assets/images/face-cutout-camera.png" class="aspect-auto h-2/3" />
             </div>
             <div
               class="relative mx-auto h-8 w-40 rounded-b-lg bg-surface-800 text-center text-xl font-semibold text-white"
@@ -69,7 +71,12 @@
               <p v-if="recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value">
                 {{ timerFormat(answerTime) }}
               </p>
-              <p v-if="redoCountdown.isRunning.value || answerCountdown.isRunning.value">00 : 00</p>
+
+              </div>
+              <div v-if="recorder?.isRecording" class="teleprompter-text-size teleprompter-animation h-full text-center text-white">
+              <p>
+                {{ teleprompterScript }}
+              </p>
             </div>
           </div>
 
@@ -105,10 +112,12 @@
             />
             <BaseIcon
               v-if="recorder?.isRecording && !answerCountdown.isRunning.value"
-              class="cursor-pointer text-4xl text-red-500 ph-stop-fill"
+              class="cursor-pointer text-4xl text-red-500 ph-stop-circle-bold"
               @click="redoCountdown.start()"
             />
           </div>
+          </MediaRecorder>
+          
         </div>
       </div>
 
@@ -137,7 +146,7 @@
 <script setup lang="ts">
 import axios, { type AxiosProgressEvent } from 'axios'
 import MediaRecorder from '~/components/MediaRecorder.vue'
-import type { CandidateCloseUp } from '~/ts/types/candidate.types'
+import type { Closeup } from '~/ts/types/closeup.types';
 
 definePageMeta({
   layout: 'candidate-layout',
@@ -158,7 +167,7 @@ const teleprompterScript = computed(() => {
     CV: 'cvText',
     Skills: 'skilltext',
   }
-  const currentScriptType = textKeyMap[route.query.script as keyof typeof textKeyMap] as keyof CandidateCloseUp
+  const currentScriptType = textKeyMap[route.query.script as keyof typeof textKeyMap] as keyof Closeup
   return closeupData.value?.[currentScriptType]
 })
 
@@ -341,6 +350,12 @@ const uploadAnswerVideo = async (data: FormData) => {
     }
     throw new Error('Upload failed!')
   }
+}
+
+const cancel = () => {
+  resetTimers()
+  recorder.value?.stopRecording()
+  router.push('/candidate/closeup/teleprompter')
 }
 
 onMounted(() => {
