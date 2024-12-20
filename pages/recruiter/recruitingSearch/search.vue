@@ -50,6 +50,7 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
+import type { CandidateProfile } from '~/ts/types/recruitingSearch.types'
 const params = useUrlSearchParams<Record<string, any>>('history', {
   removeFalsyValues: true,
   removeNullishValues: true,

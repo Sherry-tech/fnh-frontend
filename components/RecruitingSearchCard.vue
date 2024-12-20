@@ -23,9 +23,12 @@
             />
             <img v-if="totalLikes > 30" src="/public/recruiter/recruitingSearch/fire.svg" width="22" />
           </div>
-          <h1 class="mb-2 text-left text-3xl">
+          <NuxtLink
+            :to="{ name: 'candidate-profile-id', params: { id: (candidateDetails as any).candidateId[0]._id.$oid } }"
+            class="mb-2 text-left text-3xl hover:underline"
+          >
             {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
-          </h1>
+          </NuxtLink>
           <h1 class="text-left text-xl text-surface-500">
             {{ $t(candidateDetails.preferdTypeOfHiring || '') }} -
             {{ $t(candidateDetails.careerStage?.split(' ')[0] || '') }}
