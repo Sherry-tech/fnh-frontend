@@ -13,9 +13,12 @@
 <script setup lang="ts">
 const isModalVisible = ref<boolean>(false)
 const { locale } = useI18n()
+const props = defineProps<{
+  videoName: string
+}>()
 
 const videoUrl = computed(() => {
   const lang = locale.value
-  return `/_nuxt/assets/videos/CU/close-up-info-${lang}.mp4`
+  return `/videos/CU/${props.videoName}-${lang}.mp4`
 })
 </script>

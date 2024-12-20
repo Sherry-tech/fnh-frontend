@@ -24,7 +24,7 @@
       accept="application/pdf"
       @click="handleClick"
       @change="onPDFFileChange"
-    //>
+    />
     <div v-if="pdf" class="relative overflow-scroll rounded-lg border" :class="[deleting ? 'blur-sm' : '']">
       <img
         v-for="(page, index) in closeupPrivateDetails?.pages"

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!candidateDetails" class="flex items-center justify-center">
+  <div v-if="!closeupDetails" class="flex items-center justify-center">
     <BaseProgressSpinner />
   </div>
   <div v-else class="grid gap-6">
@@ -16,7 +16,7 @@
           </div>
 
           <div class="hidden flex-wrap items-center gap-4 md:flex">
-            <BaseButton severity="secondary" class="leading-none">Save</BaseButton>
+            <BaseButton severity="secondary" class="leading-none" :label="$t('Save')" :loading="saving" @click="save"/>
           </div>
         </div>
       </template>
@@ -25,22 +25,25 @@
     <BaseCard>
       <template #content>
         <div class="flex justify-end">
-          <CandidateCloseupInfoVideo />
+          <CandidateCloseupInfoVideo video-name="closeup-teleprompter-video" />
         </div>
         <CandidateCloseupTeleprompterInput
           header="Cover letter"
           :text="closeupDetails?.coverLetterText"
           :is-uploaded="!!closeupDetails?.metruVideoCoverLetter"
+          @change="handleChange"
         />
         <CandidateCloseupTeleprompterInput
           header="CV"
           :text="closeupDetails?.cvText"
           :is-uploaded="!!closeupDetails?.metruVideoCV"
+          @change="handleChange"
         />
         <CandidateCloseupTeleprompterInput
           header="Skills"
           :text="closeupDetails?.skillText"
           :is-uploaded="!!closeupDetails?.metruVideoSkills"
+          @change="handleChange"
         />
       </template>
     </BaseCard>
@@ -55,7 +58,7 @@
 
           <div class="hidden flex-wrap items-center gap-4 md:flex">
             <BaseButton severity="secondary" class="leading-none" disabled>Analyse</BaseButton>
-            <CandidateCloseupInfoVideo />
+            <CandidateCloseupInfoVideo video-name="closeup-precire-video" />
           </div>
         </div>
       </template>
@@ -74,8 +77,36 @@
 </template>
 
 <script setup lang="ts">
-// const candidateStore = useCandidateStore()
 const { languageList } = useLanguageList()
 const { fieldsOfActivity } = useFieldsOfActivity()
-const { candidateDetails, closeupDetails } = storeToRefs(useCandidateStore())
+const { closeupDetails } = storeToRefs(useCandidateStore())
+const { getDetails } = useCandidateStore()
+const { upload } = useCloseupStore()
+
+const teleprompterObject = ref({
+  'Cover letter': '',
+  CV: '',
+  Skills: '',
+})
+
+const handleChange = (e: { [key: string]: string }) => {
+  teleprompterObject.value = { ...teleprompterObject.value, ...e }
+  // console.log(teleprompterObject.value)
+}
+
+const [saving, toggleSaving] = useToggle()
+
+const save = async () => {
+  toggleSaving(true)
+  const payload = {
+    candidateEmail: closeupDetails.value?.candidateEmail,
+    coverLetterText: teleprompterObject.value['Cover letter'],
+    cvText: teleprompterObject.value['CV'],
+    skillText: teleprompterObject.value['Skills'],
+  }
+
+  await upload(payload)
+  await getDetails()
+  toggleSaving(false)
+}
 </script>

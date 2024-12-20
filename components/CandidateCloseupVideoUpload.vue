@@ -1,6 +1,6 @@
 <template>
   <div class="mb-5 w-full text-right">
-    <CandidateCloseupInfoVideo />
+    <CandidateCloseupInfoVideo video-name="close-up-info"/>
   </div>
 
   <div class="hidden md:block">
