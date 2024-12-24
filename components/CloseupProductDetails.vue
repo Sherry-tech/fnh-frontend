@@ -173,10 +173,10 @@ const checkVoucher = async () => {
     return voucherDetails
   } catch (e) {
     invalidVoucher.value = true
-    showWarning({
-      title: 'Invalid Voucher',
-      message: 'This voucher has expired.',
-    })
+    // showWarning({
+    //   title: 'Invalid Voucher',
+    //   message: 'This voucher has expired.',
+    // })
     console.error(e)
   }
 }

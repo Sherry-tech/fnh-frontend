@@ -91,7 +91,6 @@ const teleprompterObject = ref({
 
 const handleChange = (e: { [key: string]: string }) => {
   teleprompterObject.value = { ...teleprompterObject.value, ...e }
-  // console.log(teleprompterObject.value)
 }
 
 const [saving, toggleSaving] = useToggle()

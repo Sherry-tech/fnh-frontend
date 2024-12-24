@@ -5,12 +5,12 @@
         <BaseProgressSpinner />
       </div>
       <div v-if="closeupData && !answerUploading" class="relative flex items-center justify-center">
+        <BaseIcon class="prime-times text-4xl text-red-500 cursor-pointer absolute top-2 right-2 z-50" @click=cancel />
         <div :class="{ 'relative aspect-[9/16] h-svh max-h-[1024px]': isNotCoverLetter }">
           <MediaRecorder ref="recorder" :portrait="isNotCoverLetter">
-            <BaseIcon class="prime-times text-4xl text-red-500 cursor-pointer absolute top-2 right-2 z-50" @click=cancel />
 
             <div v-if="!teleprompterStarted" class="absolute top-0 z-10 h-full w-full">
-            <div class="teleprompter-text-size teleprompter-animation h-full text-center text-white">
+            <div class="teleprompter-text-size teleprompter-animation h-full text-center text-white px-4">
               <p>
                 {{ $t('Please set up a convenient teleprompter speed') }}
               </p>
@@ -26,18 +26,18 @@
                   <BaseIcon class="text-4xl text-white ph-speedometer" />
                   <BaseSlider
                     v-model="teleprompterSpeed"
-                    class="w-4/5"
+                    class="flex-1"
                     :min="1"
                     :max="120"
                     :step="1"
                     @slideend="updateTeleprompterSpeed"
                   />
                 </div>
-                <div class="flex items-center justify-end gap-2" :class="{ 'justify-center': isNotCoverLetter }">
+                <div class="flex items-center justify-start gap-2" :class="{ 'justify-center': isNotCoverLetter }">
                   <BaseIcon class="text-4xl text-white ph-text-t" />
                   <BaseSlider
                     v-model="teleprompterFontSize"
-                    class="w-4/5"
+                    class="flex-1"
                     :min="1"
                     :max="120"
                     :step="1"
@@ -73,7 +73,7 @@
               </p>
 
               </div>
-              <div v-if="recorder?.isRecording" class="teleprompter-text-size teleprompter-animation h-full text-center text-white">
+              <div v-if="recorder?.isRecording" class="teleprompter-text-size teleprompter-animation h-full text-center text-white px-4">
               <p>
                 {{ teleprompterScript }}
               </p>
