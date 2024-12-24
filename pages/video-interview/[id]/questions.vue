@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="jobcodeData">
     <BaseCard class="mx-6 h-fit lg:h-[600px]" pt:body="p-0 h-full" pt:content="p-0 h-full">
       <template #content>
         <div v-auto-animate class="h-full max-h-fit">
@@ -83,14 +83,16 @@
 
             <div class="relative col-span-12 p-10 lg:col-span-5">
               <div class="flex h-full flex-col items-center justify-between">
-                <div class="flex w-full justify-around">
+                <!-- Question Progress indicators -->
+                <div class="flex w-full justify-center gap-2">
                   <div
                     v-for="(item, index) in questions?.length"
                     :key="index"
                     :class="` ${currentQuestionIndex >= index ? '!w-20 !bg-primary-500' : ''}`"
-                    class="h-2 w-2 rounded-full bg-secondary-500"
+                    class="h-2 w-2 rounded-full bg-secondary-500 transition-[width] duration-300"
                   />
                 </div>
+
                 <div v-if="currentQuestion" class="text-center">
                   <p class="mb-6 text-xl">{{ $t('Question') }} {{ currentQuestionIndex + 1 }}</p>
                   <p v-if="!redoCountdown.isRunning.value" class="text-2xl font-semibold">
@@ -163,6 +165,7 @@ import type { Question, QuestionTrackRA } from '~/ts/types/jobcode.types'
 const recorder = ref<InstanceType<typeof MediaRecorder>>()
 const questionVideo = ref<HTMLVideoElement>()
 
+const { $dayjs } = useNuxtApp()
 const { showError } = useMetruToast()
 const { confirm } = useConfirm()
 
@@ -185,8 +188,7 @@ const answerVideoUploadProgress = ref(0)
 const canGoToTrimming = ref(false)
 
 const timerFormat = (time: number) => {
-  const [timeMin, timeSec] = [Math.floor(time / 60), Math.floor(time % 60)]
-  return `0${timeMin}`.slice(-2) + ' : ' + `0${timeSec}`.slice(-2)
+  return $dayjs.duration(time*1000).format('mm:ss')
 }
 
 // All Timers defined here.
@@ -195,7 +197,12 @@ const stopAllRunningTimers = () => {
   questionTimer.stop()
   answerCountdown.stop()
   redoCountdown.stop()
-  answerCountdown.stop()
+  answerTimer.stop()
+  questionTime.value = QUESTIONTIME
+  answerCountdownTime.value = ANSWERCOUNTDOWNTIME
+  redoCountdownTime.value = REDOCOUNTDOWNTIME
+  answerTime.value = ANSWERTIME
+  // console.log(questionTime.value)
 }
 
 const questionTime = ref(QUESTIONTIME)
@@ -267,6 +274,7 @@ const initiateRecordingProcess = async () => {
 }
 
 const startQuestion = async () => {
+  enableStopRecording.value = false
   currentQuestion.value = questions.value?.[currentQuestionIndex.value]
   // If no redos left, Skip to next quest
   // if (this.question.numberOfRedo === 0) {

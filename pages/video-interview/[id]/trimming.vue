@@ -12,12 +12,13 @@
 
             <div class="relative col-span-12 p-10 lg:col-span-5">
               <div class="flex h-full flex-col items-center justify-between">
-                <div class="flex w-full justify-around">
+                <!-- Question Progress indicators -->
+                <div class="flex w-full justify-center gap-2">
                   <div
                     v-for="(item, index) in videosRecorded?.length"
                     :key="index"
                     :class="` ${currentVideoIndex >= index ? '!w-20 !bg-primary-500' : ''}`"
-                    class="h-2 w-2 rounded-full bg-secondary-500"
+                    class="h-2 w-2 rounded-full bg-secondary-500 transition-[width] duration-300"
                   />
                 </div>
                 <div class="text-center">
@@ -53,23 +54,26 @@ import VideoTrimmer from '~/components/VideoTrimmer.vue'
 import type { RecordedVideo } from '~/ts/types/jobcode.types'
 
 const trimmer = ref<InstanceType<typeof VideoTrimmer>>()
-const { videosRecorded } = storeToRefs(useJobcodeStore())
+const { videosRecorded, jobcodeData } = storeToRefs(useJobcodeStore())
 const currentVideoIndex = ref(0)
 const currentVideo = ref<RecordedVideo>()
 const trimmingDone = ref(false)
 
 const transformRecordedVideos = () => {
+  const createUrl = (file: File) => isSafari() ? webkitURL.createObjectURL(file) : URL.createObjectURL(file)
   videosRecorded.value = videosRecorded.value.map(item => ({
     ...item,
-    videoFile: isSafari() ? webkitURL.createObjectURL(item.file) : URL.createObjectURL(item.file),
+    videoFile: item.file instanceof File ? createUrl(item.file) : '',
     videoLength: 0,
     isTrimmed: false,
     isLastAnswer: false,
+    bookingId: jobcodeData.value?.Booking[0].bookingId
   }))
 }
 
 const prev = () => {
   currentVideoIndex.value--
+  currentVideo.value = videosRecorded.value[currentVideoIndex.value]
 }
 
 const nextVideo = () => {
@@ -88,6 +92,7 @@ const nextVideo = () => {
   if (isLastAnswer) {
     trimmingDone.value = true
   } else currentVideoIndex.value++
+  currentVideo.value = videosRecorded.value[currentVideoIndex.value]
 }
 
 onMounted(() => {

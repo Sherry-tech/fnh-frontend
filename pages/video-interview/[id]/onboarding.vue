@@ -39,7 +39,7 @@
                   {{ $t('This interview consists of') }}
                   <b>{{ totalQuestions + ' ' + $t(`question${totalQuestions > 1 ? 's' : ''}.`) }}</b>
                 </p>
-                <p v-if="expiredDate" class="mb-6 text-base">
+                <p v-if="expiredDate && !jobcodeData?.company[0].corporateIdentityStyle" class="mb-6 text-base">
                   {{ $t('Expires: ') + expiredDate }}
                 </p>
                 <p v-if="totalDuration" class="mb-6 text-base">

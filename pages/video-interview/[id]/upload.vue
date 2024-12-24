@@ -1,10 +1,23 @@
 <template>
-  <BaseCard class="mx-auto h-fit w-1/2 lg:min-h-[600px]" pt:body="p-0 h-full" pt:content="p-0 h-full">
-    <template #content>
-      <div v-auto-animate class="h-full max-h-fit">
-        Upload
-      </div>
-    </template>
-  </BaseCard>
+  <div class="flex h-screen items-center justify-center">
+    <BaseProgressSpinner />
+  </div>
 </template>
 
+<script setup lang="ts">
+const { videosRecorded } = storeToRefs(useJobcodeStore())
+const { updateTrimmingInformation } = useJobcodeStore()
+const router = useRouter()
+
+onMounted(async () => {
+  try {
+    const trimmingInfo = videosRecorded.value.map(async video => {
+      return await updateTrimmingInformation(video)
+    })
+    await Promise.all(trimmingInfo)
+    router.replace({ name: 'video-interview-id-completed' })
+  } catch (e) {
+    console.error(e)
+  }
+})
+</script>

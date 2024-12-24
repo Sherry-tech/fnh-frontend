@@ -1,4 +1,11 @@
-import type { InterviewTrackingData, InterviewTrackingDataParams, JobcodeOptinParams, JobcodeRequestParams, JobcodeResponse } from "~/ts/types/jobcode.types";
+import type {
+  InterviewTrackingData,
+  InterviewTrackingDataParams,
+  JobcodeOptinParams,
+  JobcodeRequestParams,
+  JobcodeResponse,
+  TrimmingInformationPayload,
+} from '~/ts/types/jobcode.types'
 
 export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
   getJobcodeById(params: JobcodeRequestParams) {
@@ -17,7 +24,14 @@ export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
     return $apiV1<InterviewTrackingData>({
       method: 'POST',
       url: `jc/track/interview/ra`,
-      data: params
+      data: params,
+    })
+  },
+  updateTrimmingInformation(params: TrimmingInformationPayload) {
+    return $apiV1({
+      method: 'POST',
+      url: `/jobcode/upload/videoanswer?bookingId=${params.bookingId}&questionNo=${params.questionNo}&trimDataOnly=true`,
+      data: convertToFormData(params),
     })
   },
 })

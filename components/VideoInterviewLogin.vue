@@ -40,7 +40,7 @@ import * as yup from 'yup'
 
 const auth = useAuthStore()
 const { isRecruiter } = storeToRefs(useAuthStore())
-const { interviewTrackingData } = storeToRefs(useJobcodeStore())
+const { interviewTrackingData, jobcodeData } = storeToRefs(useJobcodeStore())
 const router = useRouter()
 // const route = useRoute()
 const { showError } = useMetruToast()
@@ -72,8 +72,7 @@ const login = handleSubmit(async values => {
       showError({ message: 'As a recruiter, you cannot do the interview.' })
       return
     } else {
-      // jobcodeData.value?.uploadIL ? router.replace({ name: 'video-interview-id-upload' }) : router.push('/')
-      router.push({name: 'video-interview-id-completed'})
+      jobcodeData.value?.uploadIL ? router.replace({ name: 'video-interview-id-upload' }) : router.replace({name: 'video-interview-id-completed'})
     }
 
   } catch (e) {
