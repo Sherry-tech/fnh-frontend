@@ -6,6 +6,7 @@ export const useCloseupStore = defineStore(
   'closeupStore',
   () => {
     const closeupRepo = closeupRepository()
+    const { showError } = useMetruToast()
 
     const closeupData = ref<Closeup>()
     const totalWatchTime = ref<number>(0)
@@ -22,8 +23,8 @@ export const useCloseupStore = defineStore(
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
-          console.error(message)
           showError({ message })
+          console.error(message)
           throw e
         }
       }
@@ -133,7 +134,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showError({title: 'Invalid Voucher', message })
           throw e
         }
       }
