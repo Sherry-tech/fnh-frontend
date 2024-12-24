@@ -5,19 +5,23 @@
     </div>
     <div v-else v-auto-animate class="h-full pb-6 2xl:container">
       <div class="flex w-full items-center justify-between p-6">
-        <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo">
-        <BaseIcon v-show="route.name !== 'video-interview-id-onboarding'" class="cursor-pointer text-4xl prime-times" />
+        <div class="min-h-24">
+          <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo">
+        </div>
+        <BaseIcon v-show="route.name !== 'video-interview-id-onboarding'" class="cursor-pointer text-4xl prime-times" @click="handleAbort"/>
       </div>
-      <NuxtPage />
+      <NuxtPage v-if="!loading"/>
       <!-- <div class="dummy"/> -->
     </div>
     <VideoInterviewBrowserCompatibility ref="browserCompatPopup" :compatibleBrowserList="compatibleBrowserList" />
     <VideoInterviewRequestAttempt ref="requestAttempDialog" />
+    <VideoInterviewAbortModal ref="abortModal" />
   </div>
 </template>
 
 <script setup lang="ts">
 import VideoInterviewBrowserCompatibility from '~/components/VideoInterviewBrowserCompatibility.vue'
+import VideoInterviewAbortModal from '~/components/VideoInterviewAbortModal.vue';
 import type { CompatibleBrowserList } from '~/ts/types/general.types'
 
 definePageMeta({
@@ -37,6 +41,8 @@ const jobcodeId = currentRoute.params.id
 const uniqueId = currentRoute.query.uniqueId as string
 const compatibleBrowserList = ref<CompatibleBrowserList | undefined>()
 const browserCompatPopup = ref<InstanceType<typeof VideoInterviewBrowserCompatibility>>()
+const abortModal = ref<InstanceType<typeof VideoInterviewAbortModal>>()
+
 const [loading, toggleLoading] = useToggle()
 const { confirm } = useConfirm()
 
@@ -62,6 +68,10 @@ onMounted(async () => {
   }
   toggleLoading(false)
 })
+
+const handleAbort = () => {
+  abortModal.value?.show()
+}
 
 const checkBrowserCompatibility = async () => {
   const browser = await isBrowserCompatible()

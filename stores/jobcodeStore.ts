@@ -13,6 +13,7 @@ import type {
   Question,
   QuestionTrackRA,
   RecordedVideo,
+  TrimmingInformationPayload,
 } from '~/ts/types/jobcode.types'
 
 export const useJobcodeStore = defineStore(
@@ -279,6 +280,28 @@ export const useJobcodeStore = defineStore(
         } else resolve()
       })
     }
+
+    const updateTrimmingInformation = async(params: RecordedVideo) => {
+      try {
+        const payload: TrimmingInformationPayload = {
+          bookingId: params.bookingId,
+          questionNo: params.questionNo,
+          isLastAnswer: params.isLastAnswer,
+          isTrimmed: params.isTrimmed,
+          trimStartTime: params.trimStartTime,
+          trimEndTime: params.trimEndTime,
+        }
+        const response = await jobcode.updateTrimmingInformation(payload)
+        return response
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showError({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
     const showRequestRetryDialog = async () => {
       const response = await confirm({
         type: 'info',
@@ -292,23 +315,24 @@ export const useJobcodeStore = defineStore(
       } else return
     }
     const showContinueDialog = async (resolve: (value?: unknown) => void, reject: (value?: unknown) => void) => {
+      continueIL.value = false
       type ButtonResponses = 'continue' | 'restart' | 'cancel'
 
       const buttons: ConfirmOptions['buttons'] = [
         { label: 'Cancel', responseType: 'cancel', severity: 'primary' },
-        { label: 'Continue', responseType: 'restart', severity: 'secondary' },
+        { label: 'Continue', responseType: 'continue', severity: 'secondary' },
       ]
       if (restartsLeft.value === -1) {
-        buttons.push({
+        buttons.splice(1, 0, {
           label: 'Restart',
           responseType: 'restart',
-          severity: 'secondary',
+          severity: 'primary',
         })
       } else if (restartsLeft.value > 0) {
-        buttons.push({
+        buttons.splice(1, 0, {
           label: `${restartsLeft.value} Restart${restartsLeft.value > 1 ? 's' : ''} left`,
           responseType: 'restart',
-          severity: 'secondary',
+          severity: 'primary',
         })
       }
 
@@ -395,6 +419,7 @@ export const useJobcodeStore = defineStore(
       setRedosInfo,
       checkForRestartsOrContinue,
       toggleRequestAttemptDialog,
+      updateTrimmingInformation
     }
   },
   { persist: true },

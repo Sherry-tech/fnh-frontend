@@ -273,4 +273,14 @@ export type RecordedVideo = {
   trimStartTime?: number
   trimEndTime?: number
   isLastAnswer?: boolean
+  bookingId?: number
+}
+
+export type TrimmingInformationPayload = {
+  bookingId?: number
+  questionNo: number
+  isTrimmed?: boolean
+  trimStartTime?: number
+  trimEndTime?: number
+  isLastAnswer?: boolean
 }
