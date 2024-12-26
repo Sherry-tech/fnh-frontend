@@ -13,7 +13,7 @@
         :invalid="!!errorMessage"
         showIcon
         :manualInput="false"
-        :maxDate="$dayjs().toDate()"
+        :maxDate="maxDate || $dayjs().toDate()"
         iconDisplay="input"
         pt:panel="min-w-80"
         pt:monthview="text-center"
@@ -46,6 +46,7 @@ const { name = '', placeholder = '' } = defineProps<{
   label?: string
   placeholder?: string
   required?: boolean
+  maxDate?: Date
   labelPosition?: 'top' | 'left'
 }>()
 

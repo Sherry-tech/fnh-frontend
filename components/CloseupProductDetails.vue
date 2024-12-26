@@ -217,6 +217,10 @@ const removeCoupon = () => {
   coupon.value = ''
 
   total.value = findTotal()
+  showSuccess({
+      title: 'Voucher Removed',
+      message: `The voucher has been removed`,
+    })
 }
 const nextStep = async () => {
   try {

@@ -89,7 +89,7 @@ const { upload, CUdelete } = useCloseupStore()
 const auth = useAuthStore()
 const uploading = ref<boolean>(false)
 const deleting = ref<boolean>(false)
-const pageSelected = ref<number>(props.page)
+// const pageSelected = ref<number>(props.page)
 const { showError, showSuccess } = useMetruToast()
 const inputRef = ref<HTMLInputElement | null>(null)
 const videoPlayer = ref<HTMLMediaElement | null>(null)
@@ -144,7 +144,7 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       return
     }
 
-    if (props.videoName === 'CV' && closeup.value && pageSelected.value > closeup.value.metruVideoSkillsPage) {
+    if (props.videoName === 'CV' && closeup.value && e.value > closeup.value.metruVideoSkillsPage) {
       showError({
         message: `CV video can't be placed after Skills video`,
       })
@@ -153,7 +153,7 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       return
     }
 
-    if (props.videoName === 'Skills' && closeup.value && pageSelected.value < closeup.value.metruVideoCVPage) {
+    if (props.videoName === 'Skills' && closeup.value && e.value < closeup.value.metruVideoCVPage) {
       showError({
         message: `Skills video can't be placed before CV video`,
       })
