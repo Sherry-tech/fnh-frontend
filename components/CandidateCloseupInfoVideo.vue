@@ -1,5 +1,9 @@
 <template>
-  <i class="iconify prime-info-circle cursor-pointer text-4xl text-surface-400" @click="isModalVisible = true" />
+  <i
+    class="iconify cursor-pointer text-4xl text-surface-400 prime-info-circle"
+    v-tooltip.top="'Click here for an info video'"
+    @click="isModalVisible = true"
+  />
   <BaseDialog
     v-model:visible="isModalVisible"
     dismissableMask
