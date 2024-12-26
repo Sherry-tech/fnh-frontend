@@ -20,6 +20,7 @@
         :options="languageExpertLevel"
         :placeholder="$t('candidate.dashboard.inputs.languageExpertLabel')"
         class="col-span-9"
+        :disabled="!editLang"
       />
 
       <template v-if="editLang">
