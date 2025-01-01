@@ -92,7 +92,7 @@ const totalDuration = computed(() => {
 })
 
 const startInterview = () => {
-  router.push({
+  router.replace({
     name: 'video-interview-id-cameraSetup',
   })
 }

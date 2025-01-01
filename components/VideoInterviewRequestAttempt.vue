@@ -1,6 +1,6 @@
 <template>
   <BaseDialog v-model:visible="showRequestAttemptDialog" :header="$t('Request Attempt')" class="w-full md:w-1/3" @after-hide="toggleRequestAttemptDialog(false)">
-    <form @submit.prevent="handleRequestAttempt">
+    <form class="grid gap-4" @submit.prevent="handleRequestAttempt">
       <BaseInput
         name="firstName"
         type="text"
@@ -20,7 +20,7 @@
         type="email"
         :label="$t('signup.emailInputLabel')"
         :placeholder="$t('signup.emailInputPlaceholder')"
-        :disabled="isLoggedIn"
+        :disabled="isLoggedIn || interviewTrackingData.candidateEmail"
         required
       />
       <BaseTextarea name="message" :label="$t('Message')" :placeholder="$t('Message to the Recruiter')" required />
@@ -55,14 +55,12 @@ import * as yup from 'yup'
 
 const { userEmail, isLoggedIn } = storeToRefs(useAuthStore())
 const { candidateInfo } = storeToRefs(useCandidateStore())
-const { jobcodeData, showRequestAttemptDialog } = storeToRefs(useJobcodeStore())
+const { jobcodeData, showRequestAttemptDialog, interviewTrackingData } = storeToRefs(useJobcodeStore())
 const { requestAttempt, toggleRequestAttemptDialog } = useJobcodeStore()
-
-// const [showRequestAttempt, toggleRequestAttempt] = useToggle()
 
 onMounted(() => {
   setValues({
-    email: userEmail.value ? userEmail.value : ''
+    email: userEmail.value || interviewTrackingData.value.candidateEmail || ''
   })
   if(candidateInfo.value) {
     setValues({

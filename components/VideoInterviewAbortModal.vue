@@ -44,9 +44,9 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const router = useRouter()
 const [showAbort, toggleAbort] = useToggle()
 
+const { initiateInterview } = useJobcodeStore()
 const { isEndlessRestartAndRedos } = storeToRefs(useJobcodeStore())
 
 const isLimitedAndStep3 = computed(() => {
@@ -82,9 +82,9 @@ const close = () => {
   toggleAbort(false)
 }
 
-const cancelInterview = () => {
-  router.replace({name: 'video-interview-id'})
-  router.go(0)
+const cancelInterview = async() => {
+  close()
+  await initiateInterview()
 }
 
 defineExpose({

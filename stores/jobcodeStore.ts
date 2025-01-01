@@ -1,7 +1,7 @@
 import { AxiosError } from 'axios'
 import { jobcodeRepository } from '~/repository/jobcode'
 import getBlobDuration from 'get-blob-duration'
-import type { ConfirmOptions, ConfirmResponse } from '~/ts/types/general.types'
+import type { ConfirmOptions, ConfirmResponse, CompatibleBrowserList } from '~/ts/types/general.types'
 import type {
   InterviewTrackingData,
   InterviewTrackingDataParams,
@@ -16,13 +16,22 @@ import type {
   TrimmingInformationPayload,
 } from '~/ts/types/jobcode.types'
 
+import type VideoInterviewBrowserCompatibility from '~/components/VideoInterviewBrowserCompatibility.vue'
+
 export const useJobcodeStore = defineStore(
   'jobcodeStore',
   () => {
+    
     const router = useRouter()
     const jobcode = jobcodeRepository()
     const { showError } = useMetruToast()
     const { confirm } = useConfirm()
+    const [initiating, toggleInitiating] = useToggle()
+    const { isRecruiter } = storeToRefs(useAuthStore())
+    const { t } = useI18n()
+
+    const compatibleBrowserList = ref<CompatibleBrowserList | undefined>()
+    const browserCompatPopup = ref<InstanceType<typeof VideoInterviewBrowserCompatibility>>()
 
     const jobcodeResponse = ref<JobcodeResponse>()
     const jobcodeData = ref<Jobcode>()
@@ -67,6 +76,75 @@ export const useJobcodeStore = defineStore(
         }
       }
     }
+    
+    const initiateInterview = async () => {
+      toggleInitiating(true)
+      const currentRoute = useRoute('video-interview-id')
+      const jobcodeId = currentRoute.params.id
+      const uniqueId = currentRoute.query.uniqueId as string
+      
+      await getJobcodeById({ id: jobcodeId, uniqueId })
+      // this.detectDocumentResize()
+      await checkBrowserCompatibility()
+      await checkRecruiter()
+      await checkDisabledInterview()
+      await checkExpiredInterview()
+      await setNumberOfRestarts()
+      if (currentRoute.name.includes('video-interview-id')) {
+        router.replace({
+          name: 'video-interview-id-onboarding',
+          params: { id: jobcodeId },
+          // query: { uniqueId }
+        })
+      }
+      toggleInitiating(false)
+    }
+
+    const checkBrowserCompatibility = async () => {
+      const browser = await isBrowserCompatible()
+      compatibleBrowserList.value = browser.compatibleBrowserList
+      if (!browser.isCompatible) {
+        browserCompatPopup.value?.toggleShow()
+      }
+    }
+
+    const checkRecruiter = async () => {
+      if (isRecruiter.value) {
+        const response = await confirm({
+          type: 'info',
+          title: 'Not allowed',
+          message: 'As a recruiter, you cannot do the interview.',
+          acceptOnly: true,
+        })
+        if (response.accepted) router.push('/')
+      }
+    }
+
+    const checkDisabledInterview = async () => {
+      if (!inviteInfo.value) return
+      const invitedData = { ...inviteInfo.value, ...inviteInfo.value.candidateList }
+      if (invitedData.recruiterCancelled || invitedData.candidateCancelled) {
+        const response = await confirm({
+          type: 'info',
+          title: 'Interview Disabled',
+          message: `This job interview was cancelled by ${invitedData.recruiterCancelled ? t('recruiter') : t('candidate')}`,
+          acceptOnly: true,
+        })
+        if (response.accepted) router.push('/')
+      }
+    }
+
+    const checkExpiredInterview = async () => {
+      if (jobcodeData.value?.expired) {
+        const response = await confirm({
+          type: 'info',
+          title: 'Interview Expired',
+          message: 'The video interview isn’t available anymore.',
+          acceptOnly: true,
+        })
+        if (response.accepted) router.push('/')
+      }
+    }
 
     const saveOptin = async (params: JobcodeOptinParams) => {
       try {
@@ -76,7 +154,7 @@ export const useJobcodeStore = defineStore(
           ...response.data,
           companyId: jobcodeData.value?.companyId.$oid,
         }
-
+        continueIL.value = false
         await setQuestionInfo()
         await setRedosInfo()
         await checkForRestartsOrContinue()
@@ -101,7 +179,7 @@ export const useJobcodeStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          // showError({ message: error?.response?.data })
           showError({ message: 'Your Attempt request is pending' })
           throw error
         }
@@ -114,6 +192,7 @@ export const useJobcodeStore = defineStore(
       callback?: () => void
       interviewState?: 'F' | 'D' | 'T'
     }) => {
+      console.log(params)
       // interviewState F = In progress, D = Recording finished, T = trimming finished
       const data = { ...interviewTrackingData.value, interviewState: params.interviewState }
       // data.webm = document.createElement('video').canPlayType('video/webm') === 'maybe'
@@ -145,27 +224,27 @@ export const useJobcodeStore = defineStore(
           interviewTrackingData.value.amtOfRequestAttempt -
           interviewTrackingData.value.attemptConsumed >
         0
-      const isManualMode =
-        jobcodeData.value.requestAttemptQty === 0 ||
-        interviewTrackingData.value.amtOfRequestAttempt >= jobcodeData.value.requestAttemptQty
+      const isManualMode = jobcodeData.value.requestAttemptManual
       console.log('hasEndlessRequestAttempts = ', hasEndlessRequestAttempts)
       console.log('hasRequestedAttempts = ', hasRequestedAttempts)
       console.log('isManualMode = ', isManualMode)
 
-      const response = await confirm({
+      const isGranted = hasEndlessRequestAttempts || hasRequestedAttempts || !isManualMode
+
+      await confirm({
         acceptOnly: true,
         type: 'info',
         title: 'Attempt request successful',
         message:
-          hasEndlessRequestAttempts || hasRequestedAttempts || !isManualMode
+          isGranted
             ? 'Your request has been granted. Please click the Restart button.'
             : 'Your request is submitted. You will receive the response via email.',
-        acceptBtnLabel: hasEndlessRequestAttempts || hasRequestedAttempts || !isManualMode ? 'Restart interview' : 'OK',
+        acceptBtnLabel: isGranted ? 'Restart interview' : 'OK',
       })
-      if (response.accepted) {
+      if (isGranted) {
         router.replace({ name: 'video-interview-id-questions' })
       } else {
-        router.replace('/')
+        router.replace('/signup/login')
       }
     }
 
@@ -281,7 +360,7 @@ export const useJobcodeStore = defineStore(
       })
     }
 
-    const updateTrimmingInformation = async(params: RecordedVideo) => {
+    const updateTrimmingInformation = async (params: RecordedVideo) => {
       try {
         const payload: TrimmingInformationPayload = {
           bookingId: params.bookingId,
@@ -315,13 +394,13 @@ export const useJobcodeStore = defineStore(
       } else return
     }
     const showContinueDialog = async (resolve: (value?: unknown) => void, reject: (value?: unknown) => void) => {
-      continueIL.value = false
       type ButtonResponses = 'continue' | 'restart' | 'cancel'
 
       const buttons: ConfirmOptions['buttons'] = [
         { label: 'Cancel', responseType: 'cancel', severity: 'primary' },
         { label: 'Continue', responseType: 'continue', severity: 'secondary' },
       ]
+      console.log(restartsLeft.value)
       if (restartsLeft.value === -1) {
         buttons.splice(1, 0, {
           label: 'Restart',
@@ -400,6 +479,7 @@ export const useJobcodeStore = defineStore(
 
     return {
       jobcodeData,
+      initiating,
       inviteInfo,
       interviewTrackingData,
       restartsLeft,
@@ -409,8 +489,10 @@ export const useJobcodeStore = defineStore(
       continueIL,
       showRequestAttemptDialog,
       videosRecorded,
+      compatibleBrowserList,
 
       getJobcodeById,
+      initiateInterview,
       saveOptin,
       requestAttempt,
       saveInterviewTrackData,
@@ -419,7 +501,7 @@ export const useJobcodeStore = defineStore(
       setRedosInfo,
       checkForRestartsOrContinue,
       toggleRequestAttemptDialog,
-      updateTrimmingInformation
+      updateTrimmingInformation,
     }
   },
   { persist: true },

@@ -17,17 +17,17 @@
           <p class="text-xl">{{ options?.message || $t('Please confirm if you want to continue?') }}</p>
         </div>
         <div v-if="options?.acceptOnly" class="flex items-center justify-center gap-6">
-          <BaseButton class="w-36" :label="$t('global.buttons.ok')" @click="accept" />
+          <BaseButton class="min-w-36" :label="options?.acceptBtnLabel || $t('global.buttons.ok')" @click="accept" />
         </div>
         <div v-else-if="!options?.buttons" class="flex items-center justify-center gap-6">
-          <BaseButton class="w-36" :label="options?.rejectBtnLabel || $t('global.buttons.no')" @click="reject" />
-          <BaseButton class="w-36" severity="secondary" :label="options?.acceptBtnLabel || $t('global.buttons.yes')" @click="accept" />
+          <BaseButton class="min-w-36" :label="options?.rejectBtnLabel || $t('global.buttons.no')" @click="reject" />
+          <BaseButton class="min-w-36" severity="secondary" :label="options?.acceptBtnLabel || $t('global.buttons.yes')" @click="accept" />
         </div>
         <div v-else class="flex items-center justify-center gap-6">
           <BaseButton
             v-for="button in options?.buttons"
             :key="button.label"
-            class="w-36"
+            class="min-w-36"
             :severity="button.severity || 'primary'"
             :label="button.label || 'button'"
             @click="dynamicButtonAction(button.responseType || 'button')"
