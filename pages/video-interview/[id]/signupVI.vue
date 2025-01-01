@@ -25,7 +25,7 @@ const router = useRouter()
 
 onMounted(() => {
   if(isLoggedIn && isCandidate) {
-    router.push({name: 'video-interview-id-completed'})
+    router.replace({name: 'video-interview-id-completed'})
   }
 })
 

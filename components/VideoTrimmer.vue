@@ -19,17 +19,29 @@
       <BaseIcon v-else class="cursor-pointer text-5xl text-white ph-pause-fill" @click="pauseVideo" />
     </div>
 
-    <div class="absolute bottom-0 h-10 w-full p-6">
-      <BaseSlider v-model="sliderValues" :step="1" :max="maxSliderValue" range @slideend="handleSliderChange" />
+    <div class="absolute bottom-0 h-16 w-full p-6">
+      <BaseSlider
+        v-model="sliderValues"
+        class="z-10"
+        :step="0.1"
+        :max="maxSliderValue"
+        range
+        @click="handleSliderChange"
+        @slideend="handleSliderChange"
+      />
       <BaseSlider
         v-model="seekbarValue"
-        :step="1"
+        :step="0.1"
         :max="maxSliderValue"
         pt:root="bg-transparent"
         pt:range="hidden"
         pt:handle="bg-transparent before:iconify before:ph-map-pin-simple-fill text-4xl text-secondary-500 -top-6"
         @change="handleSeekbarChange"
       />
+      <div class="flex justify-between">
+        <p class="text-white text-lg text-center">{{ timerFormat(sliderValues[0]) }}</p>
+        <p class="text-white text-lg text-center">{{ timerFormat(sliderValues[1]) }}</p>
+      </div>
     </div>
   </div>
 </template>
@@ -72,27 +84,33 @@ const handleSliderChange = () => {
   const start = sliderValues.value[0]
   const end = sliderValues.value[1]
   const diff = end - start
+  // console.log(start, end, diff, maxSliderValue.value)
   if (diff < 10) {
     showError({ message: 'The video should be of minimum 10 seconds' })
-
-    if (start > 0) {
-      sliderValues.value = [start - (10 - diff), end]
+    
+    if (start !== 0) {
+      // const adjustStart = start - (10 - diff)
+      const adjustStart = end - 10
+      sliderValues.value = [adjustStart, end]
     }
-    if (end < maxSliderValue.value) {
-      sliderValues.value = [start, end + (10 - diff)]
+    if (end !== maxSliderValue.value) {
+      // const adjustEnd = end + (10 - diff)
+      const max = maxSliderValue.value
+      const adjustEnd = start + 10
+      sliderValues.value = [start, adjustEnd > max ? max : adjustEnd]
     }
-    if (videoElement.value) videoElement.value.currentTime = sliderValues.value[0]
   }
+  if (videoElement.value) videoElement.value.currentTime = sliderValues.value[0]
 }
 
 const handleSeekbarChange = () => {
-  if (!videoElement.value?.currentTime) return
+  if (!videoElement.value) return
   videoElement.value.currentTime = seekbarValue.value
 }
 
 const croppedListener = () => {
-  if (!videoElement.value?.currentTime) return
-  seekbarValue.value = Math.round(videoElement.value?.currentTime)
+  if (!videoElement.value) return
+  seekbarValue.value = videoElement.value?.currentTime
   if (videoElement.value.currentTime >= sliderValues.value[1]) {
     pauseVideo()
   }
@@ -128,6 +146,6 @@ onMounted(() => {
 
 defineExpose({
   sliderValues,
-  videoDuration: maxSliderValue
+  videoDuration: maxSliderValue,
 })
 </script>

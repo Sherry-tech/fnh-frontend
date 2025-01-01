@@ -50,7 +50,7 @@
                     !currentQuestion.video_path &&
                     !currentQuestion.question_text_path)
                 "
-                class="absolute top-0 z-10 h-full w-full bg-black opacity-5"
+                class="absolute top-0 z-10 h-full w-full bg-black opacity-50 rounded-lg"
               />
 
               <div class="absolute top-0 z-10 h-full w-full">
@@ -165,7 +165,6 @@ import type { Question, QuestionTrackRA } from '~/ts/types/jobcode.types'
 const recorder = ref<InstanceType<typeof MediaRecorder>>()
 const questionVideo = ref<HTMLVideoElement>()
 
-const { $dayjs } = useNuxtApp()
 const { showError } = useMetruToast()
 const { confirm } = useConfirm()
 
@@ -186,10 +185,6 @@ const isRecordingDone = ref(false)
 const answerDownloadProgress = ref(0)
 const answerVideoUploadProgress = ref(0)
 const canGoToTrimming = ref(false)
-
-const timerFormat = (time: number) => {
-  return $dayjs.duration(time*1000).format('mm:ss')
-}
 
 // All Timers defined here.
 

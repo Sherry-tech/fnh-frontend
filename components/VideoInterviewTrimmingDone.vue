@@ -34,7 +34,7 @@ const sendApplication = () => {
   // }
   // router.replace({name: 'video-interview-id-upload'})
   if(isLoggedIn && isCandidate) {
-    router.push({name: 'video-interview-id-completed'})
+    router.replace({name: 'video-interview-id-upload'})
   } else router.replace({name: 'video-interview-id-signupVI'})
 }
 </script>
