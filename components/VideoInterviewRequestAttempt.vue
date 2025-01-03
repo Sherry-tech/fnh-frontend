@@ -58,17 +58,17 @@ const { candidateInfo } = storeToRefs(useCandidateStore())
 const { jobcodeData, showRequestAttemptDialog, interviewTrackingData } = storeToRefs(useJobcodeStore())
 const { requestAttempt, toggleRequestAttemptDialog } = useJobcodeStore()
 
-onMounted(() => {
-  setValues({
-    email: userEmail.value || interviewTrackingData.value.candidateEmail || ''
-  })
-  if(candidateInfo.value) {
-    setValues({
-      firstName: candidateInfo.value.firstName,
-      lastName: candidateInfo.value.lastName
-    })
-  }
-})
+// onMounted(() => {
+//   setValues({
+//     email: userEmail.value || interviewTrackingData.value.candidateEmail || ''
+//   })
+//   if(candidateInfo.value) {
+//     setValues({
+//       firstName: candidateInfo.value.firstName,
+//       lastName: candidateInfo.value.lastName
+//     })
+//   }
+// })
 
 const { handleSubmit, setValues } = useForm({
   validationSchema: toTypedSchema(
@@ -82,6 +82,17 @@ const { handleSubmit, setValues } = useForm({
   ),
 })
 
+watchEffect(() => {
+  setValues({
+    email: userEmail.value || interviewTrackingData.value.candidateEmail || ''
+  })
+  if(candidateInfo.value) {
+    setValues({
+      firstName: candidateInfo.value.firstName,
+      lastName: candidateInfo.value.lastName
+    })
+  }
+})
 
 const handleRequestAttempt = handleSubmit(async values => {
   if(!jobcodeData.value) return
