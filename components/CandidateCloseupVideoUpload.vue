@@ -1,6 +1,6 @@
 <template>
   <div class="mb-5 w-full text-right">
-    <CandidateCloseupInfoVideo video-name="close-up-info"/>
+    <CandidateCloseupInfoVideo video-name="close-up-info" />
   </div>
 
   <div class="hidden md:block">
@@ -12,7 +12,7 @@
 
   <div class="max-w-72 md:w-full">
     <img
-      :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
+      :src="candidateDetails?.cProfilePic || '/images/default-pic.png'"
       alt="default pic"
       class="mx-auto my-10 hidden h-44 w-44 rounded-full object-cover md:block"
     />
@@ -42,7 +42,7 @@
     </div>
     <div class="hidden flex-col items-center justify-center md:flex">
       <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
-      <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
+        <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
       </NuxtLink>
 
       <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">

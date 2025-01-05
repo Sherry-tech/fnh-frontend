@@ -15,7 +15,8 @@ export const publicRoutes: RouteLocation['name'][] = [
   'video-interview-id-trimming',
   'video-interview-id-upload',
   'video-interview-id-signupVI',
-  'video-interview-id-completed'
+  'video-interview-id-completed',
+  'closeup-id',
 ]
 
 export const isPublicRoute = (to: RouteLocationNormalized) => {

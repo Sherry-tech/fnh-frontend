@@ -2,7 +2,6 @@ import { isPublicRoute } from './isPublicRoute'
 
 export default defineNuxtRouteMiddleware(to => {
   const { isLoggedIn, isCandidate, isRecruiter } = useAuthStore()
-  console.log('params middle ware: ', to.query)
 
   // Handle public and auth routes.
   if (isPublicRoute(to)) return
