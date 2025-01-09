@@ -19,7 +19,11 @@
             <BaseIcon class="cursor-pointer text-2xl prime-pencil" @click="edit" />
           </div>
           <div v-else class="absolute right-0">
-            <BaseIcon class="cursor-pointer text-2xl prime-arrow-left" v-tooltip="'Back to recruiting search'" />
+            <BaseIcon
+              class="cursor-pointer text-2xl prime-arrow-left"
+              @click="$router.back()"
+              v-tooltip="'Back to recruiting search'"
+            />
           </div>
           <h1 class="mb-2 text-left text-3xl">
             {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}

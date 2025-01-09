@@ -1,5 +1,5 @@
 <template>
-  <BaseSection class="mb-3 cursor-pointer">
+  <BaseSection class="mb-3">
     <div class="flex flex-col gap-6 lg:flex-row">
       <BaseVideoPlayer
         :posterImage="candidateDetails?.cProfilePic"
@@ -24,14 +24,14 @@
             <img v-if="totalLikes > 30" src="/public/recruiter/recruitingSearch/fire.svg" width="22" />
           </div>
           <NuxtLink
-            :to="{ name: 'candidate-profile-id', params: { id: (candidateDetails as any).candidateId[0]._id.$oid } }"
+            :to="{ name: 'candidate-profile-id', params: { id: id } }"
             class="mb-2 text-left text-3xl hover:underline"
           >
             {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
           </NuxtLink>
           <h1 class="text-left text-xl text-surface-500">
-            {{ $t(candidateDetails.preferdTypeOfHiring || '') }} -
-            {{ $t(candidateDetails.careerStage?.split(' ')[0] || '') }}
+            {{ candidateDetails?.preferdTypeOfHiring || '' }} -
+            {{ candidateDetails?.careerStage?.split(' ')[0] || '' }}
           </h1>
           <BaseDivider class="before:border-primary-500" />
           <div class="flex flex-col md:flex-row">
@@ -55,7 +55,7 @@
             <div class="w-full md:w-1/2">
               <template v-if="isProfessional">
                 <h1 class="mb-3 flex items-center text-surface-500">
-                  <i class="iconify mr-2 prime-briefcase" /> {{ $t(candidateDetails?.profession) || '---' }}
+                  <i class="iconify mr-2 prime-briefcase" /> {{ candidateDetails?.profession || '---' }}
                 </h1>
                 <h1 class="mb-3 flex items-center text-surface-500">
                   <i class="iconify mr-2 prime-building" /> {{ candidateDetails?.company || '---' }}
@@ -64,17 +64,17 @@
               <template v-else>
                 <h1 class="mb-3 flex items-center text-surface-500">
                   <i class="iconify mr-2 prime-graduation-cap" />
-                  {{ $t(candidateDetails?.interCourseofStudies) || '---' }}
+                  {{ candidateDetails?.interCourseofStudies || '---' }}
                 </h1>
                 <h1 class="mb-3 flex items-center text-surface-500">
                   <i class="iconify mr-2 prime-building-columns" /> {{ candidateDetails?.universityName || '---' }}
                 </h1>
               </template>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 ph-certificate" /> {{ $t(candidateDetails?.interHigestGraduation) || '---' }}
+                <i class="iconify mr-2 ph-certificate" /> {{ candidateDetails?.interHigestGraduation || '---' }}
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 prime-flag" /> {{ $t(candidateDetails?.candidateNationality) || '---' }}
+                <i class="iconify mr-2 prime-flag" /> {{ candidateDetails?.candidateNationality || '---' }}
               </h1>
             </div>
           </div>
@@ -92,6 +92,7 @@ const props = defineProps<{
   isLiked: boolean
   candidateEmail: string
   likes: number
+  id: string
   forFavorite: boolean
 }>()
 const liked = ref<boolean>(props.isLiked)
@@ -125,6 +126,7 @@ const handleDisLike = async (email: string) => {
   }
   let favIndex = favoriteEmails.value?.findIndex(email => email === props.candidateEmail)
   favoriteEmails.value = favoriteEmails.value?.splice(favIndex!, 1)
+  liked.value = !liked.value
   promiseWithRetry(() => performDisLike(email), IMPORTANCE.LOW)
 }
 </script>

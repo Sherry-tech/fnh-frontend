@@ -8,6 +8,7 @@
     <RecruitingSearchCard
       v-for="candidate in favorites"
       isLiked
+      :id="candidate.candidateId[0]._id.$oid"
       :candidateDetails="candidate.Candidate[0]"
       :candidateEmail="candidate.candidateEmail"
       forFavorite

@@ -1,4 +1,7 @@
 <template>
+  <BaseCard v-if="results.length" class="mb-4">
+    <template #content> {{ totalCount }} Candidates matching your search </template>
+  </BaseCard>
   <div class="mb-4 flex flex-nowrap items-center justify-center">
     <BaseInput
       class="mr-4 flex-1"
@@ -17,7 +20,7 @@
       severity="secondary"
       icon="pi pi-filter text-base"
       :badge="`${filtersCount}`"
-      @click="toggleFilters"
+      @click="() => toggleFilters(true)"
       :outlined="filtersCount === 0"
       raised
       pt:pcBadge="bg-primary-500"
@@ -27,6 +30,7 @@
     <RecruitingSearchCard
       :forFavorite="false"
       :likes="candidate.rsLikes"
+      :id="candidate.candidateId[0]._id.$oid"
       :candidateDetails="candidate"
       :candidateEmail="candidate.userEmail"
       :isLiked="!!favoriteEmails?.includes(candidate.userEmail)"
@@ -57,7 +61,9 @@ const params = useUrlSearchParams<Record<string, any>>('history', {
 })
 const RSStore = useRSStrore()
 const { totalCount, results, noResult, favoriteEmails } = storeToRefs(RSStore)
-const { recruiterInfo } = useRecruiterStore()
+const recStore = useRecruiterStore()
+const { getInfo } = recStore
+const { recruiterInfo } = storeToRefs(recStore)
 const { showSuccess, showInfo } = useMetruToast()
 const showFilters = ref<boolean>(false)
 const route = useRoute()
@@ -76,10 +82,6 @@ onMounted(async () => {
       navigateTo('/recruiter/recruitingSearchExplainer')
       return
     }
-    if (!recruiterInfo?.rsEnabled) {
-      navigateTo('/recruiter/recruitingSearchSubscriptionDetail')
-      return
-    }
     if (route.query.approved) {
       await RSStore.updateSubscription({ status: 'APPROVED' })
       showSuccess({
@@ -87,12 +89,21 @@ onMounted(async () => {
         message:
           'Thank you, for subscribing to Recruiting Search. We wish you lots of success in recruiting your new employees.',
       })
+      await getInfo()
+      await clearFilter({})
+      return
     } else if (route.query.cancelled) {
       await RSStore.updateSubscription({ status: 'CANCELLED' })
       showInfo({
         title: 'Subscription cancelled',
         message: 'Your subscription is ended',
       })
+      await getInfo()
+      return
+    }
+    if (!recruiterInfo.value?.rsEnabled) {
+      navigateTo('/recruiter/recruitingSearchSubscriptionDetail')
+      return
     }
     setFieldValue('textSearch', params.textSearch || '')
     fetchingCandidates.value = true
@@ -129,22 +140,29 @@ const firstRowToShow = computed(() => {
 })
 
 const filter = async (values: Record<string, any>) => {
-  for (let key in values) {
-    params[key] = values[key]
+  try {
+    for (let key in values) {
+      params[key] = values[key]
+    }
+    params.page = '1'
+    fetchingCandidates.value = true
+    await RSStore.searchCandidates({ ...params, count: 10, page: 1 })
+    fetchingCandidates.value = false
+  } catch (e) {
+    console.log('e: ', e)
   }
-  params.page = '1'
-  fetchingCandidates.value = true
-  await RSStore.searchCandidates({ ...params, count: 10, page: 1 })
-  fetchingCandidates.value = false
 }
 
 const clearFilter = async (values: Record<string, any>) => {
-  for (let key in values) {
+  const tempParams = { ...params }
+  for (let key in tempParams) {
     params[key] = null
   }
+
   params.page = '1'
+  console.log('params: ', params)
   fetchingCandidates.value = true
-  await RSStore.searchCandidates({ ...params, count: 10, page: 1 })
+  await RSStore.searchCandidates({ count: 10, page: 1 })
   fetchingCandidates.value = false
 }
 
