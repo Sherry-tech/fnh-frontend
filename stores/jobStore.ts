@@ -9,7 +9,7 @@ export const useJobStore = defineStore('jobStore', () => {
   const jobResults = ref<SearchResult[]>([])
   const markedJobs = ref<AppliedJob[]>([])
   const appliedJobs = ref<AppliedJob[]>([])
-  const { showError } = useMetruToast()
+  const { showWarning } = useMetruToast()
 
   const getOpenJobs = async (payload: OpenJobsPayload) => {
     try {
@@ -25,7 +25,7 @@ export const useJobStore = defineStore('jobStore', () => {
       if (isAxiosError(e)) {
         const message = e?.response?.data
         console.error(message)
-        showError({ message })
+        showWarning({ message })
         throw e
       }
     }
@@ -38,7 +38,7 @@ export const useJobStore = defineStore('jobStore', () => {
       if (isAxiosError(e)) {
         const message = e?.response?.data
         console.error(message)
-        showError({ message })
+        showWarning({ message })
         throw e
       }
     }
@@ -51,7 +51,7 @@ export const useJobStore = defineStore('jobStore', () => {
       if (isAxiosError(e)) {
         const message = e?.response?.data
         console.error(message)
-        showError({ message })
+        showWarning({ message })
         throw e
       }
     }

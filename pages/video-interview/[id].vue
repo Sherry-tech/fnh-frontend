@@ -6,11 +6,15 @@
     <div v-else v-auto-animate class="h-full pb-6 2xl:container">
       <div class="flex w-full items-center justify-between p-6">
         <div class="min-h-24">
-          <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo">
+          <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo" />
         </div>
-        <BaseIcon v-show="route.name !== 'video-interview-id-onboarding'" class="cursor-pointer text-4xl prime-times" @click="handleAbort"/>
+        <BaseIcon
+          v-show="route.name !== 'video-interview-id-onboarding'"
+          class="cursor-pointer text-4xl prime-times"
+          @click="handleAbort"
+        />
       </div>
-      <NuxtPage v-if="!initiating"/>
+      <NuxtPage v-if="!initiating" />
       <!-- <div class="dummy"/> -->
     </div>
     <VideoInterviewBrowserCompatibility ref="browserCompatPopup" :compatibleBrowserList="compatibleBrowserList" />
@@ -21,14 +25,13 @@
 
 <script setup lang="ts">
 import VideoInterviewBrowserCompatibility from '~/components/VideoInterviewBrowserCompatibility.vue'
-import VideoInterviewAbortModal from '~/components/VideoInterviewAbortModal.vue';
+import VideoInterviewAbortModal from '~/components/VideoInterviewAbortModal.vue'
 
 definePageMeta({
   layout: 'interview-layout',
 })
 
-const { initiateInterview } =
-  useJobcodeStore()
+const { initiateInterview } = useJobcodeStore()
 const { initiating, jobcodeData, compatibleBrowserList } = storeToRefs(useJobcodeStore())
 const route = useRoute()
 const abortModal = ref<InstanceType<typeof VideoInterviewAbortModal>>()
@@ -45,4 +48,9 @@ onMounted(async () => {
 const handleAbort = () => {
   abortModal.value?.show()
 }
+
+// When the user refresh/leave the current tab show a warning message
+useEventListener(window, 'beforeunload', event => {
+  event.preventDefault()
+})
 </script>

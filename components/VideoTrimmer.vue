@@ -59,7 +59,7 @@ const props = defineProps<{
 const { saveInterviewTrackData } = useJobcodeStore()
 
 const [isPlaying, toggleIsPlaying] = useToggle()
-const { showError } = useMetruToast()
+const { showWarning } = useMetruToast()
 
 const sliderValues = ref([0, 0])
 const maxSliderValue = ref(0)
@@ -86,7 +86,7 @@ const handleSliderChange = () => {
   const diff = end - start
   // console.log(start, end, diff, maxSliderValue.value)
   if (diff < 10) {
-    showError({ message: 'The video should be of minimum 10 seconds' })
+    showWarning({ message: 'The video should be of minimum 10 seconds' })
     
     if (start !== 0) {
       // const adjustStart = start - (10 - diff)

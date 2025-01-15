@@ -22,7 +22,7 @@
             {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
           </h1>
           <h1 class="text-left text-xl text-surface-500">
-            {{ $t(candidateDetails?.preferdTypeOfHiring || '-') }} - {{ $t(candidateDetails?.careerStage?.split(' ')[0] || '-') }}
+            {{ $t(candidateDetails?.preferdTypeOfHiring || '-') }} - {{ $t(candidateDetails?.careerStage || '-') }}
           </h1>
           <BaseDivider class="before:border-primary-500" />
           <div class="flex flex-col md:flex-row">

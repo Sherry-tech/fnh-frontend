@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-const { showError, showSuccess } = useMetruToast()
+const { showWarning, showSuccess } = useMetruToast()
 const candidateStore = useCandidateStore()
 const { closeupDetails, closeupPrivateDetails } = storeToRefs(candidateStore)
 const filePDF = ref<HTMLInputElement | null>(null)
@@ -85,7 +85,7 @@ const onPDFFileChange: NonNullable<HTMLInputElement['onchange']> = async e => {
 
     const file = target.files![0]
     if (file.size > 10 * 1024 * 1024 || file.type !== 'application/pdf') {
-      showError({
+      showWarning({
         title: 'Error',
         message: 'file size error',
       })

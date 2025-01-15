@@ -2,41 +2,41 @@
   <div
     v-for="(job, index) in results"
     :key="index"
-    class="group border-b-[20px] border-gray-200 bg-white pb-4 md:flex md:flex-row-reverse md:border-none md:pb-0 lg:overflow-hidden lg:rounded-lg lg:pb-0"
+    class="group border-gray-200 bg-white md:p-4 overflow-hidden md:flex md:flex-row-reverse md:border-none lg:overflow-hidden rounded-lg"
   >
     <div
-      class="md:mb-3 md:mr-4 md:mt-3 md:max-w-[280px] md:rounded-lg xl:mb-4 xl:mt-4 xl:flex xl:w-[480px] xl:max-w-none"
+      class="md:max-w-[280px] md:rounded-lg xl:flex xl:w-[480px] xl:max-w-none border-b md:border-none"
     >
       <JobSearchMedia :job="job" />
     </div>
-    <div class="w-full md:mr-4 md:border-r-4 md:border-r-gray-100">
+    <div class="w-full md:mr-4 md:border-r-4 md:border-r-gray-100 p-4 md:p-0">
       <!-- ENTRY HEADER -->
-      <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 pb-2 pl-2 pt-2">
+      <div class="grid grid-cols-[auto_1fr_auto] items-start gap-2 pb-4 relative">
         <BaseImage
-          :src="job.Company[0].companyLogo || noLogo"
-          alt="candidate-picture"
-          imageClass="w-12 h-12 rounded-lg shadow-sm print:h-44 print:w-44 overflow-x-hidden brightness-90"
-          preview
+        :src="job.Company[0].companyLogo || noLogo"
+        alt="candidate-picture"
+        imageClass="w-12 h-12 rounded-lg shadow-sm print:h-44 print:w-44 overflow-x-hidden brightness-90"
+        preview
         />
         <JobSearchEntryTitleSection :job="job" />
         <div class="flex">
+          <PrimeTag v-if="job.appliedCandidateEmail.includes(userEmail!)" icon="pi pi-check" severity="secondary" value="Applied" class="my-2 mr-4"/>
           <PrimeButton
             v-tooltip="
               isBookmarked(props.markedJobs, job._id.$oid)
-                ? t('global.general.bookmarked')
-                : t('global.general.bookmarkAction')
-            "
+              ? t('global.general.bookmarked')
+              : t('global.general.bookmarkAction')
+              "
             placeholder="Top"
-            type="text"
             severity="contrast"
             text
             rounded
             aria-label="Options"
             class="hidden p-2 xl:block"
             @click="() => handleBookmark(job as SearchResult)"
-          >
+            >
             <i
-              :class="`pi pi-bookmark${isBookmarked(markedJobs, job._id.$oid) ? '-fill' : ''} hidden text-secondary-500 lg:static`"
+            :class="`pi pi-bookmark${isBookmarked(markedJobs, job._id.$oid) ? '-fill' : ''} hidden text-secondary-500 lg:static`"
             />
           </PrimeButton>
           <PrimeButton
@@ -50,22 +50,23 @@
             :aria-controls="`overlay_tmenu_${index}`"
             @click="(e: MouseEvent) => toggleMenu(e, index)"
           >
-            <i class="pi pi-ellipsis-v text-secondary-500" />
+          <i class="pi pi-ellipsis-v text-secondary-500" />
           </PrimeButton>
           <PrimeTieredMenu
             :id="`overlay_tmenu_${index}`"
             ref="menus"
             :model="$viewport.isGreaterThan('desktop') ? menuItems(job).splice(2, 2) : menuItems(job)"
             popup
-          />
+            />
+          </div>
+
         </div>
+        <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
+        <JobSearchEntryDetails :job="job" :index="index" />
       </div>
-      <!-- GENERAL JOB INFO - LOCATION, TIME, POSITION, DESCRIPTION -->
-      <JobSearchEntryDetails :job="job" :index="index" />
     </div>
-  </div>
-  <JobApplyDialog :isModalOpen="isModalOpen" @toggleModal="toggleModal" :job="applyingJob!" />
-</template>
+    <JobApplyDialog :isModalOpen="isModalOpen" @toggleModal="toggleModal" :job="applyingJob!" />
+  </template>
 
 <script setup lang="ts">
 import type { TieredMenuMethods } from 'primevue/tieredmenu'

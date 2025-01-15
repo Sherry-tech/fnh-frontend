@@ -43,7 +43,7 @@ const { isRecruiter } = storeToRefs(useAuthStore())
 const { interviewTrackingData, jobcodeData } = storeToRefs(useJobcodeStore())
 const router = useRouter()
 // const route = useRoute()
-const { showError } = useMetruToast()
+const { showWarning } = useMetruToast()
 const [forgotPassword, toggleForgotPassword] = useToggle()
 
 const { handleSubmit, setValues } = useForm({
@@ -69,7 +69,7 @@ const login = handleSubmit(async values => {
       skipValidation: true,
     })
     if (isRecruiter.value) {
-      showError({ message: 'As a recruiter, you cannot do the interview.' })
+      showWarning({ message: 'As a recruiter, you cannot do the interview.' })
       return
     } else {
       jobcodeData.value?.uploadIL ? router.replace({ name: 'video-interview-id-upload' }) : router.replace({name: 'video-interview-id-completed'})

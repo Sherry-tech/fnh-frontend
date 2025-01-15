@@ -37,7 +37,7 @@ const userInput = ref('')
 const closeupStore = useCloseupStore()
 const { candidateInfo } = storeToRefs(useCandidateStore())
 
-const { showError, showSuccess } = useMetruToast()
+const { showWarning, showSuccess } = useMetruToast()
 const router = useRouter()
 
 const testMediaAccess = async () => {
@@ -61,7 +61,7 @@ const testMediaAccess = async () => {
     await closeupStore.upload(payload)
     router.push(`/teleprompter?script=${props.header}`)
   } else {
-    showError({
+    showWarning({
       title: 'Camera or microphone not detected!',
       message: 'Please start video recording from a device that has a camera and a microphone.',
     })

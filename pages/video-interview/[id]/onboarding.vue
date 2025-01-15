@@ -6,8 +6,6 @@
       :numVisible="1"
       :numScroll="1"
       :page="page"
-      pt:pcPrevButton:root="bg-primary-500 text-white md:mr-6 aspect-square w-12"
-      pt:pcNextButton:root="bg-primary-500 text-white md:ml-6 aspect-square w-12"
     >
       <template #item="slotProps">
         <BaseCard

@@ -17,7 +17,8 @@
         iconDisplay="input"
         pt:panel="min-w-80"
         pt:monthview="text-center"
-        pt:month="m-[0.5%] w-1/5 rounded-full"
+        pt:month="m-[0.5%] w-1/5 py-2 rounded-full"
+        :hideOnRangeSelection="true"
       >
         <template #footer>
           <div
@@ -25,11 +26,11 @@
             class="mx-auto my-2 flex items-center justify-center gap-2 text-center"
           >
             <p class="rounded-lg bg-surface-100 p-2 text-xs sm:text-base">
-              {{ value?.[0] ? $dayjs(value[0]).format('MM/YYYY') : 'Start period' }}
+              {{ Array.isArray(value) && value?.[0] ? $dayjs(value[0]).format('MM/YYYY') : 'Start period' }}
             </p>
             <span>to</span>
             <p class="rounded-lg bg-surface-100 p-2 text-xs sm:text-base">
-              {{ value?.[1] ? $dayjs(value[1]).format('MM/YYYY') : 'End period' }}
+              {{ Array.isArray(value) && value?.[1] ? $dayjs(value[1]).format('MM/YYYY') : 'End period' }}
             </p>
           </div>
         </template>
@@ -52,5 +53,5 @@ const { name = '', placeholder = '' } = defineProps<{
 
 // The `name` is returned in a function because we want to make sure it stays reactive
 // If the name changes you want `useField` to be able to pick it up
-const { value, errorMessage } = useField<string>(() => name, undefined, { syncVModel: true })
+const { value, errorMessage } = useField<Date | Date[] | (Date | null)[] | null | undefined>(() => name, undefined, { syncVModel: true })
 </script>

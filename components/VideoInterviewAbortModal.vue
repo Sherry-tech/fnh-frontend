@@ -84,6 +84,8 @@ const close = () => {
 
 const cancelInterview = async() => {
   close()
+  abortCount.value = 0
+  abortTimer.value = 30
   await initiateInterview()
 }
 

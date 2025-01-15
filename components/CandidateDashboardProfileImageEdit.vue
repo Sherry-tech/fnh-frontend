@@ -6,9 +6,16 @@
       @click="selectImage"
     >
       <div
+        v-if="!isUploading"
         class="absolute left-0 top-0 hidden h-full w-full items-center justify-center rounded-md backdrop-blur-sm group-hover:flex"
       >
         <BaseIcon class="prime-upload text-6xl text-primary-500" />
+      </div>
+      <div
+        v-else
+        class="absolute left-0 top-0 flex h-full w-full items-center justify-center rounded-md backdrop-blur-sm"
+      >
+        <BaseIcon class="prime-spinner text-6xl text-primary-500 animate-spin" />
       </div>
     </div>
 
@@ -67,6 +74,7 @@ const cropperRef = ref<InstanceType<typeof Cropper>>()
 const visible = ref(false)
 const image = ref<FileReader['result']>()
 const croppedImage = ref<File>()
+const [isUploading, toggleUploading] = useToggle()
 
 const selectImage = () => {
   fileInput.value?.click()
@@ -105,8 +113,10 @@ const crop = () => {
 
 const handleUpload = async () => {
   if (!candidateDetails.value || !croppedImage.value) return
+  toggleUploading(true)
   await updateProfile({ careerStage: candidateDetails.value.careerStage, cProfilePic: croppedImage.value })
   await getDetails({ disableLoader: true })
+  toggleUploading(false)
 }
 
 const handleDelete = async () => {
@@ -115,7 +125,9 @@ const handleDelete = async () => {
     message: t('candidate.dashboard.profile.confirmPicDeleteMsg'),
   })
   if(rejected) return
+  toggleUploading(true)
   await deleteProfilePicture()
   await getDetails({ disableLoader: true })
+  toggleUploading(false)
 }
 </script>

@@ -26,7 +26,7 @@ import type { JobAdDetail, SearchResult } from '~/ts/types/job.types'
 const { t } = useI18n()
 const { getOpenJobs } = useJobStore()
 const params = useUrlSearchParams('history')
-const { showError, showSuccess } = useMetruToast()
+const { showWarning, showSuccess } = useMetruToast()
 const { applyToJob } = useJobStore()
 const isApplied = ref<boolean>(false)
 const loading = ref<boolean>(false)
@@ -54,10 +54,11 @@ const apply = async () => {
     loading.value = false
     showSuccess({ message: 'Successfully applied to job' })
     getOpenJobs({ page: +params.page || 1, count: 10 })
+    handleClose()
     isApplied.value = true
   } catch (e) {
     loading.value = false
-    showError({
+    showWarning({
       message: 'Error applying to job',
     })
   }
