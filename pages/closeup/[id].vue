@@ -10,7 +10,7 @@
       <BaseCustomVideoPlayer
         showPlayIcon
         :videoUrl="getRelevantVideoLink(index + 1)"
-        :posterImage="candidateDetails?.cProfilePic || profilePic"
+        :posterImage="candidate?.cProfilePic || profilePic"
         :customStyles="
           index + 1 == 1
             ? '!absolute left-[50%] -translate-x-1/2 top-[30%] !w-[41%] !h-[17%] rounded-2xl overflow-hidden'
@@ -38,13 +38,12 @@ const closeup = ref<Partial<CandidateCloseUp[][0]>>()
 const pages = ref<string[]>()
 const { locale } = useI18n()
 const candidateStore = useCandidateStore()
-const { candidateDetails } = storeToRefs(candidateStore)
 const { showWarning } = useMetruToast()
 const profilePic = ref('')
 
 onMounted(async () => {
   try {
-    await candidateStore.getDetails()
+    // await candidateStore.getDetails()
     id === 'example' ? getExampleCandidateDetails() : getCandidateDetails()
   } catch (e) {
     console.error(e)
@@ -102,7 +101,7 @@ const updateWatchTime = async () => {
   try {
     if (document.visibilityState === 'hidden') {
       const data = {
-        candidateEmail: candidate.value?.userEmail,
+        candidateEmail: candidate.value?.canInfo[0].email,
         accessDateTime: new Date(),
         accessTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         accessDuration: Date.now() / 1000 - startTime.value,

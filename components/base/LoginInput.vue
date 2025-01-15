@@ -13,7 +13,11 @@
         class="w-full border-2 shadow-none"
         :invalid="!!errorMessage"
       />
-      <PrimeInputIcon v-show="type === 'password'" @click="toggleVisibility">
+      <PrimeInputIcon
+        v-show="type === 'password'"
+        class="absolute top-0 m-0 flex h-full items-center justify-center"
+        @click="toggleVisibility"
+      >
         <BaseIcon class="hover:cursor-pointer" :class="showPassword ? 'prime-eye' : 'prime-eye-slash'" />
       </PrimeInputIcon>
     </PrimeIconField>
