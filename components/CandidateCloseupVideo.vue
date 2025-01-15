@@ -53,11 +53,7 @@
             name="pageNumber"
             pt:label:class="text-white"
             optionValue="value"
-            :options="
-              Array.from(Array(numberOfPages).keys()).map(num => {
-                return { label: `Page ${num + 1}`, value: num + 1 }
-              })
-            "
+            :options="pagesOptions"
             :loading="uploading || deleting"
             @change="handlePageChange"
           />
@@ -210,6 +206,14 @@ const videoResolution = (file: File) => {
 
 const numberOfPages = computed((): number => {
   return closeup && closeup.value?.pages.length ? closeup.value.pages.length : 8
+})
+
+const pagesOptions = computed(() => {
+  return Array.from(Array(numberOfPages.value).keys())
+    .map(num => {
+      return { label: `Page ${num + 1}`, value: num + 1 }
+    })
+    .filter(opt => opt.value > 1)
 })
 
 const pagesUtilized = computed((): number[] | undefined => {

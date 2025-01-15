@@ -6,7 +6,7 @@
       class="border-1 relative mb-2 border-gray-500"
       :class="`page preview-page page${index + 1}`"
     >
-      <img class="block h-auto w-full" :src="page" :alt="`closeup-image-${index + 1}`" >
+      <img class="block h-auto w-full" :src="page" :alt="`closeup-image-${index + 1}`" />
       <BaseCustomVideoPlayer
         showPlayIcon
         :videoUrl="getRelevantVideoLink(index + 1)"
@@ -43,7 +43,6 @@ const profilePic = ref('')
 
 onMounted(async () => {
   try {
-    // await candidateStore.getDetails()
     id === 'example' ? getExampleCandidateDetails() : getCandidateDetails()
   } catch (e) {
     console.error(e)
@@ -53,7 +52,7 @@ onMounted(async () => {
 const getCandidateDetails = async () => {
   try {
     const details = await candidateStore.getDetailsById(id)
-    if(!details) return
+    if (!details) return
     candidate.value = details
     closeup.value = candidate.value?.Closeup[0]
     pages.value = extractCloseupPages(candidate.value?.CloseupPages[0])
