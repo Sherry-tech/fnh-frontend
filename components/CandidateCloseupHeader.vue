@@ -97,7 +97,7 @@ const pdf = ref<InstanceType<typeof CandidateCloseupPdfDownload>>()
 
 const [_connecting, toggleConnecting] = useToggle()
 const [downloading, toggleDownloading] = useToggle()
-const { showSuccess, showError } = useMetruToast()
+const { showSuccess, showWarning } = useMetruToast()
 const emit = defineEmits(['handleChange'])
 
 const handleCopy = async () => {
@@ -154,7 +154,7 @@ const handleConnect = async (val: boolean) => {
     showSuccess({ message: `Profile ${val ? 'connected' : 'disconnected'} successfully` })
     emit('handleChange')
   } catch (e) {
-    showError({ message: 'Error connecting profile' })
+    showWarning({ message: 'Error connecting profile' })
     CUconnected.value = false
     console.error(e)
   }

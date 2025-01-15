@@ -6,7 +6,7 @@ export const useCloseupStore = defineStore(
   'closeupStore',
   () => {
     const closeupRepo = closeupRepository()
-    const { showError } = useMetruToast()
+    const { showWarning } = useMetruToast()
 
     const closeupData = ref<Closeup>()
     const totalWatchTime = ref<number>(0)
@@ -23,7 +23,7 @@ export const useCloseupStore = defineStore(
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
-          showError({ message })
+          showWarning({ message })
           console.error(message)
           throw e
         }
@@ -38,7 +38,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -51,7 +51,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -64,7 +64,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -78,7 +78,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -92,7 +92,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -105,7 +105,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -120,7 +120,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -134,7 +134,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({title: 'Invalid Voucher', message })
+          showWarning({title: 'Invalid Voucher', message })
           throw e
         }
       }

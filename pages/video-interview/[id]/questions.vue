@@ -165,7 +165,7 @@ import type { Question, QuestionTrackRA } from '~/ts/types/jobcode.types'
 const recorder = ref<InstanceType<typeof MediaRecorder>>()
 const questionVideo = ref<HTMLVideoElement>()
 
-const { showError } = useMetruToast()
+const { showWarning } = useMetruToast()
 const { confirm } = useConfirm()
 
 const QUESTIONTIME = 20
@@ -258,7 +258,7 @@ const initiateRecordingProcess = async () => {
       questions.value = [...interviewQuestions.value]
     }
     if (!questions.value.length) {
-      showError({ message: `No questions available` })
+      showWarning({ message: `No questions available` })
     }
     if (!isRecordingDone.value) {
       await startQuestion()
@@ -379,7 +379,7 @@ const downloadAllAnswerVideos = async () => {
     console.log(interviewTrackingData.value)
   } catch (e) {
     console.error(e)
-    showError({
+    showWarning({
       title: 'Error',
       message: 'There was an error while preparing the trimming screen, Please contact support!',
     })

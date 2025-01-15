@@ -21,7 +21,7 @@ export const useCandidateStore = defineStore(
   'candidateStore',
   () => {
     const candidateRepo = candidateRepository()
-    const { showError } = useMetruToast()
+    const { showWarning } = useMetruToast()
     const candidateInfo = ref<CandidateInfoResponse>()
     const closeupDetails = ref<
       (CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string }) | undefined
@@ -44,7 +44,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -63,7 +63,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -86,7 +86,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -104,7 +104,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -117,7 +117,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -130,7 +130,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message: 'Please select carrer stage first.' })
           throw e
         }
       }
@@ -143,7 +143,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -156,7 +156,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -169,7 +169,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -182,7 +182,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -195,7 +195,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -208,7 +208,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -221,7 +221,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -234,7 +234,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -247,7 +247,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -260,7 +260,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -273,7 +273,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -286,7 +286,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -299,7 +299,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -312,7 +312,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -325,7 +325,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -338,7 +338,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }
@@ -352,7 +352,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showError({ message })
+          showWarning({ message })
           throw e
         }
       }

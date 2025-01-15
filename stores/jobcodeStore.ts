@@ -21,10 +21,9 @@ import type VideoInterviewBrowserCompatibility from '~/components/VideoInterview
 export const useJobcodeStore = defineStore(
   'jobcodeStore',
   () => {
-    
     const router = useRouter()
     const jobcode = jobcodeRepository()
-    const { showError } = useMetruToast()
+    const { showWarning } = useMetruToast()
     const { confirm } = useConfirm()
     const [initiating, toggleInitiating] = useToggle()
     const { isRecruiter } = storeToRefs(useAuthStore())
@@ -71,18 +70,18 @@ export const useJobcodeStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
     }
-    
+
     const initiateInterview = async () => {
       toggleInitiating(true)
       const currentRoute = useRoute('video-interview-id')
       const jobcodeId = currentRoute.params.id
       const uniqueId = currentRoute.query.uniqueId as string
-      
+
       await getJobcodeById({ id: jobcodeId, uniqueId })
       // this.detectDocumentResize()
       await checkBrowserCompatibility()
@@ -90,13 +89,12 @@ export const useJobcodeStore = defineStore(
       await checkDisabledInterview()
       await checkExpiredInterview()
       await setNumberOfRestarts()
-      if (currentRoute.name.includes('video-interview-id')) {
-        router.replace({
-          name: 'video-interview-id-onboarding',
-          params: { id: jobcodeId },
-          // query: { uniqueId }
-        })
-      }
+
+      await router.replace({
+        name: 'video-interview-id-onboarding',
+        params: { id: jobcodeId },
+        // query: { uniqueId }
+      })
       toggleInitiating(false)
     }
 
@@ -163,7 +161,7 @@ export const useJobcodeStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -179,8 +177,8 @@ export const useJobcodeStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          // showError({ message: error?.response?.data })
-          showError({ message: 'Your Attempt request is pending' })
+          // showWarning({ message: error?.response?.data })
+          showWarning({ message: 'Your Attempt request is pending' })
           throw error
         }
       }
@@ -224,7 +222,9 @@ export const useJobcodeStore = defineStore(
           interviewTrackingData.value.amtOfRequestAttempt -
           interviewTrackingData.value.attemptConsumed >
         0
-      const isManualMode = jobcodeData.value.requestAttemptManual
+      const isManualMode =
+        jobcodeData.value.requestAttemptQty === 0 ||
+        interviewTrackingData.value.amtOfRequestAttempt >= jobcodeData.value.requestAttemptQty
       console.log('hasEndlessRequestAttempts = ', hasEndlessRequestAttempts)
       console.log('hasRequestedAttempts = ', hasRequestedAttempts)
       console.log('isManualMode = ', isManualMode)
@@ -235,10 +235,9 @@ export const useJobcodeStore = defineStore(
         acceptOnly: true,
         type: 'info',
         title: 'Attempt request successful',
-        message:
-          isGranted
-            ? 'Your request has been granted. Please click the Restart button.'
-            : 'Your request is submitted. You will receive the response via email.',
+        message: isGranted
+          ? 'Your request has been granted. Please click the Restart button.'
+          : 'Your request is submitted. You will receive the response via email.',
         acceptBtnLabel: isGranted ? 'Restart interview' : 'OK',
       })
       if (isGranted) {
@@ -375,7 +374,7 @@ export const useJobcodeStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -456,7 +455,7 @@ export const useJobcodeStore = defineStore(
       } else reject()
     }
     const showRequestPendingDialog = async () => {
-      showError({
+      showWarning({
         title: 'Pending',
         message: `Your Attempt request is pending`,
       })

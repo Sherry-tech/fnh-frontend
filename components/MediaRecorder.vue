@@ -20,7 +20,7 @@ const { showMask = false, showBottomMessage = false, portrait } = defineProps<{
   portrait?: boolean
 }>()
 
-const { showError } = useMetruToast()
+const { showWarning } = useMetruToast()
 
 const video = ref<HTMLVideoElement>()
 const recorder = ref<InstanceType<typeof MediaRecorderAPI>>()
@@ -55,7 +55,7 @@ const startStream = async () => {
   try {
     await start()
   } catch (e) {
-    showError({
+    showWarning({
       title: `Camera or microphone not detected!`,
       message: 'Please start the interview from a device that has a camera and a microphone.',
     })

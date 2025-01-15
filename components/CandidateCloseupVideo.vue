@@ -90,7 +90,7 @@ const auth = useAuthStore()
 const uploading = ref<boolean>(false)
 const deleting = ref<boolean>(false)
 // const pageSelected = ref<number>(props.page)
-const { showError, showSuccess } = useMetruToast()
+const { showWarning, showSuccess } = useMetruToast()
 const inputRef = ref<HTMLInputElement | null>(null)
 const videoPlayer = ref<HTMLMediaElement | null>(null)
 
@@ -106,7 +106,7 @@ const onFileChange: NonNullable<HTMLInputElement['onchange']> = async event => {
       file.size > 100 * 1024 * 1024 ||
       (file.type !== 'video/mp4' && file.type !== 'video/quicktime')
     ) {
-      showError({ message: 'Please upload an MP4 file with a max size of 100 Mb & 720p or less resolution' })
+      showWarning({ message: 'Please upload an MP4 file with a max size of 100 Mb & 720p or less resolution' })
       return
     }
     const data = {
@@ -131,12 +131,12 @@ const handlePageChange = async (e: SelectChangeEvent) => {
   try {
     console.log('value', e.value)
     if (!props.videoLink) {
-      showError({ message: 'Please upload a video first in order to change the page number' })
+      showWarning({ message: 'Please upload a video first in order to change the page number' })
       return
     }
     uploading.value = true
     if (pagesUtilized.value?.includes(e.value)) {
-      showError({
+      showWarning({
         message: `There is a video already placed on page ${e.value}, Please change the page number for the other video before placing this one.`,
       })
       setFieldValue('pageNumber', props.page)
@@ -145,7 +145,7 @@ const handlePageChange = async (e: SelectChangeEvent) => {
     }
 
     if (props.videoName === 'CV' && closeup.value && e.value > closeup.value.metruVideoSkillsPage) {
-      showError({
+      showWarning({
         message: `CV video can't be placed after Skills video`,
       })
       setFieldValue('pageNumber', props.page)
@@ -154,7 +154,7 @@ const handlePageChange = async (e: SelectChangeEvent) => {
     }
 
     if (props.videoName === 'Skills' && closeup.value && e.value < closeup.value.metruVideoCVPage) {
-      showError({
+      showWarning({
         message: `Skills video can't be placed before CV video`,
       })
       setFieldValue('pageNumber', props.page)

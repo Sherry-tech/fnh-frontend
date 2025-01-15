@@ -35,7 +35,7 @@ const route = useRoute()
 const executeUrl = ref<string>('')
 const auth = useAuthStore()
 const loading = ref<boolean>()
-const { showError, showSuccess } = useMetruToast()
+const { showWarning, showSuccess } = useMetruToast()
 
 onMounted(() => {
   if (paypalResource.value) {
@@ -67,7 +67,7 @@ const confirm = async () => {
     navigateTo('/candidate/closeupPaymentSuccess')
   } catch (e) {
     loading.value = false
-    showError({
+    showWarning({
       message: 'Payment Error',
     })
     console.log('e: ', e)
