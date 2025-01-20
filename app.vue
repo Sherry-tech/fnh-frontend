@@ -25,19 +25,7 @@ useHead({
   ],
 })
 
-onMounted(async () => {
-  try {
-    if (userType.value === 'Recruiter') {
-      await getRecInfo()
-    }
-  } catch (e) {
-    console.log('e: ', e)
-  }
-})
 
 const { applyDefaultColor } = useCIStyle()
-const { userType } = storeToRefs(useAuthStore())
-const { getInfo: getRecInfo } = useRecruiterStore()
-
 applyDefaultColor()
 </script>

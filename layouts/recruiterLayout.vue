@@ -33,6 +33,7 @@ const sidebarProps = ref([
   {
     label: 'Recruiting Search',
     icon: 'prime-search',
+    route: '/recruiter/recruitingSearch/search'
   },
   {
     label: 'Inbox',
