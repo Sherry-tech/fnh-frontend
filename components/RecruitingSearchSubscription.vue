@@ -9,7 +9,7 @@
           <h5>{{ toAmount(subTotal) }} €</h5>
         </div>
         <div class="flex justify-between">
-          <h5>{{ $t('VAT. (19%)') }}</h5>
+          <h5>{{ $t('recruitingSearch.VAT') }}</h5>
           <h5>{{ toAmount(vatAmount) }} €</h5>
         </div>
         <div class="flex justify-between">
@@ -65,7 +65,7 @@
         </BaseButton>
       </div>
       <p class="mt-3">
-        {{ $t('recruitingSearch.T&C') }}
+        {{ $t('recruitingSearch.TC') }}
       </p>
     </template>
   </BaseCard>
@@ -74,35 +74,29 @@
       <div>
         <div class="text-lg font-semibold">{{ $t('recruitingSearch.checkYourOrder') }}:</div>
         <ul class="ml-4 mt-4">
-          <li class="mb-3">{{ $t('Your free trial period starts today and ends in 30 days.') }}</li>
+          <li class="mb-3">{{ $t('recruitingSearch.trialPeriod') }}</li>
           <li class="mb-3">
             {{
-              $t(
-                `If you haven’t cancelled during this time we will charge ${toAmount(
-                  price,
-                )} € per ${plan.intervalType.toLowerCase()}.`,
-              )
+              plan.intervalType === 'Month'
+                ? $t('recruitingSearch.trialEndChargeMonthly')
+                : $t('recruitingSearch.trialEndChargeYearly')
             }}
           </li>
           <li class="mb-3">
             {{
-              $t(
-                `Your membership will renew by default each ${plan.intervalType.toLowerCase()}, unless you cancel it. Please, cancel before the renewal date so that you will not be charged for the next ${plan.intervalType.toLowerCase()}.`,
-              )
+              plan.intervalType === 'Month'
+                ? $t('recruitingSearch.renewalDefaultMonthly')
+                : $t('recruitingSearch.renewalDefaultYearly')
             }}
           </li>
         </ul>
         <p class="ml-4 text-gray-400">
-          {{
-            $t(
-              'By placing an order, you agree to metru’s terms of use. We store and update(for example, after expiry) your payment method to ensure uninterrupted service.',
-            )
-          }}
+          {{ $t('recruitingSearch.termsOfUseAgreement') }}
         </p>
 
         <div class="mt-4 flex items-center justify-center">
           <BaseButton @click="startSubscription" severity="secondary">
-            {{ $t('Activate Recruiting Search') }}
+            {{ $t('recruitingSearch.activateRecruiting') }}
           </BaseButton>
         </div>
       </div>
@@ -130,30 +124,28 @@
       <div class="mb-3 text-lg font-semibold">{{ $t('recruitingSearch.faq') }}:</div>
       <div class="grid grid-rows-1 gap-3 sm:grid-cols-1 md:grid-cols-3">
         <div>
-          <div class="mb-3 font-bold">{{ $t('Will I be charged during the free trial period?') }}</div>
-          <p class="mb-2">{{ $t('You will not incur any costs during the 30 days trial.') }}</p>
+          <div class="mb-3 font-bold">{{ $t('recruitingSearch.chargeDuringTrial') }}</div>
+          <p class="mb-2">{{ $t('recruitingSearch.noCostDuringTrial') }}</p>
           <p>
-            {{ $t('You can cancel at any time during the 30 days trial so that you do not incur any costs.') }}
+            {{ $t('recruitingSearch.cancelDuringTrial') }}
           </p>
         </div>
         <div>
-          <div class="mb-3 font-bold">{{ $t('How can I cancel my membership during the free trial period?') }}</div>
+          <div class="mb-3 font-bold">{{ $t('recruitingSearch.cancelMembershipSteps') }}</div>
           <p class="mb-2">
-            {{ $t('Please click on “Recruiting Search” and on the following page please click "Subscription".') }}
+            {{ $t('recruitingSearch.clickSubscription') }}
           </p>
           <p>
-            {{ $t('On the following page click “End subscription” and your subscription will be terminated.') }}
+            {{ $t('recruitingSearch.clickEndSubscription') }}
           </p>
         </div>
         <div>
-          <div class="mb-3 font-bold">{{ $t('What happens after the free trial period expires?') }}</div>
+          <div class="mb-3 font-bold">{{ $t('recruitingSearch.afterTrialEnds') }}</div>
           <p class="mb-2">
-            {{
-              $t('If you have not cancelled during the free trial period, the duration of your subscription starts.')
-            }}
+            {{ $t('recruitingSearch.subscriptionStarts') }}
           </p>
           <p>
-            {{ $t('The same happens at the end of the paid duration of your subscription.') }}
+            {{ $t('recruitingSearch.subscriptionRenewal') }}
           </p>
         </div>
       </div>

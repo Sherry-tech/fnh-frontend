@@ -2,70 +2,64 @@
   <BaseCard class="mb-6">
     <template #content>
       <div class="flex justify-start">
-        <h5 class="mr-2 text-xl font-semibold">Subscription:</h5>
+        <h5 class="mr-2 text-xl font-semibold">{{ $t('recruitingSearch.subscriptionCardHeading') }}:</h5>
         <h5 class="text-xl font-semibold text-secondary-500">
-          {{ recruiterInfo!.rsIntervalType === 'Month' ? 'Monthly' : 'Annual' }} Plan
+          {{
+            recruiterInfo!.rsIntervalType === 'Month'
+              ? $t('recruitingSearch.monthlySubscriptionHeadline')
+              : $t('recruitingSearch.annualSubscriptionHeadline')
+          }}
         </h5>
       </div>
 
       <div class="my-5" v-if="recruiterInfo!.rsSubscriptionStatus === 'CANCELLED'">
-        {{
-          $t(
-            'You have cancelled your subscription. We’d like to thank you for using Recruiting Search to meet your recruiting goals. We hope we have helped you find productive new employees.',
-          )
-        }}
+        {{ $t('recruitingSearch.cancelledMessage') }}
       </div>
       <div class="my-5" v-else>
-        {{
-          $t(
-            'Thank you, for subscribing to Recruiting Search. We wish you lots of success in recruiting your new employees. Below we have summarized the most important details of your subscription.',
-          )
-        }}
+        {{ $t('recruitingSearch.thankYouDetails') }}
       </div>
       <hr v-if="!trialEnded && recruiterInfo!.rsSubscriptionCount < 1" />
       <h5 class="text-xl" v-if="!trialEnded && recruiterInfo!.rsSubscriptionCount < 1">
-        <b>{{ $t('30 days trial') }}: </b>{{ startDate }} - {{ trialEndDate }}
+        <b>{{ $t('recruitingSearch.trialDays') }}: </b>{{ startDate }} - {{ trialEndDate }}
       </h5>
       <hr />
       <h5 class="my-5 text-xl">
-        <b>{{ $t('Subscription starting date') }}: </b>{{ startDate }}
+        <b>{{ $t('recruitingSearch.startDate') }}: </b>{{ startDate }}
       </h5>
       <hr />
       <h5 class="my-5 text-xl">
         <b
           >{{
-            $t(recruiterInfo!.rsSubscriptionStatus !== 'CANCELLED' ? `Your next payment` : `Subscription ending date`)
+            recruiterInfo!.rsSubscriptionStatus !== 'CANCELLED'
+              ? $t('recruitingSearch.nextPayment')
+              : $t('recruitingSearch.endDate')
           }}: </b
         >{{ recruiterInfo!.rsSubscriptionStatus !== 'CANCELLED' ? nextBillingDate : subscriptionEndDate }}
       </h5>
       <hr />
       <div v-if="recruiterInfo!.rsSubscriptionStatus !== 'CANCELLED'">
         <h5 class="my-3">
-          <b>{{ $t('Subtotal') }}: </b>{{ subtotal }} €
+          <b>{{ $t('recruitingSearch.subtotal') }}: </b>{{ subtotal }} €
         </h5>
         <h5 class="my-3">
-          <b>{{ $t('19% VAT') }}: </b>{{ vat }} €
+          <b>{{ $t('recruitingSearch.VAT') }}: </b>{{ vat }} €
         </h5>
         <h5 class="my-3">
-          <b>{{ $t('Total') }}: </b>{{ recruiterInfo!.rsSubscriptionAmt.toFixed(2) }} €
+          <b>{{ $t('recruitingSearch.total') }}: </b>{{ recruiterInfo!.rsSubscriptionAmt.toFixed(2) }} €
         </h5>
         <hr class="mb-12" />
       </div>
       <div class="hint" v-if="recruiterInfo!.rsSubscriptionStatus === 'CANCELLED'">
-        {{ $t('You have cancelled your subscription.') }}
+        {{ $t('recruitingSearch.cancelledNotification') }}
       </div>
       <div class="mb-4 text-xs" v-else>
-        {{
-          $t(
-            'You can cancel your subscription online at any time. If you do not cancel, the subscription will be renewed by default.',
-          )
-        }}
+        {{ $t('recruitingSearch.cancelAnytime') }}
       </div>
       <a
         class="cursor-pointer text-secondary-500"
         @click="endSubscription"
         v-if="recruiterInfo!.rsSubscriptionStatus !== 'CANCELLED'"
-        >{{ $t('End Subscription') }}</a
+        >{{ $t('recruitingSearch.endSubscription') }}</a
       >
     </template>
   </BaseCard>

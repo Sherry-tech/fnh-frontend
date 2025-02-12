@@ -49,12 +49,12 @@ const plans = computed(() => {
       intervalType: t('recruitingSearch.monthlySubscriptionIntervalType'),
     },
     annual: {
-      headline: t('recruitingSearch.monthlySubscriptionHeadline'),
-      description: t('recruitingSearch.monthlySubscriptionDescription'),
-      description2: t('recruitingSearch.monthlySubscriptionDescription2'),
-      description3: t('recruitingSearch.monthlySubscriptionDescription3'),
+      headline: t('recruitingSearch.annualSubscriptionHeadline'),
+      description: t('recruitingSearch.annualSubscriptionDescription'),
+      description2: t('recruitingSearch.annualSubscriptionDescription2'),
+      description3: t('recruitingSearch.annualSubscriptionDescription3'),
       price: 1059.1,
-      intervalType: t('recruitingSearch.monthlySubscriptionIntervalType'),
+      intervalType: t('recruitingSearch.annualSubscriptionIntervalType'),
     },
   }
 })

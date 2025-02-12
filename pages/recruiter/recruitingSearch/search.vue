@@ -1,6 +1,6 @@
 <template>
   <BaseCard v-if="results.length" class="mb-4">
-    <template #content> {{ totalCount }} Candidates matching your search </template>
+    <template #content> {{ totalCount }} {{ $t('recruitingSearch.matchingCandidates') }} </template>
   </BaseCard>
   <div class="mb-4 flex flex-nowrap items-center justify-center">
     <BaseInput
@@ -55,6 +55,7 @@
 <script setup lang="ts">
 import * as yup from 'yup'
 import type { CandidateProfile } from '~/ts/types/recruitingSearch.types'
+import RecruitingSearch from '../recruitingSearch.vue'
 const params = useUrlSearchParams<Record<string, any>>('history', {
   removeFalsyValues: true,
   removeNullishValues: true,
