@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseCard pt:content:class="text-center" class="md:w-[450px] mx-auto">
+    <BaseCard pt:content:class="text-center" class="mx-auto md:w-[450px]">
       <template #content>
         <h2 class="text-3xl text-secondary-500" v-html="product.name" />
 
@@ -9,7 +9,7 @@
         <div class="text-4xl text-secondary-500">{{ calculatedPrice }} <span class="currency-symbol">€</span></div>
         <div class="p-7">
           <div class="border-y-2 border-gray-300 py-4 text-center text-[16px]">
-            {{ product.features.title }}
+            {{ $t(product.features.title) }}
           </div>
           <ul class="mt-4 px-2 text-left">
             <li
@@ -17,7 +17,7 @@
               v-for="feature in product.features.list"
               :key="feature"
             >
-              <div>{{ feature }}</div>
+              <div>{{ $t(feature) }}</div>
             </li>
           </ul>
         </div>
@@ -41,15 +41,17 @@
                 severity="secondary"
                 @click="applyCoupon"
               >
-                Apply
+                {{ $t('CU.apply') }}
               </BaseButton>
               <BaseButton v-if="discountAmount > 0 && !invalidVoucher" severity="danger" rounded @click="removeCoupon">
-                Remove
+                {{ $t('global.general.remove') }}
               </BaseButton>
             </div>
           </div>
           <div>
-            <BaseButton @click="nextStep" :loading="loading" severity="secondary"> Next </BaseButton>
+            <BaseButton @click="nextStep" :loading="loading" severity="secondary">
+              {{ $t('global.general.next') }}
+            </BaseButton>
           </div>
         </div>
       </template>
@@ -218,9 +220,9 @@ const removeCoupon = () => {
 
   total.value = findTotal()
   showSuccess({
-      title: 'Voucher Removed',
-      message: `The voucher has been removed`,
-    })
+    title: 'Voucher Removed',
+    message: `The voucher has been removed`,
+  })
 }
 const nextStep = async () => {
   try {

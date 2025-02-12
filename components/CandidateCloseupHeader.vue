@@ -25,7 +25,7 @@
           "
           class="flex flex-wrap items-center gap-4"
         >
-          <div class="text-[14px] md:text-2xl">Connect my profile</div>
+          <div class="text-[14px] md:text-2xl">{{ $t('CU.connectProfile') }}</div>
           <BaseToggleSwitch
             v-model="CUconnected"
             size="small"
@@ -45,13 +45,13 @@
             class="leading-none"
             :disabled="!isCUContentAvailable || !isPurchased"
             @click="handleCopy"
-            >Copy Link</BaseButton
+            >{{ $t('CU.copyLink') }}</BaseButton
           >
           <BaseButton
             :loading="downloading"
             :disabled="isDownloadDisabled"
             class="leading-none"
-            label="Download PDF"
+            :label="$t('CU.downloadPDF')"
             @click="downloadPDF"
           />
         </div>
@@ -66,17 +66,17 @@
           :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
           alt="default pic"
           class="h-44 w-44 rounded-full"
-        >
+        />
 
         <div class="flex flex-col gap-3">
-          <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased"
-            >Copy Link</BaseButton
-          >
+          <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased">{{
+            $t('CU.copyLink')
+          }}</BaseButton>
           <BaseButton
             :loading="downloading"
             :disabled="isDownloadDisabled"
             class="leading-none"
-            label="Download PDF"
+            :label="$t('CU.downloadPDF')"
             @click="downloadPDF"
           />
         </div>

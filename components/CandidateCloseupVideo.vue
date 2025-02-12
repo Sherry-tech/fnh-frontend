@@ -5,8 +5,8 @@
         v-if="false"
         class="z-100 absolute flex h-full w-full flex-col items-center justify-center bg-surface-100 text-white opacity-85"
       >
-        <div class="text-xl font-medium">Upgrading...</div>
-        <div>We are working on your videos</div>
+        <div class="text-xl font-medium">{{ $t('CU.upgrading') }}</div>
+        <div>{{ $t('CU.workingOnVideos') }}</div>
       </div>
 
       <div v-if="uploading || deleting" class="absolute z-10 flex h-full w-full items-center justify-center">
@@ -21,7 +21,7 @@
         <div class="p-3 text-surface-400" @click="inputRef?.click()">
           <!-- <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" /> -->
           <BaseIcon class="w-full text-2xl ph-camera-plus" />
-          <p class="mx-auto mt-1 text-center">Upload your video or record it in the metru app</p>
+          <p class="mx-auto mt-1 text-center">{{ $t('CU.uploadVideo') }}</p>
         </div>
         <input ref="inputRef" type="file" class="hidden" accept="video/mp4, video/quicktime" @change="onFileChange" />
         <video ref="videoPlayer" class="hidden" />

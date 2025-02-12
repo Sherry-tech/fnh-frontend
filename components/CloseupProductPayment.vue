@@ -1,23 +1,23 @@
 <template>
-  <BaseCard class="md:w-[450px] mx-auto">
+  <BaseCard class="mx-auto md:w-[450px]">
     <template #content>
       <div class="mx-7 mb-5 rounded-md border-2 border-gray-300 p-5">
-        <div class="mb-10 text-2xl text-gray-600">Order Summary</div>
+        <div class="mb-10 text-2xl text-gray-600">{{ $t('CU.orderSummary') }}</div>
         <div class="mb-5 flex justify-between text-secondary-500">
           <div class="text-3xl" v-html="product.name"></div>
           <div class="text-3xl">{{ totalPrice }} €</div>
         </div>
         <hr />
         <div class="my-3 flex justify-between text-[#49505b]">
-          <div>Subtotal</div>
+          <div>{{ $t('CU.subtotal') }}</div>
           <div>{{ cartInfo?.subTotal }} €</div>
         </div>
         <div class="mb-3 flex justify-between text-[#49505b]">
-          <div>Discount</div>
+          <div>{{ $t('CU.discount') }}</div>
           <div>{{ cartInfo?.discountAmount }} €</div>
         </div>
         <div class="mb-3 flex justify-between text-[#49505b]">
-          <div>Added tax</div>
+          <div>{{ $t('CU.tax') }}</div>
           <div>{{ cartInfo?.vatAmount }} €</div>
         </div>
       </div>
@@ -67,8 +67,8 @@
       </div>
 
       <div class="m-5 flex flex-row flex-nowrap justify-between">
-        <BaseButton @click="emit('changeStep', 2)">Back</BaseButton>
-        <BaseButton severity="secondary" @click="buy" label="Buy now" />
+        <BaseButton @click="emit('changeStep', 2)">{{ $t('global.general.back') }}</BaseButton>
+        <BaseButton severity="secondary" @click="buy" :label="$t('CU.buyNow')" />
       </div>
     </template>
   </BaseCard>

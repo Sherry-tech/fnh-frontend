@@ -25,27 +25,28 @@
 <script setup lang="ts">
 import type { CloseupCard } from '~/ts/types/candidate.types'
 const { candidateDetails } = storeToRefs(useCandidateStore())
+const { t } = useI18n()
 const closeupCards = computed((): CloseupCard[] => [
   {
     to: '/candidate/closeup/howToCloseup',
     backgroundUrl: '/candidate/closeup/how-to-closeup-bg.svg',
-    description: 'Watch the video and learn how to easily navigate your way through this process.',
-    heading: 'How to - Close-up',
+    description: t('CU.watchVideoGuide'),
+    heading: t('CU.howToCloseUp'),
     isShopCard: false,
     reversed: false,
   },
   {
     to: '/candidate/closeup/cvTemplates',
     backgroundUrl: '/candidate/closeup/close-up-cv-templates-bg.svg',
-    description: 'Choose a customized CV from our designed selection!',
-    heading: 'Your CV templates',
+    description: t('CU.chooseCV'),
+    heading: t('CU.cvTemplates'),
     isShopCard: false,
     reversed: true,
   },
   {
     to: '/candidate/closeup/yourCloseup',
-    description: 'Your work space, add your videos and link them to your CV!',
-    heading: 'Your Close-up',
+    description: t('CU.workspaceVideos'),
+    heading: t('CU.yourCloseUp'),
     isShopCard: false,
     backgroundUrl: '/candidate/closeup/your-close-up-bg.svg',
     reversed: false,

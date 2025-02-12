@@ -24,17 +24,17 @@
           ]"
         />
 
-        <div class="relative h-full self-start p-3 md:flex-1 w-full md:min-h-40">
+        <div class="relative h-full w-full self-start p-3 md:min-h-40 md:flex-1">
           <div class="my-4 font-bold lg:text-2xl">{{ heading }}</div>
-          <div class="text-sm md:text-base" :class="[isShopCard? 'px-24': 'pb-16']">{{ description }}</div>
+          <div class="text-sm md:text-base" :class="[isShopCard ? 'px-24' : 'pb-16']">{{ description }}</div>
         </div>
-        <div v-if="isShopCard" class="pb-3 px-2">
+        <div v-if="isShopCard" class="px-2 pb-3">
           <div class="text-xl font-bold text-primary-500 md:mb-2 md:text-3xl">{{ price }} €<sup>*</sup></div>
           <div
             class="mr-3 text-sm font-normal text-gray-500"
             :class="[reversed ? 'text-left md:text-right' : 'text-right']"
           >
-            <sup>*</sup>One year validity
+            <sup>*</sup>{{ $t('CU.oneYearValidity') }}
           </div>
         </div>
       </template>
