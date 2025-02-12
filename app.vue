@@ -16,6 +16,7 @@
 </template>
 
 <script setup lang="ts">
+const { isLoggedIn } = storeToRefs(useAuthStore())
 useHead({
   meta: [
     {
@@ -25,7 +26,7 @@ useHead({
   ],
 })
 
-
 const { applyDefaultColor } = useCIStyle()
+
 applyDefaultColor()
 </script>

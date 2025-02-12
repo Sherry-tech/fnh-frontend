@@ -59,7 +59,7 @@
       <BaseLoginCheckbox name="consent" :message="$t('signup.consentLabel')" />
 
       <div class="mt-4 w-full">
-        <BaseButton size="small" class="block w-full" type="submit">{{$t('signup.registerButton')}}</BaseButton>
+        <BaseButton size="small" class="block w-full" type="submit">{{ $t('signup.registerButton') }}</BaseButton>
       </div>
     </div>
   </form>

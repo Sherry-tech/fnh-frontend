@@ -1,5 +1,5 @@
 <template>
-  <PrimeAccordionContent pt:content:class="bg-white rounded-b-lg">
+  <PrimeAccordionContent>
     <slot />
   </PrimeAccordionContent>
 </template>

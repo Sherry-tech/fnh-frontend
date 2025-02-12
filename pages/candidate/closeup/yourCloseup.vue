@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="!loading">
     <CandidateCloseupHeader @handle-change="handleChange" />
     <BaseCard pt:body:class="p-6 block" pt:caption:class="hidden">
       <template #content>
@@ -18,6 +18,7 @@
       </template>
     </BaseCard>
   </div>
+  <CardLoading :count="2" v-else />
 </template>
 
 <script setup lang="ts">
@@ -27,18 +28,24 @@ const candidateStore = useCandidateStore()
 const { candidateDetails } = storeToRefs(useCandidateStore())
 const closeupStore = useCloseupStore()
 const isPreview = ref<boolean>(false)
-
+const loading = ref<boolean>(false)
 const toggleDialog = () => {
   isPreview.value = !isPreview.value
 }
 
 onMounted(async () => {
   try {
+    loading.value = true
     await candidateStore.getDetails()
-    if (!candidateDetails.value) return
+    if (!candidateDetails.value) {
+      loading.value = false
+      return
+    }
     await closeupStore.getWatchTime(candidateDetails.value.userEmail)
     await candidateStore.getDetailsByIdPrivate(candidateDetails.value?._id.$oid)
+    loading.value = false
   } catch (e) {
+    loading.value = false
     console.error(e)
   }
 })

@@ -1,5 +1,9 @@
 <template>
-  <i class="iconify prime-info-circle cursor-pointer text-4xl text-[#979797]" @click="isModalVisible = true" />
+  <i
+    class="iconify cursor-pointer text-4xl text-surface-400 prime-info-circle"
+    v-tooltip.top="'Click here for an info video'"
+    @click="isModalVisible = true"
+  />
   <BaseDialog
     v-model:visible="isModalVisible"
     dismissableMask
@@ -13,9 +17,12 @@
 <script setup lang="ts">
 const isModalVisible = ref<boolean>(false)
 const { locale } = useI18n()
+const props = defineProps<{
+  videoName: string
+}>()
 
 const videoUrl = computed(() => {
   const lang = locale.value
-  return `/_nuxt/assets/videos/CU/close-up-info-${lang}.mp4`
+  return `/videos/CU/${props.videoName}-${lang}.mp4`
 })
 </script>

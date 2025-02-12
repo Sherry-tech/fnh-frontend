@@ -1,0 +1,69 @@
+<template>
+  <BaseDialog v-model:visible="showOptin" :header="$t('Enter Your Email')" class="w-full md:w-1/3" @after-hide="toggleOptin(false)">
+    <div>
+      <BaseInput
+        :label="$t('E-mail')"
+        name="email"
+        required
+        type="email"
+        :disabled="isLoggedIn"
+      />
+      <small v-if="isLoggedIn" class="text-sm text-secondary-500">{{
+        $t('You are logged in already, Log out of metru in order to use another email')
+      }}</small>
+
+      <BaseCheckbox
+        name="consent"
+        message="I agree to the <a href='https://www.independentespanol.com/servicio/aviso-de-privacidad-b73895.html' target='_blank'>Privacy</a> Terms"
+        class="mt-4"
+      />
+    </div>
+
+    <div class="mt-4 flex items-center justify-center gap-6">
+      <BaseButton :label="$t('Close')" @click="toggleOptin(false)" />
+      <BaseButton severity="secondary" :label="$t('Submit')" @click="submitOptin"/>
+    </div>
+  </BaseDialog>
+</template>
+
+<script setup lang="ts">
+import * as yup from 'yup'
+const { userEmail, isLoggedIn } = storeToRefs(useAuthStore())
+const { jobcodeData } = storeToRefs(useJobcodeStore())
+const { saveOptin } = useJobcodeStore()
+
+const [showOptin, toggleOptin] = useToggle()
+
+onMounted(() => {
+  setValues({
+    email: userEmail.value ? userEmail.value : ''
+  })
+})
+
+const { handleSubmit, setValues } = useForm({
+  keepValuesOnUnmount: true,
+  validationSchema: toTypedSchema(
+    yup.object({
+      email: yup.string().max(50).email().required().lowercase(),
+      consent: yup.boolean().oneOf([true]).default(false),
+    }),
+  ),
+})
+
+const submitOptin = handleSubmit(async values => {
+  if(!jobcodeData.value) return
+  try {
+    toggleOptin()
+    await saveOptin({
+      email: values.email,
+      bookingId: jobcodeData.value?.Booking[0].bookingId
+    })
+  } catch (e) {
+    console.error(e)
+  }
+})
+
+defineExpose({
+  toggleOptin
+}) 
+</script>

@@ -1,5 +1,5 @@
 <template>
-  <PrimeAccordionPanel pt:root:class="mb-4">
+  <PrimeAccordionPanel>
     <slot />
   </PrimeAccordionPanel>
 </template>

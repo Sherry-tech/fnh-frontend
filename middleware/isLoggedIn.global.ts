@@ -1,11 +1,11 @@
-import { isPublicRoute } from "./isPublicRoute"
+import { isPublicRoute } from './isPublicRoute'
 
 export default defineNuxtRouteMiddleware(to => {
   const { isLoggedIn, isCandidate, isRecruiter } = useAuthStore()
 
   // Handle public and auth routes.
-  if(isPublicRoute(to)) return
-  
+  if (isPublicRoute(to)) return
+
   if (!isLoggedIn) {
     // For any route that is not related to signup redirect to login page for logged out user
     if (!to.path.includes('/signup')) {
@@ -17,6 +17,9 @@ export default defineNuxtRouteMiddleware(to => {
   if (isLoggedIn) {
     if (to.path.includes('/signup')) {
       return navigateTo('/')
+    }
+    if (to.path === '/' && isCandidate && to.query.toJS === 'true') {
+      return navigateTo('/jobs')
     }
     if (to.path === '/' && isCandidate) {
       return navigateTo('/candidate')

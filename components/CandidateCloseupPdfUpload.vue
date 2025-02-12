@@ -2,9 +2,11 @@
   <div
     class="relative flex h-[800px] flex-col items-center justify-center overflow-y-auto rounded-md bg-surface-100 md:h-[1300px]"
     :class="[
-      pdf ? '' : 'cursor-pointer bg-[url(@/assets/images/candidate/closeup/pdf-upload.svg)] bg-center bg-no-repeat',
+      pdf || uploading
+        ? ''
+        : 'cursor-pointer bg-[url(@/assets/images/candidate/closeup/pdf-upload.svg)] bg-center bg-no-repeat',
     ]"
-    @click="!pdf ? filePDF?.click() : null"
+    @click="!pdf && !uploading ? filePDF?.click() : null"
   >
     <div v-if="uploading">
       <div class="text-xl">Uploading PDF, Please wait...</div>
@@ -12,11 +14,18 @@
     <BaseProgressSpinner v-if="uploading" pt:spinner:class="bg-secondary-400" />
     <BaseIcon
       v-if="pdf"
-      class="absolute right-4 top-4 cursor-pointer text-2xl text-primary-500 prime-times"
+      class="absolute right-4 top-4 z-10 cursor-pointer text-2xl text-primary-500 prime-times"
       @click="deletePDF"
     />
-    <input ref="filePDF" type="file" class="hidden" accept="application/pdf" @change="onPDFFileChange" />
-    <div v-if="pdf" class="overflow-scroll rounded-lg border">
+    <input
+      ref="filePDF"
+      type="file"
+      class="hidden"
+      accept="application/pdf"
+      @click="handleClick"
+      @change="onPDFFileChange"
+    />
+    <div v-if="pdf" class="relative overflow-scroll rounded-lg border" :class="[deleting ? 'blur-sm' : '']">
       <img
         v-for="(page, index) in closeupPrivateDetails?.pages"
         :key="index"
@@ -27,13 +36,17 @@
     </div>
   </div>
   <div class="mx-auto mt-6 flex max-w-72 flex-col items-center justify-center md:hidden">
-    <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
-    <BaseButton
-      class="mb-2 w-full leading-none"
-      :disabled="closeupDetails?.closeUpEnrollType || closeupDetails?.closeUpEnrollType !== 'Free'"
-    >
-      BUY NOW
-    </BaseButton>
+    <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
+      <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
+      </NuxtLink>
+    <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
+      <BaseButton
+        class="mb-2 w-full leading-none"
+        :disabled="!!closeupDetails?.closeUpEnrollType && closeupDetails?.closeUpEnrollType !== 'Free'"
+      >
+        BUY NOW
+      </BaseButton>
+    </NuxtLink>
     <BaseButton
       severity="secondary"
       class="mb-2 w-full leading-none"
@@ -47,8 +60,7 @@
 
 <script setup lang="ts">
 import { useCloseupStore } from '~/stores/closeupStore'
-
-const { showError, showSuccess } = useMetruToast()
+const { showWarning, showSuccess } = useMetruToast()
 const candidateStore = useCandidateStore()
 const { closeupDetails, closeupPrivateDetails } = storeToRefs(candidateStore)
 const filePDF = ref<HTMLInputElement | null>(null)
@@ -63,12 +75,18 @@ const pdf = computed(() => {
   return closeupDetails.value?.metruPDF
 })
 
+const handleClick: HTMLInputElement['onclick'] = e => {
+  const input = e.target as HTMLInputElement
+  input.value = ''
+}
+
 const onPDFFileChange: NonNullable<HTMLInputElement['onchange']> = async e => {
   try {
     const target = e.target as HTMLInputElement
+
     const file = target.files![0]
     if (file.size > 10 * 1024 * 1024 || file.type !== 'application/pdf') {
-      showError({
+      showWarning({
         title: 'Error',
         message: 'file size error',
       })
@@ -103,8 +121,8 @@ const deletePDF = async () => {
     deleting.value = true
     const data = { candidateEmail: auth.userEmail, metruPDF: true }
     await CUdelete(data)
-    deleting.value = false
     emit('handleChange')
+    deleting.value = false
   } catch (e) {
     console.log('e: ', e)
     deleting.value = false

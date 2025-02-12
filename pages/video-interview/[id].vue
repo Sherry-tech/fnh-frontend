@@ -1,0 +1,56 @@
+<template>
+  <div v-auto-animate>
+    <div v-if="initiating" class="flex h-screen items-center justify-center">
+      <BaseProgressSpinner />
+    </div>
+    <div v-else v-auto-animate class="h-full pb-6 2xl:container">
+      <div class="flex w-full items-center justify-between p-6">
+        <div class="min-h-24">
+          <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo" />
+        </div>
+        <BaseIcon
+          v-show="route.name !== 'video-interview-id-onboarding'"
+          class="cursor-pointer text-4xl prime-times"
+          @click="handleAbort"
+        />
+      </div>
+      <NuxtPage v-if="!initiating" />
+      <!-- <div class="dummy"/> -->
+    </div>
+    <VideoInterviewBrowserCompatibility ref="browserCompatPopup" :compatibleBrowserList="compatibleBrowserList" />
+    <VideoInterviewRequestAttempt ref="requestAttempDialog" />
+    <VideoInterviewAbortModal ref="abortModal" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import VideoInterviewBrowserCompatibility from '~/components/VideoInterviewBrowserCompatibility.vue'
+import VideoInterviewAbortModal from '~/components/VideoInterviewAbortModal.vue'
+
+definePageMeta({
+  layout: 'interview-layout',
+})
+
+const { initiateInterview } = useJobcodeStore()
+const { initiating, jobcodeData, compatibleBrowserList } = storeToRefs(useJobcodeStore())
+const route = useRoute()
+const abortModal = ref<InstanceType<typeof VideoInterviewAbortModal>>()
+
+const companyLogo = computed(() => {
+  if (!jobcodeData.value) return
+  return jobcodeData.value.company[0].companyLogo
+})
+
+onMounted(async () => {
+  await initiateInterview()
+})
+
+const handleAbort = () => {
+  abortModal.value?.show()
+}
+
+// When the user refresh/leave the current tab show a warning message
+useEventListener(window, 'beforeunload', event => {
+  event.preventDefault()
+})
+</script>

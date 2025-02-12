@@ -1,6 +1,6 @@
 <template>
   <div class="mb-5 w-full text-right">
-    <CandidateCloseupInfoVideo />
+    <CandidateCloseupInfoVideo video-name="close-up-info" />
   </div>
 
   <div class="hidden md:block">
@@ -12,10 +12,10 @@
 
   <div class="max-w-72 md:w-full">
     <img
-      :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
+      :src="candidateDetails?.cProfilePic || '/images/default-pic.png'"
       alt="default pic"
       class="mx-auto my-10 hidden h-44 w-44 rounded-full object-cover md:block"
-    >
+    />
     <CandidateCloseupVideo
       :page="closeupDetails?.metruVideoCoverLetterPage || 1"
       videoName="CoverLetter"
@@ -41,13 +41,18 @@
       <BaseButton class="w-full leading-none md:mb-12" disabled> Upgrade </BaseButton>
     </div>
     <div class="hidden flex-col items-center justify-center md:flex">
-      <!-- <BaseButton size="small" class="mb-2 w-full"> Video Script </BaseButton> -->
-      <BaseButton
-        class="mb-2 w-full leading-none"
-        :disabled="candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
-      >
-        BUY NOW
-      </BaseButton>
+      <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
+        <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
+      </NuxtLink>
+
+      <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
+        <BaseButton
+          class="mb-2 w-full leading-none"
+          :disabled="!!candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
+        >
+          BUY NOW
+        </BaseButton>
+      </NuxtLink>
       <BaseButton
         severity="secondary"
         class="mb-2 w-full leading-none"

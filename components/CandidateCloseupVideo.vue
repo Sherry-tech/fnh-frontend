@@ -20,10 +20,10 @@
       >
         <div class="p-3 text-surface-400" @click="inputRef?.click()">
           <!-- <img class="videoIcon mx-auto" src="@/assets/images/candidate/closeup/videoIcon.png" alt="videoIcon" /> -->
-          <BaseIcon class="ph-camera-plus text-2xl w-full"/>
+          <BaseIcon class="w-full text-2xl ph-camera-plus" />
           <p class="mx-auto mt-1 text-center">Upload your video or record it in the metru app</p>
         </div>
-        <input ref="inputRef" type="file" class="hidden" accept="video/mp4, video/quicktime" @change="onFileChange" >
+        <input ref="inputRef" type="file" class="hidden" accept="video/mp4, video/quicktime" @change="onFileChange" />
         <video ref="videoPlayer" class="hidden" />
       </div>
 
@@ -34,7 +34,7 @@
       >
         <BaseVideoPlayer :videoUrl="videoLink" showDownload showPlayIcon />
         <i
-          class="iconify prime-times absolute right-2 top-2 z-[6] cursor-pointer text-primary-500"
+          class="iconify absolute right-2 top-2 z-[6] cursor-pointer text-primary-500 prime-times"
           @click="handleDelete"
         />
       </div>
@@ -43,7 +43,7 @@
         class="flex items-center justify-between bg-secondary-500 text-white"
         :class="[videoName === 'CoverLetter' ? 'py-1' : '']"
       >
-        <h4 class="text-lg px-2">
+        <h4 class="px-2 text-lg">
           {{ videoName }}
         </h4>
         <div v-if="videoName !== 'CoverLetter'" class="mr-1 flex items-center">
@@ -53,11 +53,7 @@
             name="pageNumber"
             pt:label:class="text-white"
             optionValue="value"
-            :options="
-              Array.from(Array(numberOfPages).keys()).map(num => {
-                return { label: `Page ${num + 1}`, value: num + 1 }
-              })
-            "
+            :options="pagesOptions"
             :loading="uploading || deleting"
             @change="handlePageChange"
           />
@@ -89,8 +85,8 @@ const { upload, CUdelete } = useCloseupStore()
 const auth = useAuthStore()
 const uploading = ref<boolean>(false)
 const deleting = ref<boolean>(false)
-const pageSelected = ref<number>(props.page)
-const { showError, showSuccess } = useMetruToast()
+// const pageSelected = ref<number>(props.page)
+const { showWarning, showSuccess } = useMetruToast()
 const inputRef = ref<HTMLInputElement | null>(null)
 const videoPlayer = ref<HTMLMediaElement | null>(null)
 
@@ -106,7 +102,7 @@ const onFileChange: NonNullable<HTMLInputElement['onchange']> = async event => {
       file.size > 100 * 1024 * 1024 ||
       (file.type !== 'video/mp4' && file.type !== 'video/quicktime')
     ) {
-      showError({ message: 'Please upload an MP4 file with a max size of 100 Mb & 720p or less resolution' })
+      showWarning({ message: 'Please upload an MP4 file with a max size of 100 Mb & 720p or less resolution' })
       return
     }
     const data = {
@@ -131,12 +127,12 @@ const handlePageChange = async (e: SelectChangeEvent) => {
   try {
     console.log('value', e.value)
     if (!props.videoLink) {
-      showError({ message: 'Please upload a video first in order to change the page number' })
+      showWarning({ message: 'Please upload a video first in order to change the page number' })
       return
     }
     uploading.value = true
     if (pagesUtilized.value?.includes(e.value)) {
-      showError({
+      showWarning({
         message: `There is a video already placed on page ${e.value}, Please change the page number for the other video before placing this one.`,
       })
       setFieldValue('pageNumber', props.page)
@@ -144,8 +140,8 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       return
     }
 
-    if (props.videoName === 'CV' && closeup.value && pageSelected.value > closeup.value.metruVideoSkillsPage) {
-      showError({
+    if (props.videoName === 'CV' && closeup.value && e.value > closeup.value.metruVideoSkillsPage) {
+      showWarning({
         message: `CV video can't be placed after Skills video`,
       })
       setFieldValue('pageNumber', props.page)
@@ -153,8 +149,8 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       return
     }
 
-    if (props.videoName === 'Skills' && closeup.value && pageSelected.value < closeup.value.metruVideoCVPage) {
-      showError({
+    if (props.videoName === 'Skills' && closeup.value && e.value < closeup.value.metruVideoCVPage) {
+      showWarning({
         message: `Skills video can't be placed before CV video`,
       })
       setFieldValue('pageNumber', props.page)
@@ -166,9 +162,10 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       candidateEmail: auth.userEmail,
       candidateAccessible: true,
       metruAccessible: true,
-      [`metruVideo${props.videoName}Page`]: pageSelected.value,
+      [`metruVideo${props.videoName}Page`]: e.value,
     })
     showSuccess({ message: 'Page number update successfully!' })
+    emit('change')
     uploading.value = false
   } catch (e) {
     console.log(e)
@@ -209,6 +206,14 @@ const videoResolution = (file: File) => {
 
 const numberOfPages = computed((): number => {
   return closeup && closeup.value?.pages.length ? closeup.value.pages.length : 8
+})
+
+const pagesOptions = computed(() => {
+  return Array.from(Array(numberOfPages.value).keys())
+    .map(num => {
+      return { label: `Page ${num + 1}`, value: num + 1 }
+    })
+    .filter(opt => opt.value > 1)
 })
 
 const pagesUtilized = computed((): number[] | undefined => {

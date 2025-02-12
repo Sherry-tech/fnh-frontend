@@ -9,7 +9,7 @@
     >
       <span class="flex items-center text-sm">
         {{ $t(lang.expertLevel) }}
-        <BaseIcon v-if="lang.expertLevel.includes('Certified')" class="ph-certificate ml-2" />
+        <BaseIcon v-if="lang.expertLevel.includes('Certified')" class="ml-2 ph-certificate" />
       </span>
     </BaseProgressBar>
 
@@ -20,9 +20,15 @@
         :options="languageExpertLevel"
         :placeholder="$t('candidate.dashboard.inputs.languageExpertLabel')"
         class="col-span-9"
+        :disabled="!editLang"
       />
-      <BaseIcon class="prime-trash cursor-pointer text-red-500" @click="removeLanguage(lang._id.$oid)" />
-      <BaseIcon class="prime-save cursor-pointer text-secondary-500" @click="save" />
+
+      <template v-if="editLang">
+        <BaseIcon class="cursor-pointer text-red-500 prime-trash" @click="removeLanguage(lang._id.$oid)" />
+        <BaseIcon class="cursor-pointer text-secondary-500 prime-save" @click="save" />
+        <BaseIcon class="cursor-pointer text-secondary-500 prime-times" @click="editLang = false" />
+      </template>
+      <BaseIcon v-else class="cursor-pointer text-secondary-500 prime-pencil" @click="editLang = true" />
     </div>
   </div>
 </template>
@@ -35,6 +41,7 @@ import type { SelectValue } from '~/ts/types/general.types'
 const { deleteLanguage, updateLanguage, getDetails } = useCandidateStore()
 const { languageExpertLevel } = useLanguageList()
 const { t } = useI18n()
+const editLang = ref<boolean>(false)
 const { confirm } = useConfirm()
 
 const props = defineProps<{
@@ -75,6 +82,7 @@ const save = handleSubmit(async values => {
       expertLevelScore: values.languageExpertLevel.value,
     })
     await getDetails({ disableLoader: true })
+    editLang.value = false
   } catch (e) {
     console.error(e)
   }

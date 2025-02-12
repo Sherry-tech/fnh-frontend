@@ -1,5 +1,8 @@
 <template>
   <PrimeCard v-bind="$attrs" pt:root="shadow-none overflow-hidden">
+    <template v-if="$slots['header']" #header>
+      <slot name="header" />
+    </template>
     <template v-if="$slots['title']" #title>
       <slot name="title" />
     </template>

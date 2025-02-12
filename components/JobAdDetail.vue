@@ -1,0 +1,169 @@
+<template>
+  <div v-if="loading">
+    <BaseCard v-for="n in 5" :key="n">
+      <template #content>
+        <BaseSkeleton width="8rem" class="mb-2" />
+        <BaseSkeleton height="10rem" class="mb-2" />
+      </template>
+    </BaseCard>
+  </div>
+  <BaseCard v-else>
+    <template #content>
+      <i
+        v-tooltip.top="'Back to job search'"
+        @click="router.push('/jobs')"
+        class="pi pi-arrow-left mb-4 cursor-pointer text-lg text-secondary-500"
+      />
+      <div class="grid grid-cols-5 grid-rows-1 gap-x-8">
+        <div class="col-span-1 p-2 text-center">
+          <BaseImage width="100%" class="mb-2" :src="company?.companyLogo || noLogo" preview />
+          <NuxtLink to="" class="text-lg font-semibold">
+            {{ company?.compName }}
+          </NuxtLink>
+          <BaseDivider />
+          <div class="flex items-center justify-between">
+            <span>Employees</span> <span>{{ company?.numberofEmployees }}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Vacancies</span> <span>{{ company?.numberofEmployees }}</span>
+          </div>
+        </div>
+
+        <div class="col-span-1 grid grid-cols-2 grid-rows-2 place-items-center gap-4">
+          <BaseImage v-for="n in 4" :src="jobAdDetail?.previewImages[n - 1] || defaultImg" preview />
+        </div>
+
+        <div v-if="jobAdDetail" class="col-span-3 max-h-[280px] overflow-hidden">
+          <JobSearchMedia :job="jobAdDetail" />
+        </div>
+      </div>
+
+      <JobAdCompanyInfo v-if="jobAdDetail" :job="jobAdDetail" />
+    </template>
+  </BaseCard>
+
+  <BaseCard v-if="jobAdDetail" class="mt-6">
+    <template #content>
+      <BaseHeading text="General Information" />
+      <div :class="[isJobcode(jobAdDetail) ? 'flex flex-nowrap gap-4' : '']">
+        <div class="flex flex-col items-center justify-center gap-2 bg-slate-100 p-3" v-if="isJobcode(jobAdDetail)">
+          <BaseImage :src="jobAdDetail.Jobcode[0].qr_code" width="100" height="100" alt="qr-code" preview />
+          <p class="text-center text-sm font-semibold">
+            Scan the job code with the metru app and start that Job Interview.
+          </p>
+        </div>
+        <div class="grid grid-cols-4 gap-3">
+          <div v-for="info in generalInfo">
+            <p class="text-lg font-semibold">{{ info.name }}</p>
+            <p>{{ info.details }}</p>
+          </div>
+        </div>
+      </div>
+    </template>
+  </BaseCard>
+
+  <BaseCard v-if="jobAdDetail" class="mt-6">
+    <template #content>
+      <BaseHeading :text="jobAdDetail.jobTitle" />
+      <p>{{ jobAdDetail.presentYourCompany }}</p>
+    </template>
+  </BaseCard>
+
+  <BaseCard v-if="jobAdDetail" class="mt-6">
+    <template #content>
+      <BaseHeading text="Tasks" />
+      <p>{{ jobAdDetail.taskDescription }}</p>
+    </template>
+  </BaseCard>
+
+  <BaseCard v-if="jobAdDetail" class="mt-6">
+    <template #content>
+      <BaseHeading text="Qualification" />
+      <p>{{ jobAdDetail.requiredQualification }}</p>
+    </template>
+  </BaseCard>
+
+  <BaseCard v-if="jobAdDetail" class="mt-6">
+    <template #content>
+      <BaseHeading text="Benefits" />
+      <p>{{ jobAdDetail.employeeBenefits }}</p>
+    </template>
+  </BaseCard>
+</template>
+
+<script setup lang="ts">
+import type { JobAdDetail } from '~/ts/types/job.types'
+import noLogo from '~/assets/images/company/no-logo.png'
+import defaultImg from '~/assets/images/jobs/default-image.png'
+
+const { getJobAdById } = useJobStore()
+const loading = ref<boolean>(false)
+const router = useRouter()
+const jobAdDetail = ref<JobAdDetail['JobAd'][0] | undefined>(undefined)
+
+const company = ref<JobAdDetail['JobAd'][0]['companyProfile'][0] | undefined>(undefined)
+const isJobcode = (job: JobAdDetail['JobAd'][0]) => {
+  return !!(job.Jobcode && job.Jobcode[0]) || (job.Booking && job.Booking[0] && job.Booking[0].isConnectedProduct)
+}
+
+const props = defineProps<{
+  bookingId: string
+  companyId: string
+}>()
+
+const generalInfo = computed(() => {
+  return [
+    {
+      name: 'Employement type',
+      details: jobAdDetail.value?.employmentType || '-',
+    },
+    {
+      name: 'Position',
+      details: jobAdDetail.value?.position || '-',
+    },
+    {
+      name: 'Career stage',
+      details: jobAdDetail.value?.careerStage || '-',
+    },
+    {
+      name: 'Graduation',
+      details: jobAdDetail.value?.graduationType || '-',
+    },
+    {
+      name: 'Field of activity',
+      details: Array.isArray(jobAdDetail.value?.fieldOfActivity) ? jobAdDetail.value.fieldOfActivity.join(', ') : '-',
+    },
+    {
+      name: 'Industry',
+      details: jobAdDetail.value?.businessType ? jobAdDetail.value?.businessType[0] : '-',
+    },
+    {
+      name: 'Location',
+      details: jobAdDetail.value?.jobLocation || '-',
+    },
+    {
+      name: 'Salary',
+      details:
+        jobAdDetail.value?.salary + `${jobAdDetail.value?.salaryType ? ' per ' + jobAdDetail.value.salaryType : ''}`,
+    },
+  ]
+})
+
+onMounted(async () => {
+  try {
+    console.log('LOODAOD')
+    loading.value = true
+    const res = await getJobAdById({
+      bookingId: props.bookingId,
+      companyId: props.companyId,
+    })
+    console.log('AD detials: ', res)
+    jobAdDetail.value = res?.JobAd[0]
+    company.value = jobAdDetail.value?.companyProfile[0]
+    loading.value = false
+  } catch (e) {
+    console.log('e: ', e)
+    loading.value = false
+  }
+})
+</script>

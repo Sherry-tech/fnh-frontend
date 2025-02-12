@@ -1,15 +1,15 @@
-import type { CloseupWatchTime } from '~/ts/types/closeup.types'
+import type { Closeup, CloseupWatchTime, PaypalResource } from '~/ts/types/closeup.types'
 
-export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
-  CUDelete(data: Record<string, any>) {
+export const closeupRepository = ({ $apiV2 } = useNuxtApp()) => ({
+  CUDelete(data: Record<string, unknown>) {
     return $apiV2({
       method: 'POST',
       data: data,
       url: '/closeup/candidate/delete',
     })
   },
-  CUUpload(data: Record<string, any>) {
-    return $apiV2({
+  CUUpload(data: Record<string, unknown>) {
+    return $apiV2<Closeup>({
       method: 'POST',
       url: '/closeup/candidate/upload',
       data: objectToFormData(data),
@@ -18,14 +18,14 @@ export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       },
     })
   },
-  updateWatchTime(data: Record<string, any>) {
+  updateWatchTime(data: Record<string, unknown>) {
     return $apiV2({
       method: 'POST',
       url: '/closeup/candidate/time/tracking',
       data: data,
     })
   },
-  updateCandidateCloseupCount(data: Record<string, any>) {
+  updateCandidateCloseupCount(data: Record<string, unknown>) {
     return $apiV2({
       method: 'GET',
       url: `/profile/candidate/findbyid?candidate_id=${data.id}&closeup=true`,
@@ -35,6 +35,33 @@ export const closeupRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
     return $apiV2<CloseupWatchTime[]>({
       method: 'GET',
       url: `/closeup/candidate/view/time?candidateEmail=${email}`,
+    })
+  },
+  createPayPalResource(data: Record<string, unknown>) {
+    return $apiV2<PaypalResource>({
+      method: 'POST',
+      url: '/closeup/candidate/shop/createpayment',
+      data: data,
+    })
+  },
+  updatePaypalPayment(data: Record<string, unknown>) {
+    return $apiV2<PaypalResource>({
+      method: 'POST',
+      url: '/closeup/candidate/shop/updatepayment',
+      data: data,
+    })
+  },
+  executePaypalPayment(data: Record<string, unknown>) {
+    return $apiV2<PaypalResource>({
+      method: 'POST',
+      url: '/closeup/candidate/shop/executepayment',
+      data: data,
+    })
+  },
+  verifyVoucher(code: string) {
+    return $apiV2({
+      method: 'GET',
+      url: `/closeup/candidate/shop/voucher?voucherCode=${code}`,
     })
   },
 })

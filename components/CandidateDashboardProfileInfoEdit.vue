@@ -70,6 +70,8 @@
           :label="$t('candidate.dashboard.inputs.dobLabel')"
           :placeholder="$t('candidate.dashboard.inputs.dobLabel')"
           dateFormat="yy-mm-dd"
+          :minDate="dayjs().subtract(70, 'year').toDate()"
+          :maxDate="dayjs().subtract(12, 'year').toDate()"
         />
 
         <BaseTextarea
@@ -105,8 +107,9 @@
 </template>
 
 <script setup lang="ts">
+import dayjs from '#build/dayjs.imports.mjs'
 import * as yup from 'yup'
-import type { CandidateDetailsResponse } from '~/ts/types/candidate.types';
+import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import type { SelectValue } from '~/ts/types/general.types'
 
 const props = defineProps<{
@@ -166,7 +169,9 @@ setValues({
   employmentType: employmentTypes.value.find(
     (type: SelectValue) => type.value === props?.candidateDetails?.preferdTypeOfHiring,
   ),
-  candidateDOB: props?.candidateDetails?.candidateDOB ? $dayjs(props?.candidateDetails?.candidateDOB).toDate() : undefined,
+  candidateDOB: props?.candidateDetails?.candidateDOB
+    ? $dayjs(props?.candidateDetails?.candidateDOB).toDate()
+    : undefined,
   address: props?.candidateDetails?.cAddress,
   phone: props?.candidateDetails?.cTelephone,
   nationality: countriesList.value.find(

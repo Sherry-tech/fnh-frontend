@@ -1,0 +1,102 @@
+<template>
+  <div class="h-full w-full relative">
+    <video ref="video" muted autoplay class="h-full min-h-96 w-full -scale-x-100 rounded-xl object-cover bg-primary-500" />
+    <div class="absolute top-0 z-10 flex h-full w-full items-center justify-center">
+      <img v-if="showMask" src="/assets/images/face-cutout-camera.png" class="aspect-auto w-48 lg:w-56" >
+    </div>
+    <p v-if="showBottomMessage" class="absolute bottom-4 w-full text-center text-base text-white sm:text-2xl">
+      {{ $t('Position yourself within the camera mask') }}
+    </p>
+    <slot/>
+  </div>
+</template>
+
+<script setup lang="ts">
+import MediaRecorderAPI from '~/utils/MediaRecorderAPI'
+
+const { showMask = false, showBottomMessage = false, portrait } = defineProps<{
+  showMask?: boolean
+  showBottomMessage?: boolean
+  portrait?: boolean
+}>()
+
+const { showWarning } = useMetruToast()
+
+const video = ref<HTMLVideoElement>()
+const recorder = ref<InstanceType<typeof MediaRecorderAPI>>()
+const isRecording = ref(false)
+
+const { stream, start, stop } = useUserMedia({
+  constraints: reactive({
+    video: {
+      width: { ideal: portrait ? 720 : 1280 },
+      height: { ideal: portrait ? 1280 : 720 },
+      facingMode: 'user',
+      aspectRatio: {
+        min: portrait ? 9 / 16 : 16 / 9,
+      },
+    },
+    audio: { echoCancellation: true }
+  }),
+})
+
+watchEffect(() => {
+  if (video.value && stream.value) {
+    video.value.srcObject = stream.value
+    recorder.value = new MediaRecorderAPI(stream.value)
+  }
+})
+
+const stopStream = async () => {
+  return stop()
+}
+
+const startStream = async () => {
+  try {
+    await start()
+  } catch (e) {
+    showWarning({
+      title: `Camera or microphone not detected!`,
+      message: 'Please start the interview from a device that has a camera and a microphone.',
+    })
+  }
+}
+
+const startRecording = async () => {
+  await startStream()
+  isRecording.value = true
+  return await recorder.value?.startRecording()
+}
+
+const stopRecording = async () => {
+  await stopStream()
+  isRecording.value = false
+  return await recorder.value?.stopRecording()
+}
+
+const pauseRecording = async () => {
+  isRecording.value = false
+  return await recorder.value?.pauseRecording()
+}
+
+const resumeRecording = async () => {
+  isRecording.value = true
+  return await recorder.value?.resumeRecording()
+}
+
+const getBlob = async () => {
+  return await recorder.value?.getBlob()
+}
+
+defineExpose({
+  startStream,
+  stopStream,
+  stream,
+  isRecording,
+  startRecording,
+  stopRecording,
+  pauseRecording,
+  resumeRecording,
+  getBlob,
+})
+</script>

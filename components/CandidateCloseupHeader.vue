@@ -3,23 +3,48 @@
     <template #content>
       <div class="flex items-center justify-between">
         <div class="flex flex-wrap items-center gap-4">
-          <div class="mr-4 flex items-center justify-center text-xl font-semibold md:text-2xl">
+          <div
+            v-tooltip.top="'Number of profile viewers'"
+            class="mr-4 flex items-center justify-center text-xl font-semibold md:text-2xl"
+          >
             <BaseIcon class="mr-2 text-xl prime-eye md:text-2xl" />
             <span class="text-4xl">{{ closeupCount }}</span>
           </div>
-          <div class="flex items-center justify-center text-xl font-semibold md:text-2xl">
+          <div
+            v-tooltip.top="'Time spent on your profile in total'"
+            class="flex items-center justify-center text-xl font-semibold md:text-2xl"
+          >
             <BaseIcon class="mr-2 text-xl prime-clock md:text-2xl" />
             <span class="text-4xl">{{ totalWatchTime }}</span>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-4">
+        <div
+          v-tooltip.top="
+            'When applying on metru.de/jobs or to a metru video-interview, the recruiter will see your Close-up instead of your Profile page, if you enable this option.'
+          "
+          class="flex flex-wrap items-center gap-4"
+        >
           <div class="text-[14px] md:text-2xl">Connect my profile</div>
-          <BaseToggleSwitch size="small" :modelValue="candidateDetails?.closeUpConnected" @update="handleConnect" />
+          <BaseToggleSwitch
+            v-model="CUconnected"
+            size="small"
+            :disabled="
+              !isCUContentAvailable &&
+              !candidateDetails?.closeUpEnrollType &&
+              candidateDetails?.closeUpEnrollType === 'Free'
+            "
+            name="CUconnected"
+            @update:model-value="handleConnect"
+          />
         </div>
 
         <div class="hidden flex-wrap items-center gap-4 md:flex">
-          <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased"
+          <BaseButton
+            severity="secondary"
+            class="leading-none"
+            :disabled="!isCUContentAvailable || !isPurchased"
+            @click="handleCopy"
             >Copy Link</BaseButton
           >
           <BaseButton
@@ -41,7 +66,7 @@
           :src="candidateDetails?.cProfilePic || '@/assets/images/user/default-pic.png'"
           alt="default pic"
           class="h-44 w-44 rounded-full"
-        />
+        >
 
         <div class="flex flex-col gap-3">
           <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased"
@@ -68,11 +93,22 @@ const candidateStore = useCandidateStore()
 const closeupStore = useCloseupStore()
 const { closeupCount, closeupDetails, candidateDetails } = storeToRefs(candidateStore)
 const { totalWatchTime } = storeToRefs(closeupStore)
+const CUconnected = ref<boolean>(!!candidateDetails.value?.closeUpConnected)
 const pdf = ref<InstanceType<typeof CandidateCloseupPdfDownload>>()
 
 const [_connecting, toggleConnecting] = useToggle()
 const [downloading, toggleDownloading] = useToggle()
+const { showSuccess, showWarning } = useMetruToast()
 const emit = defineEmits(['handleChange'])
+
+const handleCopy = async () => {
+  try {
+    await navigator.clipboard.writeText(_url.value)
+    showSuccess({ message: 'Link copied to clipboard' })
+  } catch (e) {
+    console.log('e: ', e)
+  }
+}
 
 const isCUContentAvailable = computed(() => {
   if (!closeupDetails.value) return false
@@ -98,7 +134,7 @@ const isDownloadDisabled = computed(() => {
 })
 
 const _url = computed(() => {
-  return `${window.location.origin}/closeup/${candidateDetails.value!._id!}`
+  return `${window.location.origin}/closeup/${candidateDetails.value?.canInfo[0]._id.$oid}`
 })
 
 const isPurchased = computed(() => {
@@ -107,6 +143,7 @@ const isPurchased = computed(() => {
 })
 
 const handleConnect = async (val: boolean) => {
+  console.log('val: ', val)
   try {
     if (!candidateDetails.value) return
     toggleConnecting(true)
@@ -115,8 +152,11 @@ const handleConnect = async (val: boolean) => {
       closeUpConnected: val,
     })
     toggleConnecting(false)
+    showSuccess({ message: `Profile ${val ? 'connected' : 'disconnected'} successfully` })
     emit('handleChange')
   } catch (e) {
+    showWarning({ message: 'Error connecting profile' })
+    CUconnected.value = false
     console.error(e)
   }
 }

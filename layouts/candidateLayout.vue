@@ -31,6 +31,7 @@ const sidebarProps = computed(() => [
   {
     label: t('candidate.sidebar.jobSearch'),
     icon: 'prime-search',
+    route: '/jobs',
   },
   {
     label: t('candidate.sidebar.inbox'),

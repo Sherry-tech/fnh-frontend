@@ -6,11 +6,11 @@
       class="border-1 relative mb-2 border-gray-500"
       :class="`page preview-page page${index + 1}`"
     >
-      <img class="block h-auto w-full" :src="page" :alt="`closeup-image-${index + 1}`" >
+      <img class="block h-auto w-full" :src="page" :alt="`closeup-image-${index + 1}`" />
       <BaseCustomVideoPlayer
         showPlayIcon
         :videoUrl="getRelevantVideoLink(index + 1)"
-        :posterImage="candidateDetails?.cProfilePic || profilePic"
+        :posterImage="candidate?.cProfilePic || profilePic"
         :customStyles="
           index + 1 == 1
             ? '!absolute left-[50%] -translate-x-1/2 top-[30%] !w-[41%] !h-[17%] rounded-2xl overflow-hidden'
@@ -38,13 +38,11 @@ const closeup = ref<Partial<CandidateCloseUp[][0]>>()
 const pages = ref<string[]>()
 const { locale } = useI18n()
 const candidateStore = useCandidateStore()
-const { candidateDetails } = storeToRefs(candidateStore)
 const { showWarning } = useMetruToast()
 const profilePic = ref('')
 
 onMounted(async () => {
   try {
-    await candidateStore.getDetails()
     id === 'example' ? getExampleCandidateDetails() : getCandidateDetails()
   } catch (e) {
     console.error(e)
@@ -54,7 +52,7 @@ onMounted(async () => {
 const getCandidateDetails = async () => {
   try {
     const details = await candidateStore.getDetailsById(id)
-    if(!details) return
+    if (!details) return
     candidate.value = details
     closeup.value = candidate.value?.Closeup[0]
     pages.value = extractCloseupPages(candidate.value?.CloseupPages[0])
@@ -102,7 +100,7 @@ const updateWatchTime = async () => {
   try {
     if (document.visibilityState === 'hidden') {
       const data = {
-        candidateEmail: candidate.value?.userEmail,
+        candidateEmail: candidate.value?.canInfo[0].email,
         accessDateTime: new Date(),
         accessTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         accessDuration: Date.now() / 1000 - startTime.value,

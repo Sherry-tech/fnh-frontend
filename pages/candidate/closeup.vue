@@ -2,7 +2,9 @@
   <div class="col-span-12">
     <BaseCard class="mb-6">
       <template #content>
-        <div class="text-4xl font-medium text-center py-2">Close-up</div>
+        <div class="py-2 text-center text-4xl font-medium">
+          Close-up {{ candidateDetails?.closeUpEnrollType || '' }}
+        </div>
       </template>
     </BaseCard>
 
@@ -14,7 +16,7 @@
       </template>
     </div>
 
-    <div>
+    <div v-auto-animate class="min-h-screen">
       <NuxtPage />
     </div>
   </div>
@@ -22,7 +24,7 @@
 
 <script setup lang="ts">
 import type { CloseupCard } from '~/ts/types/candidate.types'
-
+const { candidateDetails } = storeToRefs(useCandidateStore())
 const closeupCards = computed((): CloseupCard[] => [
   {
     to: '/candidate/closeup/howToCloseup',

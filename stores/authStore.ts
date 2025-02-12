@@ -18,7 +18,7 @@ export const useAuthStore = defineStore(
   'authStore',
   () => {
     const auth = authRepository()
-    const { showSuccess, showError } = useMetruToast()
+    const { showSuccess, showWarning } = useMetruToast()
 
     const isLoggedIn = ref(false)
     const isPasswordResetInitiated = ref(false)
@@ -33,16 +33,16 @@ export const useAuthStore = defineStore(
       try {
         const response = await auth.login(loginCredentials)
         const loginResponse = response.data
-        userEmail.value = loginCredentials.username
         isLoggedIn.value = true
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType
+        userEmail.value = loginCredentials.username
         showSuccess({ message: 'Welcome to Metru' })
         return loginResponse
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -56,7 +56,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -69,7 +69,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -82,7 +82,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -95,7 +95,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -108,7 +108,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -121,7 +121,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -134,7 +134,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -146,11 +146,12 @@ export const useAuthStore = defineStore(
         isLoggedIn.value = false
         verification_token.value = ''
         userType.value = ''
+        userEmail.value = ''
         showSuccess({ message: 'Logged out' })
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -166,7 +167,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -182,7 +183,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }
@@ -197,7 +198,7 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showError({ message: error?.response?.data })
+          showWarning({ message: error?.response?.data })
           throw error
         }
       }

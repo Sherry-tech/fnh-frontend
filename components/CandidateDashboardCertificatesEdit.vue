@@ -51,7 +51,7 @@ const { createDoc, getDetails } = useCandidateStore()
 const { candidateDetails } = storeToRefs(useCandidateStore())
 
 const { t } = useI18n()
-const { showError } = useMetruToast()
+const { showWarning } = useMetruToast()
 const [loading, toggleLoading] = useToggle()
 
 
@@ -86,7 +86,7 @@ const checkDuplicate = (file: File) => {
   for (let i = 0; i < docs.length; i++) {
     if (docs[i].docType === file.name.replace('.pdf', '').replace(/\s/g, '')) {
       isDuplicate = true
-      showError({
+      showWarning({
         message: t('Looks like you are trying to upload the same document twice'),
       })
       break
@@ -97,7 +97,7 @@ const checkDuplicate = (file: File) => {
 
 const checkFormat = (file: File) => {
   if (file.type !== 'application/pdf') {
-    showError({
+    showWarning({
       title: t('Wrong file format.'),
       message: t('Select a .pdf file'),
     })
@@ -108,7 +108,7 @@ const checkFormat = (file: File) => {
 
 const checkFileSize = (file: File) => {
   if (file.size > 5 * 1024 * 1024) {
-    showError({
+    showWarning({
       title: t('large file detected!'),
       message: t('Select a .pdf file with max size 5 mb'),
     })

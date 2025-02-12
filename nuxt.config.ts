@@ -2,7 +2,6 @@
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
-
   experimental: {
     typedPages: true,
   },
@@ -57,6 +56,11 @@ export default defineNuxtConfig({
       routes.clear() // Do not generate any routes (except the defaults)
     },
   },
+  // router: {
+  //   options: {
+  //     scrollBehaviorType: 'smooth'
+  //   }
+  // },
   svgo: {
     autoImportPath: false,
     defaultImport: 'component',
@@ -104,7 +108,7 @@ export default defineNuxtConfig({
     cssPath: '@/assets/scss/tailwind.scss',
     configPath: '@/tailwind.config.ts',
   },
-  css: ['@/assets/scss/base.scss'],
+  css: ['@/assets/scss/base.scss', 'primeicons/primeicons.css'],
   primevue: {
     importTheme: { from: '@/themes/metruTheme.ts' },
     components: {
