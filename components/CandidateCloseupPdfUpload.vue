@@ -38,13 +38,13 @@
   <div class="mx-auto mt-6 flex max-w-72 flex-col items-center justify-center md:hidden">
     <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
       <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
-      </NuxtLink>
+    </NuxtLink>
     <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
       <BaseButton
         class="mb-2 w-full leading-none"
         :disabled="!!closeupDetails?.closeUpEnrollType && closeupDetails?.closeUpEnrollType !== 'Free'"
       >
-        BUY NOW
+        {{ $t('CU.buyNow') }}
       </BaseButton>
     </NuxtLink>
     <BaseButton
@@ -53,12 +53,13 @@
       :disabled="!closeupDetails?.metruPDF"
       @click="emit('togglePreview')"
     >
-      Preview
+      {{ $t('CU.preview') }}
     </BaseButton>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useCloseupStore } from '~/stores/closeupStore'
 const { showWarning, showSuccess } = useMetruToast()
 const candidateStore = useCandidateStore()
 const { closeupDetails, closeupPrivateDetails } = storeToRefs(candidateStore)

@@ -22,6 +22,8 @@
 </template>
 
 <script setup lang="ts">
+import { useCloseupStore } from '~/stores/closeupStore'
+
 const candidateStore = useCandidateStore()
 const { candidateDetails } = storeToRefs(useCandidateStore())
 const closeupStore = useCloseupStore()

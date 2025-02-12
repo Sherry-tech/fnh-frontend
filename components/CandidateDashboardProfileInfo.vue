@@ -18,6 +18,13 @@
             </NuxtLink>
             <BaseIcon class="cursor-pointer text-2xl prime-pencil" @click="edit" />
           </div>
+          <div v-else class="absolute right-0">
+            <BaseIcon
+              class="cursor-pointer text-2xl prime-arrow-left"
+              @click="$router.back()"
+              v-tooltip="'Back to recruiting search'"
+            />
+          </div>
           <h1 class="mb-2 text-left text-3xl">
             {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
           </h1>
@@ -116,12 +123,12 @@
   </BaseSection>
 </template>
 <script setup lang="ts">
-import type { CandidateDetailsResponse } from '~/ts/types/candidate.types';
+import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 
 const { updateProfile } = useCandidateStore()
 
 const props = defineProps<{
-  isEditable: boolean,
+  isEditable: boolean
   candidateDetails?: CandidateDetailsResponse
 }>()
 
@@ -158,7 +165,11 @@ const handleSave = async () => {
   toggleVisible(false)
 }
 
-watch(() => props.candidateDetails, () => (sharingEnabled.value = props.candidateDetails?.profileSharing), { immediate: true })
+watch(
+  () => props.candidateDetails,
+  () => (sharingEnabled.value = props.candidateDetails?.profileSharing),
+  { immediate: true },
+)
 
 const emit = defineEmits<{
   edit: [value: boolean]

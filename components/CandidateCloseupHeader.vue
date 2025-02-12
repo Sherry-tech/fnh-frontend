@@ -25,17 +25,17 @@
           "
           class="flex flex-wrap items-center gap-4"
         >
-          <div class="text-[14px] md:text-2xl">Connect my profile</div>
+          <div class="text-[14px] md:text-2xl">{{ $t('CU.connectProfile') }}</div>
           <BaseToggleSwitch
+            v-model="CUconnected"
             size="small"
             :disabled="
               !isCUContentAvailable &&
               !candidateDetails?.closeUpEnrollType &&
               candidateDetails?.closeUpEnrollType === 'Free'
             "
-            v-model="CUconnected"
             name="CUconnected"
-            @update:modelValue="handleConnect"
+            @update:model-value="handleConnect"
           />
         </div>
 
@@ -43,15 +43,15 @@
           <BaseButton
             severity="secondary"
             class="leading-none"
-            @click="handleCopy"
             :disabled="!isCUContentAvailable || !isPurchased"
-            >Copy Link</BaseButton
+            @click="handleCopy"
+            >{{ $t('CU.copyLink') }}</BaseButton
           >
           <BaseButton
             :loading="downloading"
             :disabled="isDownloadDisabled"
             class="leading-none"
-            label="Download PDF"
+            :label="$t('CU.downloadPDF')"
             @click="downloadPDF"
           />
         </div>
@@ -69,14 +69,14 @@
         />
 
         <div class="flex flex-col gap-3">
-          <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased"
-            >Copy Link</BaseButton
-          >
+          <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased">{{
+            $t('CU.copyLink')
+          }}</BaseButton>
           <BaseButton
             :loading="downloading"
             :disabled="isDownloadDisabled"
             class="leading-none"
-            label="Download PDF"
+            :label="$t('CU.downloadPDF')"
             @click="downloadPDF"
           />
         </div>
@@ -88,6 +88,7 @@
 
 <script setup lang="ts">
 import CandidateCloseupPdfDownload from '@/components/CandidateCloseupPdfDownload.vue'
+import { useCloseupStore } from '~/stores/closeupStore'
 const candidateStore = useCandidateStore()
 const closeupStore = useCloseupStore()
 const { closeupCount, closeupDetails, candidateDetails } = storeToRefs(candidateStore)
