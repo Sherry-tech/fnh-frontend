@@ -34,4 +34,17 @@ export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
       data: convertToFormData(params),
     })
   },
+  uploadProfileVideoAnswer(params: {questionNo: number}) {
+    return $apiV1<string>({
+      method: 'POST',
+        url: `profile/candidate/upload/profilevideo?questionNo=${params.questionNo}&uploadLink=true`,
+    })
+  },
+  updateProfileVideoTrimming(params: TrimmingInformationPayload) {
+    return $apiV1<string>({
+      method: 'POST',
+      data: convertToFormData(params),
+      url: `/profile/candidate/upload/profilevideo?questionNo=${params.questionNo}${params.isLastAnswer ? `&isLastAnswer=${params.isLastAnswer}` : ''}`,
+    })
+  },
 })

@@ -12,12 +12,13 @@
         />
       </span>
       <audio ref="audioPlayer" src="/mp3/check.mp3" preload="auto" />
-      <span v-if="isPlaying">{{ $t('If you hear anything, you are all set!') }}</span>
+      <span v-if="isPlaying && !hideText">{{ $t('If you hear anything, you are all set!') }}</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+defineProps<{hideText?: boolean}>()
 const audioPlayer = ref<HTMLAudioElement>()
 const [isPlaying, togglePlaying] = useToggle()
 

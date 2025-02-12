@@ -1,0 +1,401 @@
+<template>
+  <div v-if="jobcodeData" class="h-full">
+    <div v-auto-animate class="h-full">
+      <ProfileVideoAnswerUploading v-if="answerUploading" :progress="answerVideoUploadProgress" />
+      <ProfileVideoRecordingDone
+        v-if="isRecordingDone"
+        :progress="answerDownloadProgress"
+        :canGoToTrimming="canGoToTrimming"
+      />
+
+      <div v-if="!answerUploading && !isRecordingDone" class="h-full max-h-fit">
+        <div class="relative h-full overflow-hidden">
+          <video
+            v-show="
+              !recorder?.isRecording &&
+              currentQuestion &&
+              !redoCountdown.isRunning.value &&
+              !answerCountdown.isRunning.value
+            "
+            ref="questionVideo"
+            class="h-full rounded-xl bg-primary-500 object-cover"
+            :src="
+              currentQuestion
+                ? currentQuestion.video_path
+                  ? currentQuestion.video_path
+                  : currentQuestion.question_text_path
+                : ''
+            "
+            preload="metadata"
+            autoplay
+            disablepictureinpicture
+            playsinline
+            controlslist="nodownload"
+            @contextmenu="
+              e => {
+                e.preventDefault()
+              }
+            "
+          />
+          <MediaRecorder ref="recorder" portrait>
+            <div class="absolute top-0 flex h-4/6 w-full items-center justify-center">
+              <img v-if="recorder?.isRecording"
+                alt="Face cutout with camera hole"
+                src="/assets/images/face-cutout-camera.png" 
+                class="aspect-auto" 
+                :class="[(questionNumber) % 2 !== 0 ? 'w-56' : 'w-80']">
+            </div>
+          </MediaRecorder>
+
+          <div
+            v-if="
+              answerCountdown.isRunning.value ||
+              redoCountdown.isRunning.value ||
+              (!recorder?.isRecording &&
+                currentQuestion &&
+                !currentQuestion.video_path &&
+                !currentQuestion.question_text_path)
+            "
+            class="absolute top-0 z-10 h-full w-full rounded-lg bg-black opacity-50"
+          />
+
+          <div class="absolute top-0 z-10 h-full w-full">
+            <div
+              class="relative mx-auto h-8 w-40 rounded-b-lg bg-surface-800 text-center text-xl font-semibold text-white"
+            >
+              <div v-if="recorder?.isRecording" class="absolute left-4 top-2 h-4 w-4 rounded-full bg-red-600">
+                <div class="absolute left-0 top-0 h-4 w-4 animate-ping rounded-full bg-red-600" />
+              </div>
+              <p v-if="!recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value">
+                {{ timerFormat(questionTime - questionTimeElapsed) }}
+              </p>
+              <p v-if="recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value">
+                {{ timerFormat(answerTime) }}
+              </p>
+              <p v-if="redoCountdown.isRunning.value || answerCountdown.isRunning.value">00 : 00</p>
+            </div>
+          </div>
+
+          <div
+            v-if="answerCountdown.isRunning.value"
+            class="absolute top-0 z-20 flex h-full w-full flex-col items-center justify-center gap-6"
+          >
+            <p class="text-8xl text-white">{{ answerCountdownTime }}</p>
+            <p class="text-2xl text-white">{{ $t('Take a deep breath...') }}</p>
+          </div>
+        </div>
+
+        <div class="absolute bottom-0 z-10 w-full">
+          <div class="rounded-t-xl bg-surface-900/30 p-2 text-surface-0 backdrop-blur-xl">
+            <div class="flex h-full flex-col items-center justify-between">
+              <div v-if="currentQuestion" class="text-center">
+                <p class="mb-4 mt-6 text-xl">{{ $t('Question') }} {{ questionNumber }}</p>
+                <p v-if="!redoCountdown.isRunning.value" class="mb-6 text-2xl font-semibold">
+                  {{ currentQuestion.question_text }}
+                </p>
+                <div v-if="redoCountdown.isRunning.value" class="">
+                  <p class="mb-2 text-2xl font-semibold">
+                    {{
+                      currentQuestion.numberOfRedo > 1
+                        ? $t('Are you satisfied with your answer?')
+                        : $t('You are done with your recording.')
+                    }}
+                  </p>
+                  <p v-if="redoCountdown.isRunning.value" class="text-2xl text-secondary-500">
+                    {{ timerFormat(redoCountdownTime) }}
+                  </p>
+                  <p class="mt-2">{{ $t(`You're doing great!`) }}</p>
+                </div>
+              </div>
+
+              <div v-if="currentQuestion">
+                <div v-if="redoCountdown.isRunning.value" class="my-4 flex gap-6">
+                  <BaseButton
+                    v-if="currentQuestion.numberOfRedo > 1 || currentQuestion.numberOfRedo === -1"
+                    @click="repeatQuestion"
+                  >
+                    {{
+                      currentQuestion.numberOfRedo !== -1
+                        ? `${currentQuestion.numberOfRedo - 1} ${
+                            currentQuestion.numberOfRedo > 1 ? $t('redos left') : $t('redo left')
+                          }`
+                        : $t('Redo')
+                    }}
+                  </BaseButton>
+
+                  <BaseButton severity="secondary" @click="saveQuestion()">
+                    {{ questionNumber === questions?.length ? $t('Finish') : $t('Continue') }}
+                  </BaseButton>
+                </div>
+                <div v-if="!redoCountdown.isRunning.value" class="mb-4">
+                  <BaseButton
+                    v-if="!recorder?.isRecording && !answerCountdown.isRunning.value"
+                    @click="questionVideo.pause(); answerCountdown.start()"
+                  >
+                    {{ $t('Start recording') }}
+                  </BaseButton>
+                  <BaseButton
+                    v-if="recorder?.isRecording && !answerCountdown.isRunning.value"
+                    :disabled="!enableStopRecording"
+                    @click="stopRecordingSession"
+                  >
+                    {{ $t('Stop recording') }}
+                  </BaseButton>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import axios, { type AxiosProgressEvent } from 'axios'
+import MediaRecorder from '~/components/MediaRecorder.vue'
+import type { Question, QuestionTrackRA } from '~/ts/types/jobcode.types'
+const recorder = ref<InstanceType<typeof MediaRecorder>>()
+const questionVideo = ref<HTMLVideoElement>()
+
+const { showWarning } = useMetruToast()
+const { confirm } = useConfirm()
+
+const QUESTIONTIME = 20
+const ANSWERTIME = 90
+const REDOCOUNTDOWNTIME = useIsProd() ? 30 : 5 // 5 on staging, 30 on prod
+const ANSWERCOUNTDOWNTIME = 5 // 5
+const ENABLE_STOP_RECORDING = 10 // 10
+const OneSecondInterval = 1000
+
+const { uploadProfileVideoAnswer } = useProfileVideoStore()
+const { interviewQuestions, jobcodeData, videosRecorded } = storeToRefs(useProfileVideoStore())
+const questions = ref<Question[]>()
+const currentQuestionIndex = ref(0)
+const currentQuestion = ref<Question>()
+const isRecordingDone = ref(false)
+const answerDownloadProgress = ref(0)
+const answerVideoUploadProgress = ref(0)
+const canGoToTrimming = ref(false)
+const questionNumber = ref(1)
+
+// All Timers defined here.
+
+const stopAllRunningTimers = () => {
+  questionTimer.stop()
+  answerCountdown.stop()
+  redoCountdown.stop()
+  answerTimer.stop()
+  questionTime.value = QUESTIONTIME
+  questionTimeElapsed.value = 0
+  answerCountdownTime.value = ANSWERCOUNTDOWNTIME
+  redoCountdownTime.value = REDOCOUNTDOWNTIME
+  answerTime.value = ANSWERTIME
+}
+
+const questionTime = ref(QUESTIONTIME)
+const questionTimeElapsed = ref(0)
+const questionTimer = createInterval(() => {
+  questionTimeElapsed.value++
+  if (questionTimeElapsed.value === questionTime.value && !answerCountdown.isRunning.value) {
+    stopAllRunningTimers()
+    questionVideo.value?.pause()
+    answerCountdown.start()
+  }
+}, OneSecondInterval)
+
+const answerCountdownTime = ref(ANSWERCOUNTDOWNTIME)
+const answerCountdown = createInterval(() => {
+  answerCountdownTime.value--
+  if (answerCountdownTime.value < 1) {
+    answerCountdown.stop()
+    stopAllRunningTimers()
+    startRecording()
+  }
+}, OneSecondInterval)
+
+const redoCountdownTime = ref(REDOCOUNTDOWNTIME)
+const redoCountdown = createInterval(() => {
+  redoCountdownTime.value--
+  if (redoCountdownTime.value <= 1) {
+    redoCountdown.stop()
+    if (!savingQuestion.value) saveQuestion()
+  }
+}, OneSecondInterval)
+
+const enableStopRecording = ref(false)
+const answerTime = ref(ANSWERTIME)
+const answerTimer = createInterval(() => {
+  answerTime.value--
+  if (!currentQuestion.value) return
+  if (answerTime.value === currentQuestion.value.questionAnswerTime - ENABLE_STOP_RECORDING)
+    enableStopRecording.value = true
+  if (answerTime.value < 1) {
+    stopRecordingSession()
+  }
+}, OneSecondInterval)
+
+const initiateRecordingProcess = async () => {
+  if (!interviewQuestions.value) return
+  questions.value = [...interviewQuestions.value]
+  currentQuestion.value = questions.value[currentQuestionIndex.value]
+  try {
+    questions.value = [...interviewQuestions.value]
+    if (!questions.value.length) {
+      showWarning({ message: `No questions available` })
+    }
+    if (!isRecordingDone.value) {
+      await startQuestion()
+    }
+  } catch (e) {
+    console.log(e)
+  }
+}
+
+const startQuestion = async () => {
+  enableStopRecording.value = false
+  currentQuestion.value = questions.value?.[currentQuestionIndex.value]
+  if (!currentQuestion.value) return
+  const questionTracking: Partial<QuestionTrackRA>[] = [
+    { questionNo: currentQuestion.value?.question_no, triesConsumed: 1 },
+  ]
+
+  if (jobcodeData.value?.uploadIL && currentQuestionIndex.value > 0 && questions.value?.length) {
+    questionTracking.push({
+      questionNo: questions.value?.[currentQuestionIndex.value - 1].question_no,
+      uploaded: true,
+    })
+  }
+
+  if (!currentQuestion.value) return
+  const { vidDuration, video_path, questionViewTime, questionAnswerTime } = currentQuestion.value
+  questionTime.value = video_path ? vidDuration : questionViewTime // If video question then use video duration else use the viewTime.
+  answerTime.value = questionAnswerTime
+  questionTimer.start()
+  recorder.value?.startStream()
+}
+
+const startRecording = () => {
+  stopAllRunningTimers()
+  answerTimer.start()
+  recorder.value?.startRecording()
+}
+
+const [savingQuestion, toggleSavingQuestion] = useToggle()
+
+const saveQuestion = async () => {
+  toggleSavingQuestion(true)
+  stopAllRunningTimers()
+  if (!currentQuestion.value) return
+  try {
+    const recordedFile = await saveRecording(currentQuestion.value.question_no, currentQuestion.value.arrIndex)
+    await uploadAnswerVideo(currentQuestion.value.question_no, recordedFile)
+    toggleSavingQuestion(false)
+  } catch (e) {
+    console.log(e)
+  }
+}
+
+const [answerUploading, toggleAnswerUploading] = useToggle()
+
+const axiosCancelTokenSource = axios.CancelToken.source()
+
+const uploadAnswerVideo = async (questionNo: number, videoFile: File) => {
+  toggleAnswerUploading(true)
+
+  if (!questions.value) return
+
+  const uploadUrl = await uploadProfileVideoAnswer({ questionNo })
+
+  try {
+    await axios({
+      method: 'PUT',
+      url: uploadUrl,
+      data: videoFile,
+      headers: {
+        'Content-Type': 'video/mp4',
+      },
+      cancelToken: axiosCancelTokenSource.token,
+      onUploadProgress: function (progressEvent: AxiosProgressEvent) {
+        if (!progressEvent.total) return
+        answerVideoUploadProgress.value = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+      },
+    })
+    nextQuestion()
+  } catch (e) {
+    console.error(e)
+
+    const response = await confirm({
+      type: 'warning',
+      title: 'Upload Failed',
+      message: 'Your upload failed. Please check your internet connection and try again.',
+      acceptBtnLabel: 'Re-Upload',
+      rejectBtnLabel: 'Cancel',
+    })
+
+    if (response.accepted) {
+      await uploadAnswerVideo(questionNo, videoFile)
+    }
+    throw new Error('Upload failed!')
+  }
+}
+
+const nextQuestion = async () => {
+  toggleAnswerUploading(false)
+  answerVideoUploadProgress.value = 0
+  currentQuestionIndex.value++
+  questionNumber.value++
+  if (questionNumber.value <= questions.value?.length) {
+    await recorder.value?.startStream()
+    startQuestion()
+  } else {
+    recorder.value?.stopRecording()
+    isRecordingDone.value = true
+    // Navigate to trimming screen
+    canGoToTrimming.value = true
+  }
+}
+
+const repeatQuestion = async () => {
+  stopAllRunningTimers()
+  recorder.value?.stopRecording()
+  questionVideo.value?.load()
+  if (!currentQuestion.value) return
+  if (currentQuestion.value?.numberOfRedo > 0) currentQuestion.value.numberOfRedo--
+  startQuestion()
+}
+
+const stopRecordingSession = async () => {
+  stopAllRunningTimers()
+  redoCountdown.start()
+  if (currentQuestion.value?.numberOfRedo === 0) {
+    if (!savingQuestion) saveQuestion()
+  }
+}
+
+const saveRecording = async (questionNo: number, arrIndex: number): Promise<File> => {
+  return new Promise(resolve => {
+    recorder.value?.stopRecording().then(async () => {
+      const blob = await recorder.value?.getBlob()
+      const fileName = `answer-${questionNo}.mp4`
+      if (blob) {
+        const recordedFile = new File([blob], fileName, { type: 'video/mp4' })
+        if (videosRecorded.value.findIndex(item => item.fileName === fileName) < 0) {
+          videosRecorded.value.push({
+            file: recordedFile,
+            fileName,
+            duration: 0.0,
+            questionNo,
+            arrIndex,
+          })
+        }
+        resolve(recordedFile)
+      }
+    })
+  })
+}
+
+onMounted(() => {
+  initiateRecordingProcess()
+})
+</script>

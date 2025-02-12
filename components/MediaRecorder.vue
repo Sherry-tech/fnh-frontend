@@ -1,6 +1,6 @@
 <template>
   <div class="h-full w-full relative">
-    <video ref="video" muted autoplay class="h-full min-h-96 w-full -scale-x-100 rounded-xl object-cover bg-primary-500" />
+    <video ref="video" muted autoplay class="h-full min-h-96 w-full -scale-x-100 sm:rounded-xl object-cover bg-primary-500" />
     <div class="absolute top-0 z-10 flex h-full w-full items-center justify-center">
       <img v-if="showMask" src="/assets/images/face-cutout-camera.png" class="aspect-auto w-48 lg:w-56" >
     </div>
@@ -87,6 +87,10 @@ const resumeRecording = async () => {
 const getBlob = async () => {
   return await recorder.value?.getBlob()
 }
+
+onBeforeUnmount(async () => {
+  await stopStream()
+})
 
 defineExpose({
   startStream,
