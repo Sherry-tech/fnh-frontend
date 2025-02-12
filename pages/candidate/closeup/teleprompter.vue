@@ -10,13 +10,13 @@
             <NuxtLink to="/candidate/closeup/yourCloseup">
               <div class="mr-4 flex items-center justify-center text-xl text-primary-500 md:text-2xl">
                 <BaseIcon class="mr-2 prime-arrow-left" />
-                <span>{{ $t('Back to dashboard') }}</span>
+                <span>{{ $t('CU.backToDashboard') }}</span>
               </div>
             </NuxtLink>
           </div>
 
           <div class="hidden flex-wrap items-center gap-4 md:flex">
-            <BaseButton severity="secondary" class="leading-none" :label="$t('Save')" :loading="saving" @click="save"/>
+            <BaseButton severity="secondary" class="leading-none" :label="$t('Save')" :loading="saving" @click="save" />
           </div>
         </div>
       </template>
@@ -57,7 +57,7 @@
           </div>
 
           <div class="hidden flex-wrap items-center gap-4 md:flex">
-            <BaseButton severity="secondary" class="leading-none" disabled>Analyse</BaseButton>
+            <BaseButton severity="secondary" class="leading-none" disabled>{{ $t('CU.analyse') }}</BaseButton>
             <CandidateCloseupInfoVideo video-name="closeup-precire-video" />
           </div>
         </div>
@@ -68,7 +68,7 @@
       <template #content>
         <div class="flex h-56 items-center justify-between text-center">
           <h1 class="text-4xl">
-            {{ $t('This is how you make the perfect impression - with our AI competence impact analysis') }}
+            {{ $t('CU.perfectWithAI') }}
           </h1>
         </div>
       </template>

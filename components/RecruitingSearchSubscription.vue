@@ -1,0 +1,281 @@
+<template>
+  <BaseCard class="mb-6">
+    <template #content>
+      <div>
+        <div class="flex justify-between">
+          <h5>
+            {{ recruiterInfo!.rsSubscriptionCount < 1 ? $t('recruitingSearch.fees') : $t('recruitingSearch.subtotal') }}
+          </h5>
+          <h5>{{ toAmount(subTotal) }} €</h5>
+        </div>
+        <div class="flex justify-between">
+          <h5>{{ $t('recruitingSearch.VAT') }}</h5>
+          <h5>{{ toAmount(vatAmount) }} €</h5>
+        </div>
+        <div class="flex justify-between">
+          <h5>
+            {{
+              recruiterInfo!.rsSubscriptionCount < 1
+                ? $t('recruitingSearch.feesAfterTrial')
+                : $t('recruitingSearch.total')
+            }}
+          </h5>
+          <h5>{{ toAmount(total) }} €</h5>
+        </div>
+        <div class="flex justify-between">
+          <h5>{{ $t('recruitingSearch.discount') }}</h5>
+          <h5>{{ toAmount(discountAmount) }} €</h5>
+        </div>
+        <div v-if="plan.intervalType === 'Year'" class="flex justify-end text-secondary-500">
+          <p>* 178.00 € {{ $t('recruitingSearch.savedAmount') }}</p>
+        </div>
+        <hr class="m-0 mb-1 mt-2 bg-primary-500" />
+        <div class="flex justify-between">
+          <h4>{{ $t('recruitingSearch.totalToday') }}</h4>
+          <h4 class="price">
+            <b>{{ recruiterInfo!.rsSubscriptionCount < 1 ? '0.00' : toAmount(total) }} €</b>
+          </h4>
+        </div>
+        <hr class="m-0 mb-4 mt-1 bg-primary-500" />
+      </div>
+
+      <div class="flex flex-wrap justify-end">
+        <div class="mr-2 w-80">
+          <BaseInput
+            type="text"
+            :placeholder="$t('recruitingSearch.enterVoucher')"
+            name="coupon"
+            :modelValue="coupon"
+            @update:modelValue="handleVoucherAdd"
+          />
+        </div>
+
+        <BaseButton
+          v-if="discountAmount === 0"
+          :disabled="!coupon"
+          class="min-w-12"
+          severity="secondary"
+          @click="applyCoupon"
+          :label="$t('recruitingSearch.applyBtn')"
+          :loading="applyingVoucher"
+        />
+
+        <BaseButton v-if="discountAmount > 0 && !invalidVoucher" severity="danger" @click="removeCoupon">
+          Remove
+        </BaseButton>
+      </div>
+      <p class="mt-3">
+        {{ $t('recruitingSearch.TC') }}
+      </p>
+    </template>
+  </BaseCard>
+  <BaseCard class="mb-6">
+    <template #content>
+      <div>
+        <div class="text-lg font-semibold">{{ $t('recruitingSearch.checkYourOrder') }}:</div>
+        <ul class="ml-4 mt-4">
+          <li class="mb-3">{{ $t('recruitingSearch.trialPeriod') }}</li>
+          <li class="mb-3">
+            {{
+              plan.intervalType === 'Month'
+                ? $t('recruitingSearch.trialEndChargeMonthly')
+                : $t('recruitingSearch.trialEndChargeYearly')
+            }}
+          </li>
+          <li class="mb-3">
+            {{
+              plan.intervalType === 'Month'
+                ? $t('recruitingSearch.renewalDefaultMonthly')
+                : $t('recruitingSearch.renewalDefaultYearly')
+            }}
+          </li>
+        </ul>
+        <p class="ml-4 text-gray-400">
+          {{ $t('recruitingSearch.termsOfUseAgreement') }}
+        </p>
+
+        <div class="mt-4 flex items-center justify-center">
+          <BaseButton @click="startSubscription" severity="secondary">
+            {{ $t('recruitingSearch.activateRecruiting') }}
+          </BaseButton>
+        </div>
+      </div>
+    </template>
+  </BaseCard>
+
+  <BaseCard class="mb-6">
+    <template #content>
+      <div class="grid grid-rows-1 gap-4 sm:grid-cols-1 md:grid-cols-3">
+        <div class="flex items-center justify-center rounded-lg border-2 border-gray-300 p-2">
+          <img height="50px" src="/recruiter/recruitingSearch/paypal.svg" alt="logo" />
+        </div>
+        <div class="flex items-center justify-center rounded-lg border-2 border-gray-300 p-2">
+          <img height="50px" src="/recruiter/recruitingSearch/sepa.svg" alt="logo" />
+        </div>
+        <div class="flex flex-col items-center justify-center rounded-lg border-2 border-gray-300 p-2">
+          <img height="50px" src="/recruiter/recruitingSearch/master.svg" alt="logo" />
+          <img height="50px" src="/recruiter/recruitingSearch/visa.svg" alt="logo" />
+        </div>
+      </div>
+    </template>
+  </BaseCard>
+  <BaseCard class="mb-6">
+    <<template #content>
+      <div class="mb-3 text-lg font-semibold">{{ $t('recruitingSearch.faq') }}:</div>
+      <div class="grid grid-rows-1 gap-3 sm:grid-cols-1 md:grid-cols-3">
+        <div>
+          <div class="mb-3 font-bold">{{ $t('recruitingSearch.chargeDuringTrial') }}</div>
+          <p class="mb-2">{{ $t('recruitingSearch.noCostDuringTrial') }}</p>
+          <p>
+            {{ $t('recruitingSearch.cancelDuringTrial') }}
+          </p>
+        </div>
+        <div>
+          <div class="mb-3 font-bold">{{ $t('recruitingSearch.cancelMembershipSteps') }}</div>
+          <p class="mb-2">
+            {{ $t('recruitingSearch.clickSubscription') }}
+          </p>
+          <p>
+            {{ $t('recruitingSearch.clickEndSubscription') }}
+          </p>
+        </div>
+        <div>
+          <div class="mb-3 font-bold">{{ $t('recruitingSearch.afterTrialEnds') }}</div>
+          <p class="mb-2">
+            {{ $t('recruitingSearch.subscriptionStarts') }}
+          </p>
+          <p>
+            {{ $t('recruitingSearch.subscriptionRenewal') }}
+          </p>
+        </div>
+      </div>
+    </template>
+  </BaseCard>
+</template>
+
+<script setup lang="ts">
+import type { GenericObject } from '~/ts/types/general.types'
+import type { RSPlan } from '~/ts/types/recruitingSearch.types'
+
+const props = defineProps<{
+  plan: RSPlan
+}>()
+const vatAmount = ref<number>(0)
+const coupon = ref<string>('')
+const applyingVoucher = ref<boolean>(false)
+const price = ref<number>(props.plan.price)
+const discountPercentage = ref<number>(0)
+const { showSuccess, showWarning } = useMetruToast()
+const subTotal = ref<number>(0)
+const discountAmount = ref<number>(0)
+const total = ref<number>(0)
+const invalidVoucher = ref<boolean>(false)
+const RSStore = useRSStrore()
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
+
+const VAT_PERCENTAGE = 19
+
+onMounted(() => {
+  total.value = findTotal()
+})
+
+const startSubscription = async () => {
+  let paypalData = {
+    firstName: recruiterInfo.value!.firstName,
+    lastName: recruiterInfo.value!.lastName,
+    subscriberEmail: recruiterInfo.value!.email,
+    addressLine_1: '',
+    addressLine_2: '',
+    intervalType: props.plan.intervalType,
+    returnUrl: `${window.location.origin}/recruiter/recruitingSearch/search?approved=true`,
+    cancelUrl: `${window.location.origin}/recruiter/recruitingSearch/search?cancelled=true`,
+    voucher: coupon,
+  }
+
+  let response = await RSStore.createSubscription(paypalData)
+  window.location.href = response!.Approval
+}
+
+const checkVoucher = async (): Promise<GenericObject> => {
+  try {
+    const voucherDetails = await RSStore.verifyVoucher({ voucherNo: coupon.value })
+    invalidVoucher.value = false
+    if (!voucherDetails!.voucherNo) throw new Error('')
+    return voucherDetails!
+  } catch (e) {
+    invalidVoucher.value = true
+    showWarning({
+      title: 'Invalid Voucher',
+      message: 'This voucher has expired.',
+    })
+    throw e
+  }
+}
+
+const applyCoupon = async () => {
+  try {
+    invalidVoucher.value = false
+    applyingVoucher.value = true
+    let response: GenericObject = await checkVoucher()
+    if (response.voucherNo === coupon) {
+      if (response.intervalType !== props.plan.intervalType) {
+        showWarning({
+          title: 'Voucher Not applicable',
+          message: 'This voucher is not applicable for the selected plan',
+        })
+      } else {
+        discountAmount.value = subTotal.value - (response.price - response.taxAmt)
+        vatAmount.value = response.taxAmt
+        discountPercentage.value = response.taxPercentage
+        price.value = response.price
+        total.value = findTotal()
+        showSuccess({
+          title: 'Voucher Accepted',
+          message: `Yay! You just saved {discountAmount} €`,
+        })
+      }
+    } else {
+      invalidateVoucher()
+    }
+    applyingVoucher.value = false
+    total.value = findTotal()
+  } catch (e) {
+    applyingVoucher.value = false
+  }
+}
+const removeCoupon = () => {
+  discountAmount.value = 0
+  discountPercentage.value = 0
+  invalidVoucher.value = false
+  vatAmount.value = 0
+  coupon.value = ''
+  price.value = props.plan.price
+
+  total.value = findTotal()
+}
+
+const invalidateVoucher = () => {
+  // revert to 0 if no coupon found
+  discountAmount.value = 0
+  discountPercentage.value = 0
+  invalidVoucher.value = true
+}
+
+const handleVoucherAdd = (val: string) => {
+  console.log('val: ', val)
+  coupon.value = val.toUpperCase()
+}
+
+const findTotal = () => {
+  let sum = props.plan.price
+
+  //sum should never be under zero.
+  if (sum < 0) sum = 0
+
+  // Now, we only calculate the vatAmount from the total amount
+  if (!vatAmount.value) vatAmount.value = sum - sum / (1 + VAT_PERCENTAGE / 100)
+  subTotal.value = sum - vatAmount.value
+
+  return sum
+}
+</script>

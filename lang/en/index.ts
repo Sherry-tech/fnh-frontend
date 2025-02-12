@@ -14,6 +14,8 @@ import employeeNumbers from './employeeNumbers.json'
 import employmentTypes from './employmentTypes.json'
 import fieldsOfActivity from './fieldsOfActivity.json'
 import languageList from './languageList.json'
+import CU from './CU.json'
+import recruitingSearch from './recruitingSearch.json'
 import languageExpertLevel from './languageExpertLevel.json'
 
 export default defineI18nLocale(async () => {
@@ -27,6 +29,8 @@ export default defineI18nLocale(async () => {
     closeupFaq,
     jobInterviewFaq,
     metruJobsFaq,
+    recruitingSearch,
+    CU,
     // All lists don't use tokens because we need to match exact string saved in DB for TL.
     ...industryList,
     ...graduationTypes,
@@ -35,6 +39,6 @@ export default defineI18nLocale(async () => {
     ...employmentTypes,
     ...fieldsOfActivity,
     ...languageList,
-    ...languageExpertLevel
+    ...languageExpertLevel,
   }
 })

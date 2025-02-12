@@ -2,7 +2,7 @@
   <div class="col-span-12">
     <BaseCard class="mb-6" pt:body:class="text-center">
       <template #content>
-        <div class="py-2 text-center text-4xl font-medium">Products</div>
+        <div class="py-2 text-center text-4xl font-medium">{{ $t('CU.product') }}</div>
       </template>
     </BaseCard>
 
@@ -22,12 +22,12 @@
 
 <script setup lang="ts">
 import type { CloseupCard } from '~/ts/types/candidate.types'
-
+const { t } = useI18n()
 const closeupCards = computed((): CloseupCard[] => [
   {
     to: '/candidate/closeupShop/closeupBasic',
     backgroundUrl: '/candidate/closeup/closeupBasicBG.svg',
-    description: 'Close-up + CV templates + Teleprompter + Do it yourself!',
+    description: t('CU.closeUpPackage'),
     heading: 'Close-up Basic',
     price: '34',
     isShopCard: true,
@@ -37,7 +37,7 @@ const closeupCards = computed((): CloseupCard[] => [
   {
     to: '/candidate/closeupShop/closeupPro',
     backgroundUrl: '/candidate/closeup/closeupProBG.svg',
-    description: 'Close-up + AI Analysis + Teleprompter',
+    description: t('CU.closeUpGrading'),
     heading: 'Close-up Pro',
     price: '99',
     isShopCard: true,
@@ -45,7 +45,7 @@ const closeupCards = computed((): CloseupCard[] => [
   },
   {
     to: '/candidate/closeupShop/closeupPremium',
-    description: 'Close-up + Color grading + Teleprompter+ Sound Design + AI Analysis!',
+    description: t('CU.closeUpFull'),
     heading: 'Close-up Premium',
     isShopCard: true,
     backgroundUrl: '/candidate/closeup/closeupPremiumBG.svg',

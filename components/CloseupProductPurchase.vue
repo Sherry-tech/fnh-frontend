@@ -1,15 +1,15 @@
 <template>
-  <BaseCard class="md:w-[450px] mx-auto">
+  <BaseCard class="mx-auto md:w-[450px]">
     <template #content>
       <div class="mx-7 mb-5 rounded-md border-2 border-gray-300 p-5">
-        <div class="mb-10 text-2xl text-gray-600">Order Summary</div>
+        <div class="mb-10 text-2xl text-gray-600">{{ $t('CU.orderSummary') }}</div>
         <div class="mb-5 flex justify-between text-secondary-500">
           <div class="text-3xl" v-html="product.name"></div>
           <div class="text-3xl">{{ totalPrice }} €</div>
         </div>
         <hr />
         <div class="my-3 flex justify-between text-[#49505b]">
-          <div>Base price</div>
+          <div>{{ $t('CU.Baseprice') }}</div>
           <div>{{ cartInfo?.subTotal }} €</div>
         </div>
         <div class="mb-3 flex justify-between text-[#49505b]">
@@ -17,13 +17,13 @@
           <div>{{ cartInfo?.discountAmount }} €</div>
         </div>
         <div class="mb-3 flex justify-between text-[#49505b]">
-          <div>Added tax</div>
+          <div>{{ $t('CU.tax') }}</div>
           <div>{{ cartInfo?.vatAmount }} €</div>
         </div>
       </div>
       <hr />
       <div class="mx-7 my-5">
-        <div class="mb-2 text-left text-2xl text-[#49505b]">Payment</div>
+        <div class="mb-2 text-left text-2xl text-[#49505b]">{{ $t('CU.payment') }}</div>
         <div class="mb-2 rounded-md border-2 border-gray-300 px-4 py-7" v-for="payment in paymentMethods">
           <div class="flex items-center justify-between">
             <div class="flex items-center justify-start">
@@ -39,8 +39,8 @@
         </div>
       </div>
       <div class="m-5 flex flex-row flex-nowrap justify-between">
-        <BaseButton @click="emit('changeStep', 1)">Back</BaseButton>
-        <BaseButton severity="secondary" :loading="loading" @click="nextStep" label="Next" />
+        <BaseButton @click="emit('changeStep', 1)">{{ $t('global.general.back') }}</BaseButton>
+        <BaseButton severity="secondary" :loading="loading" @click="nextStep" :label="$t('global.general.next')" />
       </div>
     </template>
   </BaseCard>

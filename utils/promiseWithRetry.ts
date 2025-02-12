@@ -33,7 +33,7 @@ export const promiseWithRetry = (
     (retry, _number) =>
       promiseFn()
         .then(() => {
-          onSuccess()
+          if (onSuccess) onSuccess()
         })
         .catch(e => {
           retry(e)

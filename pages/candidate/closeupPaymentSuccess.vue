@@ -1,16 +1,16 @@
 <template>
   <BaseCard pt:content:class="text-center">
     <template #content>
-      <div class="mb-3 mt-5 text-3xl">Payment Successful</div>
-      <div class="mt-5 text-3xl text-primary-500">Thankyou</div>
-      <div class="mb-3 text-3xl">For your purchase!</div>
+      <div class="mb-3 mt-5 text-3xl">{{ $t('CU.paymentSuccess') }}</div>
+      <div class="mt-5 text-3xl text-primary-500">{{ $t('CU.thankYou') }}</div>
+      <div class="mb-3 text-3xl">{{ $t('CU.purchaseThankYou') }}</div>
       <div class="flex items-center justify-center">
         <purchaseBlob class="w-[240px]" />
       </div>
-      <div class="mb-3 mt-5 text-3xl">Start your Close-up now!</div>
-      <NuxtLink to="/candidate/closeup/yourCloseup" class="text-xl text-secondary-500 underline"
-        >Back to dashboard</NuxtLink
-      >
+      <div class="mb-3 mt-5 text-3xl">{{ $t('CU.startCloseUp') }}</div>
+      <NuxtLink to="/candidate/closeup/yourCloseup" class="text-xl text-secondary-500 underline">{{
+        $t('CU.backToDashboard')
+      }}</NuxtLink>
     </template>
   </BaseCard>
 </template>

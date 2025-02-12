@@ -1,7 +1,7 @@
 <template>
   <BaseCard pt:content:class="text-center">
     <template #content>
-      <h2 class="mb-3 mt-5 text-3xl">Confirm Purchase</h2>
+      <h2 class="mb-3 mt-5 text-3xl">{{ $t('CU.confirmPurchaseHeading') }}</h2>
       <div class="px-10">
         <h1 class="mb-2 mt-5 text-4xl text-secondary-500">Close-up</h1>
         <div v-if="paypalResource" class="my-5 text-2xl text-black">
@@ -10,7 +10,7 @@
           {{ paypalResource.transactions[0].amount.currency }}
         </div>
         <NuxtLink to="/candidate/closeupShop/closeupBasic" class="text-xl text-secondary-500 underline">
-          Change product
+          {{ $t('CU.changeProduct') }}
         </NuxtLink>
         <h4 v-if="paypalResource" class="mt-3 text-xl text-black">
           {{ $t('Payment method') }}:
@@ -20,10 +20,9 @@
         </h4>
       </div>
       <div class="m-6 px-5 text-sm text-[#898e95]">
-        By clicking on the button “Confirm your purchase” you agree to our terms of use. Furthermore you accept the
-        privacy policy.
+        {{ $t('CU.clickConfirmPurchase') }}
       </div>
-      <BaseButton class="!w-auto" @click="confirm" :loading="loading"> Confirm your purchase </BaseButton>
+      <BaseButton class="!w-auto" @click="confirm" :loading="loading"> {{ $t('CU.confirmPurchase') }} </BaseButton>
     </template>
   </BaseCard>
 </template>

@@ -10,7 +10,7 @@
     </div>
     <div v-else>
       <div class="flex h-screen items-center justify-center">
-        <BaseProgressSpinner v-if="isLoading" strokeWidth="8" />
+        <BaseProgressSpinner v-if="loading" strokeWidth="8" />
         <div v-else class="text-center">
           <BaseIcon class="mb-4 text-8xl text-primary-500 ph-smiley-sad" />
           <h1 class="mb-4 text-3xl font-bold text-surface-700 md:text-4xl">{{ $t('Profile not public') }}</h1>
@@ -24,12 +24,21 @@
 </template>
 
 <script setup lang="ts">
+import type { CandidateDetailsByIdResponse } from '~/ts/types/candidate.types'
+
 definePageMeta({
   layout: 'base-footer-layout',
 })
 
 const route = useRoute('candidate-profile-id')
 const { getDetailsById } = useCandidateStore()
-const { candidateDetails, isLoading } = storeToRefs(useCandidateStore())
-getDetailsById(route.params.id)
+const loading = ref<boolean>(false)
+const candidateDetails = ref<CandidateDetailsByIdResponse>()
+// const { candidateDetails, isLoading } = storeToRefs(useCandidateStore())
+onMounted(async () => {
+  loading.value = true
+  const details = await getDetailsById(route.params.id)
+  candidateDetails.value = details
+  loading.value = false
+})
 </script>

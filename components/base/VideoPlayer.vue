@@ -4,7 +4,7 @@
       class="absolute bottom-0 left-0 right-0 top-0 z-[5] flex items-center justify-center"
       v-if="showPlayIcon && !isVideoPlayed && videoUrl"
     >
-      <i class="iconify ph-play-fill cursor-pointer text-4xl text-white" @click="playVideo" />
+      <i class="iconify cursor-pointer text-4xl text-white ph-play-fill" @click="playVideo" />
     </div>
 
     <div
@@ -15,12 +15,12 @@
       <div v-if="processingText" class="text-xs font-medium">{{ processingText }}</div>
     </div>
 
-    <div class="h-full" v-if="videoUrl">
+    <div class="h-full">
       <video
         class="h-full w-full object-cover"
-        :class="[displayAsIs ? 'object-contain' : '']"
+        :class="[displayAsIs ? '!object-contain' : '']"
         :src="videoUrl"
-        :poster="posterImage"
+        :poster="posterImage || defaultImg"
         playsinline
         ref="videoPlayer"
         @contextmenu="
@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultImg from '../../public/user/default-pic.png'
 const isVideoPlaying = ref<boolean>(false)
 const isVideoPlayed = ref<boolean>(false)
 const videoPlayer = ref<HTMLMediaElement | null>(null)

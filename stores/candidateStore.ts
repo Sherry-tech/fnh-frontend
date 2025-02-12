@@ -16,6 +16,7 @@ import type {
   DeleteDocPayload,
   UpdateCandidateProfilePayload,
 } from '~/ts/types/candidate.types'
+import { extractCloseupPages } from '~/utils/extractCloseupPages'
 
 export const useCandidateStore = defineStore(
   'candidateStore',
