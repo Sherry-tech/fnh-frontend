@@ -9,17 +9,17 @@
         v-if="!isUploading"
         class="absolute left-0 top-0 hidden h-full w-full items-center justify-center rounded-md backdrop-blur-sm group-hover:flex"
       >
-        <BaseIcon class="prime-upload text-6xl text-primary-500" />
+        <BaseIcon class="text-6xl text-primary-500 prime-upload" />
       </div>
       <div
         v-else
         class="absolute left-0 top-0 flex h-full w-full items-center justify-center rounded-md backdrop-blur-sm"
       >
-        <BaseIcon class="prime-spinner text-6xl text-primary-500 animate-spin" />
+        <BaseIcon class="animate-spin text-6xl text-primary-500 prime-spinner" />
       </div>
     </div>
 
-    <input ref="fileInput" type="file" name="image" class="hidden" accept="image/*" @change="openCropper" >
+    <input ref="fileInput" type="file" name="image" class="hidden" accept="image/*" @change="openCropper" />
 
     <BaseButton v-if="!profileImage" class="w-full" @click="selectImage">
       {{ $t('candidate.dashboard.profile.addProfilePicButton') }}
@@ -29,7 +29,13 @@
       {{ $t('candidate.dashboard.profile.deleteProfilePicButton') }}
     </BaseButton>
 
-    <BaseButton class="w-full" severity="secondary">{{ $t('candidate.dashboard.profile.recordProfileVideoButton') }}</BaseButton>
+    <BaseButton v-if="!candidateDetails?.cProfileVideo" class="w-full" severity="secondary" @click="recordProfileVideo">{{
+      $t('candidate.dashboard.profile.recordProfileVideoButton')
+    }}</BaseButton>
+
+    <BaseButton v-else class="w-full" severity="danger" @click="handleDeleteProfileVideo">{{
+      $t('candidate.dashboard.profile.deleteProfileVideoButton')
+    }}</BaseButton>
 
     <BaseDialog
       v-model:visible="visible"
@@ -65,8 +71,8 @@ import defaultImg from '~/assets/images/user/default-pic.png'
 defineProps<{ profileImage?: string }>()
 
 const { candidateDetails } = storeToRefs(useCandidateStore())
-const { updateProfile, deleteProfilePicture, getDetails } = useCandidateStore()
-const { t } = useI18n()
+const { updateProfile, deleteProfilePicture, getDetails, deleteProfileVideo } = useCandidateStore()
+const { t, locale } = useI18n()
 const { confirm } = useConfirm()
 
 const fileInput = ref<HTMLInputElement>()
@@ -124,10 +130,36 @@ const handleDelete = async () => {
     title: t('candidate.dashboard.profile.confirmPicDeleteTitle'),
     message: t('candidate.dashboard.profile.confirmPicDeleteMsg'),
   })
-  if(rejected) return
+  if (rejected) return
   toggleUploading(true)
   await deleteProfilePicture()
   await getDetails({ disableLoader: true })
   toggleUploading(false)
+}
+
+const handleDeleteProfileVideo = async () => {
+  const { rejected } = await confirm({
+    title: t('candidate.dashboard.profile.confirmProfileVideoDeleteTitle'),
+    message: t('candidate.dashboard.profile.confirmProfileVideoDeleteMsg'),
+  })
+  if (rejected) return
+  toggleUploading(true)
+  await deleteProfileVideo()
+  await getDetails({ disableLoader: true })
+  toggleUploading(false)
+}
+
+const recordProfileVideo = () => {
+  const router = useRouter()
+  const isProd = useIsProd()
+  const env = isProd ? 'production' : 'development'
+  const lang = locale.value
+  const profileVideoUrls = {
+    production_en: '/profile-video/5be03d2c455a5326555a5326',
+    production_de: '/profile-video/5ada0a94b8390d10ff390d10',
+    development_en: '/profile-video/652d8e4ebf6c1b2d596e1b2d',
+    development_de: '/profile-video/652d9067bf6c1b2d736e1b2d',
+  }
+  router.push(profileVideoUrls[`${env}_${lang}` as keyof typeof profileVideoUrls])
 }
 </script>

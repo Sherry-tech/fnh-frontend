@@ -34,12 +34,15 @@
       "share": "Share",
       "addProfilePicButton": "Add Profile picture",
       "deleteProfilePicButton": "Delete Profile picture",
+      "deleteProfileVideoButton": "Delete Profile video",
       "recordProfileVideoButton": "Record Profile video",
       "cropProfilePicText": "Crop Profile picture",
       "shareTitle": "This is your public profile link which can be shared with anyone",
       "shareToggleText": "Allow my profile to be publicly accessible?",
       "confirmPicDeleteTitle": "Delete Profile picture?",
-      "confirmPicDeleteMsg": "Are you sure you want to delete this Profile picture?"
+      "confirmPicDeleteMsg": "Are you sure you want to delete this Profile picture?",
+      "confirmProfileVideoDeleteTitle": "Delete Profile video?",
+      "confirmProfileVideoDeleteMsg": "Are you sure you want to delete this Profile video?"
 
     },
     "skills": {

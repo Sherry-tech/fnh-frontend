@@ -19,7 +19,7 @@
       <BaseIcon v-else class="cursor-pointer text-5xl text-white ph-pause-fill" @click="pauseVideo" />
     </div>
 
-    <div class="absolute bottom-0 h-16 w-full p-6">
+    <div class="absolute bottom-0 h-16 w-full p-6 z-20">
       <BaseSlider
         v-model="sliderValues"
         class="z-10"
@@ -43,6 +43,7 @@
         <p class="text-white text-lg text-center">{{ timerFormat(sliderValues[1]) }}</p>
       </div>
     </div>
+    <slot/>
   </div>
 </template>
 
@@ -55,8 +56,6 @@ const videoElement = ref<HTMLVideoElement>()
 const props = defineProps<{
   video?: RecordedVideo
 }>()
-
-const { saveInterviewTrackData } = useJobcodeStore()
 
 const [isPlaying, toggleIsPlaying] = useToggle()
 const { showWarning } = useMetruToast()
@@ -134,14 +133,6 @@ const setRange = async () => {
 
 watchEffect(() => {
   if (props.video) setRange()
-})
-
-onMounted(() => {
-  saveInterviewTrackData({
-    opt: 'redos',
-    questions: [],
-    interviewState: 'T',
-  })
 })
 
 defineExpose({

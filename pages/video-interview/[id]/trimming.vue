@@ -54,6 +54,7 @@ import VideoTrimmer from '~/components/VideoTrimmer.vue'
 import type { RecordedVideo } from '~/ts/types/jobcode.types'
 
 const trimmer = ref<InstanceType<typeof VideoTrimmer>>()
+const { saveInterviewTrackData } = useJobcodeStore()
 const { videosRecorded, jobcodeData } = storeToRefs(useJobcodeStore())
 const currentVideoIndex = ref(0)
 const currentVideo = ref<RecordedVideo>()
@@ -98,5 +99,10 @@ const nextVideo = () => {
 onMounted(() => {
   transformRecordedVideos()
   currentVideo.value = videosRecorded.value[currentVideoIndex.value]
+  saveInterviewTrackData({
+    opt: 'redos',
+    questions: [],
+    interviewState: 'T',
+  })
 })
 </script>
