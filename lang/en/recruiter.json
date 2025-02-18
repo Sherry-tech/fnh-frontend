@@ -1,0 +1,27 @@
+{
+  "settings": {
+    "account": "Account",
+    "notifications": "Notifications",
+    "namePlaceholder1": "Enter First Name",
+    "namePlaceholder2": "Enter Last Name",
+    "emailPlaceholder": "Enter E-mail",
+    "name": "Name",
+    "emailLabel": "New Email Address",
+    "Email": "E-mail",
+    "userManagement": "User Management",
+    "Password": "Password",
+    "company": "Company",
+    "edit": "Edit",
+    "emailText": "Your current email for login and notifications is",
+    "nameText": "Change your personal details",
+    "passwordText": "We advice you to change your password twice a year",
+    "oldP": "Old Password",
+    "newP": "New Password",
+    "confirmP": "Confirm Password",
+    "resetPasswordQuestion": "Did you forgot your password?",
+    "forgorPasswordLinkText": "Click here",
+    "mailNotification": "For a new message in my metru mailbox.",
+    "TCNotification": "When metru changes the business terms / privacy policy / cookie terms etc.",
+    "emailAlerts": "Email alerts"
+  }
+}

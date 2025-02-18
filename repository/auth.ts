@@ -81,6 +81,13 @@ export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
       data: updateEmailPayload,
     })
   },
+  updateRecruiterEmail(updateEmailPayload: { email: string }) {
+    return $apiV1({
+      method: 'POST',
+      url: '/registration/recruiter/updateemail',
+      data: updateEmailPayload,
+    })
+  },
   registerCandidate(payload: CandidatePayload) {
     return $apiV1<RegistrationReponse>({
       method: 'POST',
