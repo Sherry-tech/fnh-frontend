@@ -18,7 +18,7 @@
             </NuxtLink>
             <BaseIcon class="cursor-pointer text-2xl prime-pencil" @click="edit" />
           </div>
-          <div v-else class="absolute right-0">
+          <div v-else-if="params.fromRS" class="absolute right-0">
             <BaseIcon
               class="cursor-pointer text-2xl prime-arrow-left"
               @click="$router.back()"
@@ -126,7 +126,10 @@
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 
 const { updateProfile } = useCandidateStore()
-
+const params = useUrlSearchParams<Record<string, any>>('history', {
+  removeFalsyValues: true,
+  removeNullishValues: true,
+})
 const props = defineProps<{
   isEditable: boolean
   candidateDetails?: CandidateDetailsResponse

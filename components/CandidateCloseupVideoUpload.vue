@@ -38,7 +38,9 @@
       @change="change"
     />
     <div class="text-center">
-      <BaseButton class="w-full leading-none md:mb-12" disabled> Upgrade </BaseButton>
+      <BaseButton class="w-full leading-none md:mb-12" disabled v-tooltip.bottom="$t('CU.upgradeDisabled')">
+        Upgrade
+      </BaseButton>
     </div>
     <div class="hidden flex-col items-center justify-center md:flex">
       <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
