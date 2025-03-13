@@ -52,7 +52,6 @@
             pt:dropdown:class="text-white"
             name="pageNumber"
             pt:label:class="text-white"
-            optionValue="value"
             :options="pagesOptions"
             :loading="uploading || deleting"
             @change="handlePageChange"
@@ -76,16 +75,20 @@ const props = defineProps<{
   candidateProfilePicture: string | undefined | null
   page: number
 }>()
-
+const defaultPageValue = computed(() => ({ label: `Page ${props.page}`, value: props.page }))
 const { setFieldValue } = useForm({
-  validationSchema: toTypedSchema(yup.object({ pageNumber: yup.number().default(props.page) })),
+  validationSchema: toTypedSchema(
+    yup.object({
+      pageNumber: yup.object({ label: yup.string(), value: yup.number() }).default(defaultPageValue.value),
+    }),
+  ),
 })
 
 const { upload, CUdelete } = useCloseupStore()
 const auth = useAuthStore()
 const uploading = ref<boolean>(false)
 const deleting = ref<boolean>(false)
-// const pageSelected = ref<number>(props.page)
+const pageSelected = ref<{ label: string; value: number }>(defaultPageValue.value)
 const { showWarning, showSuccess } = useMetruToast()
 const inputRef = ref<HTMLInputElement | null>(null)
 const videoPlayer = ref<HTMLMediaElement | null>(null)
@@ -126,34 +129,37 @@ const onFileChange: NonNullable<HTMLInputElement['onchange']> = async event => {
 const handlePageChange = async (e: SelectChangeEvent) => {
   try {
     console.log('value', e.value)
+    console.log('value default', props.page)
+    const value = e.value.value
+
     if (!props.videoLink) {
       showWarning({ message: 'Please upload a video first in order to change the page number' })
       return
     }
     uploading.value = true
-    if (pagesUtilized.value?.includes(e.value)) {
+    if (pagesUtilized.value?.includes(value)) {
       showWarning({
-        message: `There is a video already placed on page ${e.value}, Please change the page number for the other video before placing this one.`,
+        message: `There is a video already placed on page ${value}, Please change the page number for the other video before placing this one.`,
       })
-      setFieldValue('pageNumber', props.page)
+      setFieldValue('pageNumber', pageSelected.value)
       uploading.value = false
       return
     }
 
-    if (props.videoName === 'CV' && closeup.value && e.value > closeup.value.metruVideoSkillsPage) {
+    if (props.videoName === 'CV' && closeup.value && value > closeup.value.metruVideoSkillsPage) {
       showWarning({
         message: `CV video can't be placed after Skills video`,
       })
-      setFieldValue('pageNumber', props.page)
+      setFieldValue('pageNumber', pageSelected.value)
       uploading.value = false
       return
     }
 
-    if (props.videoName === 'Skills' && closeup.value && e.value < closeup.value.metruVideoCVPage) {
+    if (props.videoName === 'Skills' && closeup.value && value < closeup.value.metruVideoCVPage) {
       showWarning({
         message: `Skills video can't be placed before CV video`,
       })
-      setFieldValue('pageNumber', props.page)
+      setFieldValue('pageNumber', pageSelected.value)
       uploading.value = false
       return
     }
@@ -162,8 +168,9 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       candidateEmail: auth.userEmail,
       candidateAccessible: true,
       metruAccessible: true,
-      [`metruVideo${props.videoName}Page`]: e.value,
+      [`metruVideo${props.videoName}Page`]: value,
     })
+    pageSelected.value = value
     showSuccess({ message: 'Page number update successfully!' })
     emit('change')
     uploading.value = false

@@ -24,7 +24,7 @@
             <img v-if="totalLikes > 30" src="/public/recruiter/recruitingSearch/fire.svg" width="22" />
           </div>
           <NuxtLink
-            :to="{ name: 'candidate-profile-id', params: { id: id } }"
+            :to="{ name: 'candidate-profile-id', params: { id: id }, query: { fromRS: 'true' } }"
             class="mb-2 text-left text-3xl hover:underline"
           >
             {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}

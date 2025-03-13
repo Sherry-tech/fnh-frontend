@@ -9,7 +9,7 @@ export enum IMPORTANCE {
 export const promiseWithRetry = (
   promiseFn: () => Promise<any>,
   importance: IMPORTANCE = IMPORTANCE.LOW,
-  onSuccess: () => void,
+  onSuccess?: () => void,
 ) => {
   let retries, factor
   switch (importance) {

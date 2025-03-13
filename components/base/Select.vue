@@ -9,7 +9,7 @@
       v-model="value"
       :options="options"
       :optionLabel="optionLabel || 'label'"
-      :optionValue="optionValue || null"
+      :optionValue="optionValue || undefined"
       :placeholder="placeholder"
       class="col-span-4 w-full shadow-none"
       :invalid="!!errorMessage"
