@@ -128,6 +128,8 @@ const onFileChange: NonNullable<HTMLInputElement['onchange']> = async event => {
 
 const handlePageChange = async (e: SelectChangeEvent) => {
   try {
+    console.log('value', e.value)
+    console.log('value default', props.page)
     const value = e.value.value
 
     if (!props.videoLink) {
@@ -168,7 +170,7 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       metruAccessible: true,
       [`metruVideo${props.videoName}Page`]: value,
     })
-    pageSelected.value = { label: `Page ${value}`, value }
+    pageSelected.value = value
     showSuccess({ message: 'Page number update successfully!' })
     emit('change')
     uploading.value = false
