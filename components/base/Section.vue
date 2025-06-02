@@ -3,7 +3,10 @@
     <BaseCard pt:body="gap-0" pt:caption="gap-0">
       <template #content>
         <div>
-          <div class="flex items-center justify-between" :class="{ 'mb-10 border-b border-primary-500 pb-2': title }">
+          <div
+            class="flex items-center justify-between"
+            :class="{ 'mb-10 border-b border-primary-500 pb-2': title && border }"
+          >
             <p class="text-2xl font-medium">{{ title }}</p>
             <div>
               <slot name="icons" />
@@ -19,7 +22,14 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  title?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    border?: boolean
+  }>(),
+  {
+    title: undefined,
+    border: true,
+  },
+)
 </script>

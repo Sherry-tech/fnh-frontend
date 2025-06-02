@@ -10,6 +10,7 @@ import metruJobsFaq from './metruJobsFaq.json'
 import industryList from './industryList.json'
 import graduationTypes from './graduationTypes.json'
 import careerStage from './careerStage.json'
+import jobManagement from './jobManagement.json'
 import employeeNumbers from './employeeNumbers.json'
 import employmentTypes from './employmentTypes.json'
 import fieldsOfActivity from './fieldsOfActivity.json'
@@ -28,6 +29,7 @@ export default defineI18nLocale(async () => {
     candidateProfileFaq,
     closeupFaq,
     jobInterviewFaq,
+    jobManagement,
     metruJobsFaq,
     recruitingSearch,
     CU,
