@@ -5,7 +5,7 @@
         <div>
           <div
             class="flex items-center justify-between"
-            :class="{ 'mb-10 border-b border-primary-500 pb-2': title && border }"
+            :class="{ 'mb-10 border-b border-primary-500 pb-2': hasBorder }"
           >
             <p class="text-2xl font-medium">{{ title }}</p>
             <div>
@@ -29,7 +29,13 @@ const props = withDefaults(
   }>(),
   {
     title: undefined,
-    border: true,
+    border: false,
   },
 )
+
+const hasBorder = computed(() => {
+  if (props.border) return true
+  if (props.title && !props.border) return false
+  if (props.title) return true
+})
 </script>

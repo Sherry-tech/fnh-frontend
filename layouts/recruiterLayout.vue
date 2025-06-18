@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-surface-100">
     <Navbar />
-    <div class="flex px-6 py-6 lg:gap-6 2xl:container">
+    <div class="flex px-6 py-6 2xl:container lg:gap-6">
       <Sidebar
         :items="sidebarProps"
         :userType="userType"
@@ -28,12 +28,12 @@ const sidebarProps = ref([
   {
     label: 'Job Management',
     icon: 'prime-list-check',
-    route: '/',
+    route: '/recruiter/jobManagement',
   },
   {
     label: 'Recruiting Search',
     icon: 'prime-search',
-    route: '/recruiter/recruitingSearch/search'
+    route: '/recruiter/recruitingSearch/search',
   },
   {
     label: 'Inbox',

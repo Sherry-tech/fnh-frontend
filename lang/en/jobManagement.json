@@ -2,5 +2,11 @@
   "title": "Job Management",
   "inactiveProducts": "Inactive Products",
   "activeProducts": "Active Products",
-  "expiredProducts": "Expired Products"
+  "expiredProducts": "Expired Products",
+  "categories": "Categories",
+  "newCategory": "New category",
+  "bookProduct": "Book Product",
+  "selectProduct": "Select Product",
+  "archiveProduct": "Archived Product",
+  "showArchive": "Archive"
 }

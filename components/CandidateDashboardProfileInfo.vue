@@ -11,13 +11,8 @@
       <div class="w-full">
         <BaseSkeleton v-if="!candidateDetails" class="min-h-72 w-full" />
         <div v-else-if="candidateDetails" class="relative">
-          <div v-if="isEditable" class="absolute right-0">
-            <BaseIcon class="mr-2 cursor-pointer text-2xl prime-share-alt" @click="toggleVisible(true)" />
-            <NuxtLink external target="_blank" to="/candidate/dossier">
-              <i name="" class="iconify mr-2 cursor-pointer text-2xl prime-print" />
-            </NuxtLink>
-            <BaseIcon class="cursor-pointer text-2xl prime-pencil" @click="edit" />
-          </div>
+          <slot name="actions" :toggleVisible="toggleVisible" :edit="edit" v-if="isEditable && $slots.actions" />
+
           <div v-else-if="params.fromRS" class="absolute right-0">
             <BaseIcon
               class="cursor-pointer text-2xl prime-arrow-left"
@@ -25,9 +20,12 @@
               v-tooltip="'Back to recruiting search'"
             />
           </div>
-          <h1 class="mb-2 text-left text-3xl">
-            {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
-          </h1>
+          <div class="flex items-center justify-start gap-2">
+            <h1 class="mb-2 text-left text-3xl">
+              {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
+            </h1>
+            <slot name="rating" />
+          </div>
           <h1 class="text-left text-xl text-surface-500">
             {{ $t(candidateDetails?.preferdTypeOfHiring || '-') }} - {{ $t(candidateDetails?.careerStage || '-') }}
           </h1>
