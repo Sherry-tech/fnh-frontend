@@ -32,7 +32,7 @@ export type PageState = 'loading' | 'error' | 'ready'
 
 export type BaseRouterTab = { to: RouteLocationRaw; text: string }
 
-export type SelectValue = { label: string; value: string | number }
+export type SelectValue = { label: string; value: any }
 
 export type ConfirmOptions = {
   type?: 'confirm' | 'warning' | 'info'

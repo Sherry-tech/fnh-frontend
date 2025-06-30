@@ -16,7 +16,7 @@
   >
     <div v-if="tableData.length === 0">
       <div class="flex items-center justify-center">
-        <div class="text-2xl">No data found</div>
+        <div class="text-2xl">No data</div>
       </div>
     </div>
     <template v-else v-for="col in columns" :key="col.field">

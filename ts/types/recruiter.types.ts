@@ -29,7 +29,16 @@ type CorporateInfo = {
   webexIntgreation: boolean
   companyThumbnail: string
   prescreeIntegration: boolean
-  corporateIdentityStyleDetails: any[] // Array of identity style details (can be typed more specifically if needed)
+  corporateIdentityStyleDetails: {
+    primaryColor1: string
+    fontStyle: string
+    fontUrl: string
+    secondaryColor2: string
+    secondaryColor1: string
+    primaryColor2: string
+    secondaryColor3: string
+    primaryColor3: string
+  }[] // Array of identity style details (can be typed more specifically if needed)
   dossierEnabled: boolean
   companyHeadquater: string
   companyLocations: any[] // Array of locations (can be typed more specifically if needed)

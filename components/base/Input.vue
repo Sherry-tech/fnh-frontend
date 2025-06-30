@@ -14,7 +14,7 @@
           v-bind="$attrs"
           :invalid="!!errorMessage"
         />
-        <PrimeInputIcon v-show="type === 'password'" @click="toggleVisibility">
+        <PrimeInputIcon v-if="type === 'password'" @click="toggleVisibility">
           <BaseIcon class="hover:cursor-pointer" :class="showPassword ? 'prime-eye' : 'prime-eye-slash'" />
         </PrimeInputIcon>
       </PrimeIconField>

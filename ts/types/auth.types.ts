@@ -12,6 +12,12 @@ export type ForgotPasswordCredentials = {
   email: string
 }
 
+export type EmailPayload = {
+  name: string
+  email: string
+  message: string
+}
+
 export type ResetPasswordPayload = {
   newPassword: string
   previousPassword: string

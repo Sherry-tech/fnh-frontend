@@ -1,86 +1,219 @@
 <template>
-  <BaseSection :title="$t('jobManagement.title')" :border="false">
-    <template #icons>
-      <div class="flex items-center gap-2">
-        <i class="pi pi-envelope" />
-        <span>{{ $t('global.general.contactUs') }}</span>
-      </div>
-    </template>
-  </BaseSection>
-  <div v-if="!showArchive">
-    <BaseSection class="mt-4">
-      <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.inactiveProducts') }}</div>
-      <BaseTable :tableData="mappedInactiveList" :columns="inactiveColumns">
-        <template #options="{ data, index }">
-          <div class="flex items-center gap-1.5">
-            <i class="pi pi-pencil" style="font-size: 1rem" />
-            <i class="pi pi-users" style="font-size: 1rem" />
-            <i class="pi pi-trash" style="font-size: 1rem" />
-          </div>
-        </template>
-      </BaseTable>
-    </BaseSection>
-
-    <BaseSection class="mt-4">
-      <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.activeProducts') }}</div>
-      <BaseTable :tableData="mappedActiveList" :columns="activeColumns">
-        <template #options="{ data, index }">
-          <div class="flex items-center gap-1.5">
-            <i class="pi pi-pencil" style="font-size: 1rem" />
-            <i class="pi pi-users" style="font-size: 1rem" />
-            <i class="pi pi-trash" style="font-size: 1rem" />
-          </div>
-        </template>
-      </BaseTable>
-    </BaseSection>
-
-    <BaseSection class="mt-4">
-      <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.expiredProducts') }}</div>
-      <BaseTable :tableData="mappedExpiredList" :columns="expiredColumns">
-        <template #options="{ data, index }">
-          <div class="flex items-center gap-1.5">
-            <i class="pi pi-pencil" style="font-size: 1rem" />
-            <i class="pi pi-users" style="font-size: 1rem" />
-            <i class="pi pi-trash" style="font-size: 1rem" />
-          </div>
-        </template>
-      </BaseTable>
-    </BaseSection>
-
-    <div class="flex items-center justify-center">
-      <BaseButton :label="$t('jobManagement.showArchive')" @click="showArchive = !showArchive" />
-    </div>
-  </div>
-
+  <Loading v-for="i in 3" v-if="loading" />
   <div v-else>
-    <BaseSection class="mt-4">
-      <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.archiveProduct') }}</div>
-      <BaseTable :tableData="mappedArchivedList" :columns="expiredColumns">
-        <template #options="{ data, index }">
-          <div class="flex items-center gap-1.5">
-            <i class="pi pi-pencil" style="font-size: 1rem" />
-            <i class="pi pi-users" style="font-size: 1rem" />
-            <i class="pi pi-trash" style="font-size: 1rem" />
-          </div>
-        </template>
-      </BaseTable>
+    <BaseSection :title="$t('jobManagement.title')" :border="false">
+      <template #icons>
+        <div class="flex cursor-pointer items-center gap-2" @click="showContactDialog = true">
+          <i class="pi pi-envelope text-base" />
+          <span>{{ $t('global.general.contactUs') }}</span>
+        </div>
+      </template>
     </BaseSection>
-    <div class="flex items-center justify-center">
-      <BaseButton :label="$t('global.general.back')" @click="showArchive = !showArchive" />
+    <div v-if="!showArchive">
+      <BaseSection class="mt-4">
+        <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.inactiveProducts') }}</div>
+        <BaseTable :tableData="mappedInactiveList" :columns="inactiveColumns">
+          <template #options="{ data, index }">
+            <div class="flex items-center gap-1.5">
+              <BaseIcon v-if="data.JobAd.length || data.JobCode.length" class="cursor-pointer text-sm prime-pencil" />
+              <BaseIcon v-else class="cursor-pointer text-sm prime-external-link" />
+            </div>
+          </template>
+        </BaseTable>
+      </BaseSection>
+
+      <BaseSection class="mt-4">
+        <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.activeProducts') }}</div>
+        <BaseTable :tableData="mappedActiveList" :columns="activeColumns">
+          <template #options="{ data, index }">
+            <div class="flex items-center gap-2">
+              <i class="pi pi-pencil cursor-pointer" style="font-size: 1rem" />
+              <i
+                v-if="data.JobCode.length"
+                class="pi pi-download cursor-pointer"
+                style="font-size: 1rem"
+                @click="openJobCodeDialog(data)"
+              />
+              <i class="pi pi-users cursor-pointer" style="font-size: 1rem" />
+            </div>
+          </template>
+        </BaseTable>
+      </BaseSection>
+
+      <BaseSection class="mt-4">
+        <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.expiredProducts') }}</div>
+        <BaseTable :tableData="mappedExpiredList" :columns="expiredColumns">
+          <template #options="{ data, index }">
+            <div class="flex items-center gap-2">
+              <i class="pi pi-users cursor-pointer" style="font-size: 1rem" />
+            </div>
+          </template>
+        </BaseTable>
+      </BaseSection>
+
+      <div class="flex items-center justify-center">
+        <BaseButton
+          :label="$t('jobManagement.showArchive')"
+          class="mt-2"
+          severity="secondary"
+          @click="showArchive = !showArchive"
+        />
+      </div>
+    </div>
+
+    <div v-else>
+      <BaseSection class="mt-4">
+        <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.archiveProduct') }}</div>
+        <BaseTable :tableData="mappedArchivedList" :columns="expiredColumns">
+          <template #options="{ data, index }">
+            <div class="flex items-center gap-1.5">
+              <i class="pi pi-pencil cursor-pointer" style="font-size: 1rem" />
+              <i class="pi pi-users cursor-pointer" style="font-size: 1rem" />
+              <i class="pi pi-trash cursor-pointer" style="font-size: 1rem" />
+            </div>
+          </template>
+        </BaseTable>
+      </BaseSection>
+      <div class="flex items-center justify-center">
+        <BaseButton
+          :label="$t('global.general.back')"
+          class="mt-2"
+          severity="secondary"
+          @click="showArchive = !showArchive"
+        />
+      </div>
     </div>
   </div>
+
+  <BaseDialog
+    v-model:visible="showJobCodeDialog"
+    pt:title="text-left"
+    dismissableMask
+    :header="$t('jobManagement.download QR')"
+  >
+    <div class="flex flex-col items-center gap-4 p-4">
+      <div class="flex w-full flex-row items-center gap-6 rounded bg-gray-100 p-4">
+        <div class="relative" @mouseenter="showDownload = true" @mouseleave="showDownload = false">
+          <div class="absolute z-10 hidden h-full w-full backdrop-blur-sm" :class="{ '!block': showDownload }">
+            <div class="flex h-full items-center justify-evenly">
+              <a target="_blank" :href="selectedJC?.qr_code"
+                ><BaseIcon class="cursor-pointer text-4xl text-primary-500 prime-download"
+              /></a>
+            </div>
+          </div>
+          <BaseQRCode :url="selectedJC?.qr_code" />
+        </div>
+        <div class="flex flex-1 flex-col gap-2">
+          <div>
+            <span class="font-bold">JobCode ID:</span>
+            <span class="ml-2">{{ selectedJobCodeId }}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold">JobCode Link:</span>
+            <BaseInput name="link" type="text" v-model="selectedJobCodeLink" readonly class="flex-1" />
+            <BaseIcon class="cursor-pointer text-xl prime-copy" @click="copyJobCodeLink" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </BaseDialog>
+
+  <BaseDialog
+    v-model:visible="showContactDialog"
+    pt:title="text-left"
+    dismissableMask
+    :header="$t('jobManagement.contactHeader')"
+  >
+    <form @submit.prevent="submitContactForm" class="flex flex-col gap-4">
+      <BaseInput name="name" type="text" :placeholder="$t('jobManagement.contactNamePlaceholder')" />
+      <BaseInput name="email" type="text" :placeholder="$t('jobManagement.contactEmailPlaceholder')" />
+      <BaseInput name="phone" type="text" :placeholder="$t('jobManagement.contactPhonePlaceholder')" />
+      <BaseTextarea name="message" :placeholder="$t('jobManagement.contactMessagePlaceholder')" rows="4" />
+      <div class="mt-2 flex justify-end gap-4">
+        <BaseButton
+          :label="$t('global.general.cancel')"
+          type="button"
+          severity="secondary"
+          @click="showContactDialog = false"
+        />
+        <BaseButton :label="$t('global.general.send')" :loading="sendingMail" type="submit" />
+      </div>
+    </form>
+  </BaseDialog>
 </template>
 
 <script setup lang="ts">
 import useJobManagementStore from '~/stores/jobManagementStore'
+import type { Jobcode } from '~/ts/types/jobcode.types'
+import * as yup from 'yup'
+
 const { $dayjs } = useNuxtApp()
+
+const showContactDialog = ref(false)
 const JMStore = useJobManagementStore()
+const { sendMail } = useAuthStore()
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 const { activeList, inactiveList, archiveList, expiredList } = storeToRefs(JMStore)
 const { getActiveList, getInactiveList, getExpiredList, getArchiveList } = JMStore
+const { showInfo, showSuccess } = useMetruToast()
+const { t } = useI18n()
+
+const showJobCodeDialog = ref(false)
+const loading = ref<boolean>(false)
+const sendingMail = ref<boolean>(false)
+const showDownload = ref<boolean>(false)
+const selectedJC = ref<Jobcode | null>(null)
+const selectedJobCodeId = ref('')
+const selectedJobCodeLink = ref('')
+
+const { handleSubmit, setValues } = useForm({
+  validationSchema: toTypedSchema(
+    yup.object({
+      name: yup.string().required('Name is required'),
+      email: yup.string().email('Invalid email').required('Email is required'),
+      phone: yup.string().required('Phone number is required'),
+      message: yup.string().required('Message is required'),
+    }),
+  ),
+})
 
 onMounted(async () => {
-  await Promise.all([getActiveList, getInactiveList, getExpiredList, getArchiveList])
+  loading.value = true
+  await Promise.all([getActiveList(), getInactiveList(), getExpiredList(), getArchiveList()])
+  loading.value = false
+  setValues({
+    name: `${recruiterInfo.value?.firstName} ${recruiterInfo.value?.lastName}`,
+    email: recruiterInfo.value?.email,
+  })
 })
+
+const submitContactForm = handleSubmit(async values => {
+  try {
+    console.log('values', values)
+    sendingMail.value = true
+    await sendMail({ name: values.name, email: values.email, message: values.message })
+    sendingMail.value = false
+    showSuccess({ message: t('jobManagement.contactSuccess') })
+    showContactDialog.value = false
+  } catch (e) {
+    console.error(e)
+  }
+})
+
+// Show dialog and set data when download icon is clicked
+function openJobCodeDialog(data: any) {
+  const jobCode = data.JobCode?.[0]
+  selectedJC.value = jobCode
+  selectedJobCodeId.value = jobCode?.bookingId || ''
+  selectedJobCodeLink.value = jobCode ? `${window.location.origin}/job-interview/${jobCode._id.$oid}` : ''
+  showJobCodeDialog.value = true
+}
+
+// Copy link to clipboard
+function copyJobCodeLink() {
+  navigator.clipboard.writeText(selectedJobCodeLink.value)
+  showInfo({ message: t('jobManagement.linkCopied') })
+}
 
 const mappedActiveList = computed(() => {
   if (activeList.value.length) {
@@ -164,7 +297,7 @@ const mappedArchivedList = computed(() => {
 const inactiveColumns = ref([
   { field: 'productType', header: 'Product type', sortable: true },
   { field: 'purchaseDate', header: 'Purchase Date', sortable: true },
-  { field: 'runtime', header: 'Runtime', sortable: true },
+  { field: 'runTime', header: 'Runtime', sortable: true },
   { field: 'options', header: 'Options', template: true },
 ])
 
@@ -180,7 +313,7 @@ const activeColumns = ref([
 const expiredColumns = ref([
   { field: 'productType', header: 'Product type', sortable: true },
   { field: 'jobTitle', header: 'Job title', sortable: true },
-  { field: 'runtime', header: 'Runtime', sortable: true },
+  { field: 'remTime', header: 'Runtime', sortable: true },
   { field: 'views', header: 'Views', sortable: true },
   { field: 'applications', header: 'Applications', sortable: true },
   { field: 'options', header: 'Options', template: true },

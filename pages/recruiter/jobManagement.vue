@@ -1,11 +1,21 @@
 <template>
-  <div class="flex items-end justify-end">
-    <BaseToggleSwitch v-model="isCI" />
+  <div v-if="recruiterInfo">
+    <RecruiterJobManagement v-if="!isCI" />
+    <RecruiterJobManagementCI v-else />
   </div>
-  <RecruiterJobManagement v-if="!isCI" />
-  <RecruiterJobManagementCI v-else />
 </template>
 
 <script setup lang="ts">
 const isCI = ref<boolean>(false)
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
+
+onBeforeMount(() => {
+  if (recruiterInfo.value) {
+    isCI.value = recruiterInfo.value.corporateInfo.corporateIdentityStyle
+  }
+})
+
+watch(recruiterInfo, newVal => {
+  if (newVal) isCI.value = newVal.corporateInfo.corporateIdentityStyle
+})
 </script>

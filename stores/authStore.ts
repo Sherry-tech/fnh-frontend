@@ -1,6 +1,7 @@
 import type {
   ActivationLinkPayload,
   CandidatePayload,
+  EmailPayload,
   ForgotPasswordCredentials,
   LoginCredentials,
   LoginResponse,
@@ -79,6 +80,18 @@ export const useAuthStore = defineStore(
       try {
         await auth.updateName(updateNamePayload)
         showSuccess({ message: 'Name updated successfully' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showWarning({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const sendMail = async (mailPayload: EmailPayload) => {
+      try {
+        await auth.sendMail(mailPayload)
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
@@ -221,6 +234,7 @@ export const useAuthStore = defineStore(
       newPassword,
       updateSettings,
       logOut,
+      sendMail,
       registerCandidate,
       registerRecruiter,
       requestNewActivationlink,

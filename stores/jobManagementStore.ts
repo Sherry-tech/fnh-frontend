@@ -1,11 +1,15 @@
 import { isAxiosError } from 'axios'
+import { bookingRepository } from '~/repository/booking'
 import { jobManagementRepository } from '~/repository/jobManagement'
+import type { Category, CreateProductPayload } from '~/ts/types/booking.types'
 import type { Product } from '~/ts/types/jobManagement.types'
 
 const useJobManagementStore = defineStore('jobManagementStore', () => {
   const jobManagement = jobManagementRepository()
+  const bookingService = bookingRepository()
   const { showWarning } = useMetruToast()
   const activeList = ref<Product[]>([])
+  const categoryList = ref<(Category & { products?: Product[] })[]>([])
   const inactiveList = ref<Product[]>([])
   const expiredList = ref<Product[]>([])
   const archiveList = ref<Product[]>([])
@@ -28,6 +32,88 @@ const useJobManagementStore = defineStore('jobManagementStore', () => {
     try {
       const response = await jobManagement.getInactiveList()
       inactiveList.value = response.data
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const getCategoryList = async (companyId: string) => {
+    try {
+      const response = await bookingService.getCategoryList(companyId)
+      categoryList.value = response.data
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const deleteProduct = async (bookingId: number) => {
+    try {
+      await bookingService.deleteProduct({ bookingId })
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const createCategory = async (data: { categoryName: string; companyId: string }) => {
+    try {
+      const res = await bookingService.createCategory(data)
+      return res.data
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const updateCategory = async (data: any) => {
+    try {
+      const res = await bookingService.updateCategory(data)
+      return res.data
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const reorderCategoryProduct = async (data: any) => {
+    try {
+      await bookingService.reorderCategory(data)
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const createProduct = async (data: CreateProductPayload) => {
+    try {
+      const res = await bookingService.createProduct(data)
+      return res.data
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -74,7 +160,14 @@ const useJobManagementStore = defineStore('jobManagementStore', () => {
     activeList,
     inactiveList,
     expiredList,
+    createCategory,
+    createProduct,
+    reorderCategoryProduct,
+    updateCategory,
     archiveList,
+    deleteProduct,
+    getCategoryList,
+    categoryList,
   }
 })
 

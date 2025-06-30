@@ -1,49 +1,131 @@
 <template>
-  <BaseSection :title="$t('jobManagement.categories')" :border="false">
-    <template #icons>
-      <BaseButton severity="secondary" :label="$t('jobManagement.newCategory')" @click="openNewCategoryModal" />
-    </template>
-  </BaseSection>
-
-  <BaseSection class="mt-4">
-    <RecruiterJMCategory title="General Nurses12" />
-    <BaseTable :tableData="tableData" :columns="columns">
-      <template #options="{ data, index }">
-        <div class="flex items-center gap-1.5">
-          <i class="pi pi-arrow-up" style="font-size: 1rem" />
-          <i class="pi pi-arrow-down" style="font-size: 1rem" />
-          <i class="pi pi-pencil" style="font-size: 1rem" @click="handleClick(index)" />
-          <i class="pi pi-users" style="font-size: 1rem" />
-          <i class="pi pi-trash" style="font-size: 1rem" />
-        </div>
+  <Loading v-for="i in 3" v-if="loading" />
+  <div v-else>
+    <BaseSection :title="$t('jobManagement.categories')" :border="false">
+      <template #icons>
+        <BaseButton severity="secondary" :label="$t('jobManagement.newCategory')" @click="showCategoryModal = true" />
       </template>
-    </BaseTable>
-  </BaseSection>
+    </BaseSection>
+
+    <BaseSection class="mt-4" v-for="category in categoricProducts" :key="category._id.$oid">
+      <RecruiterJMCategory
+        :title="category.categoryName"
+        :categoryNo="category.categoryNo"
+        :company-id="recruiterInfo?.corporateInfo.companyId!"
+        :category="category"
+        @delete="deleteCategory"
+      >
+        <PrimeButton
+          icon="pi pi-plus"
+          variant="text"
+          size="large"
+          raised
+          class="text-secondary-500"
+          rounded
+          @click="bookProduct(category)"
+        />
+      </RecruiterJMCategory>
+      <BaseTable :tableData="category.products!" :columns="columns">
+        <template #options="{ data, index }">
+          <div class="flex items-center gap-1.5">
+            <i
+              v-if="index !== 0"
+              class="pi pi-arrow-up cursor-pointer"
+              style="font-size: 1rem"
+              @click="moveProductUp(category, data, index)"
+            />
+            <i
+              v-if="index !== category.products.length - 1"
+              class="pi pi-arrow-down cursor-pointer"
+              style="font-size: 1rem"
+              @click="moveProductDown(category, data, index)"
+            />
+            <i class="pi pi-pencil" style="font-size: 1rem" />
+            <i
+              v-if="data.JobCode.length"
+              class="pi pi-download cursor-pointer"
+              style="font-size: 1rem"
+              @click="openJobCodeDialog(data)"
+            />
+            <i class="pi pi-users" style="font-size: 1rem" />
+            <i class="pi pi-trash" style="font-size: 1rem" @click="deleteProduct(data)" />
+          </div>
+        </template>
+      </BaseTable>
+    </BaseSection>
+  </div>
 
   <BaseDialog
-    v-model:visible="isModalVisible"
+    v-model:visible="showJobCodeDialog"
+    pt:title="text-left"
     dismissableMask
-    :header="$t('jobManagement.bookProduct')"
+    :header="$t('jobManagement.download QR')"
+  >
+    <div class="flex flex-col items-center gap-4 p-4">
+      <div class="flex w-full flex-row items-center gap-6 rounded bg-gray-100 p-4">
+        <div class="relative" @mouseenter="showDownload = true" @mouseleave="showDownload = false">
+          <div class="absolute z-10 hidden h-full w-full backdrop-blur-sm" :class="{ '!block': showDownload }">
+            <div class="flex h-full items-center justify-evenly">
+              <a target="_blank" :href="selectedJC?.qr_code"
+                ><BaseIcon class="cursor-pointer text-4xl text-primary-500 prime-download"
+              /></a>
+            </div>
+          </div>
+          <BaseQRCode :url="selectedJC?.qr_code" />
+        </div>
+        <div class="flex flex-1 flex-col gap-2">
+          <div>
+            <span class="font-bold">JobCode ID:</span>
+            <span class="ml-2">{{ selectedJobCodeId }}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold">JobCode Link:</span>
+            <BaseInput name="link" type="text" v-model="selectedJobCodeLink" readonly class="flex-1" />
+            <BaseIcon class="cursor-pointer text-xl prime-copy" @click="copyJobCodeLink" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </BaseDialog>
+
+  <RecruiterJMCreateProduct
+    :forCI="true"
+    :purchased-products="[]"
+    :category-no="selectedCategory"
+    :visible="isModalVisible"
+    @close="() => (isModalVisible = false)"
+    @addProduct="addProduct"
+    :company-id="recruiterInfo?.corporateInfo.companyId!"
+  />
+
+  <BaseDialog
+    v-model:visible="showCategoryModal"
+    dismissableMask
+    :header="$t('jobManagement.createCategory')"
     pt:title="text-left"
     pt:content="flex items-center justify-center flex-col p-6"
   >
-    <BaseSelect
-      name="language"
-      :label="$t('jobManagement.selectProduct')"
-      required
-      :options="products"
-      :default-value="products[0]"
-    />
+    <BaseInput name="category" :label="$t('jobManagement.categoryName')" type="text" v-model="categoryName" />
     <template #footer>
       <div class="flex justify-end gap-2">
-        <BaseButton :label="$t('global.general.cancel')" />
-        <BaseButton severity="secondary" :label="$t('global.buttons.ok')" />
+        <BaseButton :label="$t('global.general.cancel')" @click="showCategoryModal = false" />
+        <BaseButton
+          severity="secondary"
+          :label="$t('global.buttons.ok')"
+          :disabled="!categoryName"
+          @click="createCategory(categoryName)"
+        />
       </div>
     </template>
   </BaseDialog>
 </template>
 
 <script setup lang="ts">
+import useJobManagementStore from '~/stores/jobManagementStore'
+import type { Category } from '~/ts/types/booking.types'
+import type { Jobcode } from '~/ts/types/jobcode.types'
+import type { Product } from '~/ts/types/jobManagement.types'
+
 const columns = ref([
   { field: 'jobTitle', header: 'Job title', sortable: true },
   { field: 'productType', header: 'Product type', sortable: true },
@@ -52,67 +134,194 @@ const columns = ref([
   { field: 'options', header: 'Options', template: true },
 ])
 
-const openNewCategoryModal = () => {
-  isModalVisible.value = true
-  console.log('openNewCategoryModal')
-}
-
+const JMStore = useJobManagementStore()
+const { showSuccess, showInfo } = useMetruToast()
+const showJobCodeDialog = ref(false)
+const showDownload = ref<boolean>(false)
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
+const selectedJC = ref<Jobcode | null>(null)
+const selectedJobCodeId = ref('')
+const categoryName = ref<string>('')
+const selectedJobCodeLink = ref('')
 const isModalVisible = ref<boolean>(false)
-
+const selectedCategory = ref<number>()
+const showCategoryModal = ref<boolean>(false)
+const { categoryList, activeList, inactiveList } = storeToRefs(JMStore)
+const categoricProducts = ref<(Category & { products: Product[] })[]>([])
+const loading = ref<boolean>(false)
+const { confirm } = useConfirm()
 const { t } = useI18n()
+const { $dayjs } = useNuxtApp()
 
-const products = computed(() => {
-  const options = [
-    {
-      label: t('Jobcode'),
-      value: 'code',
-    },
-    {
-      label: t('JobAd'),
-      value: 'ad',
-    },
-    {
-      label: t('JobAd+'),
-      value: 'ad+', // Note the capital S is required here for backwards compatibility. This key depends on BE.
-    },
-  ]
-  return options
+onMounted(() => {
+  fetch()
 })
 
-const handleClick = (data: any) => {
-  console.log(data)
+const fetch = async () => {
+  loading.value = true
+  await JMStore.getCategoryList(recruiterInfo.value?.corporateInfo.companyId!)
+  await JMStore.getActiveList()
+  await JMStore.getInactiveList()
+  loading.value = false
+  mapProducts()
 }
 
-const tableData = ref([
-  {
-    jobTitle: '',
-    productType: 'JobAd',
-    status: 'Inactive',
-    applications: 0,
-  },
-  {
-    jobTitle: 'hp test',
-    productType: 'JobAd',
-    status: 'Active',
-    applications: 2,
-  },
-  {
-    jobTitle: '',
-    productType: 'Jobcode Pro',
-    status: 'Inactive',
-    applications: 0,
-  },
-  {
-    jobTitle: 'Testpopup',
-    productType: 'Jobcode',
-    status: 'Active',
-    applications: 8,
-  },
-  {
-    jobTitle: 'Testja1',
-    productType: 'JobAd',
-    status: 'Active',
-    applications: 3,
-  },
-])
+const mapProducts = () => {
+  const products = [...activeList.value, ...inactiveList.value]
+
+  for (var i = 0; i < products.length; i++) {
+    const jobcode = products[i].JobCode.length > 0 && products[i].JobCode[0]
+    const jobad = products[i].JobAd.length > 0 && products[i].JobAd[0]
+
+    let publishedDate: Date | null = null
+
+    if (jobcode && jobcode.publishDate) {
+      publishedDate = $dayjs(jobcode.publishDate.$date).toDate()
+    }
+    if (jobad && jobad.publishDate) {
+      publishedDate = $dayjs(jobad.publishDate.$date).toDate()
+    }
+
+    let runtime = products[i].runTime
+    const remTime = getRemainingRuntime(publishedDate!, runtime)
+
+    products[i].views = jobcode ? jobcode.qr_count : jobad ? jobad.jobAdViewCount : 0
+    products[i].applications = jobcode ? jobcode.candidate_count : jobad ? jobad.appliedCandidateEmail.length : 0
+    products[i].jobTitle = jobcode ? jobcode.jobcode_title : jobad ? jobad.jobTitle : ''
+    products[i].remTime = remTime
+    products[i].status = products[i].isActive ? 'Active' : 'Inactive'
+  }
+
+  const _categoricProducts = products.reduce(
+    (acc, curr) => {
+      if (acc[curr.categoryNo]) {
+        acc[curr.categoryNo].push(curr)
+      } else {
+        acc[curr.categoryNo] = []
+        acc[curr.categoryNo].push(curr)
+      }
+      return acc
+    },
+    {} as Record<number, Product[]>,
+  )
+
+  categoricProducts.value = categoryList.value.map(category => {
+    return {
+      ...category,
+      products: _categoricProducts[category.categoryNo]
+        ? _categoricProducts[category.categoryNo].sort((a, b) => a.categorySerial - b.categorySerial)
+        : [],
+    }
+  })
+}
+
+const moveProductDown = async (category: Category & { products: Product[] }, product: Product, index: number) => {
+  try {
+    await JMStore.reorderCategoryProduct({
+      companyId: recruiterInfo.value?.corporateInfo.companyId,
+      categoryNo: product.categoryNo,
+      oldCategorySerial: product.categorySerial,
+      oldSerialBookingId: product.bookingId,
+      newCategorySerial: category.products[index + 1].categorySerial,
+    })
+    showSuccess({ message: 'Product moved successfully' })
+    // Swap serial numbers of the two products being moved
+    let currentProductSerial = product.categorySerial
+    const updatedproducts = [...categoricProducts.value]
+    const indx = updatedproducts.findIndex(cat => cat.categoryNo === category.categoryNo)
+
+    updatedproducts[indx].products[index].categorySerial = updatedproducts[indx].products[index + 1].categorySerial
+    updatedproducts[indx].products[index + 1].categorySerial = currentProductSerial
+    updatedproducts[indx].products = updatedproducts[indx].products.sort((a, b) => a.categorySerial - b.categorySerial)
+    categoricProducts.value = [...updatedproducts]
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const moveProductUp = async (category: Category & { products: Product[] }, product: Product, index: number) => {
+  try {
+    await JMStore.reorderCategoryProduct({
+      companyId: recruiterInfo.value?.corporateInfo.companyId,
+      categoryNo: product.categoryNo,
+      oldCategorySerial: product.categorySerial,
+      oldSerialBookingId: product.bookingId,
+      newCategorySerial: category.products[index - 1].categorySerial,
+    })
+    showSuccess({ message: 'Product moved successfully' })
+    // Swap serial numbers of the two products being moved
+    let currentProductSerial = product.categorySerial
+    const updatedproducts = [...categoricProducts.value]
+    const indx = updatedproducts.findIndex(cat => cat.categoryNo === category.categoryNo)
+
+    updatedproducts[indx].products[index].categorySerial = updatedproducts[indx].products[index - 1].categorySerial
+    updatedproducts[indx].products[index - 1].categorySerial = currentProductSerial
+    updatedproducts[indx].products = updatedproducts[indx].products.sort((a, b) => a.categorySerial - b.categorySerial)
+    categoricProducts.value = [...updatedproducts]
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const openJobCodeDialog = (data: any) => {
+  const jobCode = data.JobCode?.[0]
+  selectedJC.value = jobCode
+  selectedJobCodeId.value = jobCode?.bookingId || ''
+  selectedJobCodeLink.value = jobCode ? `${window.location.origin}/job-interview/${jobCode._id.$oid}` : ''
+  showJobCodeDialog.value = true
+}
+
+const createCategory = async (name: string) => {
+  try {
+    const category = await JMStore.createCategory({
+      categoryName: name,
+      companyId: recruiterInfo.value?.corporateInfo.companyId!,
+    })
+    categoryList.value = [...categoryList.value, category![0]]
+    mapProducts()
+    showSuccess({ message: t('jobManagement.categoryCreated') })
+    showCategoryModal.value = false
+  } catch (e) {
+    console.log('error', e)
+  }
+}
+
+const addProduct = () => {
+  fetch()
+}
+
+function copyJobCodeLink() {
+  navigator.clipboard.writeText(selectedJobCodeLink.value)
+  showInfo({ message: t('jobManagement.linkCopied') })
+}
+
+const bookProduct = (category: Category) => {
+  isModalVisible.value = true
+  selectedCategory.value = category.categoryNo
+}
+
+const deleteCategory = (categoryNo: number) => {
+  categoryList.value = categoryList.value.filter(cat => cat.categoryNo !== categoryNo)
+  mapProducts()
+}
+
+const deleteProduct = async (data: Product) => {
+  try {
+    const confirmResponse = await confirm({
+      title: t('jobManagement.deleteProduct'),
+      message: t('jobManagement.deleteProductText'),
+    })
+    if (confirmResponse.rejected) return
+    await JMStore.deleteProduct(data.bookingId)
+    const updatedProducts = [...categoricProducts.value]
+    const index = updatedProducts.findIndex(cat => cat.categoryNo === data.categoryNo)
+    categoricProducts.value[index].products = categoricProducts.value[index].products.filter(
+      prod => prod.bookingId !== data.bookingId,
+    )
+    categoricProducts.value = updatedProducts
+    showSuccess({ message: t('jobManagement.deleteProductSuccess') })
+  } catch (e) {
+    console.error(e)
+  }
+}
 </script>

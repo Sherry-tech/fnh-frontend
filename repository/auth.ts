@@ -12,6 +12,7 @@ import type {
   ResetPasswordPayload,
   SettingsPayload,
   SettingsResponse,
+  EmailPayload,
 } from '~/ts/types/auth.types'
 
 export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
@@ -106,6 +107,13 @@ export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
     return $apiV1({
       method: 'POST',
       url: '/newactivationlink',
+      data: payload,
+    })
+  },
+  sendMail(payload: EmailPayload) {
+    return $apiV1({
+      method: 'POST',
+      url: '/sendmail',
       data: payload,
     })
   },

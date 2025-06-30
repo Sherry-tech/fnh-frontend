@@ -8,5 +8,21 @@
   "bookProduct": "Book Product",
   "selectProduct": "Select Product",
   "archiveProduct": "Archived Product",
-  "showArchive": "Archive"
+  "showArchive": "Archive",
+  "download QR": "Download the QR-Code or use the Jobcode link",
+  "linkCopied": "Link copied",
+  "contactHeader": "We are looking forward to hearing from you!",
+  "contactTitle": "We are looking forward to hearing from you!",
+  "contactNamePlaceholder": "Your name",
+  "contactEmailPlaceholder": "Your email",
+  "contactPhonePlaceholder": "Your landline or mobile phone number",
+  "contactMessagePlaceholder": "Your message to our team",
+  "contactSuccess": "Your message has been sent!",
+  "deleteProduct": "Delete Product",
+  "deleteProductSuccess": "Product deleted successfully",
+  "deleteProductText": "Are you sure you want to delete this product?",
+  "deletecategoryText": "Are you sure you want to delete this category?",
+  "createCategory": "Create category",
+  "categoryCreated": "Category created successfully",
+  "categoryName": "Category name"
 }

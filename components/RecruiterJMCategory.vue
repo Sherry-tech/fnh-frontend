@@ -1,49 +1,74 @@
 <template>
   <div class="mb-4 flex items-center justify-between">
     <div v-if="!isEditing" class="flex items-center gap-2">
-      <span class="text-lg font-semibold">{{ props.title }}</span>
-      <div class="flex items-center">
-        <PrimeButton
-          icon="pi pi-pencil"
-          severity="secondary"
-          variant="text"
-          size="small"
-          rounded
-          @click="isEditing = true"
-        />
-        <PrimeButton icon="pi pi-trash" severity="danger" variant="text" size="small" rounded />
+      <span class="text-lg font-semibold">{{ savedTitle }}</span>
+      <div class="flex items-center gap-1">
+        <BaseIcon class="cursor-pointer prime-pencil" @click="isEditing = true" />
+        <BaseIcon class="cursor-pointer prime-trash" @click="deleteCategory" />
       </div>
     </div>
     <div v-else class="flex items-center gap-2">
       <BaseInput v-model="editableTitle" type="text" name="category-title" class="w-64" />
-      <div class="flex items-center">
-        <PrimeButton icon="pi pi-check" severity="success" variant="text" size="small" rounded @click="saveEditing" />
-        <PrimeButton
-          icon="pi pi-times"
-          severity="secondary"
-          variant="text"
-          size="small"
-          rounded
-          @click="cancelEditing"
-        />
+      <div class="flex items-center gap-1">
+        <BaseIcon class="cursor-pointer prime-check" @click="saveEditing" />
+        <BaseIcon class="cursor-pointer prime-times" @click="cancelEditing" />
       </div>
     </div>
     <div>
-      <PrimeButton icon="pi pi-plus" variant="text" size="large" raised class="text-secondary-500" rounded />
+      <slot />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import useJobManagementStore from '~/stores/jobManagementStore'
+import type { Category } from '~/ts/types/booking.types'
+import type { Product } from '~/ts/types/jobManagement.types'
+
+const JMStore = useJobManagementStore()
 const props = defineProps<{
   title: string
+  categoryNo: number
+  category: Category & { products: Product[] }
+  companyId: string
 }>()
-
+const { showSuccess, showError } = useMetruToast()
 const isEditing = ref<boolean>(false)
+const savedTitle = ref<string>(props.title)
 const editableTitle = ref<string>(props.title)
+const { confirm } = useConfirm()
+const { t } = useI18n()
 
-const saveEditing = () => {
+const emit = defineEmits(['delete'])
+
+const saveEditing = async () => {
+  await JMStore.updateCategory({
+    categoryName: editableTitle.value,
+    categoryNo: props.categoryNo,
+    companyId: props.companyId,
+  })
+  showSuccess({ message: 'Category name updated successfully' })
+  savedTitle.value = editableTitle.value
   isEditing.value = false
+}
+
+const deleteCategory = async () => {
+  const confirmResponse = await confirm({
+    title: t('jobManagement.deleteProduct'),
+    message: t('jobManagement.deletecategoryText'),
+  })
+
+  if (confirmResponse.rejected) return
+  const cat = props.category
+  if (cat.products.length) {
+    showError({ message: 'Cannot delete category with products' })
+    return
+  }
+  cat.isDelete = true
+  cat.companyId = props.companyId
+  await JMStore.updateCategory(cat)
+  showSuccess({ message: 'Category deleted successfully' })
+  emit('delete', props.categoryNo)
 }
 
 const cancelEditing = () => {
