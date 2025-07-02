@@ -15,19 +15,11 @@
         :category="category"
         @delete="deleteCategory"
       >
-        <PrimeButton
-          icon="pi pi-plus"
-          variant="text"
-          size="large"
-          raised
-          class="text-secondary-500"
-          rounded
-          @click="bookProduct(category)"
-        />
+        <BaseIcon class="prime cursor-pointer text-2xl text-secondary-500 prime-plus" @click="bookProduct(category)" />
       </RecruiterJMCategory>
-      <BaseTable :tableData="category.products!" :columns="columns">
+      <BaseTable :tableData="category.products!" :columns="columns" forCI>
         <template #options="{ data, index }">
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center justify-end gap-1.5">
             <i
               v-if="index !== 0"
               class="pi pi-arrow-up cursor-pointer"
@@ -127,7 +119,7 @@ import type { Jobcode } from '~/ts/types/jobcode.types'
 import type { Product } from '~/ts/types/jobManagement.types'
 
 const columns = ref([
-  { field: 'jobTitle', header: 'Job title', sortable: true },
+  { field: 'jobTitle', header: 'Job title', sortable: true, style: 'width:250px' },
   { field: 'productType', header: 'Product type', sortable: true },
   { field: 'status', header: 'Status', sortable: true },
   { field: 'applications', header: 'Applications', sortable: true },
@@ -188,7 +180,7 @@ const mapProducts = () => {
     products[i].views = jobcode ? jobcode.qr_count : jobad ? jobad.jobAdViewCount : 0
     products[i].applications = jobcode ? jobcode.candidate_count : jobad ? jobad.appliedCandidateEmail.length : 0
     products[i].jobTitle = jobcode ? jobcode.jobcode_title : jobad ? jobad.jobTitle : ''
-    products[i].remTime = remTime
+    products[i].remTime = `${remTime} ${remTime > 1 ? t('jobManagement.days') : t('jobManagement.day')}`
     products[i].status = products[i].isActive ? 'Active' : 'Inactive'
   }
 
@@ -288,6 +280,7 @@ const createCategory = async (name: string) => {
 
 const addProduct = () => {
   fetch()
+  showSuccess({ message: t('jobManagement.addProductSuccess') })
 }
 
 function copyJobCodeLink() {

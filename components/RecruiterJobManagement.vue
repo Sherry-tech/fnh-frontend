@@ -14,7 +14,7 @@
         <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.inactiveProducts') }}</div>
         <BaseTable :tableData="mappedInactiveList" :columns="inactiveColumns">
           <template #options="{ data, index }">
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center justify-center gap-1.5">
               <BaseIcon v-if="data.JobAd.length || data.JobCode.length" class="cursor-pointer text-sm prime-pencil" />
               <BaseIcon v-else class="cursor-pointer text-sm prime-external-link" />
             </div>
@@ -26,7 +26,7 @@
         <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.activeProducts') }}</div>
         <BaseTable :tableData="mappedActiveList" :columns="activeColumns">
           <template #options="{ data, index }">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center justify-center gap-2">
               <i class="pi pi-pencil cursor-pointer" style="font-size: 1rem" />
               <i
                 v-if="data.JobCode.length"
@@ -44,7 +44,7 @@
         <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.expiredProducts') }}</div>
         <BaseTable :tableData="mappedExpiredList" :columns="expiredColumns">
           <template #options="{ data, index }">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center justify-center gap-2">
               <i class="pi pi-users cursor-pointer" style="font-size: 1rem" />
             </div>
           </template>
@@ -217,10 +217,10 @@ function copyJobCodeLink() {
 
 const mappedActiveList = computed(() => {
   if (activeList.value.length) {
-    let activeProducts = activeList.value
+    let activeProducts = []
 
-    for (let i = 0; i < activeProducts.length; i++) {
-      let product = activeProducts[i]
+    for (let i = 0; i < activeList.value.length; i++) {
+      let product = activeList.value[i]
       const jobcode = product.JobCode.length > 0 && product.JobCode[0]
       const jobad = product.JobAd.length > 0 && product.JobAd[0]
 
@@ -241,10 +241,11 @@ const mappedActiveList = computed(() => {
         product.views = jobcode ? jobcode.qr_count : jobad ? jobad.jobAdViewCount : 0
         product.applications = jobcode ? jobcode.candidate_count : jobad ? jobad.appliedCandidateEmail.length : 0
         product.jobTitle = jobcode ? jobcode.jobcode_title : jobad ? jobad.jobTitle : ''
-        product.remTime = remTime
+        product.remTime = `${remTime} ${remTime > 1 ? t('jobManagement.days') : t('jobManagement.day')}`
+        activeProducts.push(product)
       } else expiredList.value.push(product)
     }
-    return activeList.value
+    return activeProducts
   } else return []
 })
 

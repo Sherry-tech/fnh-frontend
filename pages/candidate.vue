@@ -13,10 +13,12 @@ definePageMeta({
 
 const candidateStore = useCandidateStore()
 const { isPublicRoute } = useIsPublicRoute()
+const { applyDefaultColor } = useCIStyle()
 
 onMounted(async () => {
-  if(isPublicRoute) return
+  if (isPublicRoute) return
   await candidateStore.getInfo()
   await candidateStore.getDetails()
+  applyDefaultColor()
 })
 </script>
