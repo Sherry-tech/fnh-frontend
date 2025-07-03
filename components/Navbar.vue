@@ -2,14 +2,14 @@
   <nav class="bg-secondary-500">
     <div class="grid grid-cols-3 items-center rounded-none bg-secondary-500 px-6 py-2 text-red-400 2xl:container">
       <div class="block lg:col-span-1 lg:hidden">
-        <BaseIcon class="prime-bars text-3xl text-white hover:cursor-pointer" @click="toggleSidebar" />
+        <BaseIcon class="text-3xl text-white prime-bars hover:cursor-pointer" @click="toggleSidebar" />
       </div>
       <div class="col-span-1 justify-self-center lg:justify-self-start">
-        <img src="@/assets/images/logos/metru-logo-white.png" alt="metru-logo" class="inline-block w-32" />
+        <img :src="isCI ? companyLogo : '/logos/metru-logo-white.png'" alt="metru-logo" class="inline-block h-12" />
       </div>
       <div class="col-span-1 justify-self-end lg:col-span-2">
         <BaseIcon
-          class="prime-cog text-3xl text-white hover:cursor-pointer"
+          class="text-3xl text-white prime-cog hover:cursor-pointer"
           aria-haspopup="true"
           aria-controls="overlay_menu"
           @click="toggle"
@@ -40,6 +40,7 @@ const authStore = useAuthStore()
 const router = useRouter()
 
 const { applyCIColor, applyDefaultColor } = useCIStyle()
+const { recruiterInfo, isCI } = storeToRefs(useRecruiterStore())
 
 const logOut = async () => {
   await authStore.logOut()
@@ -52,6 +53,10 @@ const toggle = (event: Event) => {
   menu.value.toggle(event)
 }
 
+const companyLogo = computed(() => {
+  return recruiterInfo.value?.corporateInfo.companyLogo || '@/assets/images/logos/metru-logo-white.png'
+})
+
 const items = ref([
   {
     label: 'FAQ',
@@ -61,10 +66,11 @@ const items = ref([
   {
     label: 'CI color',
     icon: 'prime-palette',
-    command: () => applyCIColor({
-      primary: '#f08080',
-      secondary: '#9370DB',
-    }),
+    command: () =>
+      applyCIColor({
+        primary: '#f08080',
+        secondary: '#9370DB',
+      }),
   },
   {
     label: 'Default color',

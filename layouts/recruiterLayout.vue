@@ -3,7 +3,7 @@
     <Navbar />
     <div class="flex px-6 py-6 2xl:container lg:gap-6">
       <Sidebar
-        :items="sidebarProps"
+        :items="menuItems"
         :userType="userType"
         :firstName="recruiterInfo?.firstName || 'unknown'"
         :lastName="recruiterInfo?.lastName || 'user'"
@@ -20,14 +20,14 @@
 <script setup lang="ts">
 const { userType } = useAuthStore()
 const recStore = useRecruiterStore()
-const { recruiterInfo } = storeToRefs(recStore)
+const { recruiterInfo, isCI } = storeToRefs(recStore)
 const { applyCIColor, applyDefaultColor } = useCIStyle()
 
 onBeforeMount(async () => {
   const recInfo = await recStore.getInfo()
   const styleDetails = recInfo?.corporateInfo.corporateIdentityStyleDetails
   if (styleDetails?.length && styleDetails[0].primaryColor1 && styleDetails[0].secondaryColor1) {
-    applyCIColor({ primary: styleDetails[0].primaryColor1, secondary: styleDetails[0].secondaryColor1 })
+    applyCIColor({ primary: styleDetails[0].secondaryColor1, secondary: styleDetails[0].primaryColor1 })
   } else {
     applyDefaultColor()
   }
@@ -53,5 +53,33 @@ const sidebarProps = ref([
     label: 'Inbox',
     icon: 'prime-comments',
   },
+  {
+    label: 'Products',
+    icon: 'prime-clone',
+  },
+  {
+    label: 'Showroom',
+    icon: 'prime-database',
+  },
+  {
+    label: 'Progressflow',
+    icon: 'prime-bell',
+  },
+  {
+    label: 'Email',
+    icon: 'prime-envelope',
+  },
 ])
+
+const menuItems = computed(() => {
+  const menu = sidebarProps.value
+  const CIMenu = ['Business Profile', 'Job Management', 'Showroom', 'Progressflow', 'Email']
+  const nonCIMenu = ['Business Profile', 'Job Management', 'Inbox', 'Products', 'Email']
+
+  if (isCI.value) {
+    return menu.filter(item => CIMenu.includes(item.label))
+  } else {
+    return menu.filter(item => nonCIMenu.includes(item.label))
+  }
+})
 </script>

@@ -20,6 +20,7 @@ export const useAuthStore = defineStore(
   () => {
     const auth = authRepository()
     const { showSuccess, showWarning } = useMetruToast()
+    const { recruiterInfo } = storeToRefs(useRecruiterStore())
 
     const isLoggedIn = ref(false)
     const isPasswordResetInitiated = ref(false)
@@ -160,6 +161,8 @@ export const useAuthStore = defineStore(
         verification_token.value = ''
         userType.value = ''
         userEmail.value = ''
+        recruiterInfo.value = null
+        localStorage.clear()
         showSuccess({ message: 'Logged out' })
       } catch (error: unknown) {
         if (error instanceof AxiosError) {

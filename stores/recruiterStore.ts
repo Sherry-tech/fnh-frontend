@@ -10,11 +10,13 @@ export const useRecruiterStore = defineStore(
     const recruiterRepo = recruiterRepository()
     const recruiterInfo = ref<RecruiterInfo | null>(null)
     const { showError } = useMetruToast()
+    const isCI = ref<boolean>(false)
 
     const getInfo = async () => {
       try {
         const response = await recruiterRepo.getInfo()
         recruiterInfo.value = response.data
+        isCI.value = recruiterInfo.value.corporateInfo.corporateIdentityStyle
         return response.data
       } catch (e) {
         if (isAxiosError(e)) {
@@ -29,6 +31,7 @@ export const useRecruiterStore = defineStore(
     return {
       recruiterInfo,
       getInfo,
+      isCI,
     }
   },
   {

@@ -120,7 +120,7 @@
 
   <BaseDialog
     v-model:visible="showContactDialog"
-    pt:title="text-left"
+    pt:title="text-left mr-4"
     dismissableMask
     :header="$t('jobManagement.contactHeader')"
   >
