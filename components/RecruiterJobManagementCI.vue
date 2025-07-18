@@ -19,7 +19,7 @@
       </RecruiterJMCategory>
       <BaseTable :tableData="category.products!" :columns="columns" forCI>
         <template #options="{ data, index }">
-          <div class="flex items-center justify-end gap-1.5">
+          <div class="flex items-center justify-end gap-2">
             <i
               v-if="index !== 0"
               class="pi pi-arrow-up cursor-pointer"
@@ -39,7 +39,7 @@
               style="font-size: 1rem"
               @click="openJobCodeDialog(data)"
             />
-            <i class="pi pi-users" style="font-size: 1rem" />
+            <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
             <i class="pi pi-trash" style="font-size: 1rem" @click="deleteProduct(data)" />
           </div>
         </template>
@@ -119,8 +119,8 @@ import type { Jobcode } from '~/ts/types/jobcode.types'
 import type { Product } from '~/ts/types/jobManagement.types'
 
 const columns = ref([
-  { field: 'jobTitle', header: 'Job title', sortable: true, style: 'width:250px' },
-  { field: 'productType', header: 'Product type', sortable: true },
+  { field: 'jobTitle', header: 'Job title', sortable: true, style: 'width:350px' },
+  { field: 'productType', header: 'Product type', sortable: true, style: 'width:300px' },
   { field: 'status', header: 'Status', sortable: true },
   { field: 'applications', header: 'Applications', sortable: true },
   { field: 'options', header: 'Options', template: true },
@@ -204,6 +204,22 @@ const mapProducts = () => {
         ? _categoricProducts[category.categoryNo].sort((a, b) => a.categorySerial - b.categorySerial)
         : [],
     }
+  })
+}
+
+const navigateToCM = async (data: any) => {
+  const jobcodeId = data.JobCode.length > 0 ? data.JobCode[0]._id.$oid : null
+  const jobadId = data.JobAd.length > 0 ? data.JobAd[0]._id.$oid : null
+
+  await navigateTo({
+    path: '/recruiter/candidateManagement',
+    query: {
+      jobadId,
+      jobcodeId,
+      bookingId: data.bookingId,
+      companyId: data.companyId.$oid,
+      jobTitle: jobcodeId ? data.JobCode[0].jobcode_title : jobadId ? data.JobAd[0].jobTitle : '',
+    },
   })
 }
 

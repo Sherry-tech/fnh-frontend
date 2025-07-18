@@ -1,11 +1,11 @@
 <template>
   <div class="relative h-full w-full overflow-hidden rounded-lg border">
     <div
-      v-if="!isPlaying"
-      class="absolute left-0 top-0 flex h-full w-full items-center justify-center z-10 bg-cover bg-center"
+      v-if="!isVideoPlayed"
+      class="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-cover bg-center"
       :style="{ 'background-image': `url(${poster || defaultImg})` }"
     >
-      <BaseIcon v-if="src" class="ph-play-fill cursor-pointer text-4xl text-white" @click="playVideo" />
+      <BaseIcon v-if="src" class="cursor-pointer text-4xl text-white ph-play-fill" @click="playVideo" />
     </div>
     <video
       v-if="src"
@@ -17,6 +17,7 @@
       disablepictureinpicture=""
       playsinline
       controlslist="nodownload"
+      :controls="isVideoPlayed"
       @pause="handlePause"
       @contextmenu="
         e => {
@@ -36,9 +37,13 @@ defineProps<{
 
 const videoRef = ref<HTMLVideoElement>()
 const isPlaying = ref(false)
+const isVideoPlayed = ref<boolean>(false)
 
 const playVideo = () => {
   if (!videoRef.value) return
+  if (!isVideoPlayed.value) {
+    isVideoPlayed.value = true
+  }
   videoRef.value.play()
   videoRef.value.controls = true
   isPlaying.value = true
@@ -46,7 +51,7 @@ const playVideo = () => {
 
 const handlePause = () => {
   if (!videoRef.value) return
-  videoRef.value.controls = false
+
   isPlaying.value = false
 }
 </script>

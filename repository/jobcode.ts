@@ -1,6 +1,7 @@
 import type {
   InterviewTrackingData,
   InterviewTrackingDataParams,
+  Jobcode,
   JobcodeOptinParams,
   JobcodeRequestParams,
   JobcodeResponse,
@@ -12,6 +13,12 @@ export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
     return $apiV1<JobcodeResponse>({
       method: 'GET',
       url: `/jobcode/findbyid?id=${params.id}${params.uniqueId ? `&uniqueid=${params.uniqueId}` : ``}&noauth=true`,
+    })
+  },
+  getJobcodeByBookngId(bookingId: string) {
+    return $apiV1<Jobcode[]>({
+      method: 'GET',
+      url: `/jobcode/getbybookingid?bookingId=${bookingId}`,
     })
   },
   saveOptin(params: JobcodeOptinParams) {
@@ -34,10 +41,10 @@ export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
       data: convertToFormData(params),
     })
   },
-  uploadProfileVideoAnswer(params: {questionNo: number}) {
+  uploadProfileVideoAnswer(params: { questionNo: number }) {
     return $apiV1<string>({
       method: 'POST',
-        url: `profile/candidate/upload/profilevideo?questionNo=${params.questionNo}&uploadLink=true`,
+      url: `profile/candidate/upload/profilevideo?questionNo=${params.questionNo}&uploadLink=true`,
     })
   },
   updateProfileVideoTrimming(params: TrimmingInformationPayload) {

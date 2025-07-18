@@ -36,7 +36,8 @@
     "cancel": "Cancel",
     "upload": "Upload",
     "delete": "Delete",
-    "continue": "Continue"
+    "continue": "Continue",
+    "share": "Share"
   },
   "general": {
     "save": "Save",
@@ -44,6 +45,7 @@
     "back": "Back",
     "next": "Next",
     "submit": "Submit",
+    "update": "Update",
     "edit": "Edit",
     "delete": "Delete",
     "add": "Add",

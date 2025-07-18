@@ -7,6 +7,157 @@ import type {
 } from './candidate.types'
 import type { ID } from './general.types'
 
+export type VideoAnswer = {
+  questionNo: number
+  bookingId: number
+  isTrimmed: boolean
+  createdDate: {
+    $date: string // ISO 8601 string, e.g., "2024-08-06T13:44:09.601Z"
+  }
+  candidateEmail: string
+  trimStartTime: number
+  questionText: string
+  videoLength: number
+  userAgent: string
+  videoFile: string // URL string
+  trimEndTime: number
+  isLastAnswer: boolean
+}
+
+export type CommentPayload = {
+  bookingId: string
+  companyId: string
+  recruiterEmail: string
+  rating: number
+  comments: string
+  candidateEmail: string
+  productType: string
+  id: string
+  jobCodeId: string
+}
+
+export type UpdateCommentPayload = {
+  commentId: string
+  bookingId: string
+  rating: number
+  comments: string
+  candidateEmail?: string
+}
+
+export type Comment = {
+  comments: string
+  _id: {
+    $oid: string // MongoDB ObjectId string
+  }
+  rating: number
+  dateTime: {
+    $date: string // ISO 8601 date string
+  }
+  updated: boolean
+  recruiterInfo: Array<{
+    defaultLanguage: string
+    recInfo: Array<{
+      compId: string
+      recruiterRole: string
+      recruiterEmail: string
+      recDesignation: string
+      recPublish: boolean
+      profilePic: string // URL string
+      recruiterDepartment: Array<any> // Can be more specific if you know the type of department
+      companyId: {
+        $oid: string // MongoDB ObjectId string
+      }
+      slNo: number
+      recMajorContact: boolean
+      recContact: string
+      candidateListApi: boolean
+    }>
+    lastName: string
+    isAuthProvider: boolean
+    firstName: string
+  }>
+}
+
+export type AppliedListItem = {
+  created_at: {
+    $date: string // ISO 8601 date string
+  }
+  canDocs: Array<{
+    slNo: number
+    docType: string
+    id: {
+      $oid: string // MongoDB ObjectId string
+    }
+    docURL: string // URL string
+  }>
+  jobcodeAppliedDate: {
+    $date: string
+  }
+  companyId: {
+    $oid: string
+  }
+  video_path: string // URL string
+  lastName: string
+  canStatus: number
+  firstName: string
+  jobCodeTitle: string
+  PrecireData: Array<any> // Based on the empty array, you might refine this if you know the content
+  copied: boolean
+  jobadAppliedDate: {
+    $date: string
+  }
+  candidateProfilePic: string // URL string
+  candidateProfileVideo: string // URL string (empty in example)
+  jobCodeId: string
+  bookingId: number
+  candidate: Array<{
+    firstName: string
+    _id: {
+      $oid: string
+    }
+    canInfo: Array<{
+      closeUP: boolean
+      dataStoredIndefinite: boolean
+      interCourseofStudies: string
+      cProfileView: number
+      reuseVideoInterview: boolean
+      mergeStatus: string
+      closeUpView: number
+      rsLikes: number
+      cProfileVideo: string // URL string (empty in example)
+      userFirstName: string
+      payMethodCloseUP: string
+      mergeProfileVideo: string // URL string (empty in example)
+      userLastName: string
+      recruiterEdit: boolean
+      interHigestGraduation: string
+      closeUpConnected: boolean
+      cProfilePic: string // URL string
+      companyId: string
+      cTelephone: string
+      preferdTypeOfHiring: string
+      educationType: string
+      candidateDOB: string
+      profession: string
+      company: string
+      numberOfInterviewDone: number
+      closeUpEnrollType: string
+      skillsIndex: Array<string>
+      careerStage: string
+      cProfileVideoView: number
+      corporateIdentityCandidate: boolean
+      profileSharing: boolean
+      cAddress: string
+      candidateNationality: string
+      universityName: string
+    }>
+    email: string
+    lastName: string
+    defaultLanguage: string
+    isAuthProvider: boolean
+  }>
+}
+
 type GenerateLinkInfo = {
   companyId: string
   email: boolean
@@ -76,6 +227,11 @@ type CanInfo = {
   universityName?: string
   candidateNationality?: string
   cTelephone?: string // Optional string
+}
+
+export type CandidateStatus = {
+  en_status: string
+  status_id: number
 }
 
 export type SharedCandidateDetail = {

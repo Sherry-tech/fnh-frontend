@@ -1,31 +1,126 @@
 <template>
-  <BaseSection :title="$t('candidateManagement.invite')" :border="false" class="mb-4">
-    <template #icons>
-      <div class="flex items-center gap-2">
-        <i class="pi pi-envelope" />
-        <span>{{ $t('candidateManagement.invite') }}</span>
-      </div>
-    </template>
-  </BaseSection>
+  <Loading v-for="i in 3" v-if="loading" />
+  <div v-else>
+    <BaseSection :title="$t('candidateManagement.invite')" :border="false" class="mb-4">
+      <template #icons>
+        <div class="flex items-center gap-2">
+          <i class="pi pi-envelope" />
+          <span>{{ $t('candidateManagement.invite') }}</span>
+        </div>
+      </template>
+    </BaseSection>
 
-  <BaseSection :border="true">
-    <template #icons>
-      <div class="flex items-center justify-end gap-2">
-        <BaseSelect name="language" required :options="products" :default-value="products[0]" />
-        <BaseSelect name="language" required :options="products" :default-value="products[0]" />
-      </div>
-    </template>
-    <div class="mb-2">{{ $t('candidateManagement.desc') }}</div>
-    <RecruiterCMPanel />
-    <RecruiterCMPanel />
-    <RecruiterCMPanel />
-  </BaseSection>
+    <BaseSection :border="true">
+      <template #icons>
+        <div class="flex items-center justify-end gap-2">
+          <PrimeSelect
+            name="question"
+            optionLabel="label"
+            class="!w-[150px]"
+            v-model="selectedQuestion"
+            :options="questions"
+          >
+            <template #value="slotProps">
+              <div>
+                {{ slotProps.value.label }}
+              </div>
+            </template>
+            <template #option="slotProps">
+              <div class="flex items-center">
+                <div v-tooltip.left="slotProps.option.value.text">{{ slotProps.option.label }}</div>
+              </div>
+            </template>
+          </PrimeSelect>
+          <BaseSelect
+            class="!w-[160px]"
+            @value-change="handleSort"
+            name="sort"
+            optionValue="value"
+            optionLabel="label"
+            :options="sortOptions"
+            :default-value="sortOptions[0].value"
+          />
+        </div>
+      </template>
+      <div class="mb-2">{{ $t('candidateManagement.desc') }}</div>
+      <RecruiterCMPanel
+        v-if="sortedList.length"
+        v-for="item in sortedList"
+        :key="item._id.$oid"
+        :candidateDetails="item"
+        :selectedQuestion="selectedQuestion.value.questionNumber"
+        :booking-id="`${query.bookingId as string}`"
+        :company-id="`${query.companyId as string}`"
+        :jobcode-id="`${query.jobcodeId as string}`"
+        :jobad-id="`${query.jobadId as string}`"
+      />
+      <div v-else class="mt-4 text-center font-bold">{{ $t('candidateManagement.noCandidates') }}</div>
+    </BaseSection>
+  </div>
 </template>
 
 <script setup lang="ts">
-const products = ref([
-  { label: 'Product 1', value: 'product1' },
-  { label: 'Product 2', value: 'product2' },
-  { label: 'Product 3', value: 'product3' },
-])
+const candidateManagementStore = useCandidateManagementStore()
+const jobcodeStore = useJobcodeStore()
+const { jobcodeDataByBookingId } = storeToRefs(jobcodeStore)
+const { sortedList } = storeToRefs(candidateManagementStore)
+const { t } = useI18n()
+const selectedQuestion = ref<(typeof questions.value)[0]>({
+  label: `${t('candidateManagement.fullInterview')}`,
+  value: {
+    text: '',
+    questionNumber: 0,
+  },
+})
+const route = useRoute()
+const loading = ref<boolean>(false)
+const query = route.query
+const sortOptions = [
+  { label: 'Recent', value: 'latest' },
+  { label: 'Oldest', value: 'oldest' },
+  { label: 'Highest Rating', value: 'highestRatings' },
+  { label: 'Lowest Rating', value: 'lowestRatings' },
+  { label: 'Status-New', value: 'new' },
+  { label: 'Status-In Review', value: 'inReview' },
+  { label: 'Status-Interview', value: 'interview' },
+  { label: 'Status-Accepted', value: 'accepted' },
+  { label: 'Status-Denied', value: 'denied' },
+]
+
+const handleSort = (val: string) => {
+  candidateManagementStore.sortList(val)
+}
+
+onMounted(async () => {
+  loading.value = true
+  await candidateManagementStore.getAppliedList(query.companyId! as string, query.bookingId! as string)
+  await candidateManagementStore.fetchCandidateStatuses()
+  if (query.jobcodeId) {
+    await jobcodeStore.getJobCodeByBookingId(query.bookingId as string)
+  }
+  loading.value = false
+})
+
+const questions = computed(() => {
+  if (jobcodeDataByBookingId.value && jobcodeDataByBookingId.value[0]) {
+    const _questions = jobcodeDataByBookingId.value[0].questions
+    const options = _questions.map(question => {
+      return {
+        label: `${t('candidateManagement.question')} ${question.question_no}`,
+        value: {
+          text: question.question_text,
+          questionNumber: question.question_no,
+        },
+      }
+    })
+    options.unshift({
+      label: `${t('candidateManagement.fullInterview')}`,
+      value: {
+        text: '',
+        questionNumber: 0,
+      },
+    })
+    return options
+  } else return []
+})
 </script>

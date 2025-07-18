@@ -2,5 +2,22 @@
   "invite": "Invite Candidates",
   "desc": "Get an impression of your candidates, create notes and rate them with your team",
   "ratings": "rating",
-  "addNote": "Add Note"
+  "addNote": "Add Note",
+  "noteAdded": "Note added successfully",
+  "noteDeleted": "Note deleted successfully",
+  "noteUpdated": "Note updated successfully",
+  "New": "New",
+  "In Review": "In Review",
+  "Interview": "Interview",
+  "Accepted": "Accepted",
+  "Denied": "Denied",
+  "statusUpdated": "Status updated sucessfully",
+  "question": "Question",
+  "fullInterview": "Full interview",
+  "noCandidates": "No candidates",
+  "selectInfo": "Select the information that you want to share",
+  "shareProfile": "Share the profile of the candidate",
+  "linkToShare": "Link to share",
+  "useLink": "Use the following link to share with",
+  "sentEmail": "E-mail with link for shared candidates was sent successfully"
 }

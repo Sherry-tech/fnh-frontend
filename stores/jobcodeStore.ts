@@ -34,6 +34,7 @@ export const useJobcodeStore = defineStore(
 
     const jobcodeResponse = ref<JobcodeResponse>()
     const jobcodeData = ref<Jobcode>()
+    const jobcodeDataByBookingId = ref<Jobcode[]>()
     const inviteInfo = ref<InviteInfo>()
     const interviewTrackingData = ref<InterviewTrackingData>({
       interviewState: 'In Progress',
@@ -129,6 +130,17 @@ export const useJobcodeStore = defineStore(
           acceptOnly: true,
         })
         if (response.accepted) router.push('/')
+      }
+    }
+
+    const getJobCodeByBookingId = async (bookingId: string) => {
+      try {
+        const response = await jobcode.getJobcodeByBookngId(bookingId)
+        jobcodeDataByBookingId.value = response.data
+        return response.data
+      } catch (error: unknown) {
+        console.error('Failed to fetch jobcode by bookingId:', error)
+        throw error
       }
     }
 
@@ -489,8 +501,9 @@ export const useJobcodeStore = defineStore(
       showRequestAttemptDialog,
       videosRecorded,
       compatibleBrowserList,
-
+      getJobCodeByBookingId,
       getJobcodeById,
+      jobcodeDataByBookingId,
       initiateInterview,
       saveOptin,
       requestAttempt,

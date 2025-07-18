@@ -1,36 +1,84 @@
 <template>
-  <CandidateDashboardProfileInfo :isEditable="true" :candidateDetails="candidateDetails">
+  <CandidateDashboardProfileInfo
+    :isEditable="true"
+    :candidateDetails="candidateDetails"
+    :selected-question="selectedQuestion"
+  >
     <template #rating>
-      <BaseRating :value="4" :stars="5" readonly />
+      <BaseRating :value="candidateDetails.rating" :stars="5" readonly />
     </template>
     <template #actions>
-      <div class="absolute right-0 flex items-center">
-        <BaseIcon class="cursor-pointer text-2xl prime-share-alt" />
-        <BaseIcon class="cursor-pointer text-2xl prime-file" />
+      <div class="absolute right-0 mr-8 flex items-center">
+        <BaseIcon class="cursor-pointer text-xl prime-share-alt xl:text-2xl" @click="shareCandidate = true" />
+        <BaseIcon class="cursor-pointer text-xl prime-file xl:text-2xl" />
         <BaseIcon
-          class="cursor-pointer text-2xl prime-pencil"
+          class="cursor-pointer text-xl prime-pencil xl:text-2xl"
           :class="{ 'bg-secondary-500': notesMode }"
           @click="notesMode = !notesMode"
         />
         <!-- <img src="/candidateManagement/ai-2.png" class="max-w-[25px]" /> -->
-        <BaseIcon class="cursor-pointer bg-slate-400 text-2xl prime-chart-bar" />
-        <BaseIcon class="cursor-pointer text-2xl prime-trash" />
+        <BaseIcon class="cursor-pointer bg-slate-400 text-xl prime-chart-bar xl:text-2xl" />
+        <BaseIcon class="cursor-pointer text-xl prime-trash xl:text-2xl" />
       </div>
+    </template>
+    <template #CMStatus>
+      <div
+        ref="statusBadge"
+        class="absolute right-0 top-0 z-10 flex h-full w-8 cursor-pointer select-none items-center justify-center rounded-l-xl text-base font-bold tracking-wide text-white shadow-md transition-colors duration-200"
+        :class="badgeBgColor"
+        style="writing-mode: vertical-rl; transform: rotate(180deg)"
+        @click="togglePopover"
+      >
+        {{ badgeText }}
+        <BaseIcon
+          class="text-xl text-white"
+          :class="{ 'prime prime-angle-left': showPopover, 'prime prime-angle-right': !showPopover }"
+        />
+      </div>
+      <transition name="fade">
+        <div
+          v-if="showPopover"
+          ref="popoverContainer"
+          class="animate-fade-in absolute bottom-0 right-8 top-0 z-20 flex w-40 items-center justify-center rounded-lg border border-gray-200 bg-white shadow-lg"
+          @click.stop
+        >
+          <ul class="w-full">
+            <li
+              v-for="status in statusExtended"
+              :key="status.status_id"
+              class="cursor-pointer bg-transparent py-2 hover:text-white"
+              :class="{
+                'hover:bg-primary-500': status.bg === 'bg-primary-500',
+                'hover:bg-secondary-500': status.bg === 'bg-secondary-500',
+                'hover:bg-red-500': status.bg === 'bg-red-500',
+                'hover:bg-green-500': status.bg === 'bg-green-500',
+              }"
+              @click="selectStatus(status)"
+            >
+              <div class="text-center">{{ status.en_status }}</div>
+            </li>
+          </ul>
+        </div>
+      </transition>
     </template>
   </CandidateDashboardProfileInfo>
   <template v-if="notesMode">
     <RecruiterCMNote
-      v-for="num in 3"
-      :key="num"
-      image="https://s3.eu-central-1.amazonaws.com/metruproduction-v1/metru-candidate/profilepic/5DC7B179-E7AC-4F93-81F4-096E34B4F097.png"
-      name="Dirk"
-      date="2025-01-12T23:07:36.713Z"
-      :rating="4"
-      note="check this out"
+      v-for="(comment, indx) in candidateDetails.comments.comments"
+      :key="comment._id?.$oid || comment.id"
+      :image="comment.recruiterInfo[0]?.recInfo[0]?.profilePic || '/user/default-pic.png'"
+      :name="`${comment.recruiterInfo[0]?.firstName} ${comment.recruiterInfo[0]?.lastName}`"
+      :date="comment.dateTime.$date || comment.dateTime"
+      :rating="comment.rating"
+      :note="comment.comments"
+      :edit="indx === candidateDetails.comments.comments.length - 1"
+      :id="comment._id?.$oid || comment.id"
+      :bookingId="`${query.bookingId as string}`"
+      :candidateEmail="candidateDetails.userEmail!"
     />
-    <div class="mt-4">
+    <div class="mt-4 px-6">
       <BaseTextarea
-        v-model="editedNote"
+        v-model="note"
         name="rating-note"
         :placeholder="$t('candidateManagement.addNote')"
         class="mb-2 w-full"
@@ -39,266 +87,182 @@
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="text-sm text-gray-500">{{ $t('candidateManagement.ratings') }}</span>
-          <BaseRating :model-value="editedRating" :stars="5" />
+          <BaseRating v-model="rating" :stars="5" />
         </div>
         <div>
-          <BaseButton class="mr-2" :label="$t('global.general.cancel')" />
-          <BaseButton severity="secondary" :label="$t('global.general.save')" />
+          <BaseButton size="small" class="mr-2" :label="$t('global.general.cancel')" />
+          <BaseButton
+            size="small"
+            :loading="isSaving"
+            @click="handleSave"
+            severity="secondary"
+            :label="$t('global.general.save')"
+          />
         </div>
       </div>
     </div>
   </template>
+  <BaseDivider class="px-6" />
+  <RecruiterCMShare :visible="shareCandidate" @close="shareCandidate = false" />
 </template>
 
 <script setup lang="ts">
+import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+
+onMounted(() => {
+  document.addEventListener('mousedown', handleClickOutside)
+  const status = statusExtended.value.find(ele => ele.status_id === props.candidateDetails.appliedListItem.canStatus)
+  setStatus(status!)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', handleClickOutside)
+})
+
+const props = defineProps<{
+  candidateDetails: Partial<CandidateDetailsResponse> & Record<string, any>
+  companyId: string
+  bookingId: string
+  jobcodeId: string
+  jobadId: string
+  selectedQuestion: number
+}>()
+
 const notesMode = ref<boolean>(false)
 
-const editedNote = ref<string>('')
-const editedRating = ref<number>(0)
+const note = ref<string>('')
+const rating = ref<number>(0)
+const { query } = useRoute()
 
-const candidateDetails = ref<any>({
-  interCourseofStudies: '',
-  reuseVideoInterview: false,
-  corporateIdentityCandidate: false,
-  preferdTypeOfHiring: 'Full Time',
-  recruiterEdit: false,
-  cProfilePic:
-    'https://s3.eu-central-1.amazonaws.com/metruproduction-v1/metru-candidate/profilepic/5DC7B179-E7AC-4F93-81F4-096E34B4F097.png',
-  cProfileView: 0,
-  profileSharing: true,
-  numberOfInterviewDone: 2,
-  closeUpPurchase: '',
-  candidateDOB: '1991-09-11T19:00:00.000Z',
-  careerStage: 'Professional Experienced',
-  interHigestGraduation: 'Bachelor of Arts',
-  canSkill: [
-    {
-      _id: {
-        $oid: '6777b5f9002af85cbf2ef85c',
-      },
-      userEmail: 'teamdemo1@yopmail.com',
-      skillLabel: 'Vue',
-      createdBy: '',
-      createdDate: {
-        $date: '2025-01-03T10:03:37.348Z',
-      },
-    },
-    {
-      _id: {
-        $oid: '6777b5fc002af85cc12ef85c',
-      },
-      userEmail: 'teamdemo1@yopmail.com',
-      skillLabel: 'JSX',
-      createdBy: '',
-      createdDate: {
-        $date: '2025-01-03T10:03:40.222Z',
-      },
-    },
-    {
-      _id: {
-        $oid: '6777b603002af85cc32ef85c',
-      },
-      userEmail: 'teamdemo1@yopmail.com',
-      skillLabel: 'Javascript',
-      createdBy: '',
-      createdDate: {
-        $date: '2025-01-03T10:03:47.999Z',
-      },
-    },
-  ],
-  canInfo: [
-    {
-      firstName: 'Nawazish',
-      _id: {
-        $oid: '6777b3117b2b237703332377',
-      },
-      lastName: 'Ali',
-      email: 'teamdemo1@yopmail.com',
-      isAuthProvider: false,
-      defaultLanguage: 'en',
-    },
-  ],
-  closeUP: true,
-  closeUpConnected: true,
-  profession: 'Front end developer',
-  mergeProfileVideo: '',
-  canDocs: [
-    {
-      createdDate: {
-        $date: '2025-01-03T10:25:13.740Z',
-      },
-      _id: {
-        $oid: '6777bb09400fda428f0fda42',
-      },
-      slNo: 1,
-      docURL:
-        'https://s3.eu-central-1.amazonaws.com/metruproduction-v1/metru-candidate/document/6777b3117b2b237703332377_NawazishAliCV1stNov2021.pdf',
-      createdBy: 'teamdemo1@yopmail.com',
-      docType: 'NawazishAliCV1stNov2021',
-    },
-  ],
-  educationType: '',
-  corporateInfo: [],
-  CanProgressFlow: [],
-  userFirstName: 'Nawazish',
-  cTelephone: '03132345923',
-  company: 'metru gmbh',
-  cProfileVideoView: 0,
-  closeUpView: 17,
-  CandidateCloseUp: [
-    {
-      metruVideoCoverLetterPage: 1,
-      evaluatedLanguage: '',
-      closeUpExpired: false,
-      evaluatedCount: 0,
-      evaluatedResult: [],
-      metruVideoCVPage: 2,
-      metruVideoCV:
-        'https://d1sge3z4c43rq6.cloudfront.net/metru-closeup/6ABEF384-F512-465B-B924-CC303346319A_metruVideoCV.mp4',
-      updatedAt: {
-        $date: '2025-01-03T12:20:41.035Z',
-      },
-      PurchaseRenewDate: {
-        $date: '2025-01-03T12:10:22.422Z',
-      },
-      metruVideoCoverLetter:
-        'https://d1sge3z4c43rq6.cloudfront.net/metru-closeup/F37DBA65-45D5-48A2-9B30-E482A2BA1B78_metruVideoCoverLetter.mp4',
-      candidateVideoCV: '',
-      coverLetterText:
-        "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
-      candidateVideoSkills: '',
-      updatedBy: 'teamdemo1@yopmail.com',
-      cvText:
-        "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
-      skillText:
-        "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
-      createdAt: {
-        $date: '2025-01-03T11:44:08.480Z',
-      },
-      candidateEmail: 'teamdemo1@yopmail.com',
-      metruVideoSkillsPage: 4,
-      metruPDF: 'https://d1sge3z4c43rq6.cloudfront.net/metru-closeup/6F168BD7-8B3E-4BBE-8191-4592DD9991DE_metruPDF.pdf',
-      upgradeCount: 0,
-      expiryNotyficationCount: 0,
-      candidatePDF: '',
-      createdBy: '',
-      upgradeDone: false,
-      metruAccessible: true,
-      metruVideoSkills:
-        'https://d1sge3z4c43rq6.cloudfront.net/metru-closeup/0E8AD295-3FCE-424E-986F-D159FC3F95EE_metruVideoSkills.mp4',
-      candidateAccessible: true,
-      candidateVideoCoverLetter: '',
-      evaluatedField: '',
-    },
-  ],
-  cAddress: 'R-160, Street-33, Saima Luxury Homes',
-  canLang: [
-    {
-      expertLevel: 'Fluent',
-      expertLevelScore: 70,
-      createdDate: {
-        $date: '2025-01-03T10:23:07.800Z',
-      },
-      _id: {
-        $oid: '6777ba8b002af85cdf2ef85c',
-      },
-      userEmail: 'teamdemo1@yopmail.com',
-      languageName: 'English',
-      createdBy: '',
-    },
-    {
-      expertLevel: 'Certified A1',
-      expertLevelScore: 30,
-      createdDate: {
-        $date: '2025-01-03T10:23:16.853Z',
-      },
-      _id: {
-        $oid: '6777ba94002af85ce12ef85c',
-      },
-      userEmail: 'teamdemo1@yopmail.com',
-      languageName: 'Dutch',
-      createdBy: '',
-    },
-  ],
-  userEmail: 'teamdemo1@yopmail.com',
-  userLastName: 'Ali',
-  mergeStatus: '',
-  dataStoredIndefinite: false,
-  canPracExp: [
-    {
-      website: 'https://metru.io',
-      toMonth: '-1',
-      fromMonth: '10',
-      employmentType: 'Full Time',
-      typeOfHiring: '',
-      numberofEmployees: '10-49 Employees',
-      focus: 'Lead the frontend development at metru.',
-      position: 'Lead Front end developer',
-      toYear: '-1',
-      fieldOfActivity: 'IT information technology',
-      userEmail: 'teamdemo1@yopmail.com',
-      createdBy: '',
-      fromYear: '2020',
-      companyName: 'metru Gmbh',
-      careerStage: 'Professional Experienced',
-      createdDate: {
-        $date: '2025-01-03T10:09:21.535Z',
-      },
-      _id: {
-        $oid: '6777b751002af85ccf2ef85c',
-      },
-      industry: 'Information technology',
-      area: '',
-    },
-  ],
-  rsLikes: 0,
-  closeUpEnrollType: 'Basic',
-  universityName: '',
-  companyId: '',
-  payMethodCloseUP: '100% voucher',
-  canEdu: [
-    {
-      graduationType: 'Bachelor of Arts',
-      courseFromYear: '2017',
-      createdBy: 'teamdemo1@yopmail.com',
-      courseToYear: '2018',
-      createdDate: {
-        $date: '2025-01-03T10:15:57.817Z',
-      },
-      _id: {
-        $oid: '6777b8dd002af85cd12ef85c',
-      },
-      university: 'University of Karachi',
-      courseName: 'Arts',
-      focus: 'Arts',
-      courseFromMonth: '01',
-      courseToMonth: '02',
-      userEmail: 'teamdemo1@yopmail.com',
-    },
-    {
-      graduationType: 'Master of Arts',
-      courseFromYear: '2024',
-      createdBy: 'teamdemo1@yopmail.com',
-      courseToYear: '2024',
-      createdDate: {
-        $date: '2025-01-03T10:20:06.640Z',
-      },
-      _id: {
-        $oid: '6777b9d6002af85cd52ef85c',
-      },
-      university: 'Kinder garten',
-      courseName: 'Crying',
-      focus: 'Make parents cry with me.',
-      courseFromMonth: '01',
-      courseToMonth: '02',
-      userEmail: 'teamdemo1@yopmail.com',
-    },
-  ],
-  _id: {
-    $oid: '6777b3117b2b237704332377',
-  },
-  candidateNationality: 'Pakistan',
-  skillsIndex: ['Vue', 'JSX', 'Javascript'],
-  cProfileVideo: '',
+const statusBadge = ref<HTMLElement | null>(null)
+const popoverContainer = ref<HTMLElement | null>(null)
+const showPopover = ref(false)
+const recruiterStore = useRecruiterStore()
+const { t } = useI18n()
+const { recruiterInfo } = storeToRefs(recruiterStore)
+const candidateManagementStore = useCandidateManagementStore()
+const { candidateStatuses } = storeToRefs(candidateManagementStore)
+const shareCandidate = ref<boolean>(false)
+
+const statusColors = {
+  New: 'bg-primary-500',
+  'In Review': 'bg-primary-500',
+  Interview: 'bg-secondary-500',
+  Accepted: 'bg-green-500',
+  Denied: 'bg-red-500',
+}
+
+const statusExtended = computed(() => {
+  const statusList = candidateStatuses.value
+
+  return statusList
+    .filter(status => status.en_status !== 'Declined')
+    .map(status => {
+      return {
+        ...status,
+        en_status: t(`candidateManagement.${status.en_status === 'Screening' ? 'In Review' : status.en_status}`),
+
+        bg:
+          statusColors[
+            status.en_status === 'Screening' ? 'In Review' : (status.en_status as keyof typeof statusColors)
+          ] || 'bg-primary-500',
+      }
+    })
 })
+
+const badgeText = ref('Denied')
+const badgeBgColor = ref('bg-red-500')
+const isSaving = ref(false)
+const { showSuccess } = useMetruToast()
+
+function togglePopover(event: MouseEvent) {
+  showPopover.value = !showPopover.value
+}
+
+const handleSave = async () => {
+  if (!note.value) return
+
+  isSaving.value = true
+  try {
+    const applied = props.candidateDetails.appliedListItem
+    const payload: any = {
+      bookingId: props.bookingId ?? '',
+      companyId: props.companyId ?? '',
+      recruiterEmail: recruiterInfo.value?.email ?? '',
+      rating: rating.value,
+      comments: note.value,
+      candidateEmail: props.candidateDetails.userEmail ?? '',
+      productType: props.jobadId === 'undefined' ? 'jobcode' : 'jobad', // fallback, adjust if needed
+    }
+    if (props.jobcodeId !== 'undefined') {
+      payload.jobCodeId = props.jobcodeId
+      payload.id = props.jobcodeId
+    }
+
+    if (props.jobadId !== 'undefined') {
+      payload.jobAdId = props.jobadId
+    }
+    await candidateManagementStore.sendComment(payload)
+    showSuccess({ message: t('candidateManagement.noteAdded') })
+    // Optionally, clear the form or refresh comments here
+    note.value = ''
+    rating.value = 0
+    // Optionally, emit an event or show a success message
+  } catch (e) {
+    // Optionally, show error
+    isSaving.value = false
+    console.error(e)
+  } finally {
+    isSaving.value = false
+  }
+}
+
+async function selectStatus(status: (typeof statusExtended.value)[0]) {
+  try {
+    badgeText.value = status.en_status
+    badgeBgColor.value = status.bg
+    showPopover.value = false
+    await candidateManagementStore.setStatus({
+      bookingId: props.bookingId,
+      canStatus: status.status_id,
+      candidateEmail: props.candidateDetails.userEmail,
+    })
+    showSuccess({ message: t('candidateManagement.statusUpdated') })
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const setStatus = (status: (typeof statusExtended.value)[0]) => {
+  badgeText.value = status.en_status
+  badgeBgColor.value = status.bg
+}
+
+function handleClickOutside(event: MouseEvent) {
+  if (
+    showPopover.value &&
+    popoverContainer.value &&
+    !popoverContainer.value.contains(event.target as Node) &&
+    statusBadge.value &&
+    !statusBadge.value.contains(event.target as Node)
+  ) {
+    showPopover.value = false
+  }
+}
 </script>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+.fade-enter-to,
+.fade-leave-from {
+  opacity: 1;
+}
+</style>

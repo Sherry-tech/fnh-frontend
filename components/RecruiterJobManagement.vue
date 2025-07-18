@@ -34,7 +34,7 @@
                 style="font-size: 1rem"
                 @click="openJobCodeDialog(data)"
               />
-              <i class="pi pi-users cursor-pointer" style="font-size: 1rem" />
+              <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
             </div>
           </template>
         </BaseTable>
@@ -45,7 +45,7 @@
         <BaseTable :tableData="mappedExpiredList" :columns="expiredColumns">
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-2">
-              <i class="pi pi-users cursor-pointer" style="font-size: 1rem" />
+              <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
             </div>
           </template>
         </BaseTable>
@@ -68,7 +68,7 @@
           <template #options="{ data, index }">
             <div class="flex items-center gap-1.5">
               <i class="pi pi-pencil cursor-pointer" style="font-size: 1rem" />
-              <i class="pi pi-users cursor-pointer" style="font-size: 1rem" />
+              <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
               <i class="pi pi-trash cursor-pointer" style="font-size: 1rem" />
             </div>
           </template>
@@ -199,6 +199,22 @@ const submitContactForm = handleSubmit(async values => {
     console.error(e)
   }
 })
+
+const navigateToCM = async (data: any) => {
+  const jobcodeId = data.JobCode.length > 0 ? data.JobCode[0]._id.$oid : null
+  const jobadId = data.JobAd.length > 0 ? data.JobAd[0]._id.$oid : null
+
+  await navigateTo({
+    path: '/recruiter/candidateManagement',
+    query: {
+      jobadId,
+      jobcodeId,
+      bookingId: data.bookingId,
+      companyId: data.companyId.$oid,
+      jobTitle: jobcodeId ? data.JobCode[0].jobcode_title : jobadId ? data.JobAd[0].jobTitle : '',
+    },
+  })
+}
 
 // Show dialog and set data when download icon is clicked
 function openJobCodeDialog(data: any) {

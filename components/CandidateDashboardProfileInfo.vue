@@ -5,14 +5,20 @@
       <ProfileVideoPlayer
         v-else
         :poster="candidateDetails?.cProfilePic"
-        :src="candidateDetails?.cProfileVideo"
+        :src="
+          selectedQuestion !== undefined
+            ? selectedQuestion === 0
+              ? candidateDetails?.cProfileVideo
+              : candidateDetails?.answers[selectedQuestion].videoFile
+            : candidateDetails?.cProfileVideo
+        "
         class="mx-auto aspect-square max-w-72"
       />
       <div class="w-full">
         <BaseSkeleton v-if="!candidateDetails" class="min-h-72 w-full" />
-        <div v-else-if="candidateDetails" class="relative">
+        <div v-else-if="candidateDetails" class="relative h-full">
           <slot name="actions" :toggleVisible="toggleVisible" :edit="edit" v-if="isEditable && $slots.actions" />
-
+          <slot name="CMStatus" v-if="$slots.actions" />
           <div v-else-if="params.fromRS" class="absolute right-0">
             <BaseIcon
               class="cursor-pointer text-2xl prime-arrow-left"
@@ -20,8 +26,8 @@
               v-tooltip="'Back to recruiting search'"
             />
           </div>
-          <div class="flex items-center justify-start gap-2">
-            <h1 class="mb-2 text-left text-3xl">
+          <div class="flex flex-col items-start justify-start gap-2">
+            <h1 class="text-left text-2xl xl:text-3xl">
               {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
             </h1>
             <slot name="rating" />
@@ -37,7 +43,7 @@
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
                 <i class="iconify mr-2 prime-envelope" />{{
-                  candidateDetails?.userEmail || candidateDetails?.canInfo[0].email
+                  candidateDetails?.userEmail || candidateDetails?.canInfo![0]?.email
                 }}
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
@@ -130,7 +136,8 @@ const params = useUrlSearchParams<Record<string, any>>('history', {
 })
 const props = defineProps<{
   isEditable: boolean
-  candidateDetails?: CandidateDetailsResponse
+  candidateDetails?: Partial<CandidateDetailsResponse> & Record<string, any>
+  selectedQuestion?: number
 }>()
 
 const isProfessional = computed(() => {
@@ -143,14 +150,14 @@ const sharingEnabled = ref<boolean | undefined>(false)
 const [visible, toggleVisible] = useToggle()
 
 const publicUrl = computed(
-  () => `${window.location.origin}/candidate/profile/${props.candidateDetails?.canInfo[0]?._id?.$oid}`,
+  () => `${window.location.origin}/candidate/profile/${props.candidateDetails?.canInfo![0]?._id?.$oid}`,
 )
 const { copy, copied } = useClipboard({ source: publicUrl, legacy: true })
 
 const handleSave = async () => {
   if (!props.candidateDetails) return
   await updateProfile({
-    careerStage: props.candidateDetails.careerStage,
+    careerStage: props.candidateDetails.careerStage!,
     profileSharing: sharingEnabled.value,
     profession: props.candidateDetails.profession,
     company: props.candidateDetails?.company,

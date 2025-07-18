@@ -1,6 +1,7 @@
 <template>
   <div class="flex w-full items-center">
     <PrimeCheckbox
+      v-bind="$attrs"
       v-model="value"
       :inputId="name"
       :name="name"
@@ -8,11 +9,7 @@
       pt:box="w-5 h-5"
       :invalid="!!errorMessage"
     />
-    <label
-      :for="name"
-      class="ml-3 font-normal leading-4"
-      :class="{ 'text-red-400': !!errorMessage }"
-    >
+    <label :for="name" class="ml-3 font-normal leading-4" :class="{ 'text-red-400': !!errorMessage }">
       <!-- eslint-disable vue/no-v-html -->
       <small class="styled-links" v-html="message" />
       <!-- eslint-enable -->

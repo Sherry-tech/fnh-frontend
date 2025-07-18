@@ -1,5 +1,5 @@
 <template>
-  <div class="flex gap-4">
+  <div class="mb-3 flex gap-4 px-6">
     <BaseImage :src="props.image" alt="Profile" class="h-16 w-16 rounded-lg object-cover" />
     <div class="flex-1">
       <div class="flex items-center justify-between">
@@ -7,14 +7,19 @@
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-semibold">{{ props.name }}</h3>
             <span class="text-gray-500">{{ formatDate(props.date) }}</span>
-            <BaseRating v-if="!isEditing" :model-value="props.rating" :readonly="!isEditing" :stars="5" />
+            <BaseRating
+              v-if="!isEditing && props.rating > 0"
+              :model-value="props.rating"
+              :readonly="!isEditing"
+              :stars="5"
+            />
           </div>
-          <p class="text-gray-600">{{ props.note }}</p>
+          <p v-if="!isEditing" class="text-gray-600">{{ props.note }}</p>
         </div>
         <div class="flex items-start gap-2">
           <div class="flex items-center gap-1">
-            <i v-if="!isEditing" class="pi pi-pencil cursor-pointer" @click="startEditing" />
-            <i v-if="!isEditing" class="pi pi-trash cursor-pointer hover:text-red-500" />
+            <i v-if="!isEditing && edit" class="pi pi-pencil cursor-pointer" @click="startEditing" />
+            <i v-if="!isEditing" class="pi pi-trash cursor-pointer hover:text-red-500" @click="handleDelete" />
           </div>
         </div>
       </div>
@@ -34,8 +39,8 @@
             <BaseRating :model-value="editedRating" :readonly="!isEditing" :stars="5" />
           </div>
           <div>
-            <BaseButton class="mr-2" :label="$t('global.general.cancel')" @click="cancelEditing" />
-            <BaseButton severity="secondary" :label="$t('global.general.save')" @click="saveEditing" />
+            <BaseButton size="small" class="mr-2" :label="$t('global.general.cancel')" @click="cancelEditing" />
+            <BaseButton size="small" severity="secondary" :label="$t('global.general.update')" @click="saveEditing" />
           </div>
         </div>
       </div>
@@ -50,12 +55,18 @@ interface Props {
   date: string
   image: string
   name: string
+  id: string
+  bookingId: string
+  edit: boolean
+  candidateEmail: string
 }
 
 const props = defineProps<Props>()
 const emit = defineEmits(['update'])
-
+const { deleteComment, updateComment } = useCandidateManagementStore()
 const isEditing = ref(false)
+const { t } = useI18n()
+const { showSuccess } = useMetruToast()
 const editedNote = ref(props.note)
 const editedRating = ref(props.rating)
 
@@ -71,12 +82,32 @@ const cancelEditing = () => {
   editedRating.value = props.rating
 }
 
-const saveEditing = () => {
-  emit('update', {
-    note: editedNote.value,
-    rating: editedRating.value,
-  })
+const saveEditing = async () => {
+  try {
+    await updateComment({
+      bookingId: props.bookingId,
+      commentId: props.id,
+      candidateEmail: props.candidateEmail,
+      rating: editedRating.value,
+      comments: editedNote.value,
+    })
+  } catch (e) {
+    console.error(e)
+  }
+  // emit('update', {
+  //   note: editedNote.value,
+  //   rating: editedRating.value,
+  // })
   isEditing.value = false
+}
+
+const handleDelete = async () => {
+  try {
+    await deleteComment({ bookingId: props.bookingId, commentId: props.id, candidateEmail: props.candidateEmail })
+    showSuccess({ message: t('candidateManagement.noteDeleted') })
+  } catch (e) {
+    console.error(e)
+  }
 }
 
 const formatDate = (date: string) => {
