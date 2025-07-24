@@ -28,7 +28,6 @@ declare module 'vue' {
     PrimeMenu: typeof import('primevue/menu')['default']
     PrimePaginator: typeof import('primevue/paginator')['default']
     PrimePassword: typeof import('primevue/password')['default']
-    PrimePopover: typeof import('primevue/popover')['default']
     PrimeProgressBar: typeof import('primevue/progressbar')['default']
     PrimeProgressSpinner: typeof import('primevue/progressspinner')['default']
     PrimeRating: typeof import('primevue/rating')['default']

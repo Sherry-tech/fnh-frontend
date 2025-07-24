@@ -1,9 +1,13 @@
 <template>
   <Loading v-for="i in 3" v-if="loading" />
   <div v-else>
-    <BaseSection :title="$t('candidateManagement.invite')" :border="false" class="mb-4">
+    <BaseSection
+      :title="$t('candidateManagement.candidateManagement') + '-' + 'Booking ID:' + `${query.bookingId}`"
+      :border="false"
+      class="mb-4"
+    >
       <template #icons>
-        <div class="flex items-center gap-2">
+        <div class="flex cursor-pointer items-center gap-2" @click="inviteCandidate = true">
           <i class="pi pi-envelope" />
           <span>{{ $t('candidateManagement.invite') }}</span>
         </div>
@@ -56,6 +60,13 @@
       />
       <div v-else class="mt-4 text-center font-bold">{{ $t('candidateManagement.noCandidates') }}</div>
     </BaseSection>
+    <RecruiterCMInvite
+      :visible="inviteCandidate"
+      @close="inviteCandidate = false"
+      :jobcode-id="`${query.jobcodeId as string}`"
+      :booking-id="`${query.bookingId as string}`"
+      :job-title="`${query.jobTitle as string}`"
+    />
   </div>
 </template>
 
@@ -65,6 +76,7 @@ const jobcodeStore = useJobcodeStore()
 const { jobcodeDataByBookingId } = storeToRefs(jobcodeStore)
 const { sortedList } = storeToRefs(candidateManagementStore)
 const { t } = useI18n()
+const inviteCandidate = ref<boolean>(false)
 const selectedQuestion = ref<(typeof questions.value)[0]>({
   label: `${t('candidateManagement.fullInterview')}`,
   value: {

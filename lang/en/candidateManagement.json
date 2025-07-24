@@ -19,5 +19,9 @@
   "shareProfile": "Share the profile of the candidate",
   "linkToShare": "Link to share",
   "useLink": "Use the following link to share with",
-  "sentEmail": "E-mail with link for shared candidates was sent successfully"
+  "sentEmail": "E-mail with link for shared candidates was sent successfully",
+  "invitation": "Invitation",
+  "automatic": "Automatic",
+  "manual": "Manual",
+  "candidateManagement": "Candidate Management"
 }

@@ -24,6 +24,51 @@ export type VideoAnswer = {
   isLastAnswer: boolean
 }
 
+export type InviteListEmailSent = {
+  resendDate: { $date: string }
+  resendNumber: number
+  emailNumber: number
+  emailDate: { $date: string }
+}
+
+export type InviteListCandidate = {
+  acceptedAt: { $date: string }
+  candidateNumber: number
+  uniqueId: string
+  recruiterCancelled: boolean
+  accepted: boolean
+  interviewDone: boolean
+  firstName: string
+  candidateEmail: string
+  status: string
+  resentMail: any
+  resentDate: any
+  origInvDate: any
+  invitationDate: any
+  lastReminderDate: any
+  interviewDoneEmail: string
+  lastName: string
+  emailTemplateType: string
+  candidateCancelled: boolean
+  sentReminder: boolean
+  uniqueLink: string
+  emailSent: InviteListEmailSent[]
+  requestAttemptList: any[]
+}
+
+export type InviteList = {
+  candidateList: InviteListCandidate[]
+  _id: { $oid: string }
+  bookingId: number
+  updatedBy: string
+  jobCodeTitle: string
+  jobCodeId: string
+  updatedAt: { $date: string }
+  serverRoute: string
+  createdBy: string
+  createdAt: { $date: string }
+}
+
 export type CommentPayload = {
   bookingId: string
   companyId: string

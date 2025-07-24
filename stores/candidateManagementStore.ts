@@ -1,5 +1,7 @@
+import dayjs from '#build/dayjs.imports.mjs'
 import { isAxiosError } from 'axios'
 import { candidateManagementRepository } from '~/repository/candidateManagement'
+import { jobcodeRepository } from '~/repository/jobcode'
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import type {
   AppliedListItem,
@@ -8,18 +10,29 @@ import type {
   VideoAnswer,
   CommentPayload,
   UpdateCommentPayload,
-  CandidateStatus, // <-- add import
+  CandidateStatus,
+  InviteList,
+  InviteListCandidate, // <-- add import
 } from '~/ts/types/candidateManagement.types'
 
 export const useCandidateManagementStore = defineStore('candidateManagementStore', () => {
   const candidateManagement = candidateManagementRepository()
+  const JC = jobcodeRepository()
   const sharedCandidatesList = ref<SharedCandidatesResponse>()
   const { recruiterInfo } = useRecruiterStore()
   const list = ref<Partial<CandidateDetailsResponse> & Record<string, any>[]>([])
   const sortedList = ref<Partial<CandidateDetailsResponse> & Record<string, any>[]>([])
   const sortOption = ref<string>('latest')
+  const inviteList = ref<InviteList[]>([])
   const [isLoading, setLoading] = useToggle()
   const { showWarning } = useMetruToast()
+
+  const statusOptions = {
+    sentReminder: 'Reminder Sent',
+    recruiterCancelled: 'Canceled by Recruiter',
+    candidateCancelled: 'Canceled by Candidate',
+    interviewDone: 'Interview Done',
+  }
 
   // Add status list state
   const candidateStatuses = ref<CandidateStatus[]>([])
@@ -214,10 +227,143 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
+  const inviteCandidateToJob = async (data: any) => {
+    try {
+      const response = await candidateManagement.inviteCandidatesToJob(data)
+      return response.data
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const deleteInvite = async (bookingId: string, email: string) => {
+    try {
+      await candidateManagement.deleteRecruiterInvite(email, bookingId)
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const sendReminder = async (data: any) => {
+    try {
+      await candidateManagement.sendReminder(data)
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const cancelInvite = async (bookingId: string, email: string) => {
+    try {
+      await candidateManagement.cancelRecruiterInvite(email, bookingId)
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const getInvitedCandidateList = async (bookingId: string, noAuth = false) => {
+    try {
+      const response = await candidateManagement.getInvitedCandidateList(bookingId, noAuth)
+      console.log('INVITE LIST', response.data)
+      const list = mapStatusAndInviteDate(response.data)
+      inviteList.value = list
+      return response.data
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const mapStatusAndInviteDate = (list: InviteList[]) => {
+    list[0].candidateList.forEach(invite => {
+      let invDate, origInvDate, resentDate, resentMail, lastReminderDate
+      for (let key in statusOptions) {
+        if (invite[key as keyof InviteListCandidate]) invite.status = statusOptions[key as keyof typeof statusOptions]
+      }
+
+      if (!invite.status) {
+        invite.status = 'Email-' + invite.emailSent[invite.emailSent.length - 1].emailNumber
+      }
+
+      if (invite.emailSent && invite.emailSent.length) {
+        if (invite.sentReminder && invite.emailSent[invite.emailSent.length - 1].emailNumber === 4) {
+          lastReminderDate = invite.emailSent[invite.emailSent.length - 1].emailDate
+            ? new Date(invite.emailSent[invite.emailSent.length - 1].emailDate.$date)
+            : ''
+          let addedReminderDate = new Date(lastReminderDate)
+          addedReminderDate.setHours(addedReminderDate.getHours() + 48)
+          invite.sentReminder = addedReminderDate > new Date()
+        }
+
+        origInvDate = invite.emailSent[0].emailDate.$date
+
+        invDate = dayjs(origInvDate).format('YYYY-MM-DD')
+        // Resend date is set to the resend value of the last email sent which by clicking on 'Send Reminder' also changes it
+        resentDate = invite.emailSent[invite.emailSent.length - 1].resendDate
+          ? invite.emailSent[invite.emailSent.length - 1].resendDate.$date
+          : ''
+      } else if (invite.requestAttemptList.length) {
+        origInvDate = invite.requestAttemptList[0].requestDate.$date
+        invDate = dayjs(origInvDate).format('YYYY-MM-DD')
+      }
+      // Also put tick mark in resend column. Condition: 8 hrs && maybe (!== current email sent date)
+      let addedResentDate = resentDate ? new Date(resentDate) : ''
+      if (resentDate) {
+        ;(addedResentDate as Date).setHours((addedResentDate as Date).getHours() + 8)
+      }
+      // true means show checkmark to prevent user to resend email again
+      resentMail = resentDate ? addedResentDate > new Date() : ''
+
+      invite.resentMail = resentMail
+      invite.origInvDate = origInvDate
+      invite.invitationDate = invDate
+      invite.lastReminderDate = lastReminderDate
+      invite.resentDate = resentDate
+    })
+    return list
+  }
+
   const setStatus = async (data: any) => {
     try {
       const response = await candidateManagement.setStatus(data)
       return response
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const grantOrDeclineAttemptRequest = async (data: any) => {
+    try {
+      const response = await JC.grantOrDeclineAttemptRequest(data)
+      return response.data
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -326,9 +472,16 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     getSharedCandidates,
     getAppliedList,
     list,
+    deleteInvite,
+    grantOrDeclineAttemptRequest,
     sortedList,
+    sendReminder,
+    inviteCandidateToJob,
     sortOption,
+    getInvitedCandidateList,
     sortList,
+    inviteList,
+    cancelInvite,
     deleteComment,
     updateComment,
     sendComment,

@@ -109,8 +109,7 @@ export const candidateManagementRepository = ({ $apiV2, $apiV1 } = useNuxtApp())
     })
   },
   inviteCandidatesToJob(data: any) {
-    // If you need to add serverRoute, do it here or in the caller
-    return $apiV2({
+    return $apiV1({
       method: 'POST',
       url: '/cm/invite/candidate',
       data: {
@@ -120,14 +119,14 @@ export const candidateManagementRepository = ({ $apiV2, $apiV1 } = useNuxtApp())
     })
   },
   sendReminder(data: any) {
-    return $apiV2({
+    return $apiV1({
       method: 'POST',
       url: '/cm/invite/candidate/sendemail',
       data,
     })
   },
   getInvitedCandidateList(bookingId: string, noAuth = false) {
-    return $apiV2({
+    return $apiV1({
       method: 'GET',
       url: `/cm/invite/candidate/list?bookingId=${bookingId}${noAuth ? '&noAuth=true' : ''}`,
     })
@@ -146,14 +145,14 @@ export const candidateManagementRepository = ({ $apiV2, $apiV1 } = useNuxtApp())
     })
   },
   cancelRecruiterInvite(candidateEmail: string, bookingId: string) {
-    return $apiV2({
+    return $apiV1({
       method: 'POST',
       url: '/cm/invite/candidate/cancel',
       data: { candidateEmail, bookingId },
     })
   },
   deleteRecruiterInvite(candidateEmail: string, bookingId: string) {
-    return $apiV2({
+    return $apiV1({
       method: 'POST',
       url: '/cm/invite/candidate/cancel',
       data: { candidateEmail, bookingId, isDelete: true },

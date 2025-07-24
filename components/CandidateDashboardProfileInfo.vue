@@ -18,6 +18,7 @@
         <BaseSkeleton v-if="!candidateDetails" class="min-h-72 w-full" />
         <div v-else-if="candidateDetails" class="relative h-full">
           <slot name="actions" :toggleVisible="toggleVisible" :edit="edit" v-if="isEditable && $slots.actions" />
+          <slot name="date" />
           <slot name="CMStatus" v-if="$slots.actions" />
           <div v-else-if="params.fromRS" class="absolute right-0">
             <BaseIcon
@@ -26,7 +27,7 @@
               v-tooltip="'Back to recruiting search'"
             />
           </div>
-          <div class="flex flex-col items-start justify-start gap-2">
+          <div class="flex flex-col items-start justify-start gap-2 xl:flex-row xl:items-center">
             <h1 class="text-left text-2xl xl:text-3xl">
               {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
             </h1>
@@ -39,7 +40,8 @@
           <div class="flex flex-col md:flex-row">
             <div class="w-full md:w-1/2">
               <h1 class="mb-3 flex items-center text-surface-500">
-                <i class="iconify mr-2 prime-home" /> {{ candidateDetails?.cAddress || '---' }}
+                <i class="iconify mr-2 prime-home" />
+                <span class="line-clamp-2">{{ candidateDetails?.cAddress || '---' }}</span>
               </h1>
               <h1 class="mb-3 flex items-center text-surface-500">
                 <i class="iconify mr-2 prime-envelope" />{{

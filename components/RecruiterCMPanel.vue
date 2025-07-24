@@ -8,9 +8,9 @@
       <BaseRating :value="candidateDetails.rating" :stars="5" readonly />
     </template>
     <template #actions>
-      <div class="absolute right-0 mr-8 flex items-center">
+      <div class="absolute right-9 flex items-center">
         <BaseIcon class="cursor-pointer text-xl prime-share-alt xl:text-2xl" @click="shareCandidate = true" />
-        <BaseIcon class="cursor-pointer text-xl prime-file xl:text-2xl" />
+        <BaseIcon v-if="candidateDetails.closeUpConnected" class="cursor-pointer text-xl prime-file xl:text-2xl" />
         <BaseIcon
           class="cursor-pointer text-xl prime-pencil xl:text-2xl"
           :class="{ 'bg-secondary-500': notesMode }"
@@ -20,6 +20,11 @@
         <BaseIcon class="cursor-pointer bg-slate-400 text-xl prime-chart-bar xl:text-2xl" />
         <BaseIcon class="cursor-pointer text-xl prime-trash xl:text-2xl" />
       </div>
+    </template>
+    <template #date>
+      <h1 class="absolute bottom-0 right-9 text-surface-500">
+        {{ $dayjs(candidateDetails.appliedDate).format('YYYY-MM-DD') }}
+      </h1>
     </template>
     <template #CMStatus>
       <div

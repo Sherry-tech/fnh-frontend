@@ -34,6 +34,13 @@ export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
       data: params,
     })
   },
+  grantOrDeclineAttemptRequest(data: any) {
+    return $apiV1({
+      method: 'POST',
+      url: `jc/track/interview/ra/grant`,
+      data: data,
+    })
+  },
   updateTrimmingInformation(params: TrimmingInformationPayload) {
     return $apiV1({
       method: 'POST',
