@@ -70,7 +70,8 @@
 
       <div class="mt-8">
         <h2 class="mb-4 text-xl font-semibold">Interview Overview Mask</h2>
-        <BaseTable :table-data="inviteList[0].candidateList" :columns="tableColumns">
+
+        <BaseTable :table-data="inviteList.length ? inviteList[0].candidateList : []" :columns="tableColumns">
           <template #name="{ data }">
             <span class="ml-2">{{ data.firstName + ' ' + data.lastName }}</span>
           </template>
@@ -282,7 +283,6 @@ watch(
   () => props.visible,
   async newVal => {
     if (newVal) {
-      console.log('ADDIG')
       if (!inviteList.value.length) {
         loading.value = true
         await getAppliedList()
@@ -293,7 +293,6 @@ watch(
       }, 10000)
     } else {
       if (intervalKey.value) {
-        console.log('REMOVED')
         clearInterval(intervalKey.value)
       }
     }
@@ -319,7 +318,6 @@ const cancelInvite = async (data: InviteListCandidate) => {
 }
 
 const sendInvites = handleSubmit(async values => {
-  console.log('Sending invites:', values.invites)
   const validInvitees: {
     candidateEmail: string
     firstName: string
@@ -328,19 +326,30 @@ const sendInvites = handleSubmit(async values => {
     emailTemplateType: string
     status: string
   }[] = []
-  values.invites.forEach(invitee => {
-    const sameCandidate = inviteList.value[0].candidateList.find(invites => invites.candidateEmail === invitee.email)
+  try {
+    values.invites.forEach(invitee => {
+      const sameCandidate = inviteList.value[0].candidateList.find(invites => invites.candidateEmail === invitee.email)
 
-    if (sameCandidate) {
-      if (sameCandidate.interviewDone) {
-        showError({ message: 'Interview done by the candidate' })
-        return
-      }
-      if (!sameCandidate.recruiterCancelled && !sameCandidate.candidateCancelled && !sameCandidate.interviewDone) {
-        showError({ message: 'Interview already in progress' })
-        return
-      }
-      if (sameCandidate.recruiterCancelled || sameCandidate.candidateCancelled) {
+      if (sameCandidate) {
+        if (sameCandidate.interviewDone) {
+          showError({ message: 'Interview done by the candidate' })
+          throw new Error('Interview done by the candidate')
+        }
+        if (!sameCandidate.recruiterCancelled && !sameCandidate.candidateCancelled && !sameCandidate.interviewDone) {
+          showError({ message: 'Interview already in progress' })
+          throw new Error('Interview already in progress')
+        }
+        if (sameCandidate.recruiterCancelled || sameCandidate.candidateCancelled) {
+          validInvitees.push({
+            candidateEmail: invitee.email,
+            firstName: invitee.firstName,
+            lastName: invitee.lastName,
+            invitationDate: dayjs(new Date().toLocaleDateString()),
+            emailTemplateType: invitee.template,
+            status: 'Email 1',
+          })
+        }
+      } else {
         validInvitees.push({
           candidateEmail: invitee.email,
           firstName: invitee.firstName,
@@ -350,30 +359,23 @@ const sendInvites = handleSubmit(async values => {
           status: 'Email 1',
         })
       }
-    } else {
-      validInvitees.push({
-        candidateEmail: invitee.email,
-        firstName: invitee.firstName,
-        lastName: invitee.lastName,
-        invitationDate: dayjs(new Date().toLocaleDateString()),
-        emailTemplateType: invitee.template,
-        status: 'Email 1',
-      })
+    })
+
+    const payload = {
+      candidateList: validInvitees,
+      bookingId: props.bookingId,
+      jobCodeId: props.jobcodeId,
     }
-  })
 
-  const payload = {
-    candidateList: validInvitees,
-    bookingId: props.bookingId,
-    jobCodeId: props.jobcodeId,
+    sending.value = true
+    await CMStore.inviteCandidateToJob(payload)
+    showSuccess({ message: 'Invitations have been sent to the candidates.' })
+    setFieldValue('invites', [{ email: '', firstName: '', lastName: '', template: '' }], false)
+    getAppliedList()
+    sending.value = false
+  } catch (e) {
+    console.error(e)
   }
-
-  sending.value = true
-  await CMStore.inviteCandidateToJob(payload)
-  showSuccess({ message: 'Invitations have been sent to the candidates.' })
-  setFieldValue('invites', [{ email: '', firstName: '', lastName: '', template: '' }])
-  getAppliedList()
-  sending.value = false
 })
 
 const tableColumns = ref([

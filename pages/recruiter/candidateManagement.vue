@@ -14,7 +14,7 @@
       </template>
     </BaseSection>
 
-    <BaseSection :border="true">
+    <BaseSection :title="(query.jobTitle as string) || ''" :border="true">
       <template #icons>
         <div class="flex items-center justify-end gap-2">
           <PrimeSelect
@@ -74,7 +74,7 @@
 const candidateManagementStore = useCandidateManagementStore()
 const jobcodeStore = useJobcodeStore()
 const { jobcodeDataByBookingId } = storeToRefs(jobcodeStore)
-const { sortedList } = storeToRefs(candidateManagementStore)
+const { sortedList, inviteList } = storeToRefs(candidateManagementStore)
 const { t } = useI18n()
 const inviteCandidate = ref<boolean>(false)
 const selectedQuestion = ref<(typeof questions.value)[0]>({
@@ -111,6 +111,10 @@ onMounted(async () => {
     await jobcodeStore.getJobCodeByBookingId(query.bookingId as string)
   }
   loading.value = false
+})
+
+onUnmounted(async () => {
+  inviteList.value = []
 })
 
 const questions = computed(() => {

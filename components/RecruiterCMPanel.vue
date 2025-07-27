@@ -18,7 +18,7 @@
         />
         <!-- <img src="/candidateManagement/ai-2.png" class="max-w-[25px]" /> -->
         <BaseIcon class="cursor-pointer bg-slate-400 text-xl prime-chart-bar xl:text-2xl" />
-        <BaseIcon class="cursor-pointer text-xl prime-trash xl:text-2xl" />
+        <BaseIcon class="cursor-pointer text-xl prime-trash xl:text-2xl" @click="handleDelete" />
       </div>
     </template>
     <template #date>
@@ -145,6 +145,7 @@ const popoverContainer = ref<HTMLElement | null>(null)
 const showPopover = ref(false)
 const recruiterStore = useRecruiterStore()
 const { t } = useI18n()
+const { confirm } = useConfirm()
 const { recruiterInfo } = storeToRefs(recruiterStore)
 const candidateManagementStore = useCandidateManagementStore()
 const { candidateStatuses } = storeToRefs(candidateManagementStore)
@@ -167,7 +168,6 @@ const statusExtended = computed(() => {
       return {
         ...status,
         en_status: t(`candidateManagement.${status.en_status === 'Screening' ? 'In Review' : status.en_status}`),
-
         bg:
           statusColors[
             status.en_status === 'Screening' ? 'In Review' : (status.en_status as keyof typeof statusColors)
@@ -185,6 +185,17 @@ function togglePopover(event: MouseEvent) {
   showPopover.value = !showPopover.value
 }
 
+const handleDelete = async () => {
+  const response = await confirm({
+    title: 'Delete application',
+    message: 'Do you want to delete the application?',
+  })
+  if (response.rejected) return
+  await candidateManagementStore.deleteApplicant(parseInt(query.bookingId as string), props.candidateDetails.userEmail!)
+  showSuccess({ message: 'Applicant deleted successfully' })
+  candidateManagementStore.removeApplicant(props.candidateDetails.userEmail!)
+}
+
 const handleSave = async () => {
   if (!note.value) return
 
@@ -192,7 +203,7 @@ const handleSave = async () => {
   try {
     const applied = props.candidateDetails.appliedListItem
     const payload: any = {
-      bookingId: props.bookingId ?? '',
+      bookingId: parseInt(props.bookingId) ?? '',
       companyId: props.companyId ?? '',
       recruiterEmail: recruiterInfo.value?.email ?? '',
       rating: rating.value,
@@ -205,7 +216,7 @@ const handleSave = async () => {
       payload.id = props.jobcodeId
     }
 
-    if (props.jobadId !== 'undefined') {
+    if (props.jobadId !== 'null' && props.jobadId !== 'undefined') {
       payload.jobAdId = props.jobadId
     }
     await candidateManagementStore.sendComment(payload)
@@ -233,6 +244,7 @@ async function selectStatus(status: (typeof statusExtended.value)[0]) {
       canStatus: status.status_id,
       candidateEmail: props.candidateDetails.userEmail,
     })
+    candidateManagementStore.updateStatus(props.candidateDetails.userEmail!, status.status_id)
     showSuccess({ message: t('candidateManagement.statusUpdated') })
   } catch (e) {
     console.error(e)

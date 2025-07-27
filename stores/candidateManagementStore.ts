@@ -65,6 +65,23 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
+  const updateStatus = (email: string, statusId: number) => {
+    try {
+      const updatedList = [...sortedList.value]
+
+      const can = updatedList.find(candidate => candidate.appliedListItem.candidate[0].email === email)
+      can!.appliedListItem.canStatus = statusId
+      sortedList.value = updatedList
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const removeApplicant = (email: string) => {
+    const updatedList = sortedList.value.filter(applicant => applicant.userEmail !== email)
+    sortedList.value = updatedList
+  }
+
   const getJobCodeAppliedCandidateComments = async (companyId: string, bookingId: string, candidateEmail: string) => {
     try {
       const response = await candidateManagement.getJobCodeAppliedCandidateComments(
@@ -113,10 +130,10 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
   }
 
   const addNote = (newNote: Comment, email: string) => {
-    const candidateApplicationIndx = list.value.findIndex(application => application.userEmail === email)
+    const candidateApplicationIndx = sortedList.value.findIndex(application => application.userEmail === email)
     console.log('application index', candidateApplicationIndx)
 
-    const application = list.value[candidateApplicationIndx]
+    const application = sortedList.value[candidateApplicationIndx]
     application.comments.comments.forEach((cmnt: any) => {
       cmnt.rating = 0
     })
@@ -131,8 +148,9 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
         },
       ],
     })
-    list.value[candidateApplicationIndx] = application
-    list.value = [...list.value]
+    sortedList.value[candidateApplicationIndx] = application
+    sortedList.value = [...sortedList.value]
+    // sortList(sortOption.value)
   }
 
   const updateComment = async (data: UpdateCommentPayload) => {
@@ -140,11 +158,13 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
       const payload = { ...data }
       delete payload.candidateEmail
       const response = await candidateManagement.updateComment(payload)
-      const candidateApplicationIndx = list.value.findIndex(
+      const candidateApplicationIndx = sortedList.value.findIndex(
         application => application.userEmail === data.candidateEmail,
       )
-      const application = list.value[candidateApplicationIndx]
-      const commentIndx = application.comments.comments.findIndex((comment: any) => comment._id.$oid === data.commentId)
+      const application = sortedList.value[candidateApplicationIndx]
+      const commentIndx = application.comments.comments.findIndex(
+        (comment: any) => (comment._id?.$oid || comment.id) === data.commentId,
+      )
       application.comments.comments[commentIndx] = {
         ...application.comments.comments[commentIndx],
         rating: data.rating,
@@ -152,6 +172,9 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
         updated: true,
         dateTime: response.data.dateTime,
       }
+      sortedList.value[candidateApplicationIndx] = application
+
+      sortedList.value = [...sortedList.value]
       return response.data
     } catch (e) {
       if (isAxiosError(e)) {
@@ -166,16 +189,18 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
   const deleteComment = async (data: Parameters<typeof candidateManagement.deleteComment>[0]) => {
     try {
       const response = await candidateManagement.deleteComment(data)
-      const candidateApplicationIndx = list.value.findIndex(
+      const candidateApplicationIndx = sortedList.value.findIndex(
         application => application.userEmail === data.candidateEmail,
       )
-      const application = list.value[candidateApplicationIndx]
+      const application = sortedList.value[candidateApplicationIndx]
+      console.log('application', application)
       const commentIndx = application.comments.comments.findIndex(
-        (comment: any) => comment._id.$oid || comment.id === data.commentId,
+        (comment: any) => (comment._id?.$oid || comment.id) === data.commentId,
       )
+      console.log('comment index', commentIndx)
       application.comments.comments.splice(commentIndx, 1)
-      list.value[candidateApplicationIndx] = application
-      list.value = [...list.value]
+      sortedList.value[candidateApplicationIndx] = application
+      sortedList.value = [...sortedList.value]
       return response.data
     } catch (e) {
       if (isAxiosError(e)) {
@@ -280,11 +305,24 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
+  const deleteApplicant = async (bookingId: number, candidateEmail: string) => {
+    try {
+      await candidateManagement.deleteApplicant({ bookingId, candidateEmail })
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
   const getInvitedCandidateList = async (bookingId: string, noAuth = false) => {
     try {
       const response = await candidateManagement.getInvitedCandidateList(bookingId, noAuth)
-      console.log('INVITE LIST', response.data)
+
       const list = mapStatusAndInviteDate(response.data)
+      console.log('LIST', list)
       inviteList.value = list
       return response.data
     } catch (e) {
@@ -297,53 +335,92 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
+  interface MongoDate {
+    $date: string
+  }
+
+  const getDateFromMongo = (mongoDate?: MongoDate): Date | undefined => {
+    return mongoDate?.$date ? new Date(mongoDate.$date) : undefined
+  }
+
+  const isFutureDate = (date: Date): boolean => {
+    return date > new Date()
+  }
+
   const mapStatusAndInviteDate = (list: InviteList[]) => {
-    list[0].candidateList.forEach(invite => {
-      let invDate, origInvDate, resentDate, resentMail, lastReminderDate
-      for (let key in statusOptions) {
-        if (invite[key as keyof InviteListCandidate]) invite.status = statusOptions[key as keyof typeof statusOptions]
-      }
-
-      if (!invite.status) {
-        invite.status = 'Email-' + invite.emailSent[invite.emailSent.length - 1].emailNumber
-      }
-
-      if (invite.emailSent && invite.emailSent.length) {
-        if (invite.sentReminder && invite.emailSent[invite.emailSent.length - 1].emailNumber === 4) {
-          lastReminderDate = invite.emailSent[invite.emailSent.length - 1].emailDate
-            ? new Date(invite.emailSent[invite.emailSent.length - 1].emailDate.$date)
-            : ''
-          let addedReminderDate = new Date(lastReminderDate)
-          addedReminderDate.setHours(addedReminderDate.getHours() + 48)
-          invite.sentReminder = addedReminderDate > new Date()
+    try {
+      list[0].candidateList.forEach(invite => {
+        // 1. Determine Status
+        for (const key in statusOptions) {
+          if (Object.prototype.hasOwnProperty.call(statusOptions, key) && invite[key as keyof InviteListCandidate]) {
+            invite.status = statusOptions[key as keyof typeof statusOptions]
+            // Assuming only one status can apply, if multiple, you'd need a priority
+            break // Exit loop once status is found
+          }
         }
 
-        origInvDate = invite.emailSent[0].emailDate.$date
+        if (!invite.status && invite.emailSent && invite.emailSent.length > 0) {
+          const lastEmail = invite.emailSent[invite.emailSent.length - 1]
+          invite.status = `Email-${lastEmail.emailNumber}`
+        } else if (!invite.status) {
+          invite.status = 'Unknown Status' // Default if no other status applies
+        }
 
-        invDate = dayjs(origInvDate).format('YYYY-MM-DD')
-        // Resend date is set to the resend value of the last email sent which by clicking on 'Send Reminder' also changes it
-        resentDate = invite.emailSent[invite.emailSent.length - 1].resendDate
-          ? invite.emailSent[invite.emailSent.length - 1].resendDate.$date
-          : ''
-      } else if (invite.requestAttemptList.length) {
-        origInvDate = invite.requestAttemptList[0].requestDate.$date
-        invDate = dayjs(origInvDate).format('YYYY-MM-DD')
-      }
-      // Also put tick mark in resend column. Condition: 8 hrs && maybe (!== current email sent date)
-      let addedResentDate = resentDate ? new Date(resentDate) : ''
-      if (resentDate) {
-        ;(addedResentDate as Date).setHours((addedResentDate as Date).getHours() + 8)
-      }
-      // true means show checkmark to prevent user to resend email again
-      resentMail = resentDate ? addedResentDate > new Date() : ''
+        // 2. Process Dates and Reminders
+        let origInvDateISO: string | undefined
+        let invDateFormatted: string | undefined
+        let lastReminderDateObj: Date | undefined
+        let resentDateISO: string | undefined
+        let resentMailCheck: boolean = false // Default to false
 
-      invite.resentMail = resentMail
-      invite.origInvDate = origInvDate
-      invite.invitationDate = invDate
-      invite.lastReminderDate = lastReminderDate
-      invite.resentDate = resentDate
-    })
-    return list
+        const hasEmailSent = invite.emailSent && invite.emailSent.length > 0
+        const hasRequestAttempt = invite.requestAttemptList && invite.requestAttemptList.length > 0
+
+        if (hasEmailSent) {
+          const firstEmailSent = invite.emailSent![0]
+          const lastEmailSent = invite.emailSent![invite.emailSent!.length - 1]
+
+          origInvDateISO = firstEmailSent.emailDate?.$date
+          if (origInvDateISO) {
+            invDateFormatted = dayjs(origInvDateISO).format('YYYY-MM-DD')
+          }
+
+          // Handle last reminder date logic
+          if (invite.sentReminder && lastEmailSent.emailNumber === 4) {
+            lastReminderDateObj = getDateFromMongo(lastEmailSent.emailDate)
+            if (lastReminderDateObj) {
+              const reminderCheckDate = dayjs(lastReminderDateObj).add(48, 'hour').toDate()
+              invite.sentReminder = isFutureDate(reminderCheckDate) // Update sentReminder based on new logic
+            }
+          }
+
+          // Handle resend date logic
+          resentDateISO = lastEmailSent.resendDate?.$date
+          if (resentDateISO) {
+            const resentDateObj = new Date(resentDateISO)
+            const addedResentCheckDate = dayjs(resentDateObj).add(8, 'hour').toDate()
+            resentMailCheck = isFutureDate(addedResentCheckDate)
+          }
+        } else if (hasRequestAttempt) {
+          const firstRequestAttempt = invite.requestAttemptList![0]
+          origInvDateISO = firstRequestAttempt.requestDate.$date
+          if (origInvDateISO) {
+            invDateFormatted = dayjs(origInvDateISO).format('YYYY-MM-DD')
+          }
+        }
+
+        // 3. Assign Properties to Invite Object
+        invite.resentMail = resentMailCheck // True means show checkmark to prevent user to resend email again
+        invite.origInvDate = origInvDateISO
+        invite.invitationDate = invDateFormatted
+        invite.lastReminderDate = lastReminderDateObj || '' // Ensure it's Date or empty string
+        invite.resentDate = resentDateISO
+      })
+      console.log('mapped list', list)
+      return list
+    } catch (e) {
+      throw e
+    }
   }
 
   const setStatus = async (data: any) => {
@@ -425,7 +502,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     })
 
     list.value = mappedList
-    sortList()
+    sortList(sortOption.value)
   }
 
   // Add a method to sort the list based on sortOption
@@ -480,9 +557,12 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     sortOption,
     getInvitedCandidateList,
     sortList,
+    removeApplicant,
+    deleteApplicant,
     inviteList,
     cancelInvite,
     deleteComment,
+    updateStatus,
     updateComment,
     sendComment,
     candidateStatuses,

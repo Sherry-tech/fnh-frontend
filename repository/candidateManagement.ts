@@ -35,11 +35,11 @@ export const candidateManagementRepository = ({ $apiV2, $apiV1 } = useNuxtApp())
       url: `/jobcode/bybookingid/appliedlist?bookingid=${bookingId}&companyid=${companyId}`,
     })
   },
-  deleteApplicant(deleteApplicantModel: any) {
-    return $apiV2({
+  deleteApplicant(data: { bookingId: number; candidateEmail: string }) {
+    return $apiV1({
       method: 'POST',
       url: '/jobcode/delete/applicant',
-      data: deleteApplicantModel,
+      data: data,
     })
   },
   addReference(data: any) {
