@@ -211,7 +211,7 @@ const handleSave = async () => {
       candidateEmail: props.candidateDetails.userEmail ?? '',
       productType: props.jobadId === 'undefined' ? 'jobcode' : 'jobad', // fallback, adjust if needed
     }
-    if (props.jobcodeId !== 'undefined') {
+    if (props.jobcodeId !== 'undefined' && props.jobcodeId !== 'null') {
       payload.jobCodeId = props.jobcodeId
       payload.id = props.jobcodeId
     }
