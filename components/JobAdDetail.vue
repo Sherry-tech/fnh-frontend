@@ -151,7 +151,6 @@ const generalInfo = computed(() => {
 
 onMounted(async () => {
   try {
-    console.log('LOODAOD')
     loading.value = true
     const res = await getJobAdById({
       bookingId: props.bookingId,

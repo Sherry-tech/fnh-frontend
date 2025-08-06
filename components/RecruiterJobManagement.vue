@@ -27,7 +27,7 @@
         <BaseTable :tableData="mappedActiveList" :columns="activeColumns">
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-2">
-              <i class="pi pi-pencil cursor-pointer" style="font-size: 1rem" />
+              <i class="pi pi-pencil cursor-pointer" @click="navigateToJobEdit(data)" style="font-size: 1rem" />
               <i
                 v-if="data.JobCode.length"
                 class="pi pi-download cursor-pointer"
@@ -199,6 +199,20 @@ const submitContactForm = handleSubmit(async values => {
     console.error(e)
   }
 })
+
+const navigateToJobEdit = async (data: any) => {
+  await navigateTo({
+    path: '/recruiter/jobEdit',
+    query: {
+      bookingId: data.bookingId,
+      companyId: data.companyId.$oid,
+      mainProduct: data.mainProduct,
+      isConnected: data.isConnectedProduct,
+      precire: data.isPrecire,
+      jobReel: data.jobReelTag,
+    },
+  })
+}
 
 const navigateToCM = async (data: any) => {
   const jobcodeId = data.JobCode.length > 0 ? data.JobCode[0]._id.$oid : null

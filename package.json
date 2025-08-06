@@ -25,8 +25,9 @@
     "promise-retry": "^2.0.1",
     "qrcode": "^1",
     "qs": "^6.13.0",
+    "quill": "^2.0.3",
     "tailwindcss-primeui": "^0.3.4",
-    "vue": "^3.4.38",
+    "vue": "^3.5.14",
     "vue-advanced-cropper": "^2.8.9",
     "vue-router": "^4.4.3",
     "yup": "^1.4.0"

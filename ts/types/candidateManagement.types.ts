@@ -248,7 +248,7 @@ type GenerateLinkInfo = {
   targetFirstName?: string // Optional string
 }
 
-type CompanyInfo = {
+export type CompanyInfo = {
   companyLogo?: string // Optional string
   recLastName: string
   recFirstName: string

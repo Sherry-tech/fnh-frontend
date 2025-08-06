@@ -4,6 +4,14 @@
     :candidateDetails="candidateDetails"
     :selected-question="selectedQuestion"
   >
+    <template #nameLink>
+      <NuxtLink
+        :to="{ name: 'candidate-profile-id', params: { id: candidateDetails._id?.$oid! }, query: { fromCM: 'true' } }"
+        class="mb-2 text-left text-3xl hover:underline"
+      >
+        {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
+      </NuxtLink>
+    </template>
     <template #rating>
       <BaseRating :value="candidateDetails.rating" :stars="5" readonly />
     </template>
@@ -95,11 +103,12 @@
           <BaseRating v-model="rating" :stars="5" />
         </div>
         <div>
-          <BaseButton size="small" class="mr-2" :label="$t('global.general.cancel')" />
+          <BaseButton size="small" class="mr-2" :label="$t('global.general.cancel')" @click="notesMode = !notesMode" />
           <BaseButton
             size="small"
             :loading="isSaving"
             @click="handleSave"
+            :disabled="!note || rating === 0"
             severity="secondary"
             :label="$t('global.general.save')"
           />
@@ -198,18 +207,18 @@ const handleDelete = async () => {
 
 const handleSave = async () => {
   if (!note.value) return
-
+  console.log('ID', props)
   isSaving.value = true
   try {
     const applied = props.candidateDetails.appliedListItem
     const payload: any = {
-      bookingId: parseInt(props.bookingId) ?? '',
+      bookingId: props.bookingId ?? '',
       companyId: props.companyId ?? '',
       recruiterEmail: recruiterInfo.value?.email ?? '',
       rating: rating.value,
       comments: note.value,
       candidateEmail: props.candidateDetails.userEmail ?? '',
-      productType: props.jobadId === 'undefined' ? 'jobcode' : 'jobad', // fallback, adjust if needed
+      productType: props.jobadId === 'undefined' || props.jobadId === 'null' ? 'jobcode' : 'jobad', // fallback, adjust if needed
     }
     if (props.jobcodeId !== 'undefined' && props.jobcodeId !== 'null') {
       payload.jobCodeId = props.jobcodeId

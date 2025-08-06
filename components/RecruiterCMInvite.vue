@@ -237,9 +237,7 @@ const handleDecision = async (data: any, decision: 'granted' | 'rejected') => {
       bookingId: props.bookingId,
       isGranted: decision,
     }
-
     await CMStore.grantOrDeclineAttemptRequest(payload)
-
     showSuccess({ message: `Request has been ${decision} successfully` })
   } catch (e) {
     console.error(e)

@@ -36,7 +36,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-sm text-gray-500">{{ $t('candidateManagement.ratings') }}</span>
-            <BaseRating :model-value="editedRating" :readonly="!isEditing" :stars="5" />
+            <BaseRating v-model="editedRating" :stars="5" />
           </div>
           <div>
             <BaseButton size="small" class="mr-2" :label="$t('global.general.cancel')" @click="cancelEditing" />

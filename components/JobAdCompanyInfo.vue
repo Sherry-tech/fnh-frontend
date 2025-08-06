@@ -39,7 +39,7 @@
           </p>
           <p
             class="text-secondary-500 hover:underline"
-            :class="[job.appliedCandidateEmail.includes(userEmail) ? 'pointer-events-none !text-gray-400' : '']"
+            :class="[job.appliedCandidateEmail.includes(userEmail!) ? 'pointer-events-none !text-gray-400' : '']"
             @click="handleApply"
           >
             {{ $t('global.candidate.sendApplication') }}

@@ -13,6 +13,7 @@ import careerStage from './careerStage.json'
 import jobManagement from './jobManagement.json'
 import employeeNumbers from './employeeNumbers.json'
 import employmentTypes from './employmentTypes.json'
+import jobAdEdit from './jobAdEdit.json'
 import fieldsOfActivity from './fieldsOfActivity.json'
 import languageList from './languageList.json'
 import candidateManagement from './candidateManagement.json'
@@ -32,6 +33,7 @@ export default defineI18nLocale(async () => {
     jobInterviewFaq,
     jobManagement,
     metruJobsFaq,
+    jobAdEdit,
     recruitingSearch,
     candidateManagement,
     CU,

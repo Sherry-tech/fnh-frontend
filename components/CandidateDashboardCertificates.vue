@@ -1,11 +1,11 @@
 <template>
   <div>
-    <BaseSection :title="$t('candidate.dashboard.certificates.title')">
+    <BaseSection :title="$t('candidate.dashboard.certificates.title')" border>
       <template v-if="isEditable" #icons>
-        <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="toggleEdit" />
-        <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
+        <BaseIcon v-if="!isEditing" class="cursor-pointer text-2xl prime-plus" @click="toggleEdit" />
+        <BaseIcon v-if="isEditing" class="cursor-pointer text-2xl prime-times" @click="toggleEdit" />
       </template>
-      <CandidateDashboardCertificatesEdit v-if="isEditing" @close="toggleEdit"/>
+      <CandidateDashboardCertificatesEdit v-if="isEditing" @close="toggleEdit" />
       <div v-else class="grid grid-cols-10 gap-4">
         <PdfViewer
           v-for="doc in candidateDocs"
@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import type { CandidateDoc } from '~/ts/types/candidate.types';
+import type { CandidateDoc } from '~/ts/types/candidate.types'
 
 defineProps<{
   isEditable: boolean

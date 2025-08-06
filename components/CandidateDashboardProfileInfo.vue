@@ -20,7 +20,7 @@
           <slot name="actions" :toggleVisible="toggleVisible" :edit="edit" v-if="isEditable && $slots.actions" />
           <slot name="date" />
           <slot name="CMStatus" v-if="$slots.actions" />
-          <div v-else-if="params.fromRS" class="absolute right-0">
+          <div v-if="params.fromRS" class="absolute right-0">
             <BaseIcon
               class="cursor-pointer text-2xl prime-arrow-left"
               @click="$router.back()"
@@ -28,7 +28,8 @@
             />
           </div>
           <div class="flex flex-col items-start justify-start gap-2 xl:flex-row xl:items-center">
-            <h1 class="text-left text-2xl xl:text-3xl">
+            <slot v-if="$slots.nameLink" name="nameLink" />
+            <h1 v-else class="text-left text-2xl xl:text-3xl">
               {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
             </h1>
             <slot name="rating" />
@@ -141,6 +142,10 @@ const props = defineProps<{
   candidateDetails?: Partial<CandidateDetailsResponse> & Record<string, any>
   selectedQuestion?: number
 }>()
+
+onMounted(() => {
+  console.log('params', params)
+})
 
 const isProfessional = computed(() => {
   return ['Professional experienced', 'Professional Experienced', 'Expert', 'Job Starter'].includes(

@@ -1,9 +1,9 @@
 <template>
   <div>
-    <BaseSection :title="$t('candidate.dashboard.langauages.title')">
+    <BaseSection :title="$t('candidate.dashboard.langauages.title')" border>
       <template v-if="isEditable" #icons>
-        <BaseIcon v-if="!isEditing" class="prime-plus cursor-pointer text-2xl" @click="toggleEdit" />
-        <BaseIcon v-if="isEditing" class="prime-times cursor-pointer text-2xl" @click="toggleEdit" />
+        <BaseIcon v-if="!isEditing" class="cursor-pointer text-2xl prime-plus" @click="toggleEdit" />
+        <BaseIcon v-if="isEditing" class="cursor-pointer text-2xl prime-times" @click="toggleEdit" />
       </template>
 
       <CandidateDashboardLanguageEdit
@@ -34,7 +34,13 @@
           :placeholder="$t('candidate.dashboard.inputs.languageExpertLabel')"
           class="col-span-12 sm:col-span-5"
         />
-        <BaseButton type="submit" class="col-span-2" :loading="loading" severity="secondary" :label="$t('global.buttons.add')" />
+        <BaseButton
+          type="submit"
+          class="col-span-2"
+          :loading="loading"
+          severity="secondary"
+          :label="$t('global.buttons.add')"
+        />
       </form>
     </BaseSection>
   </div>
@@ -42,14 +48,14 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { CandidateLang } from '~/ts/types/candidate.types';
+import type { CandidateLang } from '~/ts/types/candidate.types'
 
 const { addLanguage, getDetails } = useCandidateStore()
 // const { candidateDetails } = storeToRefs(useCandidateStore())
 const { languageList, languageExpertLevel } = useLanguageList()
 
 const props = defineProps<{
-  isEditable: boolean,
+  isEditable: boolean
   candidateLanguages?: CandidateLang[]
 }>()
 

@@ -107,6 +107,7 @@ onMounted(async () => {
   loading.value = true
   await candidateManagementStore.getAppliedList(query.companyId! as string, query.bookingId! as string)
   await candidateManagementStore.fetchCandidateStatuses()
+
   if (query.jobcodeId) {
     await jobcodeStore.getJobCodeByBookingId(query.bookingId as string)
   }

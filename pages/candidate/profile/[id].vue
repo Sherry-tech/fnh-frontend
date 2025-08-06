@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="candidateDetails?.profileSharing" class="grid gap-6">
+    <div v-if="showProfile" class="grid gap-6">
       <CandidateDashboardProfile :isEditable="false" :candidate-details="candidateDetails" />
       <CandidateDashboardSkills :isEditable="false" :candidate-skills="candidateDetails?.canSkill" />
       <CandidateDashboardExperience :isEditable="false" :candidate-experience="candidateDetails?.canPracExp" />
@@ -10,7 +10,7 @@
     </div>
     <div v-else>
       <div class="flex h-screen items-center justify-center">
-        <BaseProgressSpinner v-if="loading" strokeWidth="8" />
+        <Loading v-for="i in 3" v-if="loading" />
         <div v-else class="text-center">
           <BaseIcon class="mb-4 text-8xl text-primary-500 ph-smiley-sad" />
           <h1 class="mb-4 text-3xl font-bold text-surface-700 md:text-4xl">{{ $t('Profile not public') }}</h1>
@@ -40,5 +40,10 @@ onMounted(async () => {
   const details = await getDetailsById(route.params.id)
   candidateDetails.value = details
   loading.value = false
+})
+
+const showProfile = computed(() => {
+  if (route.query.fromCM) return true
+  return candidateDetails.value?.profileSharing
 })
 </script>

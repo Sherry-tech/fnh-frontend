@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseSection :title="$t('candidate.dashboard.experience.title')">
+    <BaseSection :title="$t('candidate.dashboard.experience.title')" border>
       <template v-if="isEditable" #icons>
         <BaseIcon v-if="!isEditing" class="cursor-pointer text-2xl prime-plus" @click="handleAdd" />
         <BaseIcon v-if="isEditing" class="cursor-pointer text-2xl prime-times" @click="toggleEdit" />
@@ -31,7 +31,7 @@
 import type { CandidatePracticalExp } from '~/ts/types/candidate.types'
 
 const props = defineProps<{
-  isEditable: boolean,
+  isEditable: boolean
   candidateExperience?: CandidatePracticalExp[]
 }>()
 

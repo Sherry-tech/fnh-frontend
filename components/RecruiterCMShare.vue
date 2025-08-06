@@ -167,7 +167,7 @@ const sendLink = async () => {
 
 const generateLink = async () => {
   try {
-    const _link = `${window.location.origin}/candidate-profiles?e=${window.btoa(
+    const _link = `${window.location.origin}/candidate/profiles?e=${window.btoa(
       `${email.value};${query.jobTitle}`,
     )}&bookingId=${query.bookingId}`
 

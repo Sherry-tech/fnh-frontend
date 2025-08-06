@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseSection :title="$t('candidate.dashboard.skills.title')">
+    <BaseSection :title="$t('candidate.dashboard.skills.title')" border>
       <template v-if="isEditable" #icons>
         <BaseIcon v-if="!isEditing" class="cursor-pointer text-2xl prime-plus" @click="toggleEdit" />
         <BaseIcon v-if="isEditing" class="cursor-pointer text-2xl prime-times" @click="toggleEdit" />
