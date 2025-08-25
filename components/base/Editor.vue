@@ -1,8 +1,7 @@
 <template>
-  <PrimeEditor v-bind="$attrs" @text-change="event => emit('change', event)">
+  <PrimeEditor v-bind="$attrs" @text-change="event => emit('change', event)" ref="baseEditor">
     <template #toolbar>
       <span class="ql-formats">
-        <select class="ql-font" />
         <select class="ql-header">
           <option value="1" />
           <option value="2" />
@@ -29,14 +28,15 @@
         <button class="ql-indent" value="-1" />
         <button class="ql-indent" value="+1" />
       </span>
-      <span class="ql-formats">
-        <button class="ql-direction" value="rtl" />
-        <select class="ql-align" />
-      </span>
     </template>
   </PrimeEditor>
 </template>
 
 <script lang="ts" setup>
 const emit = defineEmits(['change'])
+const baseEditor = ref(null)
+
+defineExpose({
+  baseEditor,
+})
 </script>

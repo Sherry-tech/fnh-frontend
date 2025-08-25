@@ -260,7 +260,75 @@ export type JobAdDetail = {
     jobAdDepartment: string[]
     graduationType: string
     isDelete: boolean
-    JobReel: string[]
+    JobReel: {
+      createdDate: {
+        $date: string
+      }
+      _id: {
+        $oid: string
+      }
+      companyId: {
+        $oid: string
+      }
+      jobReelTitle: string
+      createdBy: string
+      bookingId: number
+      jobReelPath: string
+    }[]
+    jobCode?: {
+      precirePriority: string[]
+      completeIL: boolean
+      updated_at: {
+        $date: string
+      }
+      _id: {
+        $oid: string
+      }
+      candidate_count: number
+      enableTranscription: boolean
+      uploadIL: boolean
+      webexRooms: {
+        roomId: string
+        roomTitle: string
+      }
+      requestAttemptManual: boolean
+      precireRecommended: any[]
+      runtime: number
+      jobCodeDepartment: any[]
+      created_at: {
+        $date: string
+      }
+      onBoardingVideoLink: string
+      onBoardingTitle: string
+      createdBy: string
+      updatedBy: string
+      jobcode_title: string
+      onBoardingDescription: string
+      activ: boolean
+      dynamicLink: string
+      continueIL: boolean
+      uploadInterview: boolean
+      publishDate: {
+        $date: string
+      }
+      companyId: {
+        $oid: string
+      }
+      selectedLanguage: string
+      proType: string
+      mergingOption: string
+      dynamicText: string
+      qr_code: string
+      allowAttempts: number
+      isDelete: boolean
+      expired: boolean
+      requestAttemptQty: number
+      archived: boolean
+      expiredDate: {
+        $date: string
+      }
+      qr_count: number
+    }[]
     appliedCandidateEmail: string[]
     bookingId: number
     companyId: {

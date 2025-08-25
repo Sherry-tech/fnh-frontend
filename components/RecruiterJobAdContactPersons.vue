@@ -1,34 +1,67 @@
 <template>
   <div>
-    <BaseSection :title="t('jobAdEdit.addRecruiters')">
+    <BaseSection class="mb-4" :title="t('jobAdEdit.addRecruiters')" border>
       <div class="flex items-center gap-4">
-        <BaseSelect name="recruiter" :options="recruiters" />
-        <BaseButton>{{ t('jobAdEdit.add') }}</BaseButton>
+        <BaseSelect name="recruiter" :options="availableRecruiters" v-model="selectedRecruiter" option-value="value" />
+        <BaseButton @click="handleAdd">{{ t('jobAdEdit.add') }}</BaseButton>
       </div>
-      <div class="mt-4 flex items-center gap-4">
-        <BaseImage src="/user/default-pic.png" alt="recruiter" class="h-12 w-12 rounded-full" />
+      <div v-if="addedRecruiter" class="mt-4 flex items-center gap-4">
+        <BaseImage :src="addedRecruiter.image" alt="recruiter" class="h-12 w-12 rounded-full" />
         <div>
-          <p>Husaina Fathima</p>
-          <BaseButton variant="danger" size="sm">{{ t('jobAdEdit.remove') }}</BaseButton>
+          <p>{{ addedRecruiter.name }}</p>
+          <BaseButton @click="handleRemove" variant="danger" size="sm">{{ t('jobAdEdit.remove') }}</BaseButton>
         </div>
       </div>
     </BaseSection>
-    <BaseSection :title="t('jobAdEdit.departments')">
+    <BaseSection class="mb-4" :title="t('jobAdEdit.departments')" border>
       <p class="mb-2 text-sm text-gray-500">{{ t('jobAdEdit.departmentsHint') }}</p>
-      <BaseSelect name="department" :options="departments" :placeholder="t('jobAdEdit.enterDepartments')" />
+      <BaseSelect name="department" :options="departmentOptions!" :placeholder="t('jobAdEdit.enterDepartments')" />
     </BaseSection>
-    <BaseSection :title="t('jobAdEdit.additionalInfo')">
-      <div class="grid gap-4">
-        <BaseInput type="text" name="website" :label="t('jobAdEdit.website')" placeholder="www.example.com" />
-        <BaseInput type="text" name="tags" :label="t('jobAdEdit.tags')" placeholder="Enter tags" />
+    <BaseSection :title="t('jobAdEdit.additionalInfo')" border>
+      <div>
+        <BaseInput
+          type="text"
+          name="website"
+          :label="t('jobAdEdit.website')"
+          placeholder="www.example.com"
+          v-model="website"
+          class="mb-2"
+        />
+        <!-- <BaseInput type="text" name="tags" :label="t('jobAdEdit.tags')" placeholder="Enter tags" /> -->
+        <p class="col-span-2 mb-4 font-semibold text-surface-700">
+          {{ t('jobAdEdit.tags') }}
+        </p>
+        <div v-auto-animate class="mb-4 flex flex-row flex-wrap gap-4">
+          <BaseChip v-for="(tag, indx) in tags" :key="indx" :removable="true" @remove="removeTag(indx)">{{
+            tag
+          }}</BaseChip>
+          <form class="flex items-center" @submit.prevent="addNewTag">
+            <BaseInput
+              v-model="newTag"
+              name="skill"
+              type="text"
+              :placeholder="$t('candidate.dashboard.inputs.skillInput')"
+              class="max-w-52"
+            />
+            <BaseButton type="submit" class="ml-4" severity="secondary">{{ $t('global.buttons.add') }}</BaseButton>
+          </form>
+        </div>
         <BaseInput
           type="text"
           name="internal_reference_number"
+          v-model="internalRef"
           :label="t('jobAdEdit.internalRef')"
           placeholder="Enter internal reference number"
         />
       </div>
     </BaseSection>
+    <div class="mt-8 flex justify-between">
+      <div class="flex gap-2">
+        <BaseButton @click="emit('previous')">Previous</BaseButton>
+        <BaseButton @click="save">Save</BaseButton>
+      </div>
+      <BaseButton @click="handleContinue">Continue</BaseButton>
+    </div>
   </div>
 </template>
 
@@ -39,13 +72,173 @@ import BaseButton from '~/components/base/Button.vue'
 import BaseImage from '~/components/base/Image.vue'
 import BaseInput from '~/components/base/Input.vue'
 import { useI18n } from 'vue-i18n'
+import type { JobAdDetail } from '~/ts/types/job.types'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
+const jobStore = useJobStore()
+const { query } = useRoute()
+const { recruiters } = storeToRefs(authStore)
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
+const addedRecruiter = ref<{ name: string; image: string; email: string }>()
+const selectedRecruiter = ref<{ name: string; image: string; email: string }>()
+const departments = ref<string[]>([])
+let recruiterOptions: { label: string; value: { name: string; image: string; email: string } }[] = []
+const availableRecruiters = ref<{ label: string; value: { name: string; image: string; email: string } }[]>([])
+const departmentOptions = ref<{ label: string; value: string }[]>([])
+const newTag = ref<string>('')
+const tags = ref<string[]>()
+const website = ref<string>()
+const internalRef = ref<string>()
 
-const recruiters = [{ label: 'Husaina Fathima', value: 'husaina-fathima' }]
+const props = defineProps<{
+  jobAdDetail: JobAdDetail['JobAd'][0]
+  companyDetails: JobAdDetail['JobAd'][0]['companyProfile'][0]
+}>()
 
-const departments = [
-  { label: 'Human Resources', value: 'hr' },
-  { label: 'Engineering', value: 'engineering' },
-]
+const removeTag = (indx: number) => {
+  const updatedTags = tags.value
+  updatedTags?.splice(indx, 1)
+  tags.value = updatedTags
+}
+
+const addNewTag = () => {
+  tags.value = [...tags.value!, newTag.value]
+}
+
+onMounted(async () => {
+  await authStore.getRecList()
+  if (!props.jobAdDetail && recruiterInfo.value) {
+    addedRecruiter.value = {
+      name: `${recruiterInfo.value.firstName} ${recruiterInfo.value.lastName}`,
+      image: recruiterInfo.value.profilePic,
+      email: recruiterInfo.value.email,
+    }
+    await jobStore.addRecruiter({
+      companyId: query.companyId,
+      bookingId: query.bookingId,
+      recruiterEmail: recruiterInfo.value.email,
+    })
+  } else if (props.jobAdDetail.recruitersList.length === 0 && recruiterInfo.value) {
+    addedRecruiter.value = {
+      name: `${recruiterInfo.value.firstName} ${recruiterInfo.value.lastName}`,
+      image: recruiterInfo.value.profilePic,
+      email: recruiterInfo.value.email,
+    }
+    await jobStore.addRecruiter({
+      companyId: query.companyId,
+      bookingId: query.bookingId,
+      recruiterEmail: recruiterInfo.value.email,
+    })
+  } else {
+    const lastRec = props.jobAdDetail.recruitersList[props.jobAdDetail.recruitersList.length - 1]
+    addedRecruiter.value = {
+      name: `${lastRec.recFirstName} ${lastRec.recLastName}`,
+      image: lastRec.recruiterProfilePic,
+      email: lastRec.recruiterEmail,
+    }
+  }
+  recruiterOptions = recruiters.value.map(rec => {
+    return {
+      label: `${rec.firstName} ${rec.lastName}`,
+      value: {
+        name: `${rec.firstName} ${rec.lastName}`,
+        image: rec.recInfo[0].profilePic,
+        email: rec.recInfo[0].recruiterEmail,
+      },
+    }
+  })
+  departmentOptions.value = props.companyDetails.companyDepartment.map(depart => {
+    return {
+      label: depart,
+      value: depart,
+    }
+  })
+  tags.value = props.jobAdDetail.tags
+  website.value = props.jobAdDetail.website
+  internalRef.value = props.jobAdDetail.internalReference
+
+  removeSelectedRec()
+})
+
+const update = async () => {
+  const paylaod = {
+    companyId: query.companyId,
+    bookingId: query.bookingId,
+    tags: tags.value,
+    website: website.value,
+    internalRefrence: internalRef.value,
+    jobAdDepartment: departments.value,
+  }
+  await jobStore.updateGeneralInformation(paylaod)
+}
+
+const handleContinue = async () => {
+  try {
+    await update()
+    emit('next')
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const save = async () => {
+  await update()
+  navigateTo('/recruiter/jobManagement')
+}
+
+const handleAdd = async () => {
+  try {
+    await jobStore.removeRecruiter({
+      companyId: query.companyId,
+      bookingId: query.bookingId,
+      recruiterEmail: addedRecruiter.value?.email,
+    })
+    console.log('sele', selectedRecruiter.value)
+    await jobStore.addRecruiter({
+      companyId: query.companyId,
+      bookingId: query.bookingId,
+      recruiterEmail: selectedRecruiter.value?.email,
+    })
+    addedRecruiter.value = {
+      name: selectedRecruiter.value?.name!,
+      image: selectedRecruiter.value?.image!,
+      email: selectedRecruiter.value?.email!,
+    }
+    removeSelectedRec()
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const handleRemove = async () => {
+  try {
+    await jobStore.removeRecruiter({
+      companyId: query.companyId,
+      bookingId: query.bookingId,
+      recruiterEmail: addedRecruiter.value?.email,
+    })
+    addedRecruiter.value = undefined
+    availableRecruiters.value = recruiters.value.map(rec => {
+      return {
+        label: `${rec.firstName} ${rec.lastName}`,
+        value: {
+          name: `${rec.firstName} ${rec.lastName}`,
+          image: rec.recInfo[0].profilePic,
+          email: rec.recInfo[0].recruiterEmail,
+        },
+      }
+    })
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const emit = defineEmits(['previous', 'next'])
+
+const removeSelectedRec = () => {
+  availableRecruiters.value = recruiterOptions.filter(rec => rec.value.email !== addedRecruiter.value?.email)
+}
+
+// const recruiters = [{ label: 'Husaina Fathima', value: 'husaina-fathima' }]
 </script>

@@ -15,8 +15,12 @@
         <BaseTable :tableData="mappedInactiveList" :columns="inactiveColumns">
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-1.5">
-              <BaseIcon v-if="data.JobAd.length || data.JobCode.length" class="cursor-pointer text-sm prime-pencil" />
-              <BaseIcon v-else class="cursor-pointer text-sm prime-external-link" />
+              <BaseIcon
+                v-if="data.JobAd.length || data.JobCode.length"
+                @click="navigateToJobEdit(data)"
+                class="cursor-pointer text-sm prime-pencil"
+              />
+              <BaseIcon v-else @click="navigateToJobEdit(data)" class="cursor-pointer text-sm prime-external-link" />
             </div>
           </template>
         </BaseTable>
@@ -67,7 +71,7 @@
         <BaseTable :tableData="mappedArchivedList" :columns="expiredColumns">
           <template #options="{ data, index }">
             <div class="flex items-center gap-1.5">
-              <i class="pi pi-pencil cursor-pointer" style="font-size: 1rem" />
+              <i class="pi pi-pencil cursor-pointer" @click="navigateToJobEdit(data)" style="font-size: 1rem" />
               <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
               <i class="pi pi-trash cursor-pointer" style="font-size: 1rem" />
             </div>

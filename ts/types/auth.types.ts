@@ -72,6 +72,34 @@ export type SettingsResponse = [{ metruTerms: boolean }, { emailMessage: boolean
 
 export type ActivationLinkPayload = { email: string }
 
+type RecInfo = {
+  recPublish: boolean
+  candidateListApi: boolean
+  compId: string
+  recruiterEmail: string
+  recruiterRole: string
+  recDesignation: string
+  profilePic: string
+  recContact: string
+  companyId: {
+    $oid: string
+  }
+  recruiterDepartment: any[]
+}
+
+export type RecObject = {
+  firstName: string
+  isAuthProvider: boolean
+  defaultLanguage: string
+  lastName: string
+  _id: {
+    $oid: string
+  }
+  recInfo: RecInfo[]
+}
+
+export type RecArray = RecObject[]
+
 export type ProspectPayload = {
   firstName: string
   lastName: string

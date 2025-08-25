@@ -8,7 +8,7 @@
             :class="{ 'mb-10 border-b border-primary-500 pb-2': hasBorder }"
           >
             <p class="text-2xl font-medium">{{ title }}</p>
-            <div>
+            <div :class="{ 'ml-2 flex-1': stretchedIcons }">
               <slot name="icons" />
             </div>
           </div>
@@ -26,10 +26,12 @@ const props = withDefaults(
   defineProps<{
     title?: string
     border?: boolean
+    stretchedIcons?: boolean
   }>(),
   {
     title: undefined,
     border: false,
+    stretchedIcons: false,
   },
 )
 

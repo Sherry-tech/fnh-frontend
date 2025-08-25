@@ -10,6 +10,7 @@
   <BaseCard v-else>
     <template #content>
       <i
+        v-if="navigation"
         v-tooltip.top="'Back to job search'"
         @click="router.push('/jobs')"
         class="pi pi-arrow-left mb-4 cursor-pointer text-lg text-secondary-500"
@@ -25,7 +26,7 @@
             <span>Employees</span> <span>{{ company?.numberofEmployees }}</span>
           </div>
           <div class="flex items-center justify-between">
-            <span>Vacancies</span> <span>{{ company?.numberofEmployees }}</span>
+            <span>Vacancies</span> <span>{{ 2 }}</span>
           </div>
         </div>
 
@@ -65,30 +66,37 @@
   <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading :text="jobAdDetail.jobTitle" />
-      <p>{{ jobAdDetail.presentYourCompany }}</p>
+      <BaseEditor pt:toolbar="hidden" :defaultValue="jobAdDetail.presentYourCompany" readonly />
+      <!-- <p>{{ jobAdDetail.presentYourCompany }}</p> -->
     </template>
   </BaseCard>
 
   <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading text="Tasks" />
-      <p>{{ jobAdDetail.taskDescription }}</p>
+      <BaseEditor pt:toolbar="hidden" :defaultValue="jobAdDetail.taskDescription" readonly />
+
+      <!-- <p>{{ jobAdDetail.taskDescription }}</p> -->
     </template>
   </BaseCard>
 
   <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading text="Qualification" />
-      <p>{{ jobAdDetail.requiredQualification }}</p>
+      <BaseEditor pt:toolbar="hidden" :defaultValue="jobAdDetail.requiredQualification" readonly />
+      <!-- <p>{{ jobAdDetail.requiredQualification }}</p> -->
     </template>
   </BaseCard>
 
   <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading text="Benefits" />
-      <p>{{ jobAdDetail.employeeBenefits }}</p>
+      <BaseEditor pt:toolbar="hidden" :defaultValue="jobAdDetail.employeeBenefits" readonly />
+
+      <!-- <p>{{ jobAdDetail.employeeBenefits }}</p> -->
     </template>
   </BaseCard>
+  <slot name="controls" />
 </template>
 
 <script setup lang="ts">
@@ -109,6 +117,7 @@ const isJobcode = (job: JobAdDetail['JobAd'][0]) => {
 const props = defineProps<{
   bookingId: string
   companyId: string
+  navigation: boolean
 }>()
 
 const generalInfo = computed(() => {

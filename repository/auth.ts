@@ -13,6 +13,7 @@ import type {
   SettingsPayload,
   SettingsResponse,
   EmailPayload,
+  RecArray,
 } from '~/ts/types/auth.types'
 
 export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
@@ -59,6 +60,12 @@ export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
     return $apiV2<SettingsResponse>({
       method: 'GET',
       url: '/admin/settings',
+    })
+  },
+  getRecruiterList() {
+    return $apiV1<RecArray>({
+      method: 'GET',
+      url: '/registration/recruiter/list',
     })
   },
   newPassword(newPasswordCredentials: NewPasswordCredentials) {

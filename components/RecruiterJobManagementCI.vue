@@ -32,7 +32,11 @@
               style="font-size: 1rem"
               @click="moveProductDown(category, data, index)"
             />
-            <i class="pi pi-pencil" style="font-size: 1rem" />
+            <i
+              class="pi pi-pencil"
+              @click="data.productType !== 'jobcode' ? navigateToEdit(data) : ''"
+              style="font-size: 1rem"
+            />
             <i
               v-if="data.JobCode.length"
               class="pi pi-download cursor-pointer"
@@ -204,6 +208,16 @@ const mapProducts = () => {
         ? _categoricProducts[category.categoryNo].sort((a, b) => a.categorySerial - b.categorySerial)
         : [],
     }
+  })
+}
+
+const navigateToEdit = async (data: any) => {
+  navigateTo({
+    path: '/recruiter/jobEdit',
+    query: {
+      bookingId: data.bookingId,
+      companyId: data.companyId.$oid,
+    },
   })
 }
 

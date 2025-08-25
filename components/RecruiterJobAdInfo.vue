@@ -1,102 +1,135 @@
 <template>
-  <div>
-    <BaseSection title="General Information" class="mb-4" border>
-      <div class="grid grid-cols-2 gap-x-8 gap-y-4">
-        <BaseInput type="text" label="Job title" name="job_title" placeholder="Enter job title" required />
-        <BaseSelect label="Graduation" name="graduation" :options="graduations" required option-value="value" />
-        <div class="flex items-end gap-4">
-          <BaseInput label="Salary" name="salary" placeholder="Enter salary" type="number" />
-          <BaseSelect name="salary_type" :options="salaryTypes" option-value="value" />
+  <form @submit.prevent="handleSave">
+    <div>
+      <BaseSection title="General Information" class="mb-4" border>
+        <div class="grid grid-cols-2 gap-x-8 gap-y-4">
+          <BaseInput type="text" label="Job title" name="jobTitle" placeholder="Enter job title" required />
+          <BaseSelect label="Graduation" name="graduationType" :options="graduations" required option-value="value" />
+          <div class="flex items-end gap-4">
+            <BaseInput label="Salary" name="salary" placeholder="Enter salary" type="text" />
+            <BaseSelect name="salaryType" :options="salaryTypes" option-value="value" />
+          </div>
+          <BaseSelect label="Career stage" name="careerStage" :options="careerStages" required option-value="value" />
+          <BaseInput type="text" label="Position" name="position" placeholder="Enter position" required />
+          <BaseMultiSelect
+            label="Industry"
+            name="businessType"
+            :options="industries"
+            :showToggleAll="false"
+            display="chip"
+            required
+            option-value="value"
+          />
+          <BaseSelect
+            label="Employment type"
+            name="employmentType"
+            :options="employmentTypes"
+            required
+            option-value="value"
+          />
+          <BaseMultiSelect
+            label="Field of Activity"
+            name="fieldOfActivity"
+            :showToggleAll="false"
+            :options="fieldsOfActivity"
+            required
+            multiple
+            option-value="value"
+          />
+          <BaseInput type="text" label="Location" name="jobLocation" placeholder="Enter location" required />
         </div>
-        <BaseSelect label="Career stage" name="career_stage" :options="careerStages" required option-value="value" />
-        <BaseInput type="text" label="Position" name="position" placeholder="Enter position" required />
-        <BaseMultiSelect
-          label="Industry"
-          name="industry"
-          :options="industries"
-          :showToggleAll="false"
-          display="chip"
-          required
-          option-value="value"
+      </BaseSection>
+      <BaseSection title="Present your company" class="relative mb-4" border>
+        <BaseEditor
+          name="presentYourCompany"
+          ref="editor"
+          editorStyle="height: 320px"
+          v-model="descriptions.presentYourCompany"
+          @change="event => handleWordCount(event, 'presentYourCompany')"
         />
-        <BaseSelect
-          label="Employment type"
-          name="employment_type"
-          :options="employmentTypes"
-          required
-          option-value="value"
+        <div
+          class="absolute bottom-2 right-2 text-sm"
+          :class="wordLimits.presentYourCompany < 0 ? 'text-red-500' : 'text-gray-400'"
+        >
+          {{ wordLimits.presentYourCompany }}
+        </div>
+        <div
+          v-if="wordLimits.presentYourCompany < 0 || wordLimits.presentYourCompany === 999"
+          class="absolute bottom-1 left-2 text-sm text-red-500"
+        >
+          {{ wordLimits.presentYourCompany < 0 ? 'word limit exceeded' : 'Field is required' }}
+        </div>
+      </BaseSection>
+      <BaseSection title="Describe the tasks that await the candidate" class="relative mb-4" border>
+        <BaseEditor
+          name="your_responsibilities"
+          editorStyle="height: 320px"
+          v-model="descriptions.taskDescription"
+          @change="event => handleWordCount(event, 'taskDescription')"
+          :error="wordLimits.taskDescription < 0"
         />
-        <BaseMultiSelect
-          label="Field of Activity"
-          name="field_of_activity"
-          :showToggleAll="false"
-          :options="fieldsOfActivity"
-          required
-          multiple
-          option-value="value"
+        <div
+          class="absolute bottom-2 right-2 text-sm"
+          :class="wordLimits.taskDescription < 0 ? 'text-red-500' : 'text-gray-400'"
+        >
+          {{ wordLimits.taskDescription }}
+        </div>
+        <div
+          v-if="wordLimits.taskDescription < 0 || wordLimits.taskDescription === 999"
+          class="absolute bottom-1 left-2 text-sm text-red-500"
+        >
+          {{ wordLimits.taskDescription < 0 ? 'word limit exceeded' : 'Field is required' }}
+        </div>
+      </BaseSection>
+      <BaseSection title="Describe what qualifications the candidate should have" class="relative mb-4" border>
+        <BaseEditor
+          name="requiredQualification"
+          editorStyle="height: 320px"
+          pt:content="pb-6"
+          v-model="descriptions.requiredQualification"
+          @change="event => handleWordCount(event, 'requiredQualification')"
+          :error="wordLimits.requiredQualification < 0"
         />
-        <BaseInput type="text" label="Location" name="location" placeholder="Enter location" required />
+        <div
+          class="absolute bottom-1 right-2 text-sm"
+          :class="wordLimits.requiredQualification < 0 ? 'text-red-500' : 'text-gray-400'"
+        >
+          {{ wordLimits.requiredQualification }}
+        </div>
+        <div
+          v-if="wordLimits.requiredQualification < 0 || wordLimits.requiredQualification === 999"
+          class="absolute bottom-1 left-2 text-sm text-red-500"
+        >
+          {{ wordLimits.requiredQualification < 0 ? 'word limit exceeded' : 'Field is required' }}
+        </div>
+      </BaseSection>
+      <BaseSection title="Describe what you offer the candidate" class="relative" border>
+        <BaseEditor
+          name="employeeBenefits"
+          editorStyle="height: 320px"
+          v-model="descriptions.employeeBenefits"
+          @change="event => handleWordCount(event, 'employeeBenefits')"
+          :error="wordLimits.employeeBenefits < 0"
+        />
+        <div
+          class="absolute bottom-2 right-2 text-sm"
+          :class="wordLimits.employeeBenefits < 0 ? 'text-red-500' : 'text-gray-400'"
+        >
+          {{ wordLimits.employeeBenefits }}
+        </div>
+        <div
+          v-if="wordLimits.employeeBenefits < 0 || wordLimits.employeeBenefits === 999"
+          class="absolute bottom-1 left-2 text-sm text-red-500"
+        >
+          {{ wordLimits.employeeBenefits < 0 ? 'word limit exceeded' : 'Field is required' }}
+        </div>
+      </BaseSection>
+      <div class="mt-8 flex justify-between">
+        <BaseButton @click="save">Save</BaseButton>
+        <BaseButton type="submit">Continue</BaseButton>
       </div>
-    </BaseSection>
-    <BaseSection title="Company Description" class="relative mb-4" border>
-      <BaseEditor
-        name="company_description"
-        editorStyle="height: 320px"
-        @change="event => handleWordCount(event, 'company_description')"
-        :error="wordLimits.company_description < 0"
-      />
-      <div
-        class="absolute bottom-2 right-2 text-sm"
-        :class="wordLimits.company_description < 0 ? 'text-red-500' : 'text-gray-400'"
-      >
-        {{ wordLimits.company_description }}
-      </div>
-    </BaseSection>
-    <BaseSection title="Your Responsibilities" class="relative mb-4" border>
-      <BaseEditor
-        name="your_responsibilities"
-        editorStyle="height: 320px"
-        @change="event => handleWordCount(event, 'your_responsibilities')"
-        :error="wordLimits.your_responsibilities < 0"
-      />
-      <div
-        class="absolute bottom-2 right-2 text-sm"
-        :class="wordLimits.your_responsibilities < 0 ? 'text-red-500' : 'text-gray-400'"
-      >
-        {{ wordLimits.your_responsibilities }}
-      </div>
-    </BaseSection>
-    <BaseSection title="Your Profile" class="relative mb-4" border>
-      <BaseEditor
-        name="your_profile"
-        editorStyle="height: 320px"
-        pt:content="pb-6"
-        @change="event => handleWordCount(event, 'your_profile')"
-        :error="wordLimits.your_profile < 0"
-      />
-      <div
-        class="absolute bottom-1 right-2 text-sm"
-        :class="wordLimits.your_profile < 0 ? 'text-red-500' : 'text-gray-400'"
-      >
-        {{ wordLimits.your_profile }}
-      </div>
-      <div v-if="wordLimits.your_profile < 0" class="absolute bottom-1 left-2 text-sm text-red-500"></div>
-    </BaseSection>
-    <BaseSection title="What We Offer" class="relative" border>
-      <BaseEditor
-        name="what_we_offer"
-        editorStyle="height: 320px"
-        @change="event => handleWordCount(event, 'what_we_offer')"
-        :error="wordLimits.what_we_offer < 0"
-      />
-      <div
-        class="absolute bottom-2 right-2 text-sm"
-        :class="wordLimits.what_we_offer < 0 ? 'text-red-500' : 'text-gray-400'"
-      >
-        {{ wordLimits.what_we_offer }}
-      </div>
-    </BaseSection>
-  </div>
+    </div>
+  </form>
 </template>
 
 <script setup lang="ts">
@@ -107,22 +140,38 @@ import useCareerStage from '~/composables/useCareerStage'
 import useIndustryList from '~/composables/useIndustryList'
 import useEmploymentTypes from '~/composables/useEmploymentTypes'
 import useFieldsOfActivity from '~/composables/useFieldsOfActivity'
+import type { JobAdDetail } from '~/ts/types/job.types'
 
 const { graduationTypes: graduations } = useGraduationTypes()
 const { careerStages } = useCareerStage()
 const { industryList: industries } = useIndustryList()
 const { employmentTypes } = useEmploymentTypes()
+const { updateGeneralInformation, createGeneralInformation, getJobAdById } = useJobStore()
 const { fieldsOfActivity } = useFieldsOfActivity()
 
+const props = defineProps<{
+  jobAdDetail: JobAdDetail['JobAd'][0]
+  companyDetails: JobAdDetail['JobAd'][0]['companyProfile'][0]
+}>()
+const { query } = useRoute()
+
+const descriptions = reactive({
+  presentYourCompany: '',
+  taskDescription: '',
+  requiredQualification: '',
+  employeeBenefits: '',
+})
+
 const wordLimits = reactive({
-  company_description: 999,
-  your_responsibilities: 999,
-  your_profile: 999,
-  what_we_offer: 999,
+  presentYourCompany: 999,
+  taskDescription: 999,
+  requiredQualification: 999,
+  employeeBenefits: 999,
 })
 
 const handleWordCount = (event: any, key: keyof typeof wordLimits) => {
   const wordCount = event.textValue.trim().length
+  descriptions[key] = event.htmlValue
   wordLimits[key] = 999 - wordCount
 }
 
@@ -132,42 +181,110 @@ const salaryTypes = [
 ]
 
 const validationSchema = yup.object({
-  job_title: yup.string().required('Job title is required'),
-  graduation: yup.string().required('Graduation is required'),
-  salary: yup.number(),
-  salary_type: yup.string(),
-  career_stage: yup.string().required('Career stage is required'),
+  jobTitle: yup.string().required('Job title is required'),
+  graduationType: yup.string().required('Graduation is required'),
+  salary: yup.string(),
+  salaryType: yup.string(),
+  careerStage: yup.string().required('Career stage is required'),
   position: yup.string().required('Position is required'),
-  industry: yup.array().min(1, 'Industry is required').required(),
-  employment_type: yup.string().required('Employment type is required'),
-  field_of_activity: yup.array().min(1, 'Field of activity is required').required(),
-  location: yup.string().required('Location is required'),
+  businessType: yup.array().min(1, 'Industry is required').required(),
+  employmentType: yup.string().required('Employment type is required'),
+  fieldOfActivity: yup.array().min(1, 'Field of activity is required').required(),
+  jobLocation: yup.string().required('Location is required'),
 })
 
-const { handleSubmit, setValues } = useForm({
+const emit = defineEmits(['previous', 'next'])
+
+const { setValues, values, validate } = useForm({
   validationSchema,
 })
 
-const onSubmit = handleSubmit(values => {
-  console.log(values)
+const save = async () => {
+  await update()
+  navigateTo('/recruiter/jobManagement')
+}
+
+const isDescriptionsInvalid = computed(() => {
+  const values = Object.values(wordLimits)
+  return values.some(val => val < 0 || val === 999)
 })
 
+const update = async () => {
+  const res = await validate()
+  console.log('res', res.valid)
+  if (!res.valid) throw new Error('validation error')
+  if (isDescriptionsInvalid.value) throw new Error('validation error')
+  const formValues = toRaw(values)
+  const payload = {
+    ...formValues,
+    companyId: query.companyId,
+    bookingId: query.bookingId,
+    presentYourCompany: descriptions.presentYourCompany,
+    employeeBenefits: descriptions.employeeBenefits,
+    taskDescriptions: descriptions.taskDescription,
+    requiredQualifications: descriptions.requiredQualification,
+  }
+  if (props.jobAdDetail) {
+    await updateGeneralInformation(payload)
+  } else {
+    await createGeneralInformation(payload)
+    await getJobAdById({
+      companyId: query.companyId,
+      bookingId: query.bookingId,
+    })
+  }
+}
+
+const handleSave = async () => {
+  try {
+    await update()
+    emit('next')
+    console.log('values', toRaw(values))
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const stripHtmlTags = (htmlString: string) => {
+  const regex = /(<([^>]+)>)/gi
+
+  // Replace all occurrences of the matched pattern with an empty string.
+  return htmlString.replace(regex, '')
+}
+
+const updateWordCounts = () => {
+  const { presentYourCompany, requiredQualification, taskDescription, employeeBenefits } = props.jobAdDetail
+  const companyDescription = stripHtmlTags(presentYourCompany)
+  const _requiredQualification = stripHtmlTags(requiredQualification)
+  const responsibilities = stripHtmlTags(taskDescription)
+  const companyOfferings = stripHtmlTags(employeeBenefits)
+
+  wordLimits.presentYourCompany = 999 - companyDescription.length
+  wordLimits.requiredQualification = 999 - _requiredQualification.length
+  wordLimits.taskDescription = 999 - responsibilities.length
+  wordLimits.employeeBenefits = 999 - companyOfferings.length
+}
+
 onMounted(() => {
-  setValues({
-    job_title: 'Test Job',
-    graduation: 'as-level',
-    salary: 50000,
-    salary_type: 'month',
-    career_stage: 'job-starter',
-    position: 'Test Position',
-    industry: [],
-    employment_type: 'internship',
-    field_of_activity: [],
-    location: 'India',
-    company_description: 'This is a test company description.',
-    your_responsibilities: 'These are your test responsibilities.',
-    your_profile: 'This is your test profile.',
-    what_we_offer: 'This is what we offer.',
-  })
+  const jobDetail = props.jobAdDetail
+  if (jobDetail) {
+    setValues({
+      jobTitle: jobDetail.jobTitle,
+      graduationType: jobDetail.graduationType,
+      salary: jobDetail.salary,
+      salaryType: jobDetail.salaryType,
+      careerStage: jobDetail.careerStage,
+      position: jobDetail.position,
+      businessType: jobDetail.businessType,
+      employmentType: jobDetail.employmentType,
+      fieldOfActivity: jobDetail.fieldOfActivity,
+      jobLocation: jobDetail.jobLocation,
+    })
+    descriptions.presentYourCompany = jobDetail.presentYourCompany
+    descriptions.requiredQualification = jobDetail.requiredQualification
+    descriptions.taskDescription = jobDetail.taskDescription
+    descriptions.employeeBenefits = jobDetail.employeeBenefits
+    updateWordCounts()
+  }
 })
 </script>

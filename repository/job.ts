@@ -41,4 +41,76 @@ export const jobRepository = ({ $apiV2, $apiV1 } = useNuxtApp()) => ({
       url: `/jobad/getbybookingid?bookingId=${payload.bookingId}&companyId=${payload.companyId}`,
     })
   },
+  updateGeneralInformation(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: '/jobad/update/generalinformation',
+      data: payload,
+    })
+  },
+  createGeneralInformation(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: 'jobad/create/generalinformation',
+      data: payload,
+    })
+  },
+  addRecruiter(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: '/jobad/add/recruiter',
+      data: payload,
+    })
+  },
+  removeRecruiter(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: '/jobad/remove/recruiter',
+      data: payload,
+    })
+  },
+  uploadCompanyImage(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: 'company/upload/image',
+      data: objectToFormData(payload),
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+  },
+  uploadThumbnail(payload: Record<string, any>) {
+    const { companyId, bookingId } = payload
+    delete payload.companyId
+    delete payload.bookingId
+    return $apiV2({
+      method: 'POST',
+      url: `jobad/uploadthumbnail?companyId=${companyId}&bookingId=${bookingId}`,
+      data: objectToFormData(payload),
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+  },
+  deleteThumbnail(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: `jobad/deletethumbnail?companyId=${payload.companyId}&bookingId=${payload.bookingId}`,
+      data: payload,
+    })
+  },
+  deleteImage(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: `company/delete/image?companyImageGallery=${payload.image}`,
+      data: payload,
+    })
+  },
+  publish(payload: Record<string, any>) {
+    return $apiV2({
+      method: 'POST',
+      url: 'jobad/publish',
+      data: payload,
+    })
+  },
 })

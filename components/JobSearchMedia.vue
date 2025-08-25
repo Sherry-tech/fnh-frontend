@@ -1,7 +1,15 @@
 <template>
-  <img v-if="!job.jobReelLink && job.thumbNailLink" :src="job.thumbNailLink" class="h-full w-full object-contain rounded-lg" />
-  <img v-if="!job.jobReelLink && !job.thumbNailLink" :src="weAreHiringImg" class="h-full w-full object-contain rounded-lg" />
-  <BaseVideoPlayer v-if="job.jobReelLink" :videoUrl="job.jobReelLink" showPlayIcon />
+  <img
+    v-if="!job.jobReelLink && job.thumbNailLink"
+    :src="job.thumbNailLink"
+    class="h-full w-full rounded-lg object-contain"
+  />
+  <img
+    v-if="!job.jobReelLink && !job.thumbNailLink"
+    :src="weAreHiringImg"
+    class="h-full w-full rounded-lg object-contain"
+  />
+  <BaseVideoPlayer v-if="job.jobReelLink" :videoUrl="job.jobReelLink" showPlayIcon posterImage=" " />
 </template>
 
 <script setup lang="ts">

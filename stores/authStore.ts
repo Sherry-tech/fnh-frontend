@@ -6,6 +6,7 @@ import type {
   LoginCredentials,
   LoginResponse,
   NewPasswordCredentials,
+  RecArray,
   RecruiterPayload,
   RegistrationReponse,
   ResetPasswordPayload,
@@ -24,6 +25,7 @@ export const useAuthStore = defineStore(
 
     const isLoggedIn = ref(false)
     const isPasswordResetInitiated = ref(false)
+    const recruiters = ref<RecArray | []>([])
     const verification_token = ref('')
     const userEmail = ref<string | undefined>()
     const userType = ref<LoginResponse['userType']>('')
@@ -41,6 +43,19 @@ export const useAuthStore = defineStore(
         userEmail.value = loginCredentials.username
         showSuccess({ message: 'Welcome to Metru' })
         return loginResponse
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showWarning({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const getRecList = async () => {
+      try {
+        const response = await auth.getRecruiterList()
+        recruiters.value = response.data
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
@@ -232,6 +247,8 @@ export const useAuthStore = defineStore(
       verification_token,
       resetPassword,
       login,
+      getRecList,
+      recruiters,
       updateCandidateEmail,
       forgotPassword,
       newPassword,
