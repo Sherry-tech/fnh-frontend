@@ -3,24 +3,27 @@
     <RecruiterJobAdGallery :images="images" :selectedImages="selectedImages" @selectImage="selectImage" />
     <BaseSection title="JobAD Thumbnail" class="mb-4" border>
       <div class="flex items-center gap-8">
-        <BaseImage :src="thumbnail || '/images/hiring-jobvideo.png'" class="h-48 w-72 rounded-lg object-cover" />
+        <div class="h-48 w-72">
+          <BaseSkeleton width="250px" height="160px" v-if="thumbnailLoading" />
+          <BaseImage v-else :src="thumbnail || '/images/hiring-jobvideo.png'" pt:image="h-full w-full object-cover" />
+        </div>
         <div>
           <p class="text-sm text-gray-500">Upload picture .png or .jpg max. 2 MB</p>
           <div class="mt-4 flex flex-col gap-4">
             <BaseButton v-if="!thumbnail" @click="open">Add</BaseButton>
             <template v-else>
-              <BaseButton @click="open">Change</BaseButton>
-              <BaseButton variant="danger" label="Delete" @click="_removeThumbnail" />
+              <BaseButton :disabled="thumbnailLoading" @click="open">Change</BaseButton>
+              <BaseButton :disabled="thumbnailLoading" variant="danger" label="Delete" @click="_removeThumbnail" />
             </template>
           </div>
         </div>
       </div>
     </BaseSection>
     <BaseSection title="Jobvideo" border>
-      <div v-if="jobVideoDisabled" class="relative">
-        <div class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white bg-opacity-75">
+      <div v-if="jobVideoDisabled">
+        <div class="flex flex-col items-center justify-center">
           <BaseIcon class="h-12 w-12 text-gray-500 prime-briefcase" />
-          <p class="mt-2 text-lg font-semibold">Jobvideo disabled</p>
+          <p class="text-lg font-semibold">Jobvideo disabled</p>
         </div>
       </div>
 
@@ -136,12 +139,11 @@ const jobVideos = computed(() => {
 const thumbnail = ref(props.jobAdDetail.thumbNailLink || '')
 const { showError, showWarning } = useMetruToast()
 const { query } = useRoute()
+const thumbnailLoading = ref<boolean>(false)
 const { uploadThumbnail, removeThumbnail, updateGeneralInformation } = useJobStore()
 const showList = ref<boolean>(false)
 const selectedVideo = ref<string>(props.jobAdDetail.jobReelLink)
-
 const selectedImages = ref<string[]>(props.jobAdDetail.previewImages)
-
 const jobVideoDisabled = computed(() => {
   return !props.jobAdDetail || !props.jobAdDetail.Booking.length || !props.jobAdDetail.Booking[0].jobReelTag
 })
@@ -218,6 +220,7 @@ const images = computed(() => {
 })
 const { open, onChange } = useFileDialog({
   accept: 'image/png, image/jpeg',
+  reset: true,
 })
 
 onChange(async files => {
@@ -228,17 +231,31 @@ onChange(async files => {
       showWarning({ message: 'File size should not exceed 2MB' })
       return
     }
-    const res = await uploadThumbnail({ imageFile: file, companyId: query.companyId, bookingId: query.bookingId })
-    thumbnail.value = res.thumbNailLink
+    try {
+      thumbnailLoading.value = true
+      if (thumbnail.value) {
+        await removeThumbnail({ companyId: query.companyId, bookingId: query.bookingId })
+      }
+      const res = await uploadThumbnail({ imageFile: file, companyId: query.companyId, bookingId: query.bookingId })
+      thumbnail.value = res.thumbNailLink
+      thumbnailLoading.value = false
+    } catch (e) {
+      thumbnailLoading.value = false
+      console.error(e)
+    }
   }
 })
 
 const _removeThumbnail = async () => {
   try {
+    thumbnailLoading.value = true
     await removeThumbnail({ companyId: query.companyId, bookingId: query.bookingId })
     thumbnail.value = ''
+    thumbnailLoading.value = false
   } catch (e) {
+    thumbnailLoading.value = false
     console.error(e)
+    throw e
   }
 }
 </script>

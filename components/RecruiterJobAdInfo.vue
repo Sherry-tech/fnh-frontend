@@ -14,6 +14,8 @@
           <BaseMultiSelect
             label="Industry"
             name="businessType"
+            :selectionLimit="3"
+            pt:label="flex-wrap"
             :options="industries"
             :showToggleAll="false"
             display="chip"
@@ -30,6 +32,9 @@
           <BaseMultiSelect
             label="Field of Activity"
             name="fieldOfActivity"
+            :selectionLimit="3"
+            pt:label="flex-wrap"
+            display="chip"
             :showToggleAll="false"
             :options="fieldsOfActivity"
             required
@@ -39,7 +44,7 @@
           <BaseInput type="text" label="Location" name="jobLocation" placeholder="Enter location" required />
         </div>
       </BaseSection>
-      <BaseSection title="Present your company" class="relative mb-4" border>
+      <BaseSection title="Present your company" class="relative mb-4" border required>
         <BaseEditor
           name="presentYourCompany"
           ref="editor"
@@ -60,7 +65,7 @@
           {{ wordLimits.presentYourCompany < 0 ? 'word limit exceeded' : 'Field is required' }}
         </div>
       </BaseSection>
-      <BaseSection title="Describe the tasks that await the candidate" class="relative mb-4" border>
+      <BaseSection title="Describe the tasks that await the candidate" class="relative mb-4" border required>
         <BaseEditor
           name="your_responsibilities"
           editorStyle="height: 320px"
@@ -81,7 +86,7 @@
           {{ wordLimits.taskDescription < 0 ? 'word limit exceeded' : 'Field is required' }}
         </div>
       </BaseSection>
-      <BaseSection title="Describe what qualifications the candidate should have" class="relative mb-4" border>
+      <BaseSection title="Describe what qualifications the candidate should have" class="relative mb-4" border required>
         <BaseEditor
           name="requiredQualification"
           editorStyle="height: 320px"
@@ -103,7 +108,7 @@
           {{ wordLimits.requiredQualification < 0 ? 'word limit exceeded' : 'Field is required' }}
         </div>
       </BaseSection>
-      <BaseSection title="Describe what you offer the candidate" class="relative" border>
+      <BaseSection title="Describe what you offer the candidate" class="relative" border required>
         <BaseEditor
           name="employeeBenefits"
           editorStyle="height: 320px"
@@ -145,6 +150,7 @@ import type { JobAdDetail } from '~/ts/types/job.types'
 const { graduationTypes: graduations } = useGraduationTypes()
 const { careerStages } = useCareerStage()
 const { industryList: industries } = useIndustryList()
+const { showError } = useMetruToast()
 const { employmentTypes } = useEmploymentTypes()
 const { updateGeneralInformation, createGeneralInformation, getJobAdById } = useJobStore()
 const { fieldsOfActivity } = useFieldsOfActivity()
@@ -211,9 +217,11 @@ const isDescriptionsInvalid = computed(() => {
 
 const update = async () => {
   const res = await validate()
-  console.log('res', res.valid)
-  if (!res.valid) throw new Error('validation error')
-  if (isDescriptionsInvalid.value) throw new Error('validation error')
+  if (!res.valid || isDescriptionsInvalid.value) {
+    showError({ message: 'Please fill all the required fields' })
+    throw new Error('validation error')
+  }
+
   const formValues = toRaw(values)
   const payload = {
     ...formValues,
@@ -221,8 +229,8 @@ const update = async () => {
     bookingId: query.bookingId,
     presentYourCompany: descriptions.presentYourCompany,
     employeeBenefits: descriptions.employeeBenefits,
-    taskDescriptions: descriptions.taskDescription,
-    requiredQualifications: descriptions.requiredQualification,
+    taskDescription: descriptions.taskDescription,
+    requiredQualification: descriptions.requiredQualification,
   }
   if (props.jobAdDetail) {
     await updateGeneralInformation(payload)

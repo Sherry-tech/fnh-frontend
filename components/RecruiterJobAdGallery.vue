@@ -30,18 +30,14 @@
           @click="(e: any) => deleteImage(image, e)"
         />
       </div>
+      <BaseSkeleton width="240px" height="160px" v-if="uploadingImage" />
     </div>
   </BaseSection>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { useFileDialog } from '@vueuse/core'
 import type { UseFileDialogOptions } from '@vueuse/core'
-import BaseSection from '~/components/base/Section.vue'
-import BaseImage from '~/components/base/Image.vue'
-import BaseIcon from '~/components/base/Icon.vue'
-import useMetruToast from '~/composables/useMetruToast'
 
 const props = defineProps<{
   images: string[]
@@ -50,18 +46,15 @@ const props = defineProps<{
 
 const emit = defineEmits(['selectImage'])
 
-onMounted(() => {
-  console.log('images', props.images)
-})
-
 const { open, onChange } = useFileDialog({
   accept: 'image/gif, image/jpeg, image/bmp, image/png',
   multiple: true,
+  reset: true,
 } as UseFileDialogOptions)
 
 const jobStore = useJobStore()
 const { query } = useRoute()
-
+const uploadingImage = ref<boolean>(false)
 const { showError, showWarning } = useMetruToast()
 const { confirm } = useConfirm()
 
@@ -81,12 +74,19 @@ onChange(async files => {
         showWarning({ message: 'Select a picture within 5mb' })
         break
       }
-      promises.push(jobStore.uploadCompanyImage({ companyImageGallery: file }))
-      await Promise.all(promises)
-      await jobStore.getJobAdById({
-        companyId: query.companyId,
-        bookingId: query.bookingId,
-      })
+      try {
+        promises.push(jobStore.uploadCompanyImage({ companyImageGallery: file }))
+        uploadingImage.value = true
+        await Promise.all(promises)
+        await jobStore.getJobAdById({
+          companyId: query.companyId,
+          bookingId: query.bookingId,
+        })
+        uploadingImage.value = false
+      } catch (e) {
+        uploadingImage.value = false
+        console.error(e)
+      }
     }
   }
 })
