@@ -1,8 +1,9 @@
-import { AxiosError } from 'axios'
+import { AxiosError, isAxiosError } from 'axios'
 import { jobcodeRepository } from '~/repository/jobcode'
 import getBlobDuration from 'get-blob-duration'
-import type { ConfirmOptions, ConfirmResponse, CompatibleBrowserList } from '~/ts/types/general.types'
+import type { ConfirmOptions, ConfirmResponse, CompatibleBrowserList, GenericObject } from '~/ts/types/general.types'
 import type {
+  InterviewQuestion,
   InterviewTrackingData,
   InterviewTrackingDataParams,
   InviteInfo,
@@ -28,13 +29,37 @@ export const useJobcodeStore = defineStore(
     const [initiating, toggleInitiating] = useToggle()
     const { isRecruiter } = storeToRefs(useAuthStore())
     const { t } = useI18n()
-
+    const jobcodeGeneralInfo = reactive({
+      jobcodeTitle: '',
+      description: '',
+      onboardingTitle: '',
+    })
     const compatibleBrowserList = ref<CompatibleBrowserList | undefined>()
     const browserCompatPopup = ref<InstanceType<typeof VideoInterviewBrowserCompatibility>>()
-
+    const onboardingVideo = ref<string>('')
     const jobcodeResponse = ref<JobcodeResponse>()
+    const jobCodeQuestions = ref<InterviewQuestion[]>([])
     const jobcodeData = ref<Jobcode>()
-    const jobcodeDataByBookingId = ref<Jobcode[]>()
+    const isJCPro = ref<boolean>(false)
+    const mergeType = ref<string | null>(null)
+    const transcriptionLanguage = ref<string | null>(null)
+    const aiAnalysisFieldOfActivity = ref<string | null>(null)
+    const jobcodeSettings = reactive<{
+      attempts: null | number
+      additionalRequest: null | number
+      continueInterview: boolean
+      upload: boolean
+      requestAttemptManual: boolean
+      departments: string[]
+    }>({
+      attempts: null,
+      additionalRequest: null,
+      continueInterview: true,
+      upload: true,
+      requestAttemptManual: false,
+      departments: [],
+    })
+    const jobcodeDataByBookingId = ref<Jobcode[] | []>([])
     const inviteInfo = ref<InviteInfo>()
     const interviewTrackingData = ref<InterviewTrackingData>({
       interviewState: 'In Progress',
@@ -136,11 +161,154 @@ export const useJobcodeStore = defineStore(
     const getJobCodeByBookingId = async (bookingId: string) => {
       try {
         const response = await jobcode.getJobcodeByBookngId(bookingId)
-        jobcodeDataByBookingId.value = response.data
+        jobcodeDataByBookingId.value = response.data[0] ? response.data : []
+        const JC = response.data[0]
+        if (JC) {
+          isJCPro.value = JC.Booking[0].isPrecire
+          mergeType.value = JC.mergingOption || 'merge-text'
+          transcriptionLanguage.value = JC.selectedLanguage || 'de-DE'
+          onboardingVideo.value = JC.onBoardingVideoLink
+          jobcodeGeneralInfo.jobcodeTitle = JC.jobcode_title
+          jobcodeGeneralInfo.description = JC.onBoardingDescription
+          jobcodeGeneralInfo.onboardingTitle = JC.onBoardingTitle
+          jobcodeSettings.additionalRequest = JC.requestAttemptQty
+          jobcodeSettings.attempts = JC.allowAttempts
+          jobcodeSettings.continueInterview = JC.continueIL
+          jobcodeSettings.upload = JC.uploadIL
+          jobcodeSettings.requestAttemptManual = JC.requestAttemptManual
+          jobcodeSettings.departments = JC.jobCodeDepartment
+          const questions = await Promise.all(
+            JC.questions
+              .sort((a, b) => a.question_no - b.question_no)
+              .map(async ques => {
+                if (ques.video_path && !ques.questionViewTime) {
+                  const res = await fetch(ques.video_path)
+                  const blob = await res.blob()
+                  ques.questionViewTime = Math.ceil(await getBlobDuration(blob))
+                }
+                return ques
+              }),
+          )
+          jobCodeQuestions.value = questions
+        } else {
+          isJCPro.value = false
+          mergeType.value = 'merge-text'
+          transcriptionLanguage.value = 'de-DE'
+        }
+
         return response.data
       } catch (error: unknown) {
         console.error('Failed to fetch jobcode by bookingId:', error)
         throw error
+      }
+    }
+
+    const createJC = async (payload: GenericObject) => {
+      try {
+        const res = await jobcode.createJobcode(payload)
+        return res.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+
+    const updateJC = async (payload: GenericObject) => {
+      try {
+        const res = await jobcode.updateJobcode(payload)
+        return res.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+
+    const jobcodePublish = async (payload: GenericObject) => {
+      try {
+        const res = await jobcode.jobcodePublish(payload)
+        return res.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+    const uploadVideo = async (payload: GenericObject) => {
+      try {
+        const res = await jobcode.uploadVideo(payload)
+        return res.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+
+    const removeVideo = async (payload: GenericObject) => {
+      try {
+        await jobcode.removeVideo(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+
+    const uploadQuestionVideo = async (payload: GenericObject) => {
+      try {
+        const res = await jobcode.uploadQuestionVideo(payload)
+        return res.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+
+    const deleteJCQuestion = async (payload: GenericObject) => {
+      try {
+        const res = await jobcode.deleteJCQuestion(payload)
+        return res.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+
+    const removeQuestionVideo = async (payload: GenericObject) => {
+      try {
+        await jobcode.removeQuestionVideo(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
       }
     }
 
@@ -495,12 +663,28 @@ export const useJobcodeStore = defineStore(
       interviewTrackingData,
       restartsLeft,
       noRedosLeft,
+      updateJC,
+      deleteJCQuestion,
       isEndlessRestartAndRedos,
       interviewQuestions,
       continueIL,
+      uploadVideo,
+      createJC,
+      isJCPro,
+      jobcodeGeneralInfo,
+      jobcodeSettings,
       showRequestAttemptDialog,
       videosRecorded,
+      removeQuestionVideo,
+      uploadQuestionVideo,
+      jobcodePublish,
+      onboardingVideo,
+      mergeType,
+      transcriptionLanguage,
+      aiAnalysisFieldOfActivity,
+      removeVideo,
       compatibleBrowserList,
+      jobCodeQuestions,
       getJobCodeByBookingId,
       getJobcodeById,
       jobcodeDataByBookingId,

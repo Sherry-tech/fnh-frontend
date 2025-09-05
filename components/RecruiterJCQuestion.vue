@@ -1,0 +1,182 @@
+<template>
+  <div class="rounded-lg border p-4">
+    <div class="mb-4 flex items-center justify-between">
+      <h3 class="text-xl font-semibold">Question {{ index! + 1 }}</h3>
+      <div class="flex items-center gap-x-2">
+        <BaseIcon
+          v-if="index !== 0"
+          class="prime cursor-pointer prime-arrow-up"
+          @click="emit('move', index, index - 1)"
+        />
+        <BaseIcon
+          v-if="quesNo !== totalQuestions"
+          class="prime cursor-pointer prime-arrow-down"
+          @click="emit('move', index, index + 1)"
+        />
+        <BaseIcon class="prime cursor-pointer prime-trash" @click="handleDelete" />
+      </div>
+    </div>
+    <div class="flex flex-col gap-y-6">
+      <BaseTextarea v-model="questionData.question" name="question" placeholder="Enter a question" />
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="display-time" class="text-sm">Time to display the question</label>
+          <span class="text-sm">{{ formatTime(questionData.displayTime) }}</span>
+        </div>
+        <BaseSlider
+          :disabled="!!questionData.videoUrl"
+          id="display-time"
+          v-model="questionData.displayTime"
+          :min="0"
+          :max="600"
+          class="mt-2"
+        />
+      </div>
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="record-time" class="text-sm">Time to record the answer</label>
+          <span class="text-sm">{{ formatTime(questionData.recordTime) }}</span>
+        </div>
+        <BaseSlider id="record-time" v-model="questionData.recordTime" :min="0" :max="180" :step="30" class="mt-2" />
+      </div>
+      <BaseSelect
+        :defaultValue="questionObj.numberOfRedo"
+        v-model="questionData.tries"
+        name="tries-per-question"
+        option-value="value"
+        :options="triesOptions"
+        placeholder="Select number of tries"
+        @change="handleChange"
+      />
+      <RecruiterJCVideoUpload
+        :company-id="companyId"
+        :booking-id="bookingId"
+        :ques-no="quesNo"
+        :index="index"
+        :url="questionData.videoUrl"
+        @uploaded="updateUrl"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import * as yup from 'yup'
+import type { SelectChangeEvent } from 'primevue/select'
+import { reactive, watch } from 'vue'
+import type { InterviewQuestion } from '~/ts/types/jobcode.types'
+
+const { validate, setFieldValue } = useForm({
+  validationSchema: toTypedSchema(
+    yup.object({
+      question: yup.string().trim().required('Question is required'),
+    }),
+  ),
+})
+
+defineExpose({
+  validate,
+})
+
+const props = defineProps<{
+  companyId: string
+  bookingId: string
+  questionObj: InterviewQuestion
+  quesNo: number
+  index: number
+  totalQuestions: number
+}>()
+
+const { deleteJCQuestion, removeQuestionVideo } = useJobcodeStore()
+
+const emit = defineEmits<{
+  update: [questionIndex: number, questionData: Partial<InterviewQuestion>]
+  move: [from: number, to: number]
+  delete: [index: number]
+}>()
+
+onMounted(() => {
+  setFieldValue('question', props.questionObj.question_text)
+})
+
+const handleDelete = async () => {
+  try {
+    if (props.questionObj.video_path && props.questionObj.video_path.includes('cloudfront.net')) {
+      await removeQuestionVideo({
+        bookingId: props.bookingId,
+        companyId: props.companyId,
+        quesNo: props.quesNo,
+      })
+    }
+    if (props.questionObj._id?.$oid) {
+      await deleteJCQuestion({
+        companyId: props.companyId,
+        bookingId: props.bookingId,
+        quesId: props.questionObj._id?.$oid,
+        quesNo: props.quesNo,
+      })
+    }
+    emit('delete', props.index)
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const questionData = reactive({
+  question: props.questionObj.question_text,
+  videoUrl: props.questionObj.video_path,
+  displayTime: props.questionObj.questionViewTime || 10,
+  recordTime: props.questionObj.questionAnswerTime || 90,
+  // store as string to match BaseSelect's internal useField<string>
+  tries: props.questionObj.numberOfRedo ?? 2,
+})
+
+// Sync with prop changes
+watch(
+  () => props.questionObj,
+  newVal => {
+    questionData.question = newVal.question_text
+    questionData.videoUrl = newVal.video_path
+    questionData.displayTime = newVal.questionViewTime || 10
+    questionData.recordTime = newVal.questionAnswerTime || 90
+    questionData.tries = newVal.numberOfRedo ?? 2
+  },
+  { deep: true },
+)
+
+watch(
+  questionData,
+  newData => {
+    emit('update', props.index, {
+      question_text: newData.question,
+      questionViewTime: newData.displayTime,
+      questionAnswerTime: newData.recordTime,
+      video_path: newData.videoUrl,
+      numberOfRedo: Number(newData.tries),
+    })
+  },
+  { deep: true },
+)
+
+const updateUrl = async (url: string, duration?: number) => {
+  questionData.videoUrl = url
+  questionData.displayTime = duration || 10
+}
+
+const handleChange = (e: SelectChangeEvent) => {
+  console.log('val', e.value)
+}
+
+const triesOptions = [
+  { value: 1, label: '1 try per question' },
+  { value: 2, label: '2 tries per question' },
+  { value: 3, label: '3 tries per question' },
+  { value: -1, label: 'Endless tries per question' },
+]
+
+const formatTime = (seconds: number) => {
+  const minutes = Math.floor(seconds / 60)
+  const remainingSeconds = seconds % 60
+  return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`
+}
+</script>

@@ -61,14 +61,6 @@ const props = defineProps<{
   processingHeading?: string
 }>()
 
-watch(
-  () => props.videoUrl,
-  (newValue, oldValue) => {
-    console.log(`url changed from ${oldValue} to ${newValue}`)
-    // You can call a function here
-  },
-)
-
 const playVideo = () => {
   videoPlayer.value?.play()
   if (!isVideoPlayed.value) {

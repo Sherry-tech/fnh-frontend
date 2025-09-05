@@ -1,5 +1,5 @@
 <template>
   <PrimeSlider>
-    <Slot />
+    <slot />
   </PrimeSlider>
 </template>

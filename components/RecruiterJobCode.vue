@@ -1,78 +1,192 @@
 <template>
-  <div class="relative">
-    <BaseAccordion multiple>
-      <BaseAccordionPanel
-        pt:root:class="mb-4"
-        v-for="(item, indx) in items"
-        :key="indx.toString()"
-        :value="indx.toString()"
-      >
-        <BaseAccordionHeader
-          pt:toggleicon:class="text-white text-base w-6 min-w-6"
-          :pt:root="
-            ({ context }: AccordionHeaderPassThroughMethodOptions) => ({
-              class: [
-                [context.active ? 'bg-primary-500 rounded-lg rounded-b-none' : 'bg-secondary-500 rounded-lg'],
-                'text-xl font-normal text-white',
-              ],
-            })
-          "
+  <Loading v-if="loading && !disabled" />
+  <div v-else>
+    <div class="relative">
+      <BaseAccordion multiple>
+        <BaseAccordionPanel
+          pt:root:class="mb-4"
+          v-for="(item, indx) in items"
+          :key="indx.toString()"
+          :value="indx.toString()"
         >
-          <div class="flex items-center gap-3">
-            <i :class="`pi ${item.icon}`"></i>
-            <span>{{ item.title }}</span>
-          </div>
-        </BaseAccordionHeader>
-        <BaseAccordionContent pt:content:class="bg-white rounded-b-lg">
-          <div class="p-4">
-            {{ item.content }}
-          </div>
-        </BaseAccordionContent>
-      </BaseAccordionPanel>
-    </BaseAccordion>
-    <div v-if="disabled" class="absolute inset-0 flex items-center justify-center rounded-lg bg-gray-500 bg-opacity-50">
-      <!-- <BaseQRCode value="Jobcode Deactivated" :size="150" />
-      <div class="mt-4 text-2xl font-bold text-white">Jobcode deactivated</div> -->
-      <img src="/job/jobcode-deactivated.png" alt="disabled image" />
+          <BaseAccordionHeader
+            pt:toggleicon:class="text-white text-base w-6 min-w-6"
+            :pt:root="
+              ({ context }: AccordionHeaderPassThroughMethodOptions) => ({
+                class: ['text-xl font-normal text-white bg-secondary-500 rounded-lg'],
+              })
+            "
+          >
+            <div class="flex items-center gap-3">
+              <i :class="`pi ${item.icon}`"></i>
+              <span>{{ item.title }}</span>
+            </div>
+          </BaseAccordionHeader>
+          <BaseAccordionContent pt:content:class="bg-white rounded-b-lg">
+            <div class="p-4">
+              <template v-if="typeof item.content === 'string'">
+                {{ item.content }}
+              </template>
+              <component
+                v-else
+                :is="item.content"
+                :jobcodeDetail="jobcodeDetail"
+                @validateQuestions="getQuestionValidation"
+                @validateInfo="getInfoValidation"
+              />
+            </div>
+          </BaseAccordionContent>
+        </BaseAccordionPanel>
+      </BaseAccordion>
+      <div
+        v-if="disabled"
+        class="absolute inset-0 flex items-center justify-center rounded-lg bg-gray-500 bg-opacity-50"
+      >
+        <img src="/job/jobcode-deactivated.png" alt="disabled image" />
+      </div>
     </div>
-  </div>
-  <div class="mt-8 flex justify-between">
-    <div class="flex gap-2">
-      <BaseButton @click="emit('previous')">Previous</BaseButton>
+    <div class="mt-8 flex justify-between">
+      <div class="flex gap-2">
+        <BaseButton v-if="isConnected" @click="emit('previous')">Previous</BaseButton>
+        <BaseButton v-else @click="navigateTo('/recruiter/jobManagement')">Cancel</BaseButton>
+      </div>
+      <BaseButton v-if="isConnected || !isJCActive" @click="handlePreview">Preview</BaseButton>
+      <BaseButton v-else @click="saveJC">Save</BaseButton>
     </div>
-    <BaseButton @click="emit('next')">Preview</BaseButton>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { AccordionHeaderPassThroughMethodOptions } from 'primevue/accordionheader'
+import RecruiterJCGeneralInformation from './RecruiterJCGeneralInformation.vue'
 
-defineProps<{
+import RecruiterJCSettings from './RecruiterJCSettings.vue'
+
+import RecruiterJCQuestions from './RecruiterJCQuestions.vue'
+import RecruiterJCResults from './RecruiterJCResults.vue'
+
+const props = defineProps<{
   disabled?: boolean
+  isConnected: boolean
 }>()
 
+const route = useRoute()
+const { recruiterInfo } = useRecruiterStore()
+const companyId = computed(() => String(route.query.companyId || ''))
+const bookingId = computed(() => String(route.query.bookingId || ''))
+const { updateJC, createJC, getJobCodeByBookingId } = useJobcodeStore()
+const { showSuccess, showError } = useMetruToast()
+const {
+  jobcodeDataByBookingId,
+  jobCodeQuestions,
+  transcriptionLanguage,
+  mergeType,
+  jobcodeGeneralInfo,
+  jobcodeSettings,
+} = storeToRefs(useJobcodeStore())
+const loading = ref<boolean>(false)
+const jobcodeDetail = computed(() =>
+  jobcodeDataByBookingId.value.length ? jobcodeDataByBookingId.value[0] : undefined,
+)
+// const values = reactive({
+//   jobcodeTitle: jobcodeDetail.value?.jobcode_title || '',
+//   description: jobcodeDetail.value?.onBoardingDescription || '',
+//   onboardingTitle: jobcodeDetail.value?.onBoardingTitle || '',
+// })
+let validateQuestions: Function
+let infoValidation: Function
+
+const handlePreview = async () => {
+  try {
+    const info = await infoValidation()
+    const validateQues = await validateQuestions()
+    if (!info.valid || !validateQues) {
+      showError({ message: 'Please correct errors' })
+      return
+    }
+    await upsertJC()
+    // getJobCodeByBookingId(bookingId.value)
+    emit('next')
+  } catch (e) {
+    console.error(e)
+  }
+}
+const getQuestionValidation = (validate: Function) => {
+  validateQuestions = validate
+}
+const getInfoValidation = (validateInfo: Function) => {
+  infoValidation = validateInfo
+}
+const isJCActive = computed(() => {
+  return jobcodeDataByBookingId.value![0]?.activ
+})
 const emit = defineEmits(['previous', 'next'])
+
+const saveJC = async () => {
+  try {
+    const info = await infoValidation()
+    const validateQues = await validateQuestions()
+    if (!info.valid || !validateQues) {
+      showError({ message: 'Please correct errors' })
+      return
+    }
+    await upsertJC()
+    showSuccess({ message: 'Jobcode saved successfully' })
+    navigateTo('/recruiter/jobManagement')
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const upsertJC = async () => {
+  const JC = jobcodeDataByBookingId.value[0]
+  const payload: any = {
+    jobcode_title: jobcodeGeneralInfo.value.jobcodeTitle,
+    questions: jobCodeQuestions.value,
+    selectedLanguage: transcriptionLanguage.value,
+    mergingOption: mergeType.value,
+    onBoardingTitle: jobcodeGeneralInfo.value.onboardingTitle,
+    onBoardingDescription: jobcodeGeneralInfo.value.description,
+    companyId: companyId.value,
+    bookingId: bookingId.value,
+    jobCodeDepartment: jobcodeSettings.value.departments,
+    createdBy: recruiterInfo?.email,
+    allowAttempts: jobcodeSettings.value.attempts,
+    precirePriority: ['positive', 'reliable', 'supportive'],
+    completeIL: true,
+    continueIL: jobcodeSettings.value.continueInterview,
+    uploadIL: jobcodeSettings.value.upload,
+    requestAttemptManual: jobcodeSettings.value.requestAttemptManual,
+    requestAttemptQty: jobcodeSettings.value.additionalRequest,
+    webexRooms: [{}],
+  }
+  if (JC._id?.$oid) {
+    ;(payload.id = jobcodeDataByBookingId.value![0]._id.$oid), await updateJC(payload)
+  } else {
+    await createJC(payload)
+  }
+}
 
 const items = [
   {
     icon: 'pi-info-circle',
     title: 'General information',
-    content: 'Content for general information goes here.',
+    content: RecruiterJCGeneralInformation,
   },
   {
     icon: 'pi-cog',
     title: 'Interview Settings',
-    content: 'Content for interview settings goes here.',
+    content: RecruiterJCSettings,
   },
   {
     icon: 'pi-question-circle',
     title: 'Questions',
-    content: 'Content for questions goes here.',
+    content: RecruiterJCQuestions,
   },
   {
     icon: 'pi-chart-bar',
     title: 'Results',
-    content: 'Content for results goes here.',
+    content: RecruiterJCResults,
   },
 ]
 </script>

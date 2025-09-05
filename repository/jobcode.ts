@@ -1,3 +1,4 @@
+import type { GenericObject } from '~/ts/types/general.types'
 import type {
   InterviewTrackingData,
   InterviewTrackingDataParams,
@@ -59,6 +60,74 @@ export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
       method: 'POST',
       data: convertToFormData(params),
       url: `/profile/candidate/upload/profilevideo?questionNo=${params.questionNo}${params.isLastAnswer ? `&isLastAnswer=${params.isLastAnswer}` : ''}`,
+    })
+  },
+  uploadVideo(payload: GenericObject) {
+    const progEvent = payload.progress
+    delete payload.progress
+    return $apiV1({
+      method: 'POST',
+      onUploadProgress: progEvent,
+      data: convertToFormData(payload),
+      url: 'jobcode/onboarding/uploadvideo',
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+  },
+  removeVideo(payload: GenericObject) {
+    return $apiV1({
+      method: 'POST',
+      data: payload,
+      url: 'jobcode/onboarding/removevideo',
+    })
+  },
+  uploadQuestionVideo(payload: GenericObject) {
+    const progEvent = payload.progress
+    delete payload.progress
+    return $apiV1({
+      method: 'POST',
+      onUploadProgress: progEvent,
+      data: convertToFormData(payload),
+      url: 'jobcode/upload',
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+  },
+  updateJobcode(payload: GenericObject) {
+    return $apiV1({
+      method: 'POST',
+      data: payload,
+      url: '/jobcode/update',
+    })
+  },
+  deleteJCQuestion(payload: GenericObject) {
+    return $apiV1({
+      method: 'POST',
+      data: payload,
+      url: 'jobcode/deletequestion',
+    })
+  },
+  jobcodePublish(payload: GenericObject) {
+    return $apiV1({
+      method: 'POST',
+      data: payload,
+      url: 'jobcode/publish',
+    })
+  },
+  createJobcode(payload: GenericObject) {
+    return $apiV1({
+      method: 'POST',
+      data: payload,
+      url: 'jobcode/create',
+    })
+  },
+  removeQuestionVideo(payload: GenericObject) {
+    return $apiV1({
+      method: 'POST',
+      data: payload,
+      url: 'jobcode/removevideo',
     })
   },
 })

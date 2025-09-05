@@ -217,6 +217,10 @@ const navigateToEdit = async (data: any) => {
     query: {
       bookingId: data.bookingId,
       companyId: data.companyId.$oid,
+      mainProduct: data.mainProduct,
+      isConnected: data.isConnectedProduct,
+      precire: data.isPrecire,
+      jobReel: data.jobReelTag,
     },
   })
 }

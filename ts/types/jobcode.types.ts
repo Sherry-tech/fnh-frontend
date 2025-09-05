@@ -32,7 +32,7 @@ export type Jobcode = {
   mergingOption: string
   proType: string
   expiredDate: CreatedAt
-  jobCodeDepartment: unknown[]
+  jobCodeDepartment: string[]
   runtime: number
   selectedLanguage: string
   candidate_count: number
@@ -59,6 +59,23 @@ export type Booking = {
   applicantLimit: number
   archived: boolean
   jobReelLink: string
+}
+
+export type InterviewQuestion = {
+  questionViewTime: number
+  question_text_path?: string
+  bookingId?: number
+  questionAnswerTime: number
+  video_path_2?: string
+  numberOfRedo: number | string
+  video_path: string
+  jobCodeId?: string
+  question_text: string
+  _id?: {
+    $oid: string
+  }
+  question_no: number
+  delete?: boolean
 }
 
 export type RecruiterInfo = {

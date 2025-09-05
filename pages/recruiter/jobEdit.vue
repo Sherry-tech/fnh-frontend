@@ -1,5 +1,19 @@
 <template>
   <Loading v-if="loading" />
+
+  <BaseStepper v-else-if="!jobAd && !isConnected" :value="step">
+    <BaseSection v-if="step === '1'" :title="JCTitle" stretched-icons> </BaseSection>
+
+    <BaseStepPanels pt:root="bg-transparent p-0 mt-4">
+      <BaseStepPanel pt:root="bg-transparent" value="1">
+        <RecruiterJobCode v-if="step === '1'" :isConnected="isConnected" @next="nextStep" />
+      </BaseStepPanel>
+      <BaseStepPanel pt:root="bg-transparent" value="2">
+        <RecruiterJCPreview v-if="step === '2'" @previous="previousStep" />
+      </BaseStepPanel>
+    </BaseStepPanels>
+  </BaseStepper>
+
   <BaseStepper v-else :value="step">
     <BaseSection title="Job advertisement" stretched-icons>
       <template #icons>
@@ -41,7 +55,19 @@
         />
       </BaseStepPanel>
       <BaseStepPanel pt:root="bg-transparent" value="4">
-        <RecruiterJobCode v-if="step === '4'" disabled @next="nextStep" @previous="previousStep" />
+        <RecruiterJobCode
+          v-if="step === '4'"
+          :disabled="!isConnected"
+          :isConnected="isConnected"
+          @next="nextStep"
+          @previous="previousStep"
+        />
+        <div class="mt-8 flex justify-between">
+          <div class="flex gap-2">
+            <BaseButton @click="previousStep">Previous</BaseButton>
+          </div>
+          <BaseButton @click="nextStep">Preview</BaseButton>
+        </div>
       </BaseStepPanel>
       <BaseStepPanel pt:root="bg-transparent" value="5">
         <JobAdDetail v-if="step === '5'" :booking-id="bookingId" :company-id="companyId" :navigation="false">
@@ -69,16 +95,37 @@ import RecruiterJobVideo from '~/components/RecruiterJobVideo.vue'
 import BaseButton from '~/components/base/Button.vue'
 
 const { getJobAdById, publish } = useJobStore()
+const { getJobCodeByBookingId } = useJobcodeStore()
 const route = useRoute()
 const { showSuccess } = useMetruToast()
 const { jobAdDetail, companyDetails } = storeToRefs(useJobStore())
+const { jobcodeDataByBookingId, isJCPro, jobCodeQuestions, jobcodeGeneralInfo, jobcodeSettings } =
+  storeToRefs(useJobcodeStore())
+
 const bookingId = computed(() => route.query.bookingId as string)
 const companyId = computed(() => route.query.companyId as string)
+const jobAd = computed(() => route.query.mainProduct === 'Job Advertisement')
+const isConnected = computed(() => route.query.isConnected === 'true')
+const isPrecire = computed(() => route.query.precire === 'true')
 
 const loading = ref<boolean>(true)
+const isJCActive = computed(() => {
+  return jobcodeDataByBookingId.value![0]?.activ
+})
 
+const JCTitle = computed(() => {
+  return isJCPro.value
+    ? `${isJCActive.value ? `Edit jobcode Pro` : `Create jobcode Pro`}`
+    : `${isJCActive.value ? `Edit jobcode` : `Create jobcode`}`
+})
 const step = ref('1')
-
+onUnmounted(() => {
+  jobcodeDataByBookingId.value = []
+  jobCodeQuestions.value = []
+  jobcodeGeneralInfo.value.description = ''
+  jobcodeGeneralInfo.value.jobcodeTitle = ''
+  jobcodeGeneralInfo.value.onboardingTitle = ''
+})
 const nextStep = () => {
   const currentStep = parseInt(step.value)
   if (currentStep < 5) {
@@ -112,10 +159,14 @@ const publishJA = async () => {
 onMounted(async () => {
   try {
     loading.value = true
-    await getJobAdById({
-      bookingId: bookingId.value,
-      companyId: companyId.value,
-    })
+    if (!jobAd.value && !isConnected.value) {
+      await getJobCodeByBookingId(bookingId.value)
+    } else {
+      await getJobAdById({
+        bookingId: bookingId.value,
+        companyId: companyId.value,
+      })
+    }
     loading.value = false
   } catch (e) {
     loading.value = false
