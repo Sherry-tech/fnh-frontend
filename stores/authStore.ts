@@ -130,6 +130,19 @@ export const useAuthStore = defineStore(
       }
     }
 
+    const updateRecruiterEmail = async (updateEmailPayload: { email: string }) => {
+      try {
+        await auth.updateRecruiterEmail(updateEmailPayload)
+        showSuccess({ message: 'Email updated successfully' })
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showWarning({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
     const updateSettings = async (settingsPayload: SettingsPayload) => {
       try {
         await auth.updateSettings(settingsPayload)
@@ -253,6 +266,7 @@ export const useAuthStore = defineStore(
       forgotPassword,
       newPassword,
       updateSettings,
+      updateRecruiterEmail,
       logOut,
       sendMail,
       registerCandidate,
