@@ -17,6 +17,7 @@ import jobAdEdit from './jobAdEdit.json'
 import fieldsOfActivity from './fieldsOfActivity.json'
 import languageList from './languageList.json'
 import candidateManagement from './candidateManagement.json'
+import recruiter from './recruiter.json'
 import CU from './CU.json'
 import recruitingSearch from './recruitingSearch.json'
 import languageExpertLevel from './languageExpertLevel.json'
@@ -37,6 +38,7 @@ export default defineI18nLocale(async () => {
     recruitingSearch,
     candidateManagement,
     CU,
+    recruiter,
     // All lists don't use tokens because we need to match exact string saved in DB for TL.
     ...industryList,
     ...graduationTypes,

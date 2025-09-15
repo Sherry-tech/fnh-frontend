@@ -37,6 +37,7 @@
 
 <script setup lang="ts">
 const authStore = useAuthStore()
+const { isRecruiter } = storeToRefs(authStore)
 const router = useRouter()
 
 const { applyCIColor, applyDefaultColor } = useCIStyle()
@@ -80,7 +81,7 @@ const items = ref([
   {
     label: 'Settings',
     icon: 'prime-cog',
-    route: '/candidate/settings/account',
+    route: isRecruiter ? '/recruiter/settings/account' : '/candidate/settings/account',
   },
   {
     label: 'Logout',

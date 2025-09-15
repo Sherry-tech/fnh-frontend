@@ -17,11 +17,21 @@
     "passwordText": "We advice you to change your password twice a year",
     "oldP": "Old Password",
     "newP": "New Password",
+    "PF": "Progressflow",
     "confirmP": "Confirm Password",
     "resetPasswordQuestion": "Did you forgot your password?",
     "forgorPasswordLinkText": "Click here",
     "mailNotification": "For a new message in my metru mailbox.",
     "TCNotification": "When metru changes the business terms / privacy policy / cookie terms etc.",
-    "emailAlerts": "Email alerts"
+    "emailAlerts": "Email alerts",
+    "progressflow": {
+      "enterDesignator": "Enter the designator",
+      "addDocument": "Add document",
+      "uploadAreaInfoTitle": "Change the upload area of your candidates and add a list of related document designators.",
+      "uploadAreaInfoDescription": "The metru document upload area allows the candidate to upload any PDF document with any given name. The Progressflow offers the CI recruiter the possibility to define designators, to which the candidates upload their documents. This also limits the amount of documents a candidate can upload to the number of designators configured.",
+      "enableFeature": "To enable this feature, please contact metru via email:",
+      "docNameRequired": "Document name is required",
+      "docNameExists": "Document name already exists"
+    }
   }
 }

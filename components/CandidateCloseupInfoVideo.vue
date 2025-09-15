@@ -18,11 +18,23 @@
 const isModalVisible = ref<boolean>(false)
 const { locale } = useI18n()
 const props = defineProps<{
-  videoName: string
+  videoName: 'close-up-info' | 'closeup-precire-video' | 'closeup-teleprompter-video'
 }>()
 
 const videoUrl = computed(() => {
-  const lang = locale.value
-  return `/videos/CU/${props.videoName}-${lang}.mp4`
+  const lang = locale.value as 'en' | 'de' | 'es'
+
+  const langcode = {
+    en: 'english',
+    de: 'german',
+    es: 'spanish',
+  }
+  const names = {
+    'close-up-info': 'dashboard',
+    'closeup-precire-video': 'analysis',
+    'closeup-teleprompter-video': 'script',
+  }
+
+  return `https://d1sge3z4c43rq6.cloudfront.net/close_up/${langcode[lang]}/CU_${names[props.videoName]}_${lang}.mp4`
 })
 </script>
