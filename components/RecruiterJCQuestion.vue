@@ -28,7 +28,7 @@
           id="display-time"
           v-model="questionData.displayTime"
           :min="0"
-          :max="600"
+          :max="120"
           class="mt-2"
         />
       </div>
@@ -37,7 +37,7 @@
           <label for="record-time" class="text-sm">Time to record the answer</label>
           <span class="text-sm">{{ formatTime(questionData.recordTime) }}</span>
         </div>
-        <BaseSlider id="record-time" v-model="questionData.recordTime" :min="0" :max="180" :step="30" class="mt-2" />
+        <BaseSlider id="record-time" v-model="questionData.recordTime" :min="0" :max="180" :step="10" class="mt-2" />
       </div>
       <BaseSelect
         :defaultValue="questionObj.numberOfRedo"
@@ -96,7 +96,7 @@ const emit = defineEmits<{
 }>()
 
 onMounted(() => {
-  setFieldValue('question', props.questionObj.question_text)
+  if (props.questionObj.question_text) setFieldValue('question', props.questionObj.question_text)
 })
 
 const handleDelete = async () => {

@@ -165,6 +165,7 @@ export const useJobcodeStore = defineStore(
         const JC = response.data[0]
         if (JC) {
           isJCPro.value = JC.Booking[0].isPrecire
+          aiAnalysisFieldOfActivity.value = JC.aiFieldOfActivity || ''
           mergeType.value = JC.mergingOption || 'merge-text'
           transcriptionLanguage.value = JC.selectedLanguage || 'de-DE'
           onboardingVideo.value = JC.onBoardingVideoLink

@@ -33,6 +33,7 @@
                 :jobcodeDetail="jobcodeDetail"
                 @validateQuestions="getQuestionValidation"
                 @validateInfo="getInfoValidation"
+                @validateField="getFieldValidation"
               />
             </div>
           </BaseAccordionContent>
@@ -75,6 +76,7 @@ const { recruiterInfo } = useRecruiterStore()
 const companyId = computed(() => String(route.query.companyId || ''))
 const bookingId = computed(() => String(route.query.bookingId || ''))
 const { updateJC, createJC, getJobCodeByBookingId } = useJobcodeStore()
+const { isJCPro } = storeToRefs(useJobcodeStore())
 const { showSuccess, showError } = useMetruToast()
 const {
   jobcodeDataByBookingId,
@@ -83,6 +85,7 @@ const {
   mergeType,
   jobcodeGeneralInfo,
   jobcodeSettings,
+  aiAnalysisFieldOfActivity,
 } = storeToRefs(useJobcodeStore())
 const loading = ref<boolean>(false)
 const jobcodeDetail = computed(() =>
@@ -93,13 +96,18 @@ const jobcodeDetail = computed(() =>
 //   description: jobcodeDetail.value?.onBoardingDescription || '',
 //   onboardingTitle: jobcodeDetail.value?.onBoardingTitle || '',
 // })
-let validateQuestions: Function
+let _validateQuestions: Function
 let infoValidation: Function
+let _validateField: Function
 
 const handlePreview = async () => {
   try {
+    if (props.disabled) {
+      emit('next')
+      return
+    }
     const info = await infoValidation()
-    const validateQues = await validateQuestions()
+    const validateQues = await _validateQuestions()
     if (!info.valid || !validateQues) {
       showError({ message: 'Please correct errors' })
       return
@@ -112,7 +120,10 @@ const handlePreview = async () => {
   }
 }
 const getQuestionValidation = (validate: Function) => {
-  validateQuestions = validate
+  _validateQuestions = validate
+}
+const getFieldValidation = (validate: Function) => {
+  _validateField = validate
 }
 const getInfoValidation = (validateInfo: Function) => {
   infoValidation = validateInfo
@@ -124,9 +135,23 @@ const emit = defineEmits(['previous', 'next'])
 
 const saveJC = async () => {
   try {
+    if (props.disabled) {
+      navigateTo('/recruiter/jobManagement')
+      return
+    }
     const info = await infoValidation()
-    const validateQues = await validateQuestions()
+    const validateQues = await _validateQuestions()
+    if (_validateField) {
+      const field = await _validateField()
+      if (!field.valid) {
+        showError({ message: 'Please correct errors' })
+        return
+      }
+    }
     if (!info.valid || !validateQues) {
+      console.log('info', info.valid)
+      console.log('ques', validateQues)
+      console.log('HERE')
       showError({ message: 'Please correct errors' })
       return
     }
@@ -143,6 +168,7 @@ const upsertJC = async () => {
   const payload: any = {
     jobcode_title: jobcodeGeneralInfo.value.jobcodeTitle,
     questions: jobCodeQuestions.value,
+    aiFieldOfActivity: aiAnalysisFieldOfActivity.value,
     selectedLanguage: transcriptionLanguage.value,
     mergingOption: mergeType.value,
     onBoardingTitle: jobcodeGeneralInfo.value.onboardingTitle,

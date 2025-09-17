@@ -58,7 +58,7 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const isDragging = ref(false)
 const progress = ref(0)
 const videoUrl = ref<string>(props.url || '')
-
+const { showWarning } = useMetruToast()
 const { uploadVideo, uploadQuestionVideo, removeQuestionVideo, removeVideo } = useJobcodeStore()
 const { jobCodeQuestions, jobcodeDataByBookingId, onboardingVideo } = storeToRefs(useJobcodeStore())
 
@@ -103,7 +103,10 @@ const _removeVideo = async () => {
 }
 
 const handleFile = async (file: File) => {
-  if (!validateFile(file)) return
+  if (!validateFile(file)) {
+    showWarning({ message: 'Invalid video file' })
+    return
+  }
   reset()
   const payload: any = {
     companyId: String(props.companyId),

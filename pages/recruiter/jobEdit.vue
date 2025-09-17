@@ -62,12 +62,6 @@
           @next="nextStep"
           @previous="previousStep"
         />
-        <div class="mt-8 flex justify-between">
-          <div class="flex gap-2">
-            <BaseButton @click="previousStep">Previous</BaseButton>
-          </div>
-          <BaseButton @click="nextStep">Preview</BaseButton>
-        </div>
       </BaseStepPanel>
       <BaseStepPanel pt:root="bg-transparent" value="5">
         <JobAdDetail v-if="step === '5'" :booking-id="bookingId" :company-id="companyId" :navigation="false">
@@ -159,8 +153,15 @@ const publishJA = async () => {
 onMounted(async () => {
   try {
     loading.value = true
+
     if (!jobAd.value && !isConnected.value) {
       await getJobCodeByBookingId(bookingId.value)
+    } else if (jobAd.value && isConnected.value) {
+      await getJobCodeByBookingId(bookingId.value)
+      await getJobAdById({
+        bookingId: bookingId.value,
+        companyId: companyId.value,
+      })
     } else {
       await getJobAdById({
         bookingId: bookingId.value,

@@ -92,6 +92,7 @@ const attemptOptions = [
   { value: 1, label: '1 Attempt' },
   { value: 2, label: '2 Attempts' },
   { value: 3, label: '3 Attempts' },
+  { value: -1, label: 'Endless Attempts' },
 ]
 
 const additionalRequestOptions = [

@@ -45,7 +45,7 @@ const childRefs = ref<any[]>([])
 const defaultQuestion: any = {
   question_no: 1,
   question_text: '',
-  questionViewTime: 10,
+  questionViewTime: 30,
   questionAnswerTime: 90,
   numberOfRedo: 2,
   video_path: '',
@@ -61,13 +61,14 @@ const validateAll = async () => {
       result = false
     }
   }
+  console.log('RE', result)
   return result
 }
 
 onMounted(() => {
   emit('validateQuestions', validateAll)
   if (jobCodeQuestions.value.length === 0) {
-    jobCodeQuestions.value.push({ ...defaultQuestion, question_text: 'Question 1' })
+    jobCodeQuestions.value.push({ ...defaultQuestion, question_text: '' })
   }
 })
 
@@ -78,7 +79,7 @@ const addQuestion = () => {
     }, 0) + 1
   const newQuestion = {
     ...defaultQuestion,
-    question_text: `Question ${nextQuesNum}`,
+    question_text: '',
     question_no: nextQuesNum,
   }
   jobCodeQuestions.value.push(newQuestion)

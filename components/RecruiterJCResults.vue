@@ -26,7 +26,7 @@
       class="md:col-span-2"
       :defaultValue="aiAnalysisFieldOfActivity"
       v-model="aiAnalysisFieldOfActivity"
-      name="ai-field-of-activity"
+      name="aiFieldOfActivity"
       option-value="value"
       label="AI analysis field of activity"
       :options="fieldsOfActivity"
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import * as yup from 'yup'
 const { fieldsOfActivity } = useFieldsOfActivity()
 const { mergeType, transcriptionLanguage, aiAnalysisFieldOfActivity, isJCPro } = storeToRefs(useJobcodeStore())
 
@@ -44,6 +45,20 @@ const mergeOptions = [
   { value: 'merge-text', label: 'Merge Text Questions' },
   { value: 'merge-video', label: 'Merge Video Questions' },
 ]
+
+const emit = defineEmits(['validateField'])
+
+const { validate } = useForm({
+  validationSchema: toTypedSchema(
+    yup.object({
+      aiFieldOfActivity: yup.string().trim().required('field is required'),
+    }),
+  ),
+})
+
+onMounted(() => {
+  emit('validateField', validate)
+})
 
 const transcriptionOptions = [
   { value: 'de-DE', label: 'German' },

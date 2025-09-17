@@ -5,6 +5,7 @@ export type Jobcode = {
   enableTranscription: boolean
   precireRecommended: unknown[]
   qr_code: string
+  aiFieldOfActivity: string
   Booking: Booking[]
   company: Company[]
   JobReel: unknown[]
