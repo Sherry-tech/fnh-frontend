@@ -48,16 +48,22 @@ const mergeOptions = [
 
 const emit = defineEmits(['validateField'])
 
-const { validate } = useForm({
+const { validate, setFieldValue } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
-      aiFieldOfActivity: yup.string().trim().required('field is required'),
+      aiFieldOfActivity: yup.string().required('field is required'),
     }),
   ),
 })
 
 onMounted(() => {
-  emit('validateField', validate)
+  if (aiAnalysisFieldOfActivity.value) {
+    setFieldValue('aiFieldOfActivity', aiAnalysisFieldOfActivity.value)
+  }
+  console.log('isJCPro', isJCPro.value)
+  if (isJCPro.value) {
+    emit('validateField', validate)
+  } else emit('validateField', undefined)
 })
 
 const transcriptionOptions = [

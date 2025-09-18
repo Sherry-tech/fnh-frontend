@@ -73,6 +73,7 @@ const props = defineProps<{
 
 const route = useRoute()
 const { recruiterInfo } = useRecruiterStore()
+const router = useRouter()
 const companyId = computed(() => String(route.query.companyId || ''))
 const bookingId = computed(() => String(route.query.bookingId || ''))
 const { updateJC, createJC, getJobCodeByBookingId } = useJobcodeStore()
@@ -87,15 +88,23 @@ const {
   jobcodeSettings,
   aiAnalysisFieldOfActivity,
 } = storeToRefs(useJobcodeStore())
+const { confirm } = useConfirm()
 const loading = ref<boolean>(false)
 const jobcodeDetail = computed(() =>
   jobcodeDataByBookingId.value.length ? jobcodeDataByBookingId.value[0] : undefined,
 )
-// const values = reactive({
-//   jobcodeTitle: jobcodeDetail.value?.jobcode_title || '',
-//   description: jobcodeDetail.value?.onBoardingDescription || '',
-//   onboardingTitle: jobcodeDetail.value?.onBoardingTitle || '',
-// })
+
+onMounted(async () => {
+  if (jobcodeDataByBookingId.value[0]?.activ) {
+    const response = await confirm({
+      title: 'Information',
+      message:
+        'Please consider the EU-non-discrimination regulations or your local regulations. Jobcode updates will have an impact on candidates who have already begun the interview process. Are you sure you want to continue?',
+    })
+    if (response.rejected) router.push('/recruiter/jobManagement')
+  }
+})
+
 let _validateQuestions: Function
 let infoValidation: Function
 let _validateField: Function
@@ -142,6 +151,7 @@ const saveJC = async () => {
     const info = await infoValidation()
     const validateQues = await _validateQuestions()
     if (_validateField) {
+      console.log('check', _validateField)
       const field = await _validateField()
       if (!field.valid) {
         showError({ message: 'Please correct errors' })

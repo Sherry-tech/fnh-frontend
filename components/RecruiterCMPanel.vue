@@ -5,12 +5,9 @@
     :selected-question="selectedQuestion"
   >
     <template #nameLink>
-      <NuxtLink
-        :to="{ name: 'candidate-profile-id', params: { id: candidateDetails._id?.$oid! }, query: { fromCM: 'true' } }"
-        class="mb-2 text-left text-3xl hover:underline"
-      >
+      <div @click="handleNavigateToCandidateProfile" class="mb-2 cursor-pointer text-left text-3xl hover:underline">
         {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
-      </NuxtLink>
+      </div>
     </template>
     <template #rating>
       <BaseRating :value="candidateDetails.rating" :stars="5" readonly />
@@ -117,6 +114,14 @@
     </div>
   </template>
   <BaseDivider class="px-6" />
+  <BaseDialog
+    v-model:visible="isModalVisible"
+    dismissableMask
+    :style="{ width: '50vw' }"
+    :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
+  >
+    <h3>Candidate does not belong to your company</h3>
+  </BaseDialog>
   <RecruiterCMShare :visible="shareCandidate" @close="shareCandidate = false" />
 </template>
 
@@ -148,14 +153,14 @@ const notesMode = ref<boolean>(false)
 const note = ref<string>('')
 const rating = ref<number>(0)
 const { query } = useRoute()
-
+const isModalVisible = ref<boolean>(false)
 const statusBadge = ref<HTMLElement | null>(null)
 const popoverContainer = ref<HTMLElement | null>(null)
 const showPopover = ref(false)
 const recruiterStore = useRecruiterStore()
 const { t } = useI18n()
 const { confirm } = useConfirm()
-const { recruiterInfo } = storeToRefs(recruiterStore)
+const { recruiterInfo, isCI } = storeToRefs(recruiterStore)
 const candidateManagementStore = useCandidateManagementStore()
 const { candidateStatuses } = storeToRefs(candidateManagementStore)
 const shareCandidate = ref<boolean>(false)
@@ -192,6 +197,21 @@ const { showSuccess } = useMetruToast()
 
 function togglePopover(event: MouseEvent) {
   showPopover.value = !showPopover.value
+}
+
+const handleNavigateToCandidateProfile = () => {
+  if (isCI.value) {
+    if (props.candidateDetails.companyId !== recruiterInfo.value?.corporateInfo.companyId) {
+      isModalVisible.value = true
+      return
+    }
+  }
+
+  navigateTo({
+    name: 'candidate-profile-id',
+    params: { id: props.candidateDetails._id?.$oid! },
+    query: { fromCM: 'true' },
+  })
 }
 
 const handleDelete = async () => {

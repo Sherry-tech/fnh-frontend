@@ -24,9 +24,6 @@
       </span>
       <span class="ql-formats">
         <button class="ql-list" value="ordered" />
-        <button class="ql-list" value="bullet" />
-        <button class="ql-indent" value="-1" />
-        <button class="ql-indent" value="+1" />
       </span>
     </template>
   </PrimeEditor>
