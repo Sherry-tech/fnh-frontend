@@ -1,7 +1,11 @@
 <template>
   <div class="relative grid h-auto min-h-[800px] grid-cols-8 overflow-hidden bg-white 2xl:container lg:grid-cols-12">
     <div class="absolute z-10 w-full p-10 text-center lg:p-6 lg:text-left">
-      <img src="@/assets/images/logos/metru-logo.svg?url" alt="metru-logo" class="inline-block w-48 lg:w-32" />
+      <img
+        :src="companyInfo ? companyInfo.companyLogo : '/logos/metru-logo.svg'"
+        alt="metru-logo"
+        class="inline-block w-48 lg:w-32"
+      />
     </div>
     <loginBlob class="absolute hidden lg:block" />
     <loginBlobClipPath class="absolute hidden lg:block" />
@@ -24,14 +28,14 @@
         <NuxtLink
           class="w-1/2 border-b-2 border-surface-700 text-surface-700"
           activeClass="!border-secondary-500 !text-secondary-500"
-          :to="`/signup/login${queryParams}`"
+          :to="companyParam ? `/${companyParam}/signup/login${queryParams}` : `/signup/login${queryParams}`"
           replace
           >{{ $t('signup.loginButton') }}</NuxtLink
         >
         <NuxtLink
           class="w-1/2 border-b-2 border-surface-700 text-surface-700"
           activeClass="!border-secondary-500 !text-secondary-500"
-          :to="`/signup/newAccount`"
+          :to="companyParam ? `/${companyParam}/signup/newAccount` : `/signup/newAccount`"
           replace
           >{{ $t('signup.newAccountButton') }}</NuxtLink
         >
@@ -46,6 +50,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import loginBlob from '~/assets/images/login/loginBlob.svg?skipsvgo'
 import loginBlobClipPath from '~/assets/images/login/loginBlobClipPath.svg?skipsvgo'
 import qs from 'qs'
+import type { Company } from '~/ts/types/jobcode.types'
 
 definePageMeta({
   layout: 'signup-layout',
@@ -53,6 +58,24 @@ definePageMeta({
 
 const router = useRouter()
 const route = useRoute()
+const authStore = useAuthStore()
+const { companyInfo } = storeToRefs(authStore)
+const { applyCIColor } = useCIStyle()
+
+onBeforeMount(async () => {
+  const companyName = (route.params as any).companyName[0]
+  if (companyName) {
+    const companyInfo = (await authStore.getCompanyInfo(companyName as string)) as Company
+    const styleDetails = companyInfo.corporateIdentityStyleDetails
+    if (styleDetails?.length && styleDetails[0].primaryColor1 && styleDetails[0].secondaryColor1) {
+      applyCIColor({ primary: styleDetails[0].secondaryColor1, secondary: styleDetails[0].primaryColor1 })
+    }
+  } else companyInfo.value = undefined
+})
+
+const companyParam = computed(() => {
+  if ((route.params as any).companyName) return (route.params as any).companyName[0].split('-').join(' ')
+})
 
 const queryParams = computed(() => {
   if (Object.keys(route.query).length) {

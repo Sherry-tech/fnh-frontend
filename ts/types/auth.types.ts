@@ -47,6 +47,7 @@ export type BasePayload = {
 export type CandidatePayload = BasePayload & {
   userType: 'Candidate'
   companyId?: string // Only used for CI candidate registration
+  dataStoredIndefinite?: boolean
 }
 
 export type RecruiterPayload = BasePayload & {

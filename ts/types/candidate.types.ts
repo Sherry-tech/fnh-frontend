@@ -447,6 +447,15 @@ export type FileDetail = {
   updateAction: ProgressFlowUpdateAction
 }
 
+export type PFFiles = {
+  name: string
+  slNo: number
+  id: string
+  status: 'missing' | 'new' | 'urgent' | 'not-required' | string
+  docUrl: string
+  loading: boolean
+}
+
 export type CorporateInfo = {
   companyId: string
   companyImprints: string

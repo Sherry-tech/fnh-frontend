@@ -34,10 +34,10 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: `${basePath}/candidatedetails`,
     })
   },
-  getDetailsById(candidate_id: string) {
+  getDetailsById(candidate_id: string, PF?: boolean) {
     return $apiV2<CandidateDetailsByIdResponse[]>({
       method: 'GET',
-      url: `${basePath}/findbyid?candidate_id=${candidate_id}`,
+      url: `${basePath}/findbyid?candidate_id=${candidate_id}${PF ? '&progressFlow=true' : ''}`,
     })
   },
 

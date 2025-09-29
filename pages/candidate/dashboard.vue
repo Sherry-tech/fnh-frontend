@@ -5,10 +5,20 @@
     <CandidateDashboardExperience :isEditable="true" :candidate-experience="candidateDetails?.canPracExp" />
     <CandidateDashboardEducation :isEditable="true" :candidate-education="candidateDetails?.canEdu" />
     <CandidateDashboardLanguages :isEditable="true" :candidate-languages="candidateDetails?.canLang" />
-    <CandidateDashboardCertificates :isEditable="true" :candidate-docs="candidateDetails?.canDocs" />
+    <CandidateDashboardCertificates
+      :isEditable="true"
+      :isPFEnabled="!!isPFEnabled"
+      :candidate-docs="candidateDetails?.canDocs"
+      :candidate-details="candidateDetails!"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 const { candidateDetails } = storeToRefs(useCandidateStore())
+const isPFEnabled = computed(() => {
+  if (candidateDetails.value?.corporateInfo && candidateDetails.value?.corporateInfo[0])
+    return candidateDetails.value?.corporateInfo[0].progressFlowEnabled
+  else return false
+})
 </script>

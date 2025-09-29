@@ -14,6 +14,8 @@ import type {
   CandidateInfoResponse,
   CreateDocumentPayload,
   DeleteDocPayload,
+  FileDetail,
+  PFFiles,
   UpdateCandidateProfilePayload,
 } from '~/ts/types/candidate.types'
 import { extractCloseupPages } from '~/utils/extractCloseupPages'
@@ -27,6 +29,8 @@ export const useCandidateStore = defineStore(
     const closeupDetails = ref<
       (CandidateDetailsResponse['CandidateCloseUp'][0] & { closeUpEnrollType: string }) | undefined
     >()
+    const isCI = ref<boolean>(false)
+    const PFFiles = ref<PFFiles[]>([])
     const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse & { pages: string[] }>()
     const candidateDetails = ref<CandidateDetailsResponse>()
     const closeupCount = ref<number>(0)
@@ -50,16 +54,44 @@ export const useCandidateStore = defineStore(
         }
       }
     }
+    const setDesignatorStatus = (file: FileDetail) => {
+      if (file.updateAction === 'Deleted') return 'missing'
+      else if (file.updateAction === 'Uploaded') return 'new'
+      if (!file.filePath && file.pfStatus === 'urgent') return 'urgent'
+      else if (file.pfStatus === 'not-required') return 'not-required'
+      else if (file.pfStatus === 'urgent' && file.filePath) return 'new'
+      else if (!file.filePath) return 'missing'
+      else return file.pfStatus
+    }
 
+    const mapPFDocs = (docs: FileDetail[]) => {
+      return docs
+        .map(doc => {
+          return {
+            name: doc.pfTitle,
+            slNo: doc.pfSLNo,
+            id: doc.pfId,
+            status: setDesignatorStatus(doc),
+            docUrl: doc.filePath,
+            loading: false,
+          }
+        })
+        .sort((a, b) => a.slNo - b.slNo)
+    }
     const getDetails = async (options?: { disableLoader?: boolean }) => {
       try {
         if (!options?.disableLoader) setLoading(true)
         const response = await candidateRepo.getDetails()
-        closeupDetails.value = setCloseupDetails(response.data[0])
-        closeupCount.value = response.data[0].closeUpView
-        candidateDetails.value = response.data[0]
+        const data = response.data[0]
+        closeupDetails.value = setCloseupDetails(data)
+        closeupCount.value = data.closeUpView
+        candidateDetails.value = data
+        isCI.value = data.corporateIdentityCandidate
+        if (data.corporateIdentityCandidate) {
+          PFFiles.value = mapPFDocs(data.CanProgressFlow[0].fileDetails)
+        }
         setLoading(false)
-        return candidateDetails
+        return candidateDetails.value
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
@@ -77,11 +109,15 @@ export const useCandidateStore = defineStore(
       return { ...details, closeUpEnrollType: candidateDetails.closeUpEnrollType }
     }
 
-    const getDetailsById = async (candidate_id: string) => {
+    const getDetailsById = async (candidate_id: string, PF?: boolean) => {
       try {
         setLoading(true)
-        const response = await candidateRepo.getDetailsById(candidate_id)
+        const response = await candidateRepo.getDetailsById(candidate_id, PF)
         setLoading(false)
+        const data = response.data[0]
+        if (data.corporateIdentityCandidate) {
+          PFFiles.value = mapPFDocs(data.CanProgressFlow[0].fileDetails)
+        }
         return response.data[0]
       } catch (e) {
         if (isAxiosError(e)) {
@@ -366,6 +402,8 @@ export const useCandidateStore = defineStore(
       getInfo,
       getDetails,
       closeupDetails,
+      isCI,
+      PFFiles,
       closeupPrivateDetails,
       getDetailsById,
       createProfile,

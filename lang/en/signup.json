@@ -17,5 +17,6 @@
   "firstNamePlaceholder": "Enter First name",
   "lastNamePlaceholder": "Enter Last name",
   "registerButton": "Register",
-  "consentLabel": "By clicking on 'Register', you agree to the <a href='/terms-and-conditions' target='_blank'>terms and conditions</a>, the <a href='/privacy-policy' target='_blank'>privacy policy</a> and the <a href='/privacy-policy' target='_blank'>cookie policy</a> of metru"
+  "consentLabel": "By clicking on 'Register', you agree to the <a href={TC} target='_blank'>terms and conditions</a>, the <a href={policy} target='_blank'>privacy policy</a> and the <a href={policy} target='_blank'>cookie policy</a> of {companyName}",
+  "dataConsent": "Do you allow metru to save your data for {companyName} until revocation?"
 }

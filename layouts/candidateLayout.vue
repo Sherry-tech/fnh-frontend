@@ -18,29 +18,65 @@
 </template>
 
 <script setup lang="ts">
-const { candidateInfo, candidateDetails } = storeToRefs(useCandidateStore())
+const candidateStore = useCandidateStore()
+const { candidateInfo, candidateDetails, isCI } = storeToRefs(candidateStore)
 const { userType } = useAuthStore()
+const { applyCIColor, applyDefaultColor } = useCIStyle()
 const { t } = useI18n()
 
-const sidebarProps = computed(() => [
-  {
-    label: t('candidate.sidebar.myProfile'),
-    icon: 'prime-user',
-    route: '/candidate/dashboard',
-  },
-  {
-    label: t('candidate.sidebar.jobSearch'),
-    icon: 'prime-search',
-    route: '/jobs',
-  },
-  {
-    label: t('candidate.sidebar.inbox'),
-    icon: 'prime-comments',
-  },
-  {
-    label: t('candidate.sidebar.closeup'),
-    icon: 'ph-file-video',
-    route: '/candidate/closeup/howToCloseup',
-  },
-])
+onBeforeMount(async () => {
+  const data = await candidateStore.getDetails()
+  if (data!.corporateIdentityCandidate) {
+    const styleDetails = data!.corporateInfo![0].corporateIdentityStyleDetails
+    if (styleDetails?.length && styleDetails[0].primaryColor1 && styleDetails[0].secondaryColor1) {
+      applyCIColor({ primary: styleDetails[0].secondaryColor1, secondary: styleDetails[0].primaryColor1 })
+    } else {
+      applyDefaultColor()
+    }
+  }
+})
+
+const sidebarProps = computed(() => {
+  const menu = [
+    {
+      label: t('candidate.sidebar.myProfile'),
+      icon: 'prime-user',
+      route: '/candidate/dashboard',
+    },
+    {
+      label: t('candidate.sidebar.jobSearch'),
+      icon: 'prime-search',
+      route: '/jobs',
+    },
+    {
+      label: t('candidate.sidebar.inbox'),
+      icon: 'prime-comments',
+    },
+    {
+      label: t('candidate.sidebar.closeup'),
+      icon: 'ph-file-video',
+      route: '/candidate/closeup/howToCloseup',
+    },
+  ]
+
+  const CIMenu = [
+    {
+      label: t('candidate.sidebar.myProfile'),
+      icon: 'prime-user',
+      route: '/candidate/dashboard',
+    },
+    {
+      label: t('candidate.sidebar.jobSearch'),
+      icon: 'prime-search',
+      route: '/jobs',
+    },
+    {
+      label: t('candidate.sidebar.closeup'),
+      icon: 'ph-file-video',
+      route: '/candidate/closeup/howToCloseup',
+    },
+  ]
+
+  return isCI.value ? CIMenu : menu
+})
 </script>

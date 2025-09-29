@@ -17,6 +17,7 @@
     "axios": "^1.7.5",
     "get-blob-duration": "^1.2.0",
     "html2pdf.js": "^0.10.2",
+    "invert-color": "^2.0.0",
     "jspdf": "^2.5.2",
     "mitt": "^3.0.1",
     "nuxt-viewport": "^2.1.5",

@@ -64,6 +64,7 @@ const sidebarProps = ref([
   {
     label: 'Progressflow',
     icon: 'prime-bell',
+    route: '/recruiter/progressFlow',
   },
   {
     label: 'Email',
@@ -74,7 +75,7 @@ const sidebarProps = ref([
 const menuItems = computed(() => {
   const menu = sidebarProps.value
   const CIMenu = ['Business Profile', 'Job Management', 'Showroom', 'Progressflow', 'Email']
-  const nonCIMenu = ['Business Profile', 'Job Management', 'Inbox', 'Products', 'Email']
+  const nonCIMenu = ['Business Profile', 'Recruiting Search', 'Job Management', 'Inbox', 'Products', 'Email']
 
   if (isCI.value) {
     return menu.filter(item => CIMenu.includes(item.label))

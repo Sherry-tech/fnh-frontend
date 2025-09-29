@@ -62,6 +62,12 @@ export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: '/admin/settings',
     })
   },
+  getCompanyInfo(companyName: string) {
+    return $apiV2({
+      method: 'GET',
+      url: `/company/info/ci?companyName=${companyName}`,
+    })
+  },
   getRecruiterList() {
     return $apiV1<RecArray>({
       method: 'GET',

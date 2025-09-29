@@ -6,7 +6,12 @@
       <CandidateDashboardExperience :isEditable="false" :candidate-experience="candidateDetails?.canPracExp" />
       <CandidateDashboardEducation :isEditable="false" :candidate-education="candidateDetails?.canEdu" />
       <CandidateDashboardLanguages :isEditable="false" :candidate-languages="candidateDetails?.canLang" />
-      <CandidateDashboardCertificates :isEditable="false" :candidate-docs="candidateDetails?.canDocs" />
+      <CandidateDashboardCertificates
+        :isEditable="false"
+        :isPFEnabled="!!isPFEnabled"
+        :candidate-docs="candidateDetails?.canDocs"
+        :candidate-details="candidateDetails!"
+      />
     </div>
     <div v-else>
       <div class="flex h-screen items-center justify-center">
@@ -27,23 +32,29 @@
 import type { CandidateDetailsByIdResponse } from '~/ts/types/candidate.types'
 
 definePageMeta({
-  layout: 'base-footer-layout',
+  layout: 'recruiter-layout',
 })
 
 const route = useRoute('candidate-profile-id')
 const { getDetailsById } = useCandidateStore()
 const loading = ref<boolean>(false)
 const candidateDetails = ref<CandidateDetailsByIdResponse>()
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
+const isPFEnabled = ref<boolean>(false)
 // const { candidateDetails, isLoading } = storeToRefs(useCandidateStore())
 onMounted(async () => {
   loading.value = true
-  const details = await getDetailsById(route.params.id)
+  console.log('PF', recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+  const details = await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
   candidateDetails.value = details
+  isPFEnabled.value =
+    !!candidateDetails.value?.corporateInfo![0].progressFlowEnabled &&
+    !!recruiterInfo.value?.corporateInfo.progressFlowEnabled
   loading.value = false
 })
 
 const showProfile = computed(() => {
-  if (route.query.fromCM) return true
+  if (route.query.fromCM || route.query.fromPf) return true
   return candidateDetails.value?.profileSharing
 })
 </script>

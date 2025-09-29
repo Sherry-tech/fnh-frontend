@@ -16,7 +16,7 @@
         />
 
         <PrimeMenu id="overlay_menu" ref="menu" :model="items" :popup="true">
-          <template #item="{ item, props, hasSubmenu }">
+          <template #item="{ item, props }">
             <NuxtLink v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
               <a v-ripple :href="href" v-bind="props.action" aria-hidden="false" @click="navigate">
                 <BaseIcon :class="item.icon" />
@@ -26,7 +26,6 @@
             <a v-else v-ripple :href="item.url" :target="item.target" v-bind="props.action" aria-hidden="false">
               <BaseIcon :class="item.icon" />
               <span>{{ item.label }}</span>
-              <span v-if="hasSubmenu" class="pi pi-fw pi-angle-down ml-2" />
             </a>
           </template>
         </PrimeMenu>
@@ -63,20 +62,6 @@ const items = ref([
     label: 'FAQ',
     icon: 'prime-question-circle',
     route: '/candidate/faq/closeup',
-  },
-  {
-    label: 'CI color',
-    icon: 'prime-palette',
-    command: () =>
-      applyCIColor({
-        primary: '#f08080',
-        secondary: '#9370DB',
-      }),
-  },
-  {
-    label: 'Default color',
-    icon: 'prime-palette',
-    command: applyDefaultColor,
   },
   {
     label: 'Settings',

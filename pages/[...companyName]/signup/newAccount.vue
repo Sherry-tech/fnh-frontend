@@ -1,7 +1,14 @@
 <template>
   <form @submit.prevent="register">
     <div v-auto-animate class="flex flex-row flex-wrap gap-8 pt-10">
-      <BaseLoginSelect name="userType" label="Register as" required :options="userTypes" placeholder="Register As" />
+      <BaseLoginSelect
+        v-if="!companyInfo"
+        name="userType"
+        label="Register as"
+        required
+        :options="userTypes"
+        placeholder="Register As"
+      />
 
       <BaseLoginInput
         name="firstname"
@@ -56,7 +63,26 @@
         />
       </template>
 
-      <BaseLoginCheckbox name="consent" :message="$t('signup.consentLabel')" />
+      <BaseLoginCheckbox
+        name="consent"
+        :message="
+          $t('signup.consentLabel', {
+            companyName: companyInfo?.compName || 'metru',
+            TC: companyInfo ? companyInfo?.companyTermsCondition : '/terms-and-conditions',
+            policy: companyInfo ? companyInfo.companyPrivacy : '/privacy-policy',
+          })
+        "
+      />
+
+      <BaseLoginCheckbox
+        v-if="companyInfo"
+        name="dataStorageConsent"
+        :message="
+          $t('signup.dataConsent', {
+            companyName: companyInfo?.compName,
+          })
+        "
+      />
 
       <div class="mt-4 w-full">
         <BaseButton size="small" class="block w-full" type="submit">{{ $t('signup.registerButton') }}</BaseButton>
@@ -73,6 +99,7 @@ import type { BasePayload } from '~/ts/types/auth.types'
 const { employeeNumbers } = useEmployeeNumbers()
 const { industryList } = useIndustryList()
 const authStore = useAuthStore()
+const { companyInfo } = storeToRefs(authStore)
 const router = useRouter()
 
 const userTypes = ref([
@@ -112,6 +139,7 @@ const { values, handleSubmit } = useForm({
       industry: validateIfRecruiter(),
       employees: validateIfRecruiter(),
       consent: yup.boolean().oneOf([true]).default(false),
+      dataStorageConsent: yup.boolean().optional().default(false),
     }),
   ),
 })
@@ -125,8 +153,13 @@ const register = handleSubmit(async values => {
       password: values.password,
     }
 
-    if (values?.userType?.value === 'Candidate') {
-      await authStore.registerCandidate({ ...payload, userType: values?.userType?.value as 'Candidate' })
+    if (values?.userType?.value === 'Candidate' || companyInfo.value) {
+      await authStore.registerCandidate({
+        ...payload,
+        userType: (values?.userType?.value as 'Candidate') || 'Candidate',
+        companyId: companyInfo.value?.companyId,
+        dataStoredIndefinite: values.dataStorageConsent,
+      })
     } else {
       await authStore.registerRecruiter({
         ...payload,
@@ -136,7 +169,9 @@ const register = handleSubmit(async values => {
         numberofEmployees: values.employees,
       })
     }
-    router.push(`/signup/confirmEmail?email=${authStore.userData?.email}`)
+    if (companyInfo.value) {
+      router.push(`/${companyInfo.value.compName}/signup/confirmEmail?email=${authStore.userData?.email}`)
+    } else router.push(`/signup/confirmEmail?email=${authStore.userData?.email}`)
   } catch (e) {
     console.error(e)
   }

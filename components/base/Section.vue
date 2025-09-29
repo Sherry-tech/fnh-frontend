@@ -4,6 +4,7 @@
       <template #content>
         <div>
           <div
+            v-if="title || $slots.icons"
             class="flex items-center justify-between"
             :class="{ 'mb-10 border-b border-primary-500 pb-2': hasBorder }"
           >

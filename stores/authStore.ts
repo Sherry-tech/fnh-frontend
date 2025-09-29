@@ -15,6 +15,7 @@ import type {
 } from '~/ts/types/auth.types'
 import { authRepository } from '~/repository/auth'
 import { AxiosError } from 'axios'
+import type { Company } from '~/ts/types/jobcode.types'
 
 export const useAuthStore = defineStore(
   'authStore',
@@ -22,7 +23,7 @@ export const useAuthStore = defineStore(
     const auth = authRepository()
     const { showSuccess, showWarning } = useMetruToast()
     const { recruiterInfo } = storeToRefs(useRecruiterStore())
-
+    const companyInfo = ref<Company | undefined>()
     const isLoggedIn = ref(false)
     const isPasswordResetInitiated = ref(false)
     const recruiters = ref<RecArray | []>([])
@@ -47,6 +48,21 @@ export const useAuthStore = defineStore(
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
           showWarning({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const getCompanyInfo = async (companyName: string) => {
+      try {
+        const response = await auth.getCompanyInfo(companyName)
+        companyInfo.value = response.data
+        return response.data
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showWarning({ message: error?.response?.data })
+
           throw error
         }
       }
@@ -257,9 +273,11 @@ export const useAuthStore = defineStore(
       getSettings,
       userEmail,
       userData,
+      companyInfo,
       verification_token,
       resetPassword,
       login,
+      getCompanyInfo,
       getRecList,
       recruiters,
       updateCandidateEmail,

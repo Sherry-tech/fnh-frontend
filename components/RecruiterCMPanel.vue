@@ -201,7 +201,9 @@ function togglePopover(event: MouseEvent) {
 
 const handleNavigateToCandidateProfile = () => {
   if (isCI.value) {
-    if (props.candidateDetails.companyId !== recruiterInfo.value?.corporateInfo.companyId) {
+    console.log('canID', (props.candidateDetails.canInfo![0] as any).companyId)
+    console.log('recID', recruiterInfo.value?.corporateInfo.companyId)
+    if ((props.candidateDetails.canInfo![0] as any).companyId !== recruiterInfo.value?.corporateInfo.companyId) {
       isModalVisible.value = true
       return
     }

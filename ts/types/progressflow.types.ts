@@ -29,3 +29,71 @@ export type updatePayload = {
   pfId: string
   pfSLNo: number
 }
+
+export interface getNewStatusCandidatePayload {
+  count: number
+  page?: number
+  textSearch?: string
+}
+
+export interface markSeenPayload {
+  pfId: string
+  candidateEmail: string
+}
+
+export interface sendFilesPayload {
+  pfId: string[]
+  candidateEmail: string
+  emailToFroward: string
+  customEmail: boolean
+  customSubject: 'Beschleunigtes Fachkräfteverfahren'
+  customBody: string
+}
+
+export interface updateStatusPayload {
+  pfId: string
+  candidateEmail: string
+  pfStatus: string
+}
+
+export interface deleteDocPayload {
+  id: string
+  candidateEmail: string
+}
+
+export interface DateValue {
+  $date: string
+}
+
+export interface FileDetail {
+  newFlag: boolean
+  createdDate: DateValue
+  filePath: string
+  pfStatus: string
+  updatedDate: DateValue
+  createdBy: string
+  pfTitle: string
+  updateAction: string
+  pfId: string
+  updatedBy: string
+  pfSLNo: number
+}
+
+export interface Candidate {
+  firstName: string
+  candidateEmail: string
+  candidateId: string
+  newFlag: boolean
+  updatedDate: DateValue
+  fileDetails: FileDetail[]
+  companyId: string
+  lastName: string
+  _id: {
+    $oid: string
+  }
+}
+
+export interface SearchResult {
+  SearchedResult: Candidate[]
+  TotalCount: { count: number }[]
+}
