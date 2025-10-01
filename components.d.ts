@@ -29,6 +29,7 @@ declare module 'vue' {
     PrimeInputText: typeof import('primevue/inputtext')['default']
     PrimeMenu: typeof import('primevue/menu')['default']
     PrimeMultiSelect: typeof import('primevue/multiselect')['default']
+    PrimeOverlayBadge: typeof import('primevue/overlaybadge')['default']
     PrimePaginator: typeof import('primevue/paginator')['default']
     PrimePassword: typeof import('primevue/password')['default']
     PrimePopover: typeof import('primevue/popover')['default']

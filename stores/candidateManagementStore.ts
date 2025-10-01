@@ -131,26 +131,33 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
 
   const addNote = (newNote: Comment, email: string) => {
     const candidateApplicationIndx = sortedList.value.findIndex(application => application.userEmail === email)
-    console.log('application index', candidateApplicationIndx)
-
     const application = sortedList.value[candidateApplicationIndx]
-    application.comments.comments.forEach((cmnt: any) => {
-      cmnt.rating = 0
-    })
-
-    application.comments.comments.push({
-      ...newNote,
-      recruiterInfo: [
-        {
-          firstName: recruiterInfo?.firstName,
-          lastName: recruiterInfo?.lastName,
-          recInfo: [{ profilePic: recruiterInfo?.profilePic }],
-        },
-      ],
-    })
-    sortedList.value[candidateApplicationIndx] = application
+    const comments = application.comments.comments.map((cmnt: any) => ({
+      ...cmnt,
+      rating: 0,
+    }))
+    const updatedApplication = {
+      ...application,
+      comments: {
+        ...application.comments,
+        comments: [
+          ...comments,
+          {
+            ...newNote,
+            recruiterInfo: [
+              {
+                firstName: recruiterInfo?.firstName,
+                lastName: recruiterInfo?.lastName,
+                recInfo: [{ profilePic: recruiterInfo?.profilePic }],
+              },
+            ],
+          },
+        ],
+      },
+      rating: newNote.rating,
+    }
+    sortedList.value[candidateApplicationIndx] = updatedApplication
     sortedList.value = [...sortedList.value]
-    // sortList(sortOption.value)
   }
 
   const updateComment = async (data: UpdateCommentPayload) => {

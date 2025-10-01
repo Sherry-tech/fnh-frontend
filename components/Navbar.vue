@@ -38,13 +38,12 @@
 const authStore = useAuthStore()
 const { isRecruiter } = storeToRefs(authStore)
 const router = useRouter()
-
-const { applyCIColor, applyDefaultColor } = useCIStyle()
 const { recruiterInfo, isCI } = storeToRefs(useRecruiterStore())
 
 const logOut = async () => {
+  const companyName = recruiterInfo.value?.Company
   await authStore.logOut()
-  router.push('/signup/login')
+  isCI.value ? router.push(`/${companyName}/signup/login`) : router.push('/signup/login')
 }
 
 const menu = ref()

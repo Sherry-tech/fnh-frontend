@@ -1,6 +1,6 @@
 <template>
   <div
-    class="fixed overflow-scroll left-0 top-0 z-50 mx-0 h-full w-screen transition-transform duration-300 lg:relative lg:overflow-visible lg:w-auto lg:translate-x-0"
+    class="fixed left-0 top-0 z-50 mx-0 h-full w-screen overflow-scroll transition-transform duration-300 lg:relative lg:w-auto lg:translate-x-0 lg:overflow-visible"
     :class="[
       !isSidebarHidden && $viewport.isLessThan('desktop')
         ? 'translate-x-0 backdrop-blur-sm'
@@ -21,14 +21,12 @@
         >
           <template #start>
             <span class="flex flex-row items-center gap-4 p-6 pt-1">
-              <img
-                :src="profilePic || defaultImg"
-                alt="profile-picture"
-                class="h-28 w-28 rounded-md"
-              >
+              <img :src="profilePic || defaultImg" alt="profile-picture" class="h-28 w-28 rounded-md" />
               <div class="text-center">
-                <h1 class="text-xl font-semibold">{{firstName}} {{ lastName }}</h1>
-                <p class="mt-2 rounded-lg border border-surface-500 py-1 px-3 w-fit mx-auto leading-5">{{userType}}</p>
+                <h1 class="text-xl font-semibold">{{ firstName }} {{ lastName }}</h1>
+                <p class="mx-auto mt-2 w-fit rounded-lg border border-surface-500 px-3 py-1 leading-5">
+                  {{ userType }}
+                </p>
               </div>
             </span>
           </template>
@@ -41,8 +39,16 @@
               activeClass="border-l-4 border-secondary-500 text-secondary-500"
             >
               <a :href="href" v-bind="props.action" @click="navigate">
-                <BaseIcon :class="item.icon" class="text-3xl" />
-                <span class="ml-2">{{ item.label }}</span>
+                <template v-if="userType === 'Recruiter' && item.label === 'Progressflow'">
+                  <PrimeOverlayBadge :value="recentActivityCount" size="small">
+                    <BaseIcon :class="item.icon" class="text-3xl" />
+                  </PrimeOverlayBadge>
+                  <span class="ml-2">{{ item.label }}</span>
+                </template>
+                <template v-else>
+                  <BaseIcon :class="item.icon" class="text-3xl" />
+                  <span class="ml-2">{{ item.label }}</span>
+                </template>
               </a>
             </NuxtLink>
             <a
@@ -65,6 +71,9 @@
 
 <script setup lang="ts">
 import defaultImg from '~/assets/images/user/default-pic.png'
+
+const { recentActivityCount } = storeToRefs(usePFStore())
+
 type MenuItem = {
   label: string
   icon: string

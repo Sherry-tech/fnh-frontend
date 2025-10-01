@@ -21,7 +21,7 @@
       placeholder="Select language"
     />
     <BaseSelect
-      v-if="isJCPro"
+      v-if="isJCPro || route.query.precire === 'true'"
       id="ai-field-of-activity"
       class="md:col-span-2"
       :defaultValue="aiAnalysisFieldOfActivity"
@@ -39,6 +39,7 @@
 import * as yup from 'yup'
 const { fieldsOfActivity } = useFieldsOfActivity()
 const { mergeType, transcriptionLanguage, aiAnalysisFieldOfActivity, isJCPro } = storeToRefs(useJobcodeStore())
+const route = useRoute('recruiter-jobEdit')
 
 const mergeOptions = [
   { value: 'no-merge', label: 'No Merging' },
@@ -60,8 +61,8 @@ onMounted(() => {
   if (aiAnalysisFieldOfActivity.value) {
     setFieldValue('aiFieldOfActivity', aiAnalysisFieldOfActivity.value)
   }
-  console.log('isJCPro', isJCPro.value)
-  if (isJCPro.value) {
+  console.log('isJCPro', aiAnalysisFieldOfActivity.value)
+  if (isJCPro.value || route.query.precire === 'true') {
     emit('validateField', validate)
   } else emit('validateField', undefined)
 })

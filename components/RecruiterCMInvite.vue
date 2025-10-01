@@ -326,7 +326,7 @@ const sendInvites = handleSubmit(async values => {
   }[] = []
   try {
     values.invites.forEach(invitee => {
-      const sameCandidate = inviteList.value[0].candidateList.find(invites => invites.candidateEmail === invitee.email)
+      const sameCandidate = inviteList.value[0]?.candidateList.find(invites => invites.candidateEmail === invitee.email)
 
       if (sameCandidate) {
         if (sameCandidate.interviewDone) {
@@ -363,8 +363,9 @@ const sendInvites = handleSubmit(async values => {
       candidateList: validInvitees,
       bookingId: props.bookingId,
       jobCodeId: props.jobcodeId,
+      serverRoute: `${useRuntimeConfig().public.apiUrl}/job-interview`,
     }
-
+    console.log('payload', payload)
     sending.value = true
     await CMStore.inviteCandidateToJob(payload)
     showSuccess({ message: 'Invitations have been sent to the candidates.' })

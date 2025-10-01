@@ -60,9 +60,7 @@
 <script setup lang="ts">
 import type { AccordionHeaderPassThroughMethodOptions } from 'primevue/accordionheader'
 import RecruiterJCGeneralInformation from './RecruiterJCGeneralInformation.vue'
-
 import RecruiterJCSettings from './RecruiterJCSettings.vue'
-
 import RecruiterJCQuestions from './RecruiterJCQuestions.vue'
 import RecruiterJCResults from './RecruiterJCResults.vue'
 
@@ -71,7 +69,7 @@ const props = defineProps<{
   isConnected: boolean
 }>()
 
-const route = useRoute()
+const route = useRoute('recruiter-jobEdit')
 const { recruiterInfo } = useRecruiterStore()
 const router = useRouter()
 const companyId = computed(() => String(route.query.companyId || ''))
@@ -111,23 +109,39 @@ let _validateField: Function
 
 const handlePreview = async () => {
   try {
+    console.log('HEEEE')
     if (props.disabled) {
       emit('next')
       return
     }
     const info = await infoValidation()
     const validateQues = await _validateQuestions()
+    if (_validateField) {
+      console.log('check', _validateField)
+      const field = await _validateField()
+      if (!field.valid) {
+        showError({ message: 'Please correct errors' })
+        return
+      }
+    }
     if (!info.valid || !validateQues) {
       showError({ message: 'Please correct errors' })
       return
     }
+    if (isJCPro.value || route.query.precire === 'true') {
+      if (jobCodeQuestions.value.length < 7) {
+        showError({ message: 'Please add atleast 7 questions to proceed' })
+      }
+      return
+    }
     await upsertJC()
-    // getJobCodeByBookingId(bookingId.value)
+    getJobCodeByBookingId(bookingId.value)
     emit('next')
   } catch (e) {
     console.error(e)
   }
 }
+
 const getQuestionValidation = (validate: Function) => {
   _validateQuestions = validate
 }
@@ -165,6 +179,12 @@ const saveJC = async () => {
       showError({ message: 'Please correct errors' })
       return
     }
+    if (isJCPro.value || route.query.precire === 'true') {
+      if (jobCodeQuestions.value.length < 7) {
+        showError({ message: 'Please add atleast 7 questions to proceed' })
+      }
+      return
+    }
     await upsertJC()
     showSuccess({ message: 'Jobcode saved successfully' })
     navigateTo('/recruiter/jobManagement')
@@ -196,10 +216,11 @@ const upsertJC = async () => {
     requestAttemptQty: jobcodeSettings.value.additionalRequest,
     webexRooms: [{}],
   }
-  if (JC._id?.$oid) {
+  if (JC?._id?.$oid) {
     ;(payload.id = jobcodeDataByBookingId.value![0]._id.$oid), await updateJC(payload)
   } else {
     await createJC(payload)
+    await getJobCodeByBookingId(route.query.bookingId as string)
   }
 }
 

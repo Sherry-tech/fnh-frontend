@@ -90,7 +90,7 @@ import BaseButton from '~/components/base/Button.vue'
 
 const { getJobAdById, publish } = useJobStore()
 const { getJobCodeByBookingId } = useJobcodeStore()
-const route = useRoute()
+const route = useRoute('recruiter-jobEdit')
 const { showSuccess } = useMetruToast()
 const { jobAdDetail, companyDetails } = storeToRefs(useJobStore())
 const { jobcodeDataByBookingId, isJCPro, jobCodeQuestions, jobcodeGeneralInfo, jobcodeSettings } =
@@ -108,7 +108,7 @@ const isJCActive = computed(() => {
 })
 
 const JCTitle = computed(() => {
-  return isJCPro.value
+  return isJCPro.value || route.query.precire
     ? `${isJCActive.value ? `Edit jobcode Pro` : `Create jobcode Pro`}`
     : `${isJCActive.value ? `Edit jobcode` : `Create jobcode`}`
 })
@@ -153,7 +153,6 @@ const publishJA = async () => {
 onMounted(async () => {
   try {
     loading.value = true
-
     if (!jobAd.value && !isConnected.value) {
       await getJobCodeByBookingId(bookingId.value)
     } else if (jobAd.value && isConnected.value) {

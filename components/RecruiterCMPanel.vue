@@ -1,21 +1,17 @@
 <template>
-  <CandidateDashboardProfileInfo
-    :isEditable="true"
-    :candidateDetails="candidateDetails"
-    :selected-question="selectedQuestion"
-  >
+  <CandidateDashboardProfileInfo :isEditable="true" :candidateDetails="candidate" :selected-question="selectedQuestion">
     <template #nameLink>
       <div @click="handleNavigateToCandidateProfile" class="mb-2 cursor-pointer text-left text-3xl hover:underline">
-        {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
+        {{ candidate?.userFirstName }} {{ candidate?.userLastName }}
       </div>
     </template>
     <template #rating>
-      <BaseRating :value="candidateDetails.rating" :stars="5" readonly />
+      <BaseRating :key="candidate.rating" :value="candidate.rating" :stars="5" readonly />
     </template>
     <template #actions>
       <div class="absolute right-9 flex items-center">
         <BaseIcon class="cursor-pointer text-xl prime-share-alt xl:text-2xl" @click="shareCandidate = true" />
-        <BaseIcon v-if="candidateDetails.closeUpConnected" class="cursor-pointer text-xl prime-file xl:text-2xl" />
+        <BaseIcon v-if="candidate.closeUpConnected" class="cursor-pointer text-xl prime-file xl:text-2xl" />
         <BaseIcon
           class="cursor-pointer text-xl prime-pencil xl:text-2xl"
           :class="{ 'bg-secondary-500': notesMode }"
@@ -28,7 +24,7 @@
     </template>
     <template #date>
       <h1 class="absolute bottom-0 right-9 text-surface-500">
-        {{ $dayjs(candidateDetails.appliedDate).format('YYYY-MM-DD') }}
+        {{ $dayjs(candidate.appliedDate).format('YYYY-MM-DD') }}
       </h1>
     </template>
     <template #CMStatus>
@@ -74,17 +70,17 @@
   </CandidateDashboardProfileInfo>
   <template v-if="notesMode">
     <RecruiterCMNote
-      v-for="(comment, indx) in candidateDetails.comments.comments"
+      v-for="(comment, indx) in candidate.comments.comments"
       :key="comment._id?.$oid || comment.id"
       :image="comment.recruiterInfo[0]?.recInfo[0]?.profilePic || '/user/default-pic.png'"
       :name="`${comment.recruiterInfo[0]?.firstName} ${comment.recruiterInfo[0]?.lastName}`"
       :date="comment.dateTime.$date || comment.dateTime"
       :rating="comment.rating"
       :note="comment.comments"
-      :edit="indx === candidateDetails.comments.comments.length - 1"
+      :edit="indx === candidate.comments.comments.length - 1"
       :id="comment._id?.$oid || comment.id"
       :bookingId="`${query.bookingId as string}`"
-      :candidateEmail="candidateDetails.userEmail!"
+      :candidateEmail="candidate.userEmail!"
     />
     <div class="mt-4 px-6">
       <BaseTextarea
@@ -127,17 +123,7 @@
 
 <script setup lang="ts">
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-
-onMounted(() => {
-  document.addEventListener('mousedown', handleClickOutside)
-  const status = statusExtended.value.find(ele => ele.status_id === props.candidateDetails.appliedListItem.canStatus)
-  setStatus(status!)
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('mousedown', handleClickOutside)
-})
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps<{
   candidateDetails: Partial<CandidateDetailsResponse> & Record<string, any>
@@ -148,6 +134,17 @@ const props = defineProps<{
   selectedQuestion: number
 }>()
 
+const candidate = computed(() => props.candidateDetails)
+
+onMounted(() => {
+  document.addEventListener('mousedown', handleClickOutside)
+  const status = statusExtended.value.find(ele => ele.status_id === candidate.value.appliedListItem.canStatus)
+  setStatus(status!)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', handleClickOutside)
+})
 const notesMode = ref<boolean>(false)
 
 const note = ref<string>('')
@@ -201,9 +198,9 @@ function togglePopover(event: MouseEvent) {
 
 const handleNavigateToCandidateProfile = () => {
   if (isCI.value) {
-    console.log('canID', (props.candidateDetails.canInfo![0] as any).companyId)
+    console.log('canID', (candidate.value.canInfo![0] as any).companyId)
     console.log('recID', recruiterInfo.value?.corporateInfo.companyId)
-    if ((props.candidateDetails.canInfo![0] as any).companyId !== recruiterInfo.value?.corporateInfo.companyId) {
+    if ((candidate.value.canInfo![0] as any).companyId !== recruiterInfo.value?.corporateInfo.companyId) {
       isModalVisible.value = true
       return
     }
@@ -211,7 +208,7 @@ const handleNavigateToCandidateProfile = () => {
 
   navigateTo({
     name: 'candidate-profile-id',
-    params: { id: props.candidateDetails._id?.$oid! },
+    params: { id: candidate.value._id?.$oid! },
     query: { fromCM: 'true' },
   })
 }
@@ -222,9 +219,9 @@ const handleDelete = async () => {
     message: 'Do you want to delete the application?',
   })
   if (response.rejected) return
-  await candidateManagementStore.deleteApplicant(parseInt(query.bookingId as string), props.candidateDetails.userEmail!)
+  await candidateManagementStore.deleteApplicant(parseInt(query.bookingId as string), candidate.value.userEmail!)
   showSuccess({ message: 'Applicant deleted successfully' })
-  candidateManagementStore.removeApplicant(props.candidateDetails.userEmail!)
+  candidateManagementStore.removeApplicant(candidate.value.userEmail!)
 }
 
 const handleSave = async () => {
@@ -232,14 +229,14 @@ const handleSave = async () => {
   console.log('ID', props)
   isSaving.value = true
   try {
-    const applied = props.candidateDetails.appliedListItem
+    const applied = candidate.value.appliedListItem
     const payload: any = {
       bookingId: props.bookingId ?? '',
       companyId: props.companyId ?? '',
       recruiterEmail: recruiterInfo.value?.email ?? '',
       rating: rating.value,
       comments: note.value,
-      candidateEmail: props.candidateDetails.userEmail ?? '',
+      candidateEmail: candidate.value.userEmail ?? '',
       productType: props.jobadId === 'undefined' || props.jobadId === 'null' ? 'jobcode' : 'jobad', // fallback, adjust if needed
     }
     if (props.jobcodeId !== 'undefined' && props.jobcodeId !== 'null') {
@@ -273,9 +270,9 @@ async function selectStatus(status: (typeof statusExtended.value)[0]) {
     await candidateManagementStore.setStatus({
       bookingId: props.bookingId,
       canStatus: status.status_id,
-      candidateEmail: props.candidateDetails.userEmail,
+      candidateEmail: candidate.value.userEmail,
     })
-    candidateManagementStore.updateStatus(props.candidateDetails.userEmail!, status.status_id)
+    candidateManagementStore.updateStatus(candidate.value.userEmail!, status.status_id)
     showSuccess({ message: t('candidateManagement.statusUpdated') })
   } catch (e) {
     console.error(e)

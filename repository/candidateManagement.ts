@@ -112,10 +112,7 @@ export const candidateManagementRepository = ({ $apiV2, $apiV1 } = useNuxtApp())
     return $apiV1({
       method: 'POST',
       url: '/cm/invite/candidate',
-      data: {
-        ...data,
-        serverRoute: `${useRuntimeConfig().public.BASE_API_LOGIN_URL}/job-interview`,
-      },
+      data,
     })
   },
   sendReminder(data: any) {

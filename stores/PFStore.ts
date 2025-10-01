@@ -189,6 +189,7 @@ export const usePFStore = defineStore('PFStore', () => {
     reorderPF,
     updatePF,
     createPF,
+    recentActivityCount,
     uploadPFFile,
     getActivities,
     getNewStatusCandidatePF,

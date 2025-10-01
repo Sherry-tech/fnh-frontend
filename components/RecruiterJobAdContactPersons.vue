@@ -6,7 +6,7 @@
         <BaseButton @click="handleAdd">{{ t('jobAdEdit.add') }}</BaseButton>
       </div>
       <div v-if="addedRecruiter" class="mt-4 flex items-center gap-4">
-        <BaseImage :src="addedRecruiter.image" alt="recruiter" class="h-12 w-12 rounded-full" />
+        <BaseImage :src="addedRecruiter.image || defaultImg" alt="recruiter" class="h-12 w-12 rounded-full" />
         <div>
           <p>{{ addedRecruiter.name }}</p>
           <BaseButton @click="handleRemove" variant="danger" size="sm">{{ t('jobAdEdit.remove') }}</BaseButton>
@@ -36,13 +36,7 @@
             tag
           }}</BaseChip>
           <form class="flex items-center" @submit.prevent="addNewTag">
-            <BaseInput
-              v-model="newTag"
-              name="skill"
-              type="text"
-              :placeholder="$t('candidate.dashboard.inputs.skillInput')"
-              class="max-w-52"
-            />
+            <BaseInput v-model="newTag" name="skill" type="text" placeholder="Add tag" class="max-w-52" />
             <BaseButton type="submit" class="ml-4" severity="secondary">{{ $t('global.buttons.add') }}</BaseButton>
           </form>
         </div>
@@ -71,6 +65,7 @@ import BaseSelect from '~/components/base/Select.vue'
 import BaseButton from '~/components/base/Button.vue'
 import BaseImage from '~/components/base/Image.vue'
 import BaseInput from '~/components/base/Input.vue'
+import defaultImg from '~/assets/images/user/default-pic.png'
 import { useI18n } from 'vue-i18n'
 import type { JobAdDetail } from '~/ts/types/job.types'
 

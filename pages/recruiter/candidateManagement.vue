@@ -49,9 +49,9 @@
       <div class="mb-2">{{ $t('candidateManagement.desc') }}</div>
       <RecruiterCMPanel
         v-if="sortedList.length"
-        v-for="item in sortedList"
+        v-for="(item, indx) in sortedList"
         :key="item._id.$oid"
-        :candidateDetails="item"
+        :candidateDetails="{ ...item }"
         :selectedQuestion="selectedQuestion.value.questionNumber"
         :booking-id="`${query.bookingId as string}`"
         :company-id="`${query.companyId as string}`"
@@ -116,6 +116,10 @@ onMounted(async () => {
 
 onUnmounted(async () => {
   inviteList.value = []
+})
+
+watch(sortedList, newVal => {
+  console.log('sorted List', newVal)
 })
 
 const questions = computed(() => {

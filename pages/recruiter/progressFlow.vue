@@ -19,8 +19,8 @@
                 />
               </div>
             </BaseSection>
-
-            <div class="overflow-x-auto">
+            <Loading v-if="loading" />
+            <div v-else class="overflow-x-auto">
               <BaseTable :columns="columns" :table-data="tableData">
                 <template #name="{ data }">
                   <span>{{ data.firstName + ' ' + data.lastName }}</span>
@@ -54,6 +54,7 @@ const { getNewStatusCandidatePF, markSeenPF } = pfStore
 const { pfCandidateActivities } = storeToRefs(pfStore)
 
 const tableData = ref([])
+const loading = ref(false)
 const searchEmail = ref('')
 const query = ref('')
 const currPage = ref(1)
@@ -123,7 +124,13 @@ const getCandidates = async (pageNum: any, searchEmail?: any) => {
 }
 
 onMounted(async () => {
-  await getCandidates(currPage.value, searchEmail.value)
+  try {
+    loading.value = true
+    await getCandidates(currPage.value, searchEmail.value)
+    loading.value = false
+  } catch (e) {
+    console.error(e)
+  }
 })
 
 watch(

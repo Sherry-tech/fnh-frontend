@@ -195,6 +195,7 @@ export const useJobcodeStore = defineStore(
           isJCPro.value = false
           mergeType.value = 'merge-text'
           transcriptionLanguage.value = 'de-DE'
+          aiAnalysisFieldOfActivity.value = ''
         }
 
         return response.data

@@ -21,6 +21,8 @@
 const { userType } = useAuthStore()
 const recStore = useRecruiterStore()
 const { recruiterInfo, isCI } = storeToRefs(recStore)
+const pfStrore = usePFStore()
+let intervalId: NodeJS.Timeout
 const { applyCIColor, applyDefaultColor } = useCIStyle()
 
 onBeforeMount(async () => {
@@ -31,6 +33,16 @@ onBeforeMount(async () => {
   } else {
     applyDefaultColor()
   }
+  if (recInfo?.corporateInfo.progressFlowEnabled && recInfo?.corporateInfo.corporateIdentityStyle) {
+    await pfStrore.getActivities({ count: 200 })
+    intervalId = setInterval(async () => {
+      await pfStrore.getActivities({ count: 200 })
+    }, 60000)
+  }
+})
+
+onUnmounted(() => {
+  if (intervalId) clearInterval(intervalId)
 })
 
 const sidebarProps = ref([
