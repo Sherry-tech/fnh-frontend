@@ -1,7 +1,7 @@
 <template>
-  <BaseSection class="mb-4" title="Upload pictures for the company gallery and select 4 of them" border>
+  <BaseSection class="mb-4" :title="$t('jobManagement.JobAdContact.galleryTitle')" border>
     <template #icons>
-      {{ `${images.length} pictures uploaded` }}
+      {{ `${images.length} ${$t('jobManagement.JobAdContact.picturesUploaded')}` }}
     </template>
     <div class="grid grid-cols-3 gap-4">
       <div
@@ -39,6 +39,8 @@
 import { useFileDialog } from '@vueuse/core'
 import type { UseFileDialogOptions } from '@vueuse/core'
 
+const { t } = useI18n()
+
 const props = defineProps<{
   images: string[]
   selectedImages: string[]
@@ -65,13 +67,13 @@ const isSelected = (image: string) => {
 onChange(async files => {
   if (files) {
     if (props.images.length + files.length > 20) {
-      showError({ message: 'You can upload a maximum of 20 images.' })
+      showError({ message: t('jobManagement.JobAdContact.maxImagesError') })
       return
     }
     const promises = []
     for (const file of files) {
       if (file.size > 5 * 1024 * 1024) {
-        showWarning({ message: 'Select a picture within 5mb' })
+        showWarning({ message: t('jobManagement.JobAdContact.imageSizeError') })
         break
       }
       try {
@@ -94,8 +96,8 @@ onChange(async files => {
 const deleteImage = async (image: string, e: any) => {
   try {
     const confirmResponse = await confirm({
-      title: 'Delete picture?',
-      message: 'Do you want to delete the picture from the company gallery?',
+      title: t('jobManagement.JobAdContact.deleteTitle'),
+      message: t('jobManagement.JobAdContact.deleteMessage'),
     })
 
     if (confirmResponse.rejected) return

@@ -5,12 +5,7 @@
 
     <div v-for="(field, index) in fields" :key="index" class="mb-4 grid grid-cols-12 grid-rows-2 gap-2 sm:grid-rows-1">
       <div class="col-span-12 flex items-center font-semibold sm:col-span-4">{{ field }}</div>
-      <BaseInput
-        class="col-span-12 sm:col-span-3"
-        :name="field"
-        :placeholder="field"
-        type="password"
-      />
+      <BaseInput class="col-span-12 sm:col-span-3" :name="field" :placeholder="field" type="password" />
     </div>
 
     <h3 class="my-4">
@@ -31,7 +26,13 @@
 import * as yup from 'yup'
 const { t } = useI18n()
 const auth = useAuthStore()
+
+const props = defineProps<{
+  isCandidate: boolean
+}>()
+
 const candidateStore = useCandidateStore()
+const recruiterStore = useRecruiterStore()
 const isResettingPassword = ref<boolean>(false)
 const emit = defineEmits(['toggleEdit'])
 const fields = computed(() => [
@@ -45,14 +46,8 @@ const { handleSubmit } = useForm({
     yup.object({
       'Old Password': yup.string().min(5).max(30).no_spaces().required(),
       'New Password': yup.string().min(5).max(30).no_spaces().required(),
-      'Confirm Password': yup
-        .string()
-        .min(5)
-        .max(30)
-        .no_spaces()
-        .required()
-        .is_password_equal('New Password'),
-        // .is_password_equal('New Password', t('candidate.settings.passwordNotMatch')),
+      'Confirm Password': yup.string().min(5).max(30).no_spaces().required().is_password_equal('New Password'),
+      // .is_password_equal('New Password', t('candidate.settings.passwordNotMatch')),
     }),
   ),
 })
@@ -64,7 +59,11 @@ const updatePassword = handleSubmit(async values => {
       previousPassword: values['Old Password'],
       newPassword: values['New Password'],
     })
-    await candidateStore.getInfo()
+    if (props.isCandidate) {
+      await candidateStore.getInfo()
+    } else {
+      await recruiterStore.getInfo()
+    }
     emit('toggleEdit', 'passwordEdit')
     isResettingPassword.value = false
   } catch (e) {

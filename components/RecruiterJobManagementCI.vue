@@ -122,14 +122,6 @@ import type { Category } from '~/ts/types/booking.types'
 import type { Jobcode } from '~/ts/types/jobcode.types'
 import type { Product } from '~/ts/types/jobManagement.types'
 
-const columns = ref([
-  { field: 'jobTitle', header: 'Job title', sortable: true, style: 'width:350px' },
-  { field: 'productType', header: 'Product type', sortable: true, style: 'width:300px' },
-  { field: 'status', header: 'Status', sortable: true },
-  { field: 'applications', header: 'Applications', sortable: true },
-  { field: 'options', header: 'Options', template: true },
-])
-
 const JMStore = useJobManagementStore()
 const { showSuccess, showInfo } = useMetruToast()
 const showJobCodeDialog = ref(false)
@@ -147,6 +139,14 @@ const categoricProducts = ref<(Category & { products: Product[] })[]>([])
 const loading = ref<boolean>(false)
 const { confirm } = useConfirm()
 const { t } = useI18n()
+
+const columns = computed(() => [
+  { field: 'jobTitle', header: t('jobManagement.jobTitle'), sortable: true, style: 'width:350px' },
+  { field: 'productType', header: t('jobManagement.productType'), sortable: true, style: 'width:300px' },
+  { field: 'status', header: t('jobManagement.status'), sortable: true },
+  { field: 'applications', header: t('jobManagement.applications'), sortable: true },
+  { field: 'options', header: t('jobManagement.options'), template: true },
+])
 const { $dayjs } = useNuxtApp()
 
 onMounted(() => {
@@ -250,7 +250,7 @@ const moveProductDown = async (category: Category & { products: Product[] }, pro
       oldSerialBookingId: product.bookingId,
       newCategorySerial: category.products[index + 1].categorySerial,
     })
-    showSuccess({ message: 'Product moved successfully' })
+    showSuccess({ message: t('jobManagement.productMovedSuccess') })
     // Swap serial numbers of the two products being moved
     let currentProductSerial = product.categorySerial
     const updatedproducts = [...categoricProducts.value]
@@ -274,7 +274,7 @@ const moveProductUp = async (category: Category & { products: Product[] }, produ
       oldSerialBookingId: product.bookingId,
       newCategorySerial: category.products[index - 1].categorySerial,
     })
-    showSuccess({ message: 'Product moved successfully' })
+    showSuccess({ message: t('jobManagement.productMovedSuccess') })
     // Swap serial numbers of the two products being moved
     let currentProductSerial = product.categorySerial
     const updatedproducts = [...categoricProducts.value]

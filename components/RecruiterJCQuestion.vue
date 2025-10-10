@@ -1,7 +1,7 @@
 <template>
   <div class="rounded-lg border p-4">
     <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-xl font-semibold">Question {{ index! + 1 }}</h3>
+      <h3 class="text-xl font-semibold">{{ $t('jobManagement.JC.question') }} {{ index! + 1 }}</h3>
       <div class="flex items-center gap-x-2">
         <BaseIcon
           v-if="index !== 0"
@@ -17,10 +17,14 @@
       </div>
     </div>
     <div class="flex flex-col gap-y-6">
-      <BaseTextarea v-model="questionData.question" name="question" placeholder="Enter a question" />
+      <BaseTextarea
+        v-model="questionData.question"
+        name="question"
+        :placeholder="$t('jobManagement.JC.enterQuestion')"
+      />
       <div>
         <div class="flex items-center justify-between">
-          <label for="display-time" class="text-sm">Time to display the question</label>
+          <label for="display-time" class="text-sm">{{ $t('jobManagement.JC.displayTime') }}</label>
           <span class="text-sm">{{ formatTime(questionData.displayTime) }}</span>
         </div>
         <BaseSlider
@@ -34,7 +38,7 @@
       </div>
       <div>
         <div class="flex items-center justify-between">
-          <label for="record-time" class="text-sm">Time to record the answer</label>
+          <label for="record-time" class="text-sm">{{ $t('jobManagement.JC.recordTime') }}</label>
           <span class="text-sm">{{ formatTime(questionData.recordTime) }}</span>
         </div>
         <BaseSlider id="record-time" v-model="questionData.recordTime" :min="0" :max="180" :step="10" class="mt-2" />
@@ -45,7 +49,7 @@
         name="tries-per-question"
         option-value="value"
         :options="triesOptions"
-        placeholder="Select number of tries"
+        :placeholder="$t('jobManagement.JC.selectTries')"
         @change="handleChange"
       />
       <RecruiterJCVideoUpload
@@ -65,6 +69,8 @@ import * as yup from 'yup'
 import type { SelectChangeEvent } from 'primevue/select'
 import { reactive, watch } from 'vue'
 import type { InterviewQuestion } from '~/ts/types/jobcode.types'
+
+const { t } = useI18n()
 
 const { validate, setFieldValue } = useForm({
   validationSchema: toTypedSchema(
@@ -168,10 +174,10 @@ const handleChange = (e: SelectChangeEvent) => {
 }
 
 const triesOptions = [
-  { value: 1, label: '1 try per question' },
-  { value: 2, label: '2 tries per question' },
-  { value: 3, label: '3 tries per question' },
-  { value: -1, label: 'Endless tries per question' },
+  { value: 1, label: t('jobManagement.JC.oneTry') },
+  { value: 2, label: t('jobManagement.JC.twoTries') },
+  { value: 3, label: t('jobManagement.JC.threeTries') },
+  { value: -1, label: t('jobManagement.JC.endlessTries') },
 ]
 
 const formatTime = (seconds: number) => {

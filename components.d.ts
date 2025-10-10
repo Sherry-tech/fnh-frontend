@@ -17,6 +17,7 @@ declare module 'vue' {
     PrimeCarousel: typeof import('primevue/carousel')['default']
     PrimeCheckbox: typeof import('primevue/checkbox')['default']
     PrimeChip: typeof import('primevue/chip')['default']
+    PrimeColorPicker: typeof import('primevue/colorpicker')['default']
     PrimeColumn: typeof import('primevue/column')['default']
     PrimeDataTable: typeof import('primevue/datatable')['default']
     PrimeDatePicker: typeof import('primevue/datepicker')['default']

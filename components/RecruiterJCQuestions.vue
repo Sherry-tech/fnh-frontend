@@ -8,7 +8,7 @@
         :company-id="companyId"
         :booking-id="bookingId"
         :ref="
-          el => {
+          (el: any) => {
             if (el) childRefs[index] = el
           }
         "
@@ -61,7 +61,6 @@ const validateAll = async () => {
       result = false
     }
   }
-  console.log('RE', result)
   return result
 }
 

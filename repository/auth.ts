@@ -62,16 +62,38 @@ export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
       url: '/admin/settings',
     })
   },
-  getCompanyInfo(companyName: string) {
+  getCompanyInfo(companyName?: string) {
     return $apiV2({
       method: 'GET',
-      url: `/company/info/ci?companyName=${companyName}`,
+      url: companyName ? `/company/info/ci?companyName=${companyName}` : '/company/info',
     })
   },
   getRecruiterList() {
     return $apiV1<RecArray>({
       method: 'GET',
       url: '/registration/recruiter/list',
+    })
+  },
+  removeUser(email: string) {
+    return $apiV1({
+      method: 'POST',
+      data: { email },
+      url: '/registration/recruiter/removeuser',
+    })
+  },
+  pendingList() {
+    return $apiV1({
+      method: 'GET',
+      url: 'registration/recruiter/listpending',
+    })
+  },
+  inviteUser(payload: {
+    invite: { email: string; firstName: string; lastName: string; recruiterDepartment: string[] }[]
+  }) {
+    return $apiV1({
+      method: 'POST',
+      data: payload,
+      url: 'registration/recruiter/invite/multiple',
     })
   },
   newPassword(newPasswordCredentials: NewPasswordCredentials) {

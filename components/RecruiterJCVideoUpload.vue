@@ -27,10 +27,10 @@
       />
       <BaseIcon class="prime mb-4 text-3xl text-primary-500 prime-cloud-upload" />
       <p class="mb-1 text-lg font-medium">
-        Drop file here <span class="block">or</span>
-        <span class="block text-primary-500 underline">click to upload</span>
+        {{ t('jobManagement.JC.dropFile') }} <span class="block">{{ t('jobManagement.JC.or') }}</span>
+        <span class="block text-primary-500 underline">{{ t('jobManagement.JC.clickToUpload') }}</span>
       </p>
-      <p class="text-sm text-neutral-500">.MOV, .MP4, .M4V less than 100 MB</p>
+      <p class="text-sm text-neutral-500">{{ t('jobManagement.JC.videoHint') }}</p>
 
       <div v-if="progress > 0" class="mt-8 w-4/5 max-w-xl">
         <BaseProgressBar :value="Math.round(progress)" />
@@ -42,6 +42,8 @@
 <script setup lang="ts">
 import getBlobDuration from 'get-blob-duration'
 import { ref } from 'vue'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   companyId: string | number
@@ -104,7 +106,7 @@ const _removeVideo = async () => {
 
 const handleFile = async (file: File) => {
   if (!validateFile(file)) {
-    showWarning({ message: 'Invalid video file' })
+    showWarning({ message: t('jobManagement.JC.invalidVideo') })
     return
   }
   reset()

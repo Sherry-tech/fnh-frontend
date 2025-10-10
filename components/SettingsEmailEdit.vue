@@ -28,12 +28,13 @@ import * as yup from 'yup'
 
 const auth = useAuthStore()
 const candidateStore = useCandidateStore()
-
+const recruiterStore = useRecruiterStore()
 const isEmailUpdating = ref<boolean>(false)
 const emit = defineEmits(['toggleEdit'])
 
-const { email } = defineProps<{
+const { email, isCandidate } = defineProps<{
   email: string | undefined
+  isCandidate: boolean
 }>()
 
 const { handleSubmit } = useForm({
@@ -47,8 +48,14 @@ const { handleSubmit } = useForm({
 const updateEmail = handleSubmit(async values => {
   try {
     isEmailUpdating.value = true
-    await auth.updateCandidateEmail(values)
-    await candidateStore.getInfo()
+    if (isCandidate) {
+      await auth.updateCandidateEmail(values)
+      await candidateStore.getInfo()
+    } else {
+      await auth.updateRecruiterEmail(values)
+      await recruiterStore.getInfo()
+    }
+
     emit('toggleEdit', 'emailEdit')
     isEmailUpdating.value = false
   } catch (e) {

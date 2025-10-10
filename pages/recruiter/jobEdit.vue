@@ -15,7 +15,7 @@
   </BaseStepper>
 
   <BaseStepper v-else :value="step">
-    <BaseSection title="Job advertisement" stretched-icons>
+    <BaseSection :title="t('jobManagement.JC.jobAdvertisement')" stretched-icons>
       <template #icons>
         <BaseStepList>
           <BaseStep value="1"></BaseStep>
@@ -68,9 +68,11 @@
           <template #controls>
             <div class="mt-8 flex justify-between">
               <div class="flex gap-2">
-                <BaseButton @click="previousStep">Previous</BaseButton>
+                <BaseButton @click="previousStep">{{ t('jobManagement.JC.previous') }}</BaseButton>
               </div>
-              <BaseButton @click="publishJA">{{ jobAdDetail?.activ ? 'update' : 'Publish' }}</BaseButton>
+              <BaseButton @click="publishJA">{{
+                jobAdDetail?.activ ? t('jobManagement.JC.update') : t('jobManagement.JC.publish')
+              }}</BaseButton>
             </div>
           </template>
         </JobAdDetail>
@@ -90,6 +92,7 @@ import BaseButton from '~/components/base/Button.vue'
 
 const { getJobAdById, publish } = useJobStore()
 const { getJobCodeByBookingId } = useJobcodeStore()
+const { t } = useI18n()
 const route = useRoute('recruiter-jobEdit')
 const { showSuccess } = useMetruToast()
 const { jobAdDetail, companyDetails } = storeToRefs(useJobStore())
@@ -109,8 +112,8 @@ const isJCActive = computed(() => {
 
 const JCTitle = computed(() => {
   return isJCPro.value || route.query.precire
-    ? `${isJCActive.value ? `Edit jobcode Pro` : `Create jobcode Pro`}`
-    : `${isJCActive.value ? `Edit jobcode` : `Create jobcode`}`
+    ? `${isJCActive.value ? t('jobManagement.JC.editJobcodePro') : t('jobManagement.JC.createJobcodePro')}`
+    : `${isJCActive.value ? t('jobManagement.JC.editJobcode') : t('jobManagement.JC.createJobcode')}`
 })
 const step = ref('1')
 onUnmounted(() => {
@@ -142,7 +145,11 @@ const publishJA = async () => {
       id: jobAdDetail.value?._id.$oid,
     })
     showSuccess({
-      message: `${jobAdDetail.value?.activ ? 'Updated' : 'Published'} successfully`,
+      message: `${
+        jobAdDetail.value?.activ
+          ? t('jobManagement.JC.updatedSuccessfully')
+          : t('jobManagement.JC.publishedSuccessfully')
+      }`,
     })
     navigateTo('/recruiter/jobManagement')
   } catch (e) {

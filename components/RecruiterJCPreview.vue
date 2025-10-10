@@ -1,17 +1,17 @@
 <template>
   <div>
     <div v-if="!showQR" class="w-full">
-      <h1 class="text-2xl font-bold">Preview your Jobcode</h1>
-      <p class="text-gray-500">Check if all the information is correct.</p>
+      <h1 class="text-2xl font-bold">{{ $t('jobManagement.JC.previewJobcode') }}</h1>
+      <p class="text-gray-500">{{ $t('jobManagement.JC.checkInfo') }}</p>
 
       <div class="mt-6">
         <div class="rounded-lg bg-white p-6 shadow">
-          <h2 class="text-lg font-semibold">Jobcode Title</h2>
+          <h2 class="text-lg font-semibold">{{ $t('jobManagement.JC.jobcodeTitle') }}</h2>
           <p class="mt-2 text-gray-600">{{ jobcodeGeneralInfo.jobcodeTitle }}</p>
         </div>
 
         <div class="mt-6 rounded-lg bg-white p-6 shadow">
-          <h2 class="text-lg font-semibold">Jobcode Questions</h2>
+          <h2 class="text-lg font-semibold">{{ $t('jobManagement.JC.jobcodeQuestions') }}</h2>
           <ul class="mt-4 space-y-4">
             <li
               v-for="(question, index) in jobCodeQuestions"
@@ -19,7 +19,7 @@
               class="flex items-center justify-between border-t pt-4"
             >
               <div class="flex items-center">
-                <span class="font-semibold">Question {{ index + 1 }}</span>
+                <span class="font-semibold">{{ $t('jobManagement.JC.question') }} {{ index + 1 }}</span>
                 <p class="ml-4 text-gray-600">{{ question.question_text }}</p>
               </div>
               <BaseIcon class="prime prime-play" @click="playVideo(question.video_path)" />
@@ -28,15 +28,19 @@
         </div>
       </div>
 
-      <BaseDialog v-model:visible="showVideoPlayer" title="Preview Video" @close="closeVideoPlayer">
+      <BaseDialog
+        v-model:visible="showVideoPlayer"
+        :title="$t('jobManagement.JC.previewVideo')"
+        @close="closeVideoPlayer"
+      >
         <div class="h-[500px]">
           <BaseVideoPlayer :video-url="selectedVideoUrl" />
         </div>
       </BaseDialog>
     </div>
     <div v-else>
-      <h1 class="text-2xl font-bold">Share your Jobcode</h1>
-      <p class="text-gray-500">Download your job code as QR Code to place it in your job ads.</p>
+      <h1 class="text-2xl font-bold">{{ $t('jobManagement.JC.shareJobcode') }}</h1>
+      <p class="text-gray-500">{{ $t('jobManagement.JC.downloadQR') }}</p>
 
       <div class="flex flex-col items-center gap-4 p-4">
         <div class="flex w-full flex-row items-center gap-6 rounded bg-gray-100 p-4">
@@ -52,11 +56,11 @@
           </div>
           <div class="flex flex-1 flex-col gap-2">
             <div>
-              <span class="font-bold">JobCode ID:</span>
+              <span class="font-bold">{{ $t('jobManagement.JC.jobcodeId') }}</span>
               <span class="ml-2">{{ selectedJC._id.$oid }}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="font-bold">JobCode Link:</span>
+              <span class="font-bold">{{ $t('jobManagement.JC.jobcodeLink') }}</span>
               <BaseInput name="link" type="text" v-model="selectedJobCodeLink" readonly class="flex-1" />
               <BaseIcon class="cursor-pointer text-xl prime-copy" @click="copyJobCodeLink" />
             </div>
@@ -67,10 +71,12 @@
     <div class="mt-8 flex justify-between">
       <div class="flex gap-2">
         <BaseButton @click="showQR ? navigateTo('/recruiter/jobManagement') : emit('previous')">{{
-          showQR ? 'Back' : 'Previous'
+          showQR ? $t('jobManagement.JC.back') : $t('jobManagement.JC.previous')
         }}</BaseButton>
       </div>
-      <BaseButton @click="publish">{{ showQR ? 'Finish' : 'Save' }}</BaseButton>
+      <BaseButton @click="publish">{{
+        showQR ? $t('jobManagement.JC.finish') : $t('jobManagement.JC.save')
+      }}</BaseButton>
     </div>
   </div>
 </template>
@@ -119,7 +125,7 @@ const publish = async () => {
       bookingId: bookingId.value,
       createdBy: JC.RecruiterInfo[0].recInfo[0].recruiterEmail,
     })
-    showSuccess({ message: 'Jobcode published successfully' })
+    showSuccess({ message: t('jobManagement.JC.publishSuccess') })
     showQR.value = true
   } catch (e) {
     console.error(e)

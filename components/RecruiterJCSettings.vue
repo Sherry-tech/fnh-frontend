@@ -8,9 +8,9 @@
           v-model="values.attempts"
           option-value="value"
           name="amount-of-attempts"
-          label="Amount of attempts"
+          :label="$t('jobManagement.JC.amountOfAttempts')"
           :options="attemptOptions"
-          placeholder="Select amount of attempts"
+          :placeholder="$t('jobManagement.JC.selectAmountOfAttempts')"
         />
         <BaseSelect
           id="amount-of-additional-request"
@@ -18,27 +18,27 @@
           v-model="values.additionalRequest"
           name="amount-of-additional-request"
           option-value="value"
-          label="Amount of additional request"
+          :label="$t('jobManagement.JC.amountOfAdditionalRequest')"
           :options="additionalRequestOptions"
-          placeholder="Select amount of additional request"
+          :placeholder="$t('jobManagement.JC.selectAmountOfAdditionalRequest')"
         />
       </div>
       <div class="flex flex-col gap-y-4">
-        <h3 class="text-lg font-semibold">Interview Logic</h3>
+        <h3 class="text-lg font-semibold">{{ $t('jobManagement.JC.interviewLogic') }}</h3>
         <div class="flex items-center gap-x-8">
           <div class="flex items-center gap-x-2">
-            <span>Continue</span>
+            <span>{{ $t('jobManagement.JC.continue') }}</span>
             <BaseToggleSwitch :defaultValue="values.continueInterview" v-model="values.continueInterview" />
           </div>
           <div class="flex items-center gap-x-2">
-            <span>Upload</span>
+            <span>{{ $t('jobManagement.JC.upload') }}</span>
             <BaseToggleSwitch :defaultValue="values.upload" v-model="values.upload" />
           </div>
         </div>
       </div>
       <div>
-        <h3 class="mb-2 text-lg font-semibold">Departments</h3>
-        <p class="mb-2 text-gray-500">{{ $t('jobAdEdit.departmentsHint') }}</p>
+        <h3 class="mb-2 text-lg font-semibold">{{ $t('jobManagement.JC.departments') }}</h3>
+        <p class="mb-2 text-gray-500">{{ $t('jobManagement.JC.departmentsHint') }}</p>
         <BaseMultiSelect
           :showToggleAll="false"
           display="chip"
@@ -46,7 +46,7 @@
           option-value="value"
           name="department"
           :options="departmentOptions!"
-          :placeholder="$t('jobAdEdit.enterDepartments')"
+          :placeholder="$t('jobManagement.JC.enterDepartments')"
         />
       </div>
     </div>
@@ -54,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n()
 const { recruiterInfo } = storeToRefs(useRecruiterStore())
 const { jobcodeSettings } = storeToRefs(useJobcodeStore())
 
@@ -89,17 +90,17 @@ watch(
 )
 
 const attemptOptions = [
-  { value: 1, label: '1 Attempt' },
-  { value: 2, label: '2 Attempts' },
-  { value: 3, label: '3 Attempts' },
-  { value: -1, label: 'Endless Attempts' },
+  { value: 1, label: t('jobManagement.JC.oneAttempt') },
+  { value: 2, label: t('jobManagement.JC.twoAttempts') },
+  { value: 3, label: t('jobManagement.JC.threeAttempts') },
+  { value: -1, label: t('jobManagement.JC.endlessAttempts') },
 ]
 
 const additionalRequestOptions = [
-  { value: 0, label: 'Manual' },
-  { value: 1, label: '1 Attempt' },
-  { value: 2, label: '2 Attempts' },
-  { value: -1, label: 'Endless' },
-  { value: -2, label: 'No request' },
+  { value: 0, label: t('jobManagement.JC.manual') },
+  { value: 1, label: t('jobManagement.JC.oneAttempt') },
+  { value: 2, label: t('jobManagement.JC.twoAttempts') },
+  { value: -1, label: t('jobManagement.JC.endless') },
+  { value: -2, label: t('jobManagement.JC.noRequest') },
 ]
 </script>

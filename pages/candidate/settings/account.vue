@@ -25,6 +25,7 @@
             <component
               :is="isEditing"
               :email="candidateInfo?.email"
+              :isCandidate="true"
               :firstName="candidateInfo?.firstName"
               :lastName="candidateInfo?.lastName"
               @toggle-edit="toggleEdit"
@@ -37,7 +38,9 @@
 </template>
 
 <script setup lang="ts">
-import { CandidateSettingsEmailEdit, CandidateSettingsNameEdit, CandidateSettingsPasswordEdit } from '#components'
+import SettingsEmailEdit from '~/components/SettingsEmailEdit.vue'
+import SettingsNameEdit from '~/components/SettingsNameEdit.vue'
+import SettingsPasswordEdit from '~/components/SettingsPasswordEdit.vue'
 
 const { t } = useI18n()
 
@@ -52,17 +55,17 @@ const accountDetails = computed(() => [
   {
     title: t('candidate.settings.name'),
     value: `${candidateInfo.value?.firstName} ${candidateInfo.value?.lastName}`,
-    action: () => (isEditing.value = CandidateSettingsNameEdit),
+    action: () => (isEditing.value = SettingsNameEdit),
   },
   {
     title: t('candidate.settings.Email'),
     value: candidateInfo.value?.email,
-    action: () => (isEditing.value = CandidateSettingsEmailEdit),
+    action: () => (isEditing.value = SettingsEmailEdit),
   },
   {
     title: t('candidate.settings.Password'),
     value: '********',
-    action: () => (isEditing.value = CandidateSettingsPasswordEdit),
+    action: () => (isEditing.value = SettingsPasswordEdit),
   },
 ])
 

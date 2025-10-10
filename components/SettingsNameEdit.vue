@@ -29,7 +29,9 @@
 
     <div class="flex items-center justify-end gap-4">
       <BaseButton @click="$emit('toggleEdit', 'nameEdit')">{{ $t('global.buttons.cancel') }}</BaseButton>
-      <BaseButton type="submit" severity="secondary" :loading="isNameUpdating">{{ $t('global.buttons.save') }}</BaseButton>
+      <BaseButton type="submit" severity="secondary" :loading="isNameUpdating">{{
+        $t('global.buttons.save')
+      }}</BaseButton>
     </div>
   </form>
 </template>
@@ -42,10 +44,11 @@ const emit = defineEmits(['toggleEdit'])
 const auth = useAuthStore()
 const candidateStore = useCandidateStore()
 const isNameUpdating = ref<boolean>(false)
-
-const { firstName, lastName } = defineProps<{
+const recruiterStore = useRecruiterStore()
+const { firstName, lastName, isCandidate } = defineProps<{
   firstName: string | undefined
   lastName: string | undefined
+  isCandidate: boolean
 }>()
 
 const { handleSubmit } = useForm({
@@ -61,7 +64,11 @@ const updateName = handleSubmit(async values => {
   try {
     isNameUpdating.value = true
     await auth.updateName(values)
-    await candidateStore.getInfo()
+    if (isCandidate) {
+      await candidateStore.getInfo()
+    } else {
+      await recruiterStore.getInfo()
+    }
     emit('toggleEdit', 'nameEdit')
     isNameUpdating.value = false
   } catch (e) {

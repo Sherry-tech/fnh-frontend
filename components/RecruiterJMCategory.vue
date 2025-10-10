@@ -47,7 +47,7 @@ const saveEditing = async () => {
     categoryNo: props.categoryNo,
     companyId: props.companyId,
   })
-  showSuccess({ message: 'Category name updated successfully' })
+  showSuccess({ message: t('jobManagement.category.updateSuccess') })
   savedTitle.value = editableTitle.value
   isEditing.value = false
 }
@@ -61,13 +61,13 @@ const deleteCategory = async () => {
   if (confirmResponse.rejected) return
   const cat = props.category
   if (cat.products.length) {
-    showError({ message: 'Cannot delete category with products' })
+    showError({ message: t('jobManagement.category.deleteError') })
     return
   }
   cat.isDelete = true
   cat.companyId = props.companyId
   await JMStore.updateCategory(cat)
-  showSuccess({ message: 'Category deleted successfully' })
+  showSuccess({ message: t('jobManagement.category.deleteSuccess') })
   emit('delete', props.categoryNo)
 }
 

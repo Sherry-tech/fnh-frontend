@@ -4,7 +4,7 @@
     :pt="dialogPassThrough"
     dismissableMask
     style="width: 90vw"
-    header="Invite candidates to a video interview!"
+    :header="$t('candidateManagement.inviteCandidatesTitle')"
   >
     <Loading v-if="loading" />
     <div v-else>
@@ -12,30 +12,35 @@
         <div v-for="(invite, index) in fields" :key="invite.key" class="mb-4">
           <div class="grid grid-cols-12 gap-x-4">
             <div class="col-span-3">
-              <BaseInput :name="`invites[${index}].email`" label="Email" placeholder="Enter email" type="email" />
+              <BaseInput
+                :name="`invites[${index}].email`"
+                :label="$t('candidateManagement.emailLabel')"
+                :placeholder="$t('candidateManagement.emailPlaceholder')"
+                type="email"
+              />
             </div>
             <div class="col-span-3">
               <BaseInput
                 :name="`invites[${index}].firstName`"
-                label="First Name"
+                :label="$t('candidateManagement.firstNameLabel')"
                 type="text"
-                placeholder="Enter Firstname"
+                :placeholder="$t('candidateManagement.firstNamePlaceholder')"
               />
             </div>
             <div class="col-span-3">
               <BaseInput
                 :name="`invites[${index}].lastName`"
-                label="Last Name"
+                :label="$t('candidateManagement.lastNameLabel')"
                 type="text"
-                placeholder="Enter Lastname"
+                :placeholder="$t('candidateManagement.lastNamePlaceholder')"
               />
             </div>
             <div class="col-span-2">
               <BaseSelect
                 :name="`invites[${index}].template`"
-                label="Template"
+                :label="$t('candidateManagement.templateLabel')"
                 option-value="value"
-                placeholder="Select Email Template"
+                :placeholder="$t('candidateManagement.templatePlaceholder')"
                 :options="emailTemplates"
               />
             </div>
@@ -52,15 +57,15 @@
         <div class="mb-6">
           <button type="button" class="flex items-center gap-2 text-primary-500" @click="addAnother">
             <i class="pi pi-plus-circle" />
-            <span>Add Another</span>
+            <span>{{ $t('candidateManagement.addAnother') }}</span>
           </button>
         </div>
 
         <div class="flex justify-start gap-2 border-t pt-4">
-          <BaseButton label="Cancel" @click="$emit('close')" />
+          <BaseButton :label="$t('global.general.cancel')" @click="$emit('close')" />
           <BaseButton
             type="submit"
-            label="Send Invitation"
+            :label="$t('candidateManagement.sendInvitation')"
             :disabled="!meta.valid"
             :loading="sending"
             severity="secondary"
@@ -69,7 +74,7 @@
       </form>
 
       <div class="mt-8">
-        <h2 class="mb-4 text-xl font-semibold">Interview Overview Mask</h2>
+        <h2 class="mb-4 text-xl font-semibold">{{ $t('candidateManagement.interviewOverview') }}</h2>
 
         <BaseTable :table-data="inviteList.length ? inviteList[0].candidateList : []" :columns="tableColumns">
           <template #name="{ data }">
@@ -89,7 +94,7 @@
                 severity="secondary"
                 @click="grantPopup(data)"
               >
-                {{ $t('Grant') }}
+                {{ $t('candidateManagement.grant') }}
               </BaseButton>
               <BaseButton
                 v-else-if="
@@ -103,14 +108,14 @@
                 type="text"
                 @click="sendReminder(data, 'reminder')"
               >
-                {{ $t('Send Reminder') }}
+                {{ $t('candidateManagement.sendReminder') }}
               </BaseButton>
               <span v-else>
                 {{
                   data.requestAttemptList.length
                     ? data.requestAttemptList[0].isGranted
-                      ? $t('Granted')
-                      : $t('Declined')
+                      ? $t('candidateManagement.granted')
+                      : $t('candidateManagement.declined')
                     : $t(data.status)
                 }}
               </span>
@@ -122,23 +127,23 @@
                 v-if="!isCancelEnabled(data)"
                 class="prime mr-3 cursor-pointer bg-red-500 prime-stop-circle"
                 @click="isCancelEnabled(data) ? '' : cancelInvite(data)"
-                v-tooltip.top="$t('Stop Invite')"
+                v-tooltip.top="$t('candidateManagement.stopInvite')"
               />
               <BaseIcon
                 v-if="data.recruiterCancelled && data.candidateCancelled && data.interviewDone && data.resentMail"
                 class="prime mr-3 cursor-pointer prime-replay"
-                v-tooltip="$t('Resend Invite')"
+                v-tooltip="$t('candidateManagement.resendInvite')"
                 @click="sendReminder(data, 'resend')"
               />
               <BaseIcon
                 v-if="data.recruiterCancelled && data.candidateCancelled && data.interviewDone && data.resentMail"
                 class="prime mr-3 cursor-pointer bg-green-500 prime-check"
-                v-tooltip="$t('Invite sent already')"
+                v-tooltip="$t('candidateManagement.inviteSentAlready')"
               />
               <BaseIcon
                 class="mr-3 cursor-pointer prime-trash"
                 @click="deleteInvite(data)"
-                v-tooltip="$t('Delete Invite')"
+                v-tooltip="$t('candidateManagement.deleteInvite')"
               />
             </div>
           </template>
@@ -181,10 +186,10 @@ const getType = (data: InviteList['candidateList'][0]) => {
   } else return t('candidateManagement.invitation')
 }
 const emailTemplates = ref([
-  { label: t('German (Du)'), value: 'Deutsch (Du)' },
-  { label: t('German (Sie)'), value: 'Deutsch (Sie)' },
-  { label: t('English (Formal)'), value: 'English (Formal)' },
-  { label: t('English (Informal)'), value: 'English (Informal)' },
+  { label: t('candidateManagement.germanDu'), value: 'Deutsch (Du)' },
+  { label: t('candidateManagement.germanSie'), value: 'Deutsch (Sie)' },
+  { label: t('candidateManagement.englishFormal'), value: 'English (Formal)' },
+  { label: t('candidateManagement.englishInformal'), value: 'English (Informal)' },
 ])
 
 const handleCloseButtonClick = () => emit('close')
@@ -195,10 +200,13 @@ const validationSchema = yup.object({
     .array()
     .of(
       yup.object({
-        email: yup.string().email('Invalid email').required('Email is required'),
-        firstName: yup.string().required('First name is required'),
-        lastName: yup.string().required('Last name is required'),
-        template: yup.string().required('Template is required'),
+        email: yup
+          .string()
+          .email(t('candidateManagement.invalidEmail'))
+          .required(t('candidateManagement.emailRequired')),
+        firstName: yup.string().required(t('candidateManagement.firstNameRequired')),
+        lastName: yup.string().required(t('candidateManagement.lastNameRequired')),
+        template: yup.string().required(t('candidateManagement.templateRequired')),
       }),
     )
     .required(),
@@ -207,12 +215,12 @@ const validationSchema = yup.object({
 const deleteInvite = async (data: any) => {
   try {
     const confirmResponse = await confirm({
-      title: 'Delete invite',
-      message: 'Are you sure you want to delete this invite?',
+      title: t('candidateManagement.deleteInviteTitle'),
+      message: t('candidateManagement.deleteInviteMessage'),
     })
     if (confirmResponse.rejected) return
     await CMStore.deleteInvite(props.bookingId, data.candidateEmail)
-    showSuccess({ message: 'Invitation deleted sucessfully' })
+    showSuccess({ message: t('candidateManagement.invitationDeleted') })
   } catch (e) {
     console.error(e)
   }
@@ -221,10 +229,10 @@ const deleteInvite = async (data: any) => {
 const grantPopup = async (data: any) => {
   const response = await confirm({
     type: 'warning',
-    title: `Grant or Decline the candidate's request`,
-    message: 'You can either grant or decline this request',
-    acceptBtnLabel: 'Grant',
-    rejectBtnLabel: 'Decline',
+    title: t('candidateManagement.grantOrDeclineTitle'),
+    message: t('candidateManagement.grantOrDeclineMessage'),
+    acceptBtnLabel: t('candidateManagement.grantLabel'),
+    rejectBtnLabel: t('candidateManagement.declineLabel'),
   })
 
   handleDecision(data, response.accepted ? 'granted' : 'rejected')
@@ -238,7 +246,7 @@ const handleDecision = async (data: any, decision: 'granted' | 'rejected') => {
       isGranted: decision,
     }
     await CMStore.grantOrDeclineAttemptRequest(payload)
-    showSuccess({ message: `Request has been ${decision} successfully` })
+    showSuccess({ message: t('candidateManagement.requestDecisionSuccess', { decision }) })
   } catch (e) {
     console.error(e)
   }
@@ -254,7 +262,9 @@ const sendReminder = async (data: any, opt: 'reminder' | 'resend') => {
       jobTitle: props.jobTitle,
     }
     await CMStore.sendReminder(payload)
-    showSuccess({ message: opt === 'reminder' ? 'Reminder sent sucessfully' : 'Invitation sent successfully' })
+    showSuccess({
+      message: opt === 'reminder' ? t('candidateManagement.reminderSent') : t('candidateManagement.invitationSent'),
+    })
   } catch (e) {
     console.error(e)
   }
@@ -308,7 +318,7 @@ const getAppliedList = async () => {
 const cancelInvite = async (data: InviteListCandidate) => {
   try {
     await CMStore.cancelInvite(props.bookingId, data.candidateEmail)
-    showSuccess({ message: 'Invitation canceled successfully' })
+    showSuccess({ message: t('candidateManagement.invitationCanceled') })
     await getAppliedList()
   } catch (e) {
     console.error(e)
@@ -330,11 +340,11 @@ const sendInvites = handleSubmit(async values => {
 
       if (sameCandidate) {
         if (sameCandidate.interviewDone) {
-          showError({ message: 'Interview done by the candidate' })
+          showError({ message: t('candidateManagement.interviewDone') })
           throw new Error('Interview done by the candidate')
         }
         if (!sameCandidate.recruiterCancelled && !sameCandidate.candidateCancelled && !sameCandidate.interviewDone) {
-          showError({ message: 'Interview already in progress' })
+          showError({ message: t('candidateManagement.interviewInProgress') })
           throw new Error('Interview already in progress')
         }
         if (sameCandidate.recruiterCancelled || sameCandidate.candidateCancelled) {
@@ -368,7 +378,7 @@ const sendInvites = handleSubmit(async values => {
     console.log('payload', payload)
     sending.value = true
     await CMStore.inviteCandidateToJob(payload)
-    showSuccess({ message: 'Invitations have been sent to the candidates.' })
+    showSuccess({ message: t('candidateManagement.invitationsSent') })
     setFieldValue('invites', [{ email: '', firstName: '', lastName: '', template: '' }], false)
     getAppliedList()
     sending.value = false
@@ -377,13 +387,13 @@ const sendInvites = handleSubmit(async values => {
   }
 })
 
-const tableColumns = ref([
-  { field: 'candidateEmail', header: 'Email' },
-  { field: 'name', header: 'Name', template: true },
-  { field: 'invitationDate', header: 'Invitation Date' },
-  { field: 'message', header: 'Message' },
-  { field: 'type', header: 'Type', template: true },
-  { field: 'status', header: 'Status', template: true },
-  { field: 'options', header: 'Options', template: true },
+const tableColumns = computed(() => [
+  { field: 'candidateEmail', header: t('candidateManagement.emailLabel') },
+  { field: 'name', header: t('candidateManagement.name'), template: true },
+  { field: 'invitationDate', header: t('candidateManagement.invitationDate') },
+  { field: 'message', header: t('candidateManagement.message') },
+  { field: 'type', header: t('candidateManagement.type'), template: true },
+  { field: 'status', header: t('candidateManagement.status'), template: true },
+  { field: 'options', header: t('candidateManagement.options'), template: true },
 ])
 </script>

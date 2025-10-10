@@ -2,7 +2,7 @@ import { palette } from '@primevue/themes'
 
 export default function useCIStyle() {
   type Pallete = { [key: string]: string }
-  
+
   const defaultPrimaryPallete: Pallete = {
     50: '#ffffff',
     100: '#fffffe',
@@ -35,7 +35,7 @@ export default function useCIStyle() {
     const ciPrimaryPallete = palette(colors.primary)
     const ciSecondaryPallete = palette(colors.secondary)
 
-    for (const key in ciPrimaryPallete) {
+    for (const key in ciPrimaryPallete as Record<number, string>) {
       useCssVar(`--primary-color-${key}`).value = ciPrimaryPallete[key]
       useCssVar(`--secondary-color-${key}`).value = ciSecondaryPallete[key]
     }

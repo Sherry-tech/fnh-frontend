@@ -2,21 +2,23 @@
   <BaseDialog
     :visible="visible"
     dismissableMask
-    :header="step < 3 ? `Share - Step ${step} of 3` : $t('candidateManagement.linkToShare')"
+    :header="
+      step < 3 ? $t('candidateManagement.shareCandidatesTitle', { step: step }) : $t('candidateManagement.linkToShare')
+    "
     pt:title="text-left"
     :pt="dialogPassThrough"
     pt:content="flex items-center justify-center flex-col p-6"
   >
     <!-- Step 1: Email Input -->
     <div v-if="step === 1" class="w-full">
-      <label class="mb-2 block">{{ $t('Enter the email that shall be used for sharing') }}</label>
+      <label class="mb-2 block">{{ $t('candidateManagement.enterEmail') }}</label>
       <BaseInput type="email" class="w-full" placeholder="Enter email" name="email" v-model="email" />
       <div v-if="emailTouched && !isEmailValid" class="mt-1 text-sm text-red-500">Please enter a valid email.</div>
     </div>
 
     <!-- Step 2: Candidate Selection -->
     <div v-if="step === 2" class="w-full">
-      <label class="mb-2 block">{{ $t('Select the candidates, that you want to share.') }}</label>
+      <label class="mb-2 block">{{ $t('candidateManagement.selectCandidates') }}</label>
       <div
         v-for="(candidate, index) in list"
         :key="candidate.id"

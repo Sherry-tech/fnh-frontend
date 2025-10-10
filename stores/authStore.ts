@@ -3,6 +3,7 @@ import type {
   CandidatePayload,
   EmailPayload,
   ForgotPasswordCredentials,
+  InviteList,
   LoginCredentials,
   LoginResponse,
   NewPasswordCredentials,
@@ -28,6 +29,7 @@ export const useAuthStore = defineStore(
     const isPasswordResetInitiated = ref(false)
     const recruiters = ref<RecArray | []>([])
     const verification_token = ref('')
+    const pendingList = ref<InviteList[]>([])
     const userEmail = ref<string | undefined>()
     const userType = ref<LoginResponse['userType']>('')
     const userData = ref<RegistrationReponse | undefined>()
@@ -53,7 +55,7 @@ export const useAuthStore = defineStore(
       }
     }
 
-    const getCompanyInfo = async (companyName: string) => {
+    const getCompanyInfo = async (companyName?: string) => {
       try {
         const response = await auth.getCompanyInfo(companyName)
         companyInfo.value = response.data
@@ -72,6 +74,46 @@ export const useAuthStore = defineStore(
       try {
         const response = await auth.getRecruiterList()
         recruiters.value = response.data
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showWarning({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const getPendingList = async () => {
+      try {
+        const response = await auth.pendingList()
+        pendingList.value = response.data
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showWarning({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const inviteUser = async (payload: {
+      invite: { email: string; firstName: string; lastName: string; recruiterDepartment: string[] }[]
+    }) => {
+      try {
+        const response = await auth.inviteUser(payload)
+        recruiters.value = response.data
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showWarning({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const removeUser = async (email: string) => {
+      try {
+        const response = await auth.removeUser(email)
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
@@ -273,6 +315,9 @@ export const useAuthStore = defineStore(
       getSettings,
       userEmail,
       userData,
+      getPendingList,
+      inviteUser,
+      removeUser,
       companyInfo,
       verification_token,
       resetPassword,
@@ -280,6 +325,7 @@ export const useAuthStore = defineStore(
       getCompanyInfo,
       getRecList,
       recruiters,
+      pendingList,
       updateCandidateEmail,
       forgotPassword,
       newPassword,

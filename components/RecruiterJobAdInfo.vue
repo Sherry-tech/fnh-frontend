@@ -1,21 +1,49 @@
 <template>
   <form @submit.prevent="handleSave">
     <div>
-      <BaseSection title="General Information" class="mb-4" border>
+      <BaseSection :title="t('jobManagement.JAInfo.generalInformation')" class="mb-4" border>
         <div class="grid grid-cols-2 gap-x-8 gap-y-4">
-          <BaseInput type="text" label="Job title" name="jobTitle" placeholder="Enter job title" required />
-          <BaseSelect label="Graduation" name="graduationType" :options="graduations" required option-value="value" />
+          <BaseInput
+            type="text"
+            :label="t('jobManagement.JAInfo.jobTitle')"
+            name="jobTitle"
+            :placeholder="t('jobManagement.JAInfo.jobTitlePlaceholder')"
+            required
+          />
+          <BaseSelect
+            :label="t('jobManagement.JAInfo.graduation')"
+            name="graduationType"
+            :options="graduations"
+            required
+            option-value="value"
+          />
           <div class="flex items-end gap-4">
-            <BaseInput label="Salary" name="salary" placeholder="Enter salary" type="text" />
+            <BaseInput
+              :label="t('jobManagement.JAInfo.salary')"
+              name="salary"
+              :placeholder="t('jobManagement.JAInfo.salaryPlaceholder')"
+              type="text"
+            />
             <BaseSelect name="salaryType" :options="salaryTypes" option-value="value" />
           </div>
-          <BaseSelect label="Career stage" name="careerStage" :options="careerStages" required option-value="value" />
-          <BaseInput type="text" label="Position" name="position" placeholder="Enter position" required />
+          <BaseSelect
+            :label="t('jobManagement.JAInfo.careerStage')"
+            name="careerStage"
+            :options="careerStages"
+            required
+            option-value="value"
+          />
+          <BaseInput
+            type="text"
+            :label="t('jobManagement.JAInfo.position')"
+            name="position"
+            :placeholder="t('jobManagement.JAInfo.positionPlaceholder')"
+            required
+          />
           <BaseMultiSelect
-            label="Industry"
+            :label="t('jobManagement.JAInfo.industry')"
             name="businessType"
             :selectionLimit="3"
-            pt:label="flex-wrap"
             :options="industries"
             :showToggleAll="false"
             display="chip"
@@ -23,17 +51,16 @@
             option-value="value"
           />
           <BaseSelect
-            label="Employment type"
+            :label="t('jobManagement.JAInfo.employmentType')"
             name="employmentType"
             :options="employmentTypes"
             required
             option-value="value"
           />
           <BaseMultiSelect
-            label="Field of Activity"
+            :label="t('jobManagement.JAInfo.fieldOfActivity')"
             name="fieldOfActivity"
             :selectionLimit="3"
-            pt:label="flex-wrap"
             display="chip"
             :showToggleAll="false"
             :options="fieldsOfActivity"
@@ -41,16 +68,22 @@
             multiple
             option-value="value"
           />
-          <BaseInput type="text" label="Location" name="jobLocation" placeholder="Enter location" required />
+          <BaseInput
+            type="text"
+            :label="t('jobManagement.JAInfo.location')"
+            name="jobLocation"
+            :placeholder="t('jobManagement.JAInfo.locationPlaceholder')"
+            required
+          />
         </div>
       </BaseSection>
-      <BaseSection title="Present your company" class="relative mb-4" border required>
+      <BaseSection :title="t('jobManagement.JAInfo.presentCompany')" class="relative mb-4" border required>
         <BaseEditor
           name="presentYourCompany"
           ref="editor"
           editorStyle="height: 320px"
           v-model="descriptions.presentYourCompany"
-          @change="event => handleWordCount(event, 'presentYourCompany')"
+          @change="(event: any) => handleWordCount(event, 'presentYourCompany')"
         />
         <div
           class="absolute bottom-2 right-2 text-sm"
@@ -62,15 +95,19 @@
           v-if="wordLimits.presentYourCompany < 0 || wordLimits.presentYourCompany === 999"
           class="absolute bottom-1 left-2 text-sm text-red-500"
         >
-          {{ wordLimits.presentYourCompany < 0 ? 'word limit exceeded' : 'Field is required' }}
+          {{
+            wordLimits.presentYourCompany < 0
+              ? t('jobManagement.JAInfo.wordLimitExceeded')
+              : t('jobManagement.JAInfo.fieldRequired')
+          }}
         </div>
       </BaseSection>
-      <BaseSection title="Describe the tasks that await the candidate" class="relative mb-4" border required>
+      <BaseSection :title="t('jobManagement.JAInfo.describeTasks')" class="relative mb-4" border required>
         <BaseEditor
           name="your_responsibilities"
           editorStyle="height: 320px"
           v-model="descriptions.taskDescription"
-          @change="event => handleWordCount(event, 'taskDescription')"
+          @change="(event: any) => handleWordCount(event, 'taskDescription')"
           :error="wordLimits.taskDescription < 0"
         />
         <div
@@ -83,16 +120,20 @@
           v-if="wordLimits.taskDescription < 0 || wordLimits.taskDescription === 999"
           class="absolute bottom-1 left-2 text-sm text-red-500"
         >
-          {{ wordLimits.taskDescription < 0 ? 'word limit exceeded' : 'Field is required' }}
+          {{
+            wordLimits.taskDescription < 0
+              ? t('jobManagement.JAInfo.wordLimitExceeded')
+              : t('jobManagement.JAInfo.fieldRequired')
+          }}
         </div>
       </BaseSection>
-      <BaseSection title="Describe what qualifications the candidate should have" class="relative mb-4" border required>
+      <BaseSection :title="t('jobManagement.JAInfo.describeQualifications')" class="relative mb-4" border required>
         <BaseEditor
           name="requiredQualification"
           editorStyle="height: 320px"
           pt:content="pb-6"
           v-model="descriptions.requiredQualification"
-          @change="event => handleWordCount(event, 'requiredQualification')"
+          @change="(event: any) => handleWordCount(event, 'requiredQualification')"
           :error="wordLimits.requiredQualification < 0"
         />
         <div
@@ -105,15 +146,19 @@
           v-if="wordLimits.requiredQualification < 0 || wordLimits.requiredQualification === 999"
           class="absolute bottom-1 left-2 text-sm text-red-500"
         >
-          {{ wordLimits.requiredQualification < 0 ? 'word limit exceeded' : 'Field is required' }}
+          {{
+            wordLimits.requiredQualification < 0
+              ? t('jobManagement.JAInfo.wordLimitExceeded')
+              : t('jobManagement.JAInfo.fieldRequired')
+          }}
         </div>
       </BaseSection>
-      <BaseSection title="Describe what you offer the candidate" class="relative" border required>
+      <BaseSection :title="t('jobManagement.JAInfo.describeOffer')" class="relative" border required>
         <BaseEditor
           name="employeeBenefits"
           editorStyle="height: 320px"
           v-model="descriptions.employeeBenefits"
-          @change="event => handleWordCount(event, 'employeeBenefits')"
+          @change="(event: any) => handleWordCount(event, 'employeeBenefits')"
           :error="wordLimits.employeeBenefits < 0"
         />
         <div
@@ -126,12 +171,16 @@
           v-if="wordLimits.employeeBenefits < 0 || wordLimits.employeeBenefits === 999"
           class="absolute bottom-1 left-2 text-sm text-red-500"
         >
-          {{ wordLimits.employeeBenefits < 0 ? 'word limit exceeded' : 'Field is required' }}
+          {{
+            wordLimits.employeeBenefits < 0
+              ? t('jobManagement.JAInfo.wordLimitExceeded')
+              : t('jobManagement.JAInfo.fieldRequired')
+          }}
         </div>
       </BaseSection>
       <div class="mt-8 flex justify-between">
-        <BaseButton @click="save">Save</BaseButton>
-        <BaseButton type="submit">Continue</BaseButton>
+        <BaseButton @click="save">{{ t('jobManagement.JAInfo.save') }}</BaseButton>
+        <BaseButton type="submit">{{ t('jobManagement.JAInfo.continue') }}</BaseButton>
       </div>
     </div>
   </form>
@@ -139,6 +188,7 @@
 
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
+import { useI18n } from 'vue-i18n'
 import * as yup from 'yup'
 import useGraduationTypes from '~/composables/useGraduationTypes'
 import useCareerStage from '~/composables/useCareerStage'
@@ -147,6 +197,9 @@ import useEmploymentTypes from '~/composables/useEmploymentTypes'
 import useFieldsOfActivity from '~/composables/useFieldsOfActivity'
 import type { JobAdDetail } from '~/ts/types/job.types'
 
+const { t } = useI18n({
+  useScope: 'local',
+})
 const { graduationTypes: graduations } = useGraduationTypes()
 const { careerStages } = useCareerStage()
 const { industryList: industries } = useIndustryList()
@@ -187,16 +240,16 @@ const salaryTypes = [
 ]
 
 const validationSchema = yup.object({
-  jobTitle: yup.string().required('Job title is required'),
-  graduationType: yup.string().required('Graduation is required'),
+  jobTitle: yup.string().required(t('jobManagement.JAInfo.validation.jobTitle')),
+  graduationType: yup.string().required(t('jobManagement.JAInfo.validation.graduation')),
   salary: yup.string(),
   salaryType: yup.string(),
-  careerStage: yup.string().required('Career stage is required'),
-  position: yup.string().required('Position is required'),
-  businessType: yup.array().min(1, 'Industry is required').required(),
-  employmentType: yup.string().required('Employment type is required'),
-  fieldOfActivity: yup.array().min(1, 'Field of activity is required').required(),
-  jobLocation: yup.string().required('Location is required'),
+  careerStage: yup.string().required(t('jobManagement.JAInfo.validation.careerStage')),
+  position: yup.string().required(t('jobManagement.JAInfo.validation.position')),
+  businessType: yup.array().min(1, t('jobManagement.JAInfo.validation.industry')).required(),
+  employmentType: yup.string().required(t('jobManagement.JAInfo.validation.employmentType')),
+  fieldOfActivity: yup.array().min(1, t('jobManagement.JAInfo.validation.fieldOfActivity')).required(),
+  jobLocation: yup.string().required(t('jobManagement.JAInfo.validation.location')),
 })
 
 const emit = defineEmits(['previous', 'next'])
@@ -218,7 +271,7 @@ const isDescriptionsInvalid = computed(() => {
 const update = async () => {
   const res = await validate()
   if (!res.valid || isDescriptionsInvalid.value) {
-    showError({ message: 'Please fill all the required fields' })
+    showError({ message: t('jobManagement.JAInfo.validationError') })
     throw new Error('validation error')
   }
 

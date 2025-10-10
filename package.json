@@ -4,6 +4,7 @@
     "@formkit/auto-animate": "^0.8.2",
     "@nuxtjs/tailwindcss": "^6.12.1",
     "@pinia/nuxt": "^0.5.4",
+    "@primevue/forms": "^4.4.1",
     "@primevue/themes": "^4.2.5",
     "@tato30/vue-pdf": "^1.11.0",
     "@types/promise-retry": "^1.1.6",

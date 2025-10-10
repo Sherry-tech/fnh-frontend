@@ -88,6 +88,21 @@ type RecInfo = {
   recruiterDepartment: any[]
 }
 
+export type InviteList = {
+  _id: {
+    $oid: string
+  }
+  recruiterDepartment: string[]
+  active: boolean
+  firstName: string
+  recruiterEmail: string
+  emailId: string
+  compId: {
+    $oid: string
+  }
+  lastName: string
+}
+
 export type RecObject = {
   firstName: string
   isAuthProvider: boolean

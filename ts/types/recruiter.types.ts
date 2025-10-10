@@ -52,6 +52,20 @@ type CorporateInfo = {
   _id: string
 }
 
+export type ImapPayload = {
+  imap_domain: string
+  imap_email: string
+  imap_password: string
+  imap_port: number
+}
+
+export type SmtpPayload = {
+  smtp_domain: string
+  smtp_email: string
+  smtp_password: string
+  smtp_port: number
+}
+
 export type RecruiterInfo = {
   id: string
   rsSubscriptionId: string

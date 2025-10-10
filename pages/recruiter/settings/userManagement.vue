@@ -1,1 +1,201 @@
-<template>coming soon</template>
+<template>
+  <BaseSection title="User Management" border>
+    <template #icons>
+      <BaseButton label="Invite" icon="pi pi-plus" size="small" @click="showInviteDialog = true" />
+    </template>
+
+    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <template v-if="loading">
+        <Loading v-for="i in 5" :key="i" class-list="max-w-[200px]" />
+      </template>
+      <BaseCard
+        v-for="(rec, indx) in recruiters"
+        :key="indx.toString()"
+        pt:root="drop-shadow-md max-w-[200px] relative"
+      >
+        <template #header>
+          <img alt="rec-pic" class="rounded-t-lg object-cover" :src="rec.recInfo[0]?.profilePic || defaultPic" />
+          <div
+            class="absolute right-2 top-2 cursor-pointer rounded-full"
+            @click="removeRecruiter(rec.recInfo[0]?.recruiterEmail)"
+          >
+            <BaseButton variant="text" rounded severity="danger" icon="pi pi-times" size="small" />
+          </div>
+        </template>
+        <template #title>
+          <div class="flex flex-nowrap items-center justify-between">
+            <div class="truncate">{{ rec.firstName }} {{ rec.lastName }}</div>
+          </div>
+        </template>
+        <template #subtitle>
+          <span class="text-gray-400">{{ rec.recInfo[0]?.recruiterRole }}</span>
+        </template>
+      </BaseCard>
+    </div>
+    <template v-if="pendingList.length">
+      <BaseHeading text="Pending Invitations" class="mt-8" />
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <BaseCard
+          v-for="(rec, indx) in pendingList"
+          :key="indx.toString()"
+          pt:root="drop-shadow-md max-w-[200px] relative"
+        >
+          <template #header>
+            <img alt="rec-pic" class="rounded-t-lg object-cover" :src="defaultPic" />
+          </template>
+          <template #title>
+            <div class="flex flex-nowrap items-center justify-between">
+              <div class="truncate">{{ rec.firstName }} {{ rec.lastName }}</div>
+            </div>
+          </template>
+          <template #subtitle>
+            <span class="text-gray-400">{{ rec.recruiterDepartment.join(', ') }}</span>
+          </template>
+        </BaseCard>
+      </div>
+    </template>
+  </BaseSection>
+  <BaseDialog
+    v-model:visible="showInviteDialog"
+    dismissableMask
+    :style="{ width: '80vw', maxHeight: '400px' }"
+    :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
+    header="Add your colleagues to the company profile"
+  >
+    <div>
+      <FieldArray v-slot="{ fields, push, remove }" name="users">
+        <div v-for="(field, idx) in fields" :key="field.key" class="mb-4 grid grid-cols-12 items-start gap-4">
+          <BaseInput :name="`users[${idx}].email`" type="email" label="Email" class="col-span-3" />
+          <BaseInput :name="`users[${idx}].firstName`" type="text" label="First Name" class="col-span-2" />
+          <BaseInput :name="`users[${idx}].lastName`" type="text" label="Last Name" class="col-span-2" />
+          <BaseMultiSelect
+            :name="`users[${idx}].recruiterDepartment`"
+            label="Departments"
+            :showToggleAll="false"
+            option-value="value"
+            class="col-span-3"
+            :options="departmentsList"
+            display="chip"
+          />
+          <BaseButton
+            v-if="idx !== 0"
+            variant="text"
+            class="col-span-2 mt-8"
+            rounded
+            severity="danger"
+            icon="pi pi-trash"
+            @click="remove(idx)"
+          />
+        </div>
+        <BaseButton
+          label="Add Another"
+          icon="pi pi-plus"
+          size="small"
+          @click="push({ email: '', firstName: '', lastName: '', departments: [] })"
+        />
+      </FieldArray>
+    </div>
+    <template #footer>
+      <div class="flex justify-end gap-2">
+        <BaseButton label="Cancel" variant="secondary" @click="showInviteDialog = false" />
+        <BaseButton label="Send Invitation" @click="submit" />
+      </div>
+    </template>
+  </BaseDialog>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, watch } from 'vue'
+import { useAuthStore } from '@/stores/authStore'
+import type { RecObject } from '@/ts/types/auth.types'
+import defaultPic from '@/public/user/default-pic.png'
+import BaseCard from '@/components/base/Card.vue'
+import BaseDialog from '@/components/base/Dialog.vue'
+import { useDepartments } from '@/composables/useDepartments'
+import { useForm, FieldArray } from 'vee-validate'
+import * as yup from 'yup'
+import type { InviteList } from '~/ts/types/auth.types'
+
+const authStore = useAuthStore()
+const recruiters = ref<RecObject[]>([])
+const loading = ref(false)
+const pendingList = ref<InviteList[]>([])
+const { showSuccess } = useMetruToast()
+const { confirm } = useConfirm()
+const { departmentsList } = useDepartments()
+
+const schema = yup.object({
+  users: yup.array().of(
+    yup.object({
+      email: yup.string().email('Invalid email').required('Email is required'),
+      firstName: yup.string().required('First name is required'),
+      lastName: yup.string().required('Last name is required'),
+      recruiterDepartment: yup
+        .array()
+        .of(yup.string())
+        .min(1, 'At least one department is required')
+        .required('Departments are required'),
+    }),
+  ),
+})
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: schema,
+  initialValues: {
+    users: [{ email: '', firstName: '', lastName: '', recruiterDepartment: [''] }],
+  },
+})
+
+const submit = handleSubmit(async values => {
+  await authStore.inviteUser({ invite: values.users })
+  showSuccess({ message: 'user invited successfully' })
+  showInviteDialog.value = false
+})
+
+const showInviteDialog = ref(false)
+
+watch(showInviteDialog, isDialogVisible => {
+  if (isDialogVisible) {
+    resetForm({
+      values: {
+        users: [{ email: '', firstName: '', lastName: '', recruiterDepartment: [] }],
+      },
+    })
+  }
+})
+
+onMounted(async () => {
+  try {
+    loading.value = true
+    await authStore.getRecList()
+    await authStore.getPendingList()
+    recruiters.value = authStore.recruiters
+    pendingList.value = authStore.pendingList
+  } catch (error) {
+    console.error('Failed to fetch recruiters:', error)
+  } finally {
+    loading.value = false
+  }
+})
+
+const removeRecruiter = async (email: string, pending: boolean = false) => {
+  try {
+    const { rejected } = await confirm({
+      title: 'Remove Recruiter',
+      message: 'Are you sure you want to remove this recruiter?',
+      acceptBtnLabel: 'Ok',
+      rejectBtnLabel: 'Cancel',
+    })
+    if (rejected) {
+      return
+    }
+    await authStore.removeUser(email)
+    if (!pending) await authStore.getRecList()
+    else await authStore.getPendingList()
+    showSuccess({ message: 'Recruiter removed successfully' })
+    authStore.getRecList()
+  } catch (e) {
+    console.error('Failed to remove recruiter:', e)
+  }
+}
+</script>

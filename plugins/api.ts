@@ -28,11 +28,20 @@ export default defineNuxtPlugin(() => {
     },
   })
 
+  const apiV3: AxiosInstance = axios.create({
+    baseURL: useRuntimeConfig().public.apiUrl + '/metru/v3',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept-Language': locale.value, // Set Accept-Language header based on current locale
+    },
+  })
+
   setAxiosDefaultHeaders(api)
   setAxiosDefaultHeaders(apiV1)
   setAxiosDefaultHeaders(apiV2)
+  setAxiosDefaultHeaders(apiV3)
 
   return {
-    provide: { api, apiV1, apiV2 },
+    provide: { api, apiV1, apiV2, apiV3 },
   }
 })

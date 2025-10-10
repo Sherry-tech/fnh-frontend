@@ -18,7 +18,7 @@
         </div>
       </div>
       <div v-else>
-        <ProgressFlow :candidateView="isCandidate" :candidateDetails="candidateDetails" />
+        <ProgressFlow :candidateView="isCandidate" :candidateDetails="candidateDetails!" />
       </div>
     </BaseSection>
   </div>
@@ -30,8 +30,8 @@ import type { CandidateDetailsByIdResponse, CandidateDetailsResponse, CandidateD
 defineProps<{
   isEditable: boolean
   candidateDocs?: CandidateDoc[]
-  isPFEnabled: boolean
-  candidateDetails: CandidateDetailsByIdResponse | CandidateDetailsResponse
+  isPFEnabled?: boolean
+  candidateDetails?: CandidateDetailsByIdResponse | CandidateDetailsResponse
 }>()
 
 const { userType } = storeToRefs(useAuthStore())

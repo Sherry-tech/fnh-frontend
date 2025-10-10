@@ -12,7 +12,12 @@
     <div v-if="!showArchive">
       <BaseSection class="mt-4">
         <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.inactiveProducts') }}</div>
-        <BaseTable :tableData="mappedInactiveList" :columns="inactiveColumns">
+        <BaseTable
+          :tableData="mappedInactiveList"
+          :columns="inactiveColumns"
+          :emptyMessage="$t('jobManagement.noInactiveProducts')"
+          :key="locale"
+        >
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-1.5">
               <BaseIcon
@@ -28,7 +33,12 @@
 
       <BaseSection class="mt-4">
         <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.activeProducts') }}</div>
-        <BaseTable :tableData="mappedActiveList" :columns="activeColumns">
+        <BaseTable
+          :tableData="mappedActiveList"
+          :columns="activeColumns"
+          :emptyMessage="$t('jobManagement.noActiveProducts')"
+          :key="locale"
+        >
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-2">
               <i class="pi pi-pencil cursor-pointer" @click="navigateToJobEdit(data)" style="font-size: 1rem" />
@@ -46,7 +56,12 @@
 
       <BaseSection class="mt-4">
         <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.expiredProducts') }}</div>
-        <BaseTable :tableData="mappedExpiredList" :columns="expiredColumns">
+        <BaseTable
+          :tableData="mappedExpiredList"
+          :columns="expiredColumns"
+          :emptyMessage="$t('jobManagement.noExpiredProducts')"
+          :key="locale"
+        >
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-2">
               <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
@@ -160,7 +175,7 @@ const { recruiterInfo } = storeToRefs(useRecruiterStore())
 const { activeList, inactiveList, archiveList, expiredList } = storeToRefs(JMStore)
 const { getActiveList, getInactiveList, getExpiredList, getArchiveList } = JMStore
 const { showInfo, showSuccess } = useMetruToast()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const showJobCodeDialog = ref(false)
 const loading = ref<boolean>(false)
@@ -170,13 +185,20 @@ const selectedJC = ref<Jobcode | null>(null)
 const selectedJobCodeId = ref('')
 const selectedJobCodeLink = ref('')
 
+watch(locale, newVal => {
+  console.log('newVal: ', newVal)
+})
+
 const { handleSubmit, setValues } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
-      name: yup.string().required('Name is required'),
-      email: yup.string().email('Invalid email').required('Email is required'),
-      phone: yup.string().required('Phone number is required'),
-      message: yup.string().required('Message is required'),
+      name: yup.string().required(t('jobManagement.validation.nameRequired')),
+      email: yup
+        .string()
+        .email(t('jobManagement.validation.emailInvalid'))
+        .required(t('jobManagement.validation.emailRequired')),
+      phone: yup.string().required(t('jobManagement.validation.phoneRequired')),
+      message: yup.string().required(t('jobManagement.validation.messageRequired')),
     }),
   ),
 })
@@ -329,29 +351,29 @@ const mappedArchivedList = computed(() => {
   } else return []
 })
 
-const inactiveColumns = ref([
-  { field: 'productType', header: 'Product type', sortable: true },
-  { field: 'purchaseDate', header: 'Purchase Date', sortable: true },
-  { field: 'runTime', header: 'Runtime', sortable: true },
-  { field: 'options', header: 'Options', template: true },
+const inactiveColumns = computed(() => [
+  { field: 'productType', header: t('jobManagement.productType'), sortable: true },
+  { field: 'purchaseDate', header: t('jobManagement.purchaseDate'), sortable: true },
+  { field: 'runTime', header: t('jobManagement.runtime'), sortable: true },
+  { field: 'options', header: t('jobManagement.options'), template: true },
 ])
 
-const activeColumns = ref([
-  { field: 'productType', header: 'Product type', sortable: true },
-  { field: 'jobTitle', header: 'Job title', sortable: true },
-  { field: 'remTime', header: 'Runtime', sortable: true },
-  { field: 'views', header: 'Views', sortable: true },
-  { field: 'applications', header: 'Applications', sortable: true },
-  { field: 'options', header: 'Options', template: true },
+const activeColumns = computed(() => [
+  { field: 'productType', header: t('jobManagement.productType'), sortable: true },
+  { field: 'jobTitle', header: t('jobManagement.jobTitle'), sortable: true },
+  { field: 'remTime', header: t('jobManagement.runtime'), sortable: true },
+  { field: 'views', header: t('jobManagement.views'), sortable: true },
+  { field: 'applications', header: t('jobManagement.applications'), sortable: true },
+  { field: 'options', header: t('jobManagement.options'), template: true },
 ])
 
-const expiredColumns = ref([
-  { field: 'productType', header: 'Product type', sortable: true },
-  { field: 'jobTitle', header: 'Job title', sortable: true },
-  { field: 'remTime', header: 'Runtime', sortable: true },
-  { field: 'views', header: 'Views', sortable: true },
-  { field: 'applications', header: 'Applications', sortable: true },
-  { field: 'options', header: 'Options', template: true },
+const expiredColumns = computed(() => [
+  { field: 'productType', header: t('jobManagement.productType'), sortable: true },
+  { field: 'jobTitle', header: t('jobManagement.jobTitle'), sortable: true },
+  { field: 'remTime', header: t('jobManagement.runtime'), sortable: true },
+  { field: 'views', header: t('jobManagement.views'), sortable: true },
+  { field: 'applications', header: t('jobManagement.applications'), sortable: true },
+  { field: 'options', header: t('jobManagement.options'), template: true },
 ])
 
 const showArchive = ref<boolean>(false)

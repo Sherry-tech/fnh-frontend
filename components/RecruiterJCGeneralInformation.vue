@@ -3,12 +3,12 @@
     <div class="md:col-span-2">
       <div class="mb-8">
         <BaseInput
-          label="Enter jobcode title"
+          :label="$t('jobManagement.JC.enterJobcodeTitle')"
           required
           v-model="jobcodeGeneralInfo.jobcodeTitle"
           name="jobcodeTitle"
           type="text"
-          placeholder="Enter jobcode title"
+          :placeholder="$t('jobManagement.JC.enterJobcodeTitle')"
         />
       </div>
 
@@ -16,14 +16,14 @@
         <BaseInput
           name="onboardingTitle"
           v-model="jobcodeGeneralInfo.onboardingTitle"
-          label="Onboarding Text"
+          :label="$t('jobManagement.JC.onboardingText')"
           type="text"
-          placeholder="Enter Onboarding Headline"
+          :placeholder="$t('jobManagement.JC.onboardingHeadline')"
         />
         <BaseTextarea
           name="onboardingText"
           v-model="jobcodeGeneralInfo.description"
-          placeholder="Enter Onboarding Text"
+          :placeholder="$t('jobManagement.JC.enterOnboardingText')"
           rows="6"
         />
       </div>

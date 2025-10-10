@@ -7,6 +7,7 @@
       v-bind="$attrs"
       :id="name"
       v-model="value"
+      pt:label="flex-wrap"
       :options="options"
       :optionLabel="optionLabel || 'label'"
       :optionValue="optionValue || undefined"

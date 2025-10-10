@@ -6,9 +6,9 @@
       v-model="mergeType"
       name="merge-type"
       option-value="value"
-      label="Merging Type"
+      :label="$t('jobManagement.JC.mergingType')"
       :options="mergeOptions"
-      placeholder="Select merge type"
+      :placeholder="$t('jobManagement.JC.selectMergeType')"
     />
     <BaseSelect
       id="transcription-language"
@@ -16,9 +16,9 @@
       v-model="transcriptionLanguage"
       name="transcription-language"
       option-value="value"
-      label="Transcription Language"
+      :label="$t('jobManagement.JC.transcriptionLanguage')"
       :options="transcriptionOptions"
-      placeholder="Select language"
+      :placeholder="$t('jobManagement.JC.selectLanguage')"
     />
     <BaseSelect
       v-if="isJCPro || route.query.precire === 'true'"
@@ -28,23 +28,24 @@
       v-model="aiAnalysisFieldOfActivity"
       name="aiFieldOfActivity"
       option-value="value"
-      label="AI analysis field of activity"
+      :label="$t('jobManagement.JC.aiAnalysis')"
       :options="fieldsOfActivity"
-      placeholder="Select field of activity"
+      :placeholder="$t('jobManagement.JC.selectField')"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import * as yup from 'yup'
+const { t } = useI18n()
 const { fieldsOfActivity } = useFieldsOfActivity()
 const { mergeType, transcriptionLanguage, aiAnalysisFieldOfActivity, isJCPro } = storeToRefs(useJobcodeStore())
 const route = useRoute('recruiter-jobEdit')
 
 const mergeOptions = [
-  { value: 'no-merge', label: 'No Merging' },
-  { value: 'merge-text', label: 'Merge Text Questions' },
-  { value: 'merge-video', label: 'Merge Video Questions' },
+  { value: 'no-merge', label: t('jobManagement.JC.noMerging') },
+  { value: 'merge-text', label: t('jobManagement.JC.mergeText') },
+  { value: 'merge-video', label: t('jobManagement.JC.mergeVideo') },
 ]
 
 const emit = defineEmits(['validateField'])
@@ -68,8 +69,8 @@ onMounted(() => {
 })
 
 const transcriptionOptions = [
-  { value: 'de-DE', label: 'German' },
-  { value: 'en-EN', label: 'US-English' },
-  { value: 'off', label: 'No Transcription' },
+  { value: 'de-DE', label: t('jobManagement.JC.german') },
+  { value: 'en-EN', label: t('jobManagement.JC.english') },
+  { value: 'off', label: t('jobManagement.JC.noTranscription') },
 ]
 </script>

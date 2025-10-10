@@ -1,35 +1,41 @@
 <template>
   <div>
-    <BaseSection class="mb-4" :title="t('jobAdEdit.addRecruiters')" border>
+    <BaseSection class="mb-4" :title="t('jobManagement.JobAdContact.addRecruiters')" border>
       <div class="flex items-center gap-4">
         <BaseSelect name="recruiter" :options="availableRecruiters" v-model="selectedRecruiter" option-value="value" />
-        <BaseButton @click="handleAdd">{{ t('jobAdEdit.add') }}</BaseButton>
+        <BaseButton @click="handleAdd">{{ t('jobManagement.JobAdContact.add') }}</BaseButton>
       </div>
       <div v-if="addedRecruiter" class="mt-4 flex items-center gap-4">
         <BaseImage :src="addedRecruiter.image || defaultImg" alt="recruiter" class="h-12 w-12 rounded-full" />
         <div>
           <p>{{ addedRecruiter.name }}</p>
-          <BaseButton @click="handleRemove" variant="danger" size="sm">{{ t('jobAdEdit.remove') }}</BaseButton>
+          <BaseButton @click="handleRemove" variant="danger" size="sm">{{
+            t('jobManagement.JobAdContact.remove')
+          }}</BaseButton>
         </div>
       </div>
     </BaseSection>
-    <BaseSection class="mb-4" :title="t('jobAdEdit.departments')" border>
-      <p class="mb-2 text-sm text-gray-500">{{ t('jobAdEdit.departmentsHint') }}</p>
-      <BaseSelect name="department" :options="departmentOptions!" :placeholder="t('jobAdEdit.enterDepartments')" />
+    <BaseSection class="mb-4" :title="t('jobManagement.JobAdContact.departments')" border>
+      <p class="mb-2 text-sm text-gray-500">{{ t('jobManagement.JobAdContact.departmentsHint') }}</p>
+      <BaseSelect
+        name="department"
+        :options="departmentOptions!"
+        :placeholder="t('jobManagement.JobAdContact.enterDepartments')"
+      />
     </BaseSection>
-    <BaseSection :title="t('jobAdEdit.additionalInfo')" border>
+    <BaseSection :title="t('jobManagement.JobAdContact.additionalInfo')" border>
       <div>
         <BaseInput
           type="text"
           name="website"
-          :label="t('jobAdEdit.website')"
+          :label="t('jobManagement.JobAdContact.website')"
           placeholder="www.example.com"
           v-model="website"
           class="mb-2"
         />
-        <!-- <BaseInput type="text" name="tags" :label="t('jobAdEdit.tags')" placeholder="Enter tags" /> -->
+        <!-- <BaseInput type="text" name="tags" :label="t('jobManagement.JobAdContact.tags')" placeholder="Enter tags" /> -->
         <p class="col-span-2 mb-4 font-semibold text-surface-700">
-          {{ t('jobAdEdit.tags') }}
+          {{ t('jobManagement.JobAdContact.tags') }}
         </p>
         <div v-auto-animate class="mb-4 flex flex-row flex-wrap gap-4">
           <BaseChip v-for="(tag, indx) in tags" :key="indx" :removable="true" @remove="removeTag(indx)">{{
@@ -44,7 +50,7 @@
           type="text"
           name="internal_reference_number"
           v-model="internalRef"
-          :label="t('jobAdEdit.internalRef')"
+          :label="t('jobManagement.JobAdContact.internalRef')"
           placeholder="Enter internal reference number"
         />
       </div>
@@ -189,7 +195,7 @@ const handleAdd = async () => {
       bookingId: query.bookingId,
       recruiterEmail: addedRecruiter.value?.email,
     })
-    console.log('sele', selectedRecruiter.value)
+
     await jobStore.addRecruiter({
       companyId: query.companyId,
       bookingId: query.bookingId,
@@ -234,6 +240,4 @@ const emit = defineEmits(['previous', 'next'])
 const removeSelectedRec = () => {
   availableRecruiters.value = recruiterOptions.filter(rec => rec.value.email !== addedRecruiter.value?.email)
 }
-
-// const recruiters = [{ label: 'Husaina Fathima', value: 'husaina-fathima' }]
 </script>
