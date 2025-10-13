@@ -12,7 +12,8 @@ import type {
   UpdateCommentPayload,
   CandidateStatus,
   InviteList,
-  InviteListCandidate, // <-- add import
+  InviteListCandidate,
+  CompanyCandidateProfile, // <-- add import
 } from '~/ts/types/candidateManagement.types'
 
 export const useCandidateManagementStore = defineStore('candidateManagementStore', () => {
@@ -20,6 +21,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
   const JC = jobcodeRepository()
   const sharedCandidatesList = ref<SharedCandidatesResponse>()
   const { recruiterInfo } = useRecruiterStore()
+  const companyCandidates = ref<CompanyCandidateProfile[]>([])
   const list = ref<Partial<CandidateDetailsResponse> & Record<string, any>[]>([])
   const sortedList = ref<Partial<CandidateDetailsResponse> & Record<string, any>[]>([])
   const sortOption = ref<string>('latest')
@@ -43,6 +45,20 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
       const response = await candidateManagement.statusList()
       candidateStatuses.value = response.data
       return candidateStatuses.value
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+        throw e
+      }
+    }
+  }
+
+  const getCompanyCandidates = async (companyId: string) => {
+    try {
+      const response = await candidateManagement.getBothCandidateList(companyId)
+      companyCandidates.value = response.data
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data
@@ -575,5 +591,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     candidateStatuses,
     fetchCandidateStatuses,
     setStatus,
+    getCompanyCandidates,
+    companyCandidates,
   }
 })

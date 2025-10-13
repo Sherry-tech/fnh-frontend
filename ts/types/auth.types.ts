@@ -26,6 +26,8 @@ export type ResetPasswordPayload = {
 export type SettingsPayload = {
   emailMessage: boolean
   metruTerms: boolean
+  candidateNotesRating?: boolean
+  candidateApplication?: boolean
 }
 
 export type updateNamePayload = {
@@ -69,7 +71,12 @@ export type RegistrationReponse = {
   firstName: string
 }
 
-export type SettingsResponse = [{ metruTerms: boolean }, { emailMessage: boolean }]
+export type SettingsResponse = [
+  { metruTerms: boolean },
+  { emailMessage: boolean },
+  { candidateApplication: boolean },
+  { candidateNotesApplication: boolean },
+]
 
 export type ActivationLinkPayload = { email: string }
 

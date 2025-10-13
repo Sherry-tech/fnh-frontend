@@ -130,5 +130,6 @@ const onCancel = () => {
 const onSubmit = handleSubmit(async values => {
   await recruiterStore.updateCompanyInfo(values as CompanyInfoPayload)
   editMode.value = false
+  await authStore.getCompanyInfo()
 })
 </script>

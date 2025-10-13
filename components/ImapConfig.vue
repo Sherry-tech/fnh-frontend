@@ -86,5 +86,6 @@ const onSubmit = handleSubmit(async values => {
   delete payload.imap_security
   await recruiterStore.updateImap(payload as ImapPayload)
   editMode.value = false
+  await recruiterStore.getImap()
 })
 </script>

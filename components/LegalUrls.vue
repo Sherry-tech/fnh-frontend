@@ -1,6 +1,6 @@
 <template>
   <BaseSection title="Legal URLs" class="mt-6" border>
-    <template #icons>
+    <template v-if="isCI" #icons>
       <BaseIcon class="prime cursor-pointer prime-pencil" @click="isEditing = !isEditing" />
     </template>
     <div v-if="isEditing" class="grid grid-cols-1 gap-x-8 gap-y-10">
@@ -134,6 +134,7 @@ import { useRecruiterStore } from '~/stores/recruiterStore'
 const authStore = useAuthStore()
 const { companyInfo } = storeToRefs(authStore)
 const recruiterStore = useRecruiterStore()
+const { isCI } = storeToRefs(recruiterStore)
 const { updateCompanyInfo } = recruiterStore
 
 const isEditing = ref(false)

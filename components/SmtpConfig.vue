@@ -86,5 +86,6 @@ const onSubmit = handleSubmit(async values => {
   delete payload.smtp_security
   await recruiterStore.updateSmtp(payload as SmtpPayload)
   editMode.value = false
+  await recruiterStore.getSmtp()
 })
 </script>

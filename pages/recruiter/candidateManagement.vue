@@ -88,15 +88,15 @@ const route = useRoute()
 const loading = ref<boolean>(false)
 const query = route.query
 const sortOptions = [
-  { label: 'Recent', value: 'latest' },
-  { label: 'Oldest', value: 'oldest' },
-  { label: 'Highest Rating', value: 'highestRatings' },
-  { label: 'Lowest Rating', value: 'lowestRatings' },
-  { label: 'Status-New', value: 'new' },
-  { label: 'Status-In Review', value: 'inReview' },
-  { label: 'Status-Interview', value: 'interview' },
-  { label: 'Status-Accepted', value: 'accepted' },
-  { label: 'Status-Denied', value: 'denied' },
+  { label: t('candidateManagement.sortRecent'), value: 'latest' },
+  { label: t('candidateManagement.sortOldest'), value: 'oldest' },
+  { label: t('candidateManagement.sortHighestRating'), value: 'highestRatings' },
+  { label: t('candidateManagement.sortLowestRating'), value: 'lowestRatings' },
+  { label: t('candidateManagement.sortStatusNew'), value: 'new' },
+  { label: t('candidateManagement.sortStatusInReview'), value: 'inReview' },
+  { label: t('candidateManagement.sortStatusInterview'), value: 'interview' },
+  { label: t('candidateManagement.sortStatusAccepted'), value: 'accepted' },
+  { label: t('candidateManagement.sortStatusDenied'), value: 'denied' },
 ]
 
 const handleSort = (val: string) => {

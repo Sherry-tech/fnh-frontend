@@ -1,1 +1,3 @@
-<template>coming soon</template>
+<template>
+  <Notifications />
+</template>

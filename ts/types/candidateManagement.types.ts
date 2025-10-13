@@ -7,6 +7,106 @@ import type {
 } from './candidate.types'
 import type { ID } from './general.types'
 
+// Nested type for elements in the 'CandidatePracExp' array
+interface CandidatePracticalExperience {
+  fromYear: string
+  createdBy: string
+  createdDate: {
+    $date: string // ISO 8601 Date String
+  }
+  numberofEmployees: string
+  companyName: string
+  focus: string
+  toMonth: string
+  employmentType: string
+  fromMonth: string
+  fieldOfActivity: string
+  toYear: string
+  typeOfHiring: string
+  position: string
+  careerStage: string
+  industry: string
+  area: string
+  website: string
+}
+
+// Nested type for elements in the 'Skill' array
+interface _CandidateSkill {
+  createdDate: {
+    $date: string // ISO 8601 Date String
+  }
+  skillLabel: string
+  createdBy: string
+}
+
+// Nested type for elements in the 'User' array
+interface UserDetail {
+  _id: {
+    $oid: string // MongoDB Object ID
+  }
+  firstName: string
+  userType: string
+  lastName: string
+  isAuthProvider: boolean
+  defaultLanguage: string
+}
+
+// Nested type for elements in the 'CandidateLang' array
+interface CandidateLanguage {
+  expertLevel: string
+  expertLevelScore: number
+  createdDate: {
+    $date: string // ISO 8601 Date String
+  }
+  languageName: string
+  createdBy: string
+}
+
+// Main interface for the profile object
+export interface CompanyCandidateProfile {
+  corporateIdentityCandidate: boolean
+  dataStoredIndefinite: boolean
+  userEmail: string
+  cProfileView: number
+  closeUP: boolean
+  company: string
+  CandidatePracExp: CandidatePracticalExperience[]
+  interHigestGraduation: string
+  cAddress: string
+  profileSharing: boolean
+  Application: any[] // Empty array in the example, using 'any[]'
+  skillsIndex: string[]
+  numberOfInterviewDone: number
+  Skill: CandidateSkill[]
+  userFirstName: string
+  careerStage: string
+  User: UserDetail[]
+  closeUpEnrollType: string
+  cProfilePic: string
+  CandidateLang: CandidateLanguage[]
+  reuseVideoInterview: boolean
+  profession: string
+  cProfileVideoView: number
+  rsLikes: number
+  CandidateDoc: any[] // Empty array in the example, using 'any[]'
+  payMethodCloseUP: string
+  companyId: string
+  educationType: string
+  cProfileVideo: string
+  candidateNationality: string
+  candidateDOB: string
+  universityName: string
+  mergeStatus: string
+  closeUpView: number
+  userLastName: string
+  recruiterEdit: boolean
+  interCourseofStudies: string
+  closeUpConnected: boolean
+  preferdTypeOfHiring: string
+  cTelephone: string
+  mergeProfileVideo: string
+}
+
 export type VideoAnswer = {
   questionNo: number
   bookingId: number
