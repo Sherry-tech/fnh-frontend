@@ -72,6 +72,7 @@ const sidebarProps = ref([
   {
     label: 'Showroom',
     icon: 'prime-database',
+    route: '/recruiter/showroom',
   },
   {
     label: 'Progressflow',

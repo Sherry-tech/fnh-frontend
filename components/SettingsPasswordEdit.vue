@@ -1,6 +1,6 @@
 <template>
-  <form @submit.prevent="updatePassword">
-    <div class="mb-8 text-xl font-semibold">{{ $t('candidate.settings.Password') }}</div>
+  <div class="mb-8 text-xl font-semibold">{{ $t('candidate.settings.Password') }}</div>
+  <form v-if="!forgetPassword">
     <div class="mb-8">{{ $t('candidate.settings.passwordText') }}</div>
 
     <div v-for="(field, index) in fields" :key="index" class="mb-4 grid grid-cols-12 grid-rows-2 gap-2 sm:grid-rows-1">
@@ -10,16 +10,20 @@
 
     <h3 class="my-4">
       {{ $t('candidate.settings.resetPasswordQuestion') }}
-      <NuxtLink to="/signup/forgotPassword" class="ml-1 text-primary-500">
+      <span class="ml-2 cursor-pointer text-primary-500" @click="forgetPassword = true">
         {{ $t('candidate.settings.forgorPasswordLinkText') }}
-      </NuxtLink>
+      </span>
     </h3>
-
-    <div class="flex items-center justify-end gap-4">
-      <BaseButton @click="$emit('toggleEdit', 'passwordEdit')">{{ $t('global.buttons.cancel') }}</BaseButton>
-      <BaseButton type="submit" severity="secondary">{{ $t('global.buttons.save') }}</BaseButton>
-    </div>
   </form>
+
+  <div class="w-80" v-else>
+    <ForgotPassword :loginLink="false" />
+  </div>
+
+  <div class="flex items-center justify-end gap-4">
+    <BaseButton @click="$emit('toggleEdit', 'passwordEdit')">{{ $t('global.buttons.cancel') }}</BaseButton>
+    <BaseButton @click="updatePassword" severity="secondary">{{ $t('global.buttons.save') }}</BaseButton>
+  </div>
 </template>
 
 <script setup lang="ts">

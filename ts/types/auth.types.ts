@@ -52,6 +52,10 @@ export type CandidatePayload = BasePayload & {
   dataStoredIndefinite?: boolean
 }
 
+export type InviteRegisterPayload = BasePayload & {
+  compid: string
+}
+
 export type RecruiterPayload = BasePayload & {
   userType: 'Recruiter'
   compName: string

@@ -14,6 +14,7 @@ import type {
   SettingsResponse,
   EmailPayload,
   RecArray,
+  InviteRegisterPayload,
 } from '~/ts/types/auth.types'
 
 export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
@@ -139,6 +140,13 @@ export const authRepository = ({ $api, $apiV1, $apiV2 } = useNuxtApp()) => ({
     })
   },
   acceptRegistration(payload: CandidatePayload) {
+    return $apiV1({
+      method: 'POST',
+      url: '/registration/recruiter/accept/registration',
+      data: payload,
+    })
+  },
+  inviteRegister(payload: InviteRegisterPayload) {
     return $apiV1({
       method: 'POST',
       url: '/registration/recruiter/accept/registration',

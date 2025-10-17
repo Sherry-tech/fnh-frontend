@@ -2,8 +2,9 @@ import type { RouteLocation, RouteLocationNormalized } from 'vue-router'
 
 export const publicRoutes: RouteLocation['name'][] = [
   'aboutUs',
-  'signup-resetPassword',
+  'companyName-signup-resetPassword',
   'candidate-profile-id',
+  'viewShowroom',
   'candidate-profiles',
   'jobs',
   'job-bookingId-companyId',

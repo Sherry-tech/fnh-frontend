@@ -10,7 +10,7 @@
         <div v-else class="grid grid-cols-10 gap-4">
           <PdfViewer
             v-for="doc in candidateDocs"
-            :key="doc._id.$oid"
+            :key="doc?._id?.$oid"
             :isEditable="isEditable"
             :document="doc"
             class="col-span-4 sm:col-span-2"

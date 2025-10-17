@@ -4,6 +4,7 @@ import type {
   EmailPayload,
   ForgotPasswordCredentials,
   InviteList,
+  InviteRegisterPayload,
   LoginCredentials,
   LoginResponse,
   NewPasswordCredentials,
@@ -73,6 +74,19 @@ export const useAuthStore = defineStore(
     const getRecList = async () => {
       try {
         const response = await auth.getRecruiterList()
+        recruiters.value = response.data
+      } catch (error: unknown) {
+        if (error instanceof AxiosError) {
+          console.error(error?.response?.data)
+          showWarning({ message: error?.response?.data })
+          throw error
+        }
+      }
+    }
+
+    const inviteRegister = async (payload: InviteRegisterPayload) => {
+      try {
+        const response = await auth.inviteRegister(payload)
         recruiters.value = response.data
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
@@ -318,6 +332,7 @@ export const useAuthStore = defineStore(
       getPendingList,
       inviteUser,
       removeUser,
+      inviteRegister,
       companyInfo,
       verification_token,
       resetPassword,

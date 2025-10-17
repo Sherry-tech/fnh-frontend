@@ -38,9 +38,9 @@
 </template>
 
 <script setup lang="ts">
-import SettingsEmailEdit from '~/components/SettingsEmailEdit.vue'
-import SettingsNameEdit from '~/components/SettingsNameEdit.vue'
-import SettingsPasswordEdit from '~/components/SettingsPasswordEdit.vue'
+import SettingsEmailEdit from '~/components/RecruiterSettingsEmailEdit.vue'
+import SettingsNameEdit from '~/components/RecruiterSettingsNameEdit.vue'
+import SettingsPasswordEdit from '~/components/RecruiterSettingsPasswordEdit.vue'
 
 const { t } = useI18n()
 

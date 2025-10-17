@@ -1,9 +1,9 @@
 <template>
   <div v-auto-animate class="w-full" :class="{ 'grid grid-cols-6 items-center gap-2': labelPosition === 'left' }">
-    <p v-if="label" class="col-span-2 font-semibold text-surface-700" :class="{ 'mb-3': labelPosition !== 'left' }">
+    <p v-if="label" class="font-semibold text-surface-700" :class="labelPosition === 'left' ? 'col-span-2' : 'mb-3'">
       {{ label }}<span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
     </p>
-    <div v-auto-animate class="col-span-4">
+    <div v-auto-animate :class="{ 'col-span-4': labelPosition === 'left' }">
       <PrimeIconField>
         <PrimeInputText
           :id="name"
