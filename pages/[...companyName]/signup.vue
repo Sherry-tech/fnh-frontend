@@ -84,8 +84,11 @@ const queryParams = computed(() => {
 })
 
 const showButtons = computed(() => {
-  const paths: RouteLocationRaw[] = ['/signup/confirmEmail', '/signup/resetPassword']
-  return !paths.includes(router.currentRoute.value.path)
+  const paths: string[] = ['confirmEmail', 'new-password', 'invite']
+  const lastSegment = router.currentRoute.value.path.split('/').pop() || ''
+  console.log('lastSegment: ', lastSegment)
+
+  return !paths.includes(lastSegment)
 })
 </script>
 

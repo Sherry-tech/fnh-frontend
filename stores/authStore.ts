@@ -118,8 +118,10 @@ export const useAuthStore = defineStore(
         recruiters.value = response.data
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
-          console.error(error?.response?.data)
-          showWarning({ message: error?.response?.data })
+          if (error?.response?.data.includes('found in db')) {
+            const email = error?.response?.data.split(' ').at(-1)
+            showWarning({ message: `Email, ${email} already in use` })
+          }
           throw error
         }
       }

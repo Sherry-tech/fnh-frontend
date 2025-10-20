@@ -2,10 +2,10 @@
   <form @submit.prevent="updatePassword">
     <div class="flex flex-row flex-wrap gap-8 pt-10 text-center">
       <div class="w-full text-center">
-        <BaseIcon class="prime-lock text-7xl" />
+        <BaseIcon class="text-7xl prime-lock" />
         <h1 class="text-lg">Enter New Password</h1>
       </div>
-      <BaseLoginPasswordInput
+      <BaseLoginInput
         name="password"
         type="password"
         :label="$t('signup.passwordInputLabel')"

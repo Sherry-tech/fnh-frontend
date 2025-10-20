@@ -114,12 +114,13 @@ import BaseDialog from '@/components/base/Dialog.vue'
 import { useDepartments } from '@/composables/useDepartments'
 import { useForm, FieldArray } from 'vee-validate'
 import * as yup from 'yup'
-import type { InviteList } from '~/ts/types/auth.types'
+import { isAxiosError } from 'axios'
 
 const authStore = useAuthStore()
 const recruiters = ref<RecObject[]>([])
 const loading = ref(false)
-const pendingList = ref<InviteList[]>([])
+// const pendingList = ref<InviteList[]>([])
+const { pendingList } = storeToRefs(authStore)
 const { showSuccess } = useMetruToast()
 const { confirm } = useConfirm()
 const { departmentsList } = useDepartments()
@@ -150,6 +151,7 @@ const submit = handleSubmit(async values => {
   await authStore.inviteUser({ invite: values.users })
   showSuccess({ message: 'user invited successfully' })
   showInviteDialog.value = false
+  authStore.getPendingList()
 })
 
 const showInviteDialog = ref(false)

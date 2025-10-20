@@ -17,7 +17,7 @@
   </form>
 
   <div class="w-80" v-else>
-    <ForgotPassword :loginLink="false" />
+    <ForgotPassword :loginLink="false" @toggle="toggleForgetPassword" />
   </div>
 
   <div class="flex items-center justify-end gap-4">
@@ -39,6 +39,10 @@ const fields = computed(() => [
   t('recruiter.settings.newP'),
   t('recruiter.settings.confirmP'),
 ])
+
+const toggleForgetPassword = () => {
+  forgetPassword.value = !forgetPassword.value
+}
 
 const { handleSubmit } = useForm({
   validationSchema: toTypedSchema(

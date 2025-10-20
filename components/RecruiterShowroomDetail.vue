@@ -58,7 +58,7 @@
         </div>
       </template>
       <div v-if="!selectedCandidate">
-        <div v-for="(candidate, indx) in candidateProfiles" :key="candidate.userEmail" class="mb-4">
+        <div v-for="(candidate, indx) in candidateProfiles" :key="candidate.candidateEmail" class="mb-4">
           <CandidateDashboardProfileInfo :candidate-details="mapCandidateInfo(candidate, indx)" :is-editable="true">
             <template #rating v-if="!linkDetails?.linkTypePublic">
               <BaseButton :label="t('showroom.detail.book')" size="small" @click="bookCandidate(candidate)" />
@@ -90,7 +90,7 @@
           <template #actions>
             <div :key="selectedCandidate.candidateEmail" class="absolute right-9 flex items-center gap-2">
               <PrimeCheckbox
-                v-if="linkDetails.linkTypePublic"
+                v-if="linkDetails!.linkTypePublic"
                 v-model="selectedCandidate.selected"
                 :inputId="selectedCandidate.candidateEmail"
                 binary
@@ -103,22 +103,22 @@
     <div class="mt-4 grid gap-4" v-if="selectedCandidate && !isEmailDialogOpen">
       <CandidateDashboardSkills
         v-if="selectedCandidate.canSkill?.length"
-        :candidateSkills="selectedCandidate.canSkill"
+        :candidateSkills="selectedCandidate.canSkill as any"
         :is-editable="false"
       />
       <CandidateDashboardExperience
         v-if="selectedCandidate.canPracExp?.length"
-        :candidateExperience="selectedCandidate.canPracExp"
+        :candidateExperience="selectedCandidate.canPracExp as any"
         :is-editable="false"
       />
       <CandidateDashboardEducation
         v-if="selectedCandidate.canEdu?.length"
-        :candidateEducation="selectedCandidate.canPracExp"
+        :candidateEducation="selectedCandidate.canPracExp as any"
         :is-editable="false"
       />
       <CandidateDashboardLanguages
         v-if="selectedCandidate.canLang?.length"
-        :candidateLanguages="selectedCandidate.canLang"
+        :candidateLanguages="selectedCandidate.canLang as any"
         :is-editable="false"
       />
       <CandidateDashboardCertificates
@@ -209,7 +209,7 @@
         <h3 class="mt-4 text-lg font-semibold">{{ t('showroom.detail.selectCandidates') }}</h3>
         <div
           v-for="(candidate, indx) in candidateProfiles"
-          :key="candidate._id"
+          :key="candidate._id.$oid"
           class="mb-2 flex h-[50px] items-center justify-between rounded-md bg-gray-100 p-2"
         >
           <div class="flex items-center">
@@ -225,7 +225,7 @@
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <PrimeCheckbox v-model="candidate.selected" :inputId="candidate._id" binary />
+            <PrimeCheckbox v-model="candidate.selected" :inputId="candidate._id.$oid" binary />
           </div>
         </div>
         <div class="mt-6 flex justify-end gap-4">
@@ -306,7 +306,7 @@ const { showError, showSuccess } = useMetruToast()
 const { applyCIColor } = useCIStyle()
 const op = ref()
 const isInfoDialogOpen = ref(false)
-const selectedCandidate = ref<CandidateProfile | null>(null)
+const selectedCandidate = ref<(CandidateProfile & { selected: boolean }) | null>(null)
 const isEmailDialogOpen = ref(false)
 const isRequestDialogOpen = ref(false)
 
@@ -372,7 +372,7 @@ const toggleInfoDialog = () => {
   isInfoDialogOpen.value = !isInfoDialogOpen.value
 }
 
-const selectCandidate = (candidate: CandidateProfile) => {
+const selectCandidate = (candidate: CandidateProfile & { selected: boolean }) => {
   console.log('candidate: ', candidate)
   selectedCandidate.value = candidate
 }
@@ -476,12 +476,12 @@ const candidateProfiles = computed(() => {
   return profiles.map(p => ({ ...p, selected: false }))
 })
 
-const mapCandidateInfo = (candidateProfile: CandidateProfile, indx: number) => {
+const mapCandidateInfo = (candidateProfile: CandidateProfile, indx?: number) => {
   const candidate = candidateProfile?.candidate && candidateProfile?.candidate[0]
   const canInfo = candidate?.canInfo[0] as any
   return {
     userFirstName: candidate?.firstName || 'Candidate',
-    userLastName: candidate?.lastName || (isNaN(indx) ? '' : (indx + 1).toString()),
+    userLastName: candidate?.lastName || (isNaN(indx!) ? '' : (indx! + 1).toString()),
     preferdTypeOfHiring: canInfo?.preferdTypeOfHiring || '',
     careerStage: canInfo?.careerStage || '',
     cAddress: canInfo?.cAddress || '',
@@ -498,6 +498,6 @@ const mapCandidateInfo = (candidateProfile: CandidateProfile, indx: number) => {
     cProfileVideo: candidateProfile?.video_path || candidateProfile?.videoFile || '',
     answers: canInfo?.answers || [],
     canInfo: [{ _id: { $oid: '' } }],
-  }
+  } as any
 }
 </script>

@@ -41,13 +41,15 @@ const props = withDefaults(defineProps<{ loginLink?: boolean }>(), {
   loginLink: true,
 })
 
+const emit = defineEmits(['toggle'])
+
 const resetPassword = handleSubmit(async values => {
   try {
     await auth.forgotPassword({
       email: values.email as string,
     })
     if (isCandidate.value || isRecruiter.value) {
-      router.go(-1)
+      emit('toggle')
       return
     }
     router.replace('/signup/login')

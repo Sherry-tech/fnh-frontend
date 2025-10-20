@@ -60,6 +60,9 @@
 
 <script setup lang="ts">
 import { useCloseupStore } from '~/stores/closeupStore'
+import { useCandidateStore } from '~/stores/candidateStore'
+import { useAuthStore } from '~/stores/authStore'
+
 const { showWarning, showSuccess } = useMetruToast()
 const candidateStore = useCandidateStore()
 const { closeupDetails, closeupPrivateDetails } = storeToRefs(candidateStore)
@@ -75,14 +78,14 @@ const pdf = computed(() => {
   return closeupDetails.value?.metruPDF
 })
 
-const handleClick: HTMLInputElement['onclick'] = e => {
-  const input = e.target as HTMLInputElement
-  input.value = ''
+const handleClick = (event: MouseEvent) => {
+  const target = event.target as HTMLInputElement
+  target.value = ''
 }
 
-const onPDFFileChange: NonNullable<HTMLInputElement['onchange']> = async e => {
+const onPDFFileChange = async (event: Event) => {
   try {
-    const target = e.target as HTMLInputElement
+    const target = event.target as HTMLInputElement
 
     const file = target.files![0]
     if (file.size > 10 * 1024 * 1024 || file.type !== 'application/pdf') {
