@@ -60,6 +60,7 @@ const validateAll = async () => {
     if (!res.valid) {
       result = false
     }
+    console.log('res', res)
   }
   return result
 }

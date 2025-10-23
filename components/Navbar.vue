@@ -5,7 +5,11 @@
         <BaseIcon class="text-3xl text-white prime-bars hover:cursor-pointer" @click="toggleSidebar" />
       </div>
       <div class="col-span-1 justify-self-center lg:justify-self-start">
-        <img :src="isCI ? companyLogo : '/logos/metru-logo-white.png'" alt="metru-logo" class="inline-block h-12" />
+        <img
+          :src="isCI ? companyLogo || '/logos/metru-logo-white.png' : '/logos/metru-logo-white.png'"
+          alt="metru-logo"
+          class="inline-block h-12"
+        />
       </div>
       <div class="col-span-1 justify-self-end lg:col-span-2">
         <BaseIcon
@@ -43,7 +47,7 @@ const { recruiterInfo, isCI } = storeToRefs(useRecruiterStore())
 const logOut = async () => {
   const companyName = recruiterInfo.value?.Company
   await authStore.logOut()
-  isCI.value ? router.push(`/${companyName}/signup/login`) : router.push('/signup/login')
+  isCI.value && companyName ? router.push(`/${companyName}/signup/login`) : router.push('/signup/login')
 }
 
 const menu = ref()

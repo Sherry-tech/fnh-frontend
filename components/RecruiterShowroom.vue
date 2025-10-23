@@ -10,7 +10,12 @@
       </template>
     </BaseSection>
     <BaseSection class="mt-4">
-      <BaseTable :tableData="mappedSRList" :columns="columns" :emptyMessage="$t('showroom.noShowrooms')">
+      <BaseTable
+        :tableData="mappedSRList"
+        :columns="columns"
+        :emptyMessage="$t('showroom.noShowrooms')"
+        :row-class="rowClass"
+      >
         <template #options="{ data, index }">
           <div class="flex items-center justify-center gap-2">
             <BaseIcon class="prime cursor-pointer prime-pencil" @click="navigateToSREdit(data)" />
@@ -87,6 +92,12 @@ const columns = computed(() => [
   { field: 'candidates_count', header: t('showroom.table.candidates'), sortable: true },
   { field: 'options', header: t('showroom.table.options'), template: true },
 ])
+
+const rowClass = (data: any) => {
+  if (!data.showroom_title) {
+    return 'text-primary-500'
+  }
+}
 
 const navigateToShowroomCreate = async () => {
   await navigateTo('/recruiter/showroomCreate')

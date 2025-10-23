@@ -95,7 +95,7 @@
           <span class="text-sm text-gray-500">{{ $t('candidateManagement.ratings') }}</span>
           <BaseRating v-model="rating" :stars="5" />
         </div>
-        <div>
+        <div class="flex">
           <BaseButton size="small" class="mr-2" :label="$t('global.general.cancel')" @click="notesMode = !notesMode" />
           <BaseButton
             size="small"
@@ -124,6 +124,7 @@
 <script setup lang="ts">
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { is } from '@vee-validate/rules'
 
 const props = defineProps<{
   candidateDetails: Partial<CandidateDetailsResponse> & Record<string, any>

@@ -32,7 +32,6 @@ declare module 'vue' {
     PrimeMultiSelect: typeof import('primevue/multiselect')['default']
     PrimeOverlayBadge: typeof import('primevue/overlaybadge')['default']
     PrimePaginator: typeof import('primevue/paginator')['default']
-    PrimePassword: typeof import('primevue/password')['default']
     PrimePopover: typeof import('primevue/popover')['default']
     PrimeProgressBar: typeof import('primevue/progressbar')['default']
     PrimeProgressSpinner: typeof import('primevue/progressspinner')['default']

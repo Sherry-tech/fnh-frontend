@@ -13,7 +13,7 @@
         class="border-1 relative mb-2 border-gray-500"
         :class="`page preview-page page${index + 1}`"
       >
-        <img :src="page" :alt="`closeup-image-${index + 1}`" >
+        <img :src="page" :alt="`closeup-image-${index + 1}`" />
         <BaseCustomVideoPlayer
           showPlayIcon
           :videoUrl="getRelevantVideoLink(index + 1)!"
@@ -54,7 +54,6 @@ const getRelevantVideoLink = (index: number) => {
 }
 
 const handleClose = () => {
-  console.log('CLOSE DIALOG')
   emit('closeDialog')
 }
 </script>

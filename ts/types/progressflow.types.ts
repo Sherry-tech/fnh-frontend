@@ -57,7 +57,7 @@ export interface updateStatusPayload {
 }
 
 export interface deleteDocPayload {
-  id: string
+  pfId: string
   candidateEmail: string
 }
 

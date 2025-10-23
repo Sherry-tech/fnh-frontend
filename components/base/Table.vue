@@ -2,6 +2,7 @@
   <PrimeDataTable
     :value="tableData"
     :paginator="false"
+    :row-class="props.rowClass"
     v-bind="$attrs"
     :pt="{
       column: {
@@ -68,6 +69,7 @@ interface Props {
   columns: ColumnDef[]
   forCI?: boolean
   emptyMessage?: string
+  rowClass?: (data: any) => string | undefined
 }
 
 const props = defineProps<Props>()

@@ -76,6 +76,7 @@ import { useI18n } from 'vue-i18n'
 import type { JobAdDetail } from '~/ts/types/job.types'
 
 const { t } = useI18n()
+const { showWarning } = useMetruToast()
 const authStore = useAuthStore()
 const jobStore = useJobStore()
 const { query } = useRoute()
@@ -104,7 +105,14 @@ const removeTag = (indx: number) => {
 }
 
 const addNewTag = () => {
-  tags.value = [...tags.value!, newTag.value]
+  console.log('tags.value: ', tags.value)
+  if (tags.value?.includes(newTag.value.trim())) {
+    showWarning({ message: t('jobManagement.JobAdContact.duplicateTag') })
+    return
+  }
+  if (!newTag.value) return
+  tags.value = [...(tags.value ?? []), newTag.value.trim()]
+  newTag.value = ''
 }
 
 onMounted(async () => {
@@ -190,11 +198,16 @@ const save = async () => {
 
 const handleAdd = async () => {
   try {
-    await jobStore.removeRecruiter({
-      companyId: query.companyId,
-      bookingId: query.bookingId,
-      recruiterEmail: addedRecruiter.value?.email,
-    })
+    if (!selectedRecruiter.value) {
+      return
+    }
+    if (addedRecruiter.value) {
+      await jobStore.removeRecruiter({
+        companyId: query.companyId,
+        bookingId: query.bookingId,
+        recruiterEmail: addedRecruiter.value?.email,
+      })
+    }
 
     await jobStore.addRecruiter({
       companyId: query.companyId,

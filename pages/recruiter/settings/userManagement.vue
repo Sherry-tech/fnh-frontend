@@ -117,10 +117,10 @@ import * as yup from 'yup'
 import { isAxiosError } from 'axios'
 
 const authStore = useAuthStore()
-const recruiters = ref<RecObject[]>([])
+// const recruiters = ref<RecObject[]>([])
 const loading = ref(false)
 // const pendingList = ref<InviteList[]>([])
-const { pendingList } = storeToRefs(authStore)
+const { pendingList, recruiters } = storeToRefs(authStore)
 const { showSuccess } = useMetruToast()
 const { confirm } = useConfirm()
 const { departmentsList } = useDepartments()

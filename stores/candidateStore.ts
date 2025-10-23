@@ -65,6 +65,7 @@ export const useCandidateStore = defineStore(
     }
 
     const mapPFDocs = (docs: FileDetail[]) => {
+      if (!docs || docs.length === 0) return []
       return docs
         .map(doc => {
           return {
@@ -83,15 +84,18 @@ export const useCandidateStore = defineStore(
         if (!options?.disableLoader) setLoading(true)
         const response = await candidateRepo.getDetails()
         const data = response.data[0]
+
         closeupDetails.value = setCloseupDetails(data)
         closeupCount.value = data.closeUpView
         candidateDetails.value = data
         isCI.value = data.corporateIdentityCandidate
+
         if (data.corporateIdentityCandidate) {
-          PFFiles.value = mapPFDocs(data.CanProgressFlow[0].fileDetails)
+          PFFiles.value = mapPFDocs(data.CanProgressFlow[0]?.fileDetails)
         }
         setLoading(false)
-        return candidateDetails.value
+
+        return data
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
@@ -116,7 +120,7 @@ export const useCandidateStore = defineStore(
         setLoading(false)
         const data = response.data[0]
         if (data.corporateIdentityCandidate) {
-          PFFiles.value = mapPFDocs(data.CanProgressFlow[0].fileDetails)
+          PFFiles.value = mapPFDocs(data.CanProgressFlow[0]?.fileDetails)
         }
         return response.data[0]
       } catch (e) {

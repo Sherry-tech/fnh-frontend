@@ -1,5 +1,5 @@
 <template>
-  <PrimeEditor v-bind="$attrs" @text-change="event => emit('change', event)" ref="baseEditor">
+  <PrimeEditor v-bind="$attrs" @text-change="(event: any) => emit('change', event)" ref="baseEditor">
     <template #toolbar>
       <span class="ql-formats">
         <select class="ql-header">

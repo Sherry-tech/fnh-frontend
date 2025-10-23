@@ -72,6 +72,7 @@
                   binary
                 />
                 <i
+                  v-if="!linkDetails?.linkTypePublic"
                   class="pi pi-arrow-right cursor-pointer"
                   style="font-size: 1rem"
                   @click="selectCandidate(candidate)"

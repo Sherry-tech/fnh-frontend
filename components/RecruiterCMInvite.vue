@@ -242,8 +242,8 @@ const handleDecision = async (data: any, decision: 'granted' | 'rejected') => {
   try {
     const payload = {
       candidateEmail: data.candidateEmail,
-      bookingId: props.bookingId,
-      isGranted: decision,
+      bookingId: Number(props.bookingId),
+      isGranted: decision === 'granted' ? true : false,
     }
     await CMStore.grantOrDeclineAttemptRequest(payload)
     showSuccess({ message: t('candidateManagement.requestDecisionSuccess', { decision }) })

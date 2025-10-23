@@ -61,7 +61,8 @@ const isDragging = ref(false)
 const progress = ref(0)
 const videoUrl = ref<string>(props.url || '')
 const { showWarning } = useMetruToast()
-const { uploadVideo, uploadQuestionVideo, removeQuestionVideo, removeVideo } = useJobcodeStore()
+const { uploadVideo, uploadQuestionVideo, removeQuestionVideo, removeVideo, setJobcodeDataByBookingId } =
+  useJobcodeStore()
 const { jobCodeQuestions, jobcodeDataByBookingId, onboardingVideo } = storeToRefs(useJobcodeStore())
 
 watch(
@@ -128,8 +129,7 @@ const handleFile = async (file: File) => {
   try {
     if (props.onboarding) {
       const res = await uploadVideo(payload)
-      // await getJobCodeByBookingId(props.bookingId)
-      jobcodeDataByBookingId.value = [{ ...jobcodeDataByBookingId.value[0], _id: res._id }]
+      setJobcodeDataByBookingId([{ ...jobcodeDataByBookingId.value[0], _id: res[0]._id }])
       url = res.video_path
       onboardingVideo.value = url
     } else {

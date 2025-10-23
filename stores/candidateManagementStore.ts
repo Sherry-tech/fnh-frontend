@@ -222,7 +222,12 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
       )
       console.log('comment index', commentIndx)
       application.comments.comments.splice(commentIndx, 1)
-      sortedList.value[candidateApplicationIndx] = application
+      application.rating = application.comments.comments.reduce(
+        (acc: number, curr: Comment) => Math.max(acc, curr.rating),
+        0,
+      )
+      console.log('application after delete', application)
+      sortedList.value[candidateApplicationIndx] = { ...application }
       sortedList.value = [...sortedList.value]
       return response.data
     } catch (e) {

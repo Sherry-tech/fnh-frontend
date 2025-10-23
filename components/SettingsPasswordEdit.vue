@@ -22,7 +22,9 @@
 
   <div class="flex items-center justify-end gap-4">
     <BaseButton @click="$emit('toggleEdit', 'passwordEdit')">{{ $t('global.buttons.cancel') }}</BaseButton>
-    <BaseButton @click="updatePassword" severity="secondary">{{ $t('global.buttons.save') }}</BaseButton>
+    <BaseButton v-if="!forgetPassword" @click="updatePassword" severity="secondary">{{
+      $t('global.buttons.save')
+    }}</BaseButton>
   </div>
 </template>
 

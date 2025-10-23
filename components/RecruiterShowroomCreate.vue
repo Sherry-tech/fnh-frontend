@@ -1,6 +1,6 @@
 <template>
   <div class="p-4">
-    <BaseSection :title="$t('showroom.create.title')" border>
+    <BaseSection :title="title" border>
       <div>
         <div class="grid grid-cols-1 gap-4">
           <BaseInput
@@ -11,6 +11,7 @@
             :label="$t('showroom.create.showroomTitle')"
             :placeholder="$t('showroom.create.enterShowroomTitle')"
             autocomplete="on"
+            required
           />
         </div>
 
@@ -213,7 +214,9 @@ import { useSRStore } from '~/stores/showroomStore'
 
 const { t } = useI18n()
 const router = useRouter()
-const { selectedSR } = useSRStore()
+const route = useRoute('recruiter-showroomCreate')
+const SRStore = useSRStore()
+const { selectedSR } = storeToRefs(SRStore)
 const candidateManagementStore = useCandidateManagementStore()
 const { showSuccess, showError } = useMetruToast()
 const authStore = useAuthStore()
@@ -280,6 +283,10 @@ const jobCodeOptions = computed(() => {
   return jobCodes.value.map(item => ({ label: t(item), value: item }))
 })
 
+const title = computed(() => {
+  return !route.query.id ? t('showroom.create.title') : t('showroom.update.title')
+})
+
 watch(selectedJobCode, newValue => {
   onJobCodeChange(newValue)
 })
@@ -306,12 +313,12 @@ watch(
 )
 
 onBeforeMount(async () => {
-  const { id } = router.currentRoute.value.query
+  const id = route.query.id
   if (id) {
     showroomId.value = id as string
   }
 
-  if (selectedSR) {
+  if (selectedSR.value) {
     const {
       showroomTitle,
       targetFirstName,
@@ -334,7 +341,7 @@ onBeforeMount(async () => {
       profileImage,
       precire,
       candidateEmailList,
-    } = selectedSR
+    } = selectedSR.value
     showroom.showroomTitle = showroomTitle
     showroom.targetFirstName = targetFirstName
     showroom.targetLastName = targetLastName
@@ -383,9 +390,9 @@ onBeforeMount(async () => {
   candidateSelections.value = finalCandidates.filter(cand => cand.Application[0]?.jobCodeTitle)
   filteredCandidateSelections.value = candidateSelections.value
 
-  if (selectedSR?.candidateEmailList?.length) {
+  if (selectedSR.value?.candidateEmailList?.length) {
     candidateSelections.value.forEach(candidate => {
-      if (selectedSR.candidateEmailList.includes(candidate.userEmail)) {
+      if (selectedSR.value?.candidateEmailList.includes(candidate.userEmail)) {
         candidate.selected = true
       }
     })
@@ -406,6 +413,10 @@ const onJobCodeChange = (value: string) => {
 }
 
 const save = async () => {
+  if (!showroom.showroomTitle) {
+    showError({ message: t('showroom.create.showroomTitleRequired') })
+    return
+  }
   if (selectedCandidates.value.length === 0) {
     showError({ message: t('showroom.create.atLeastOneCandidate') })
     return
@@ -437,7 +448,7 @@ const save = async () => {
     const res = await showroomRepo.createSR(payload as ShowroomPayload)
     showroomId.value = res.data
     showSuccess({
-      message: showroomId.value ? 'Showroom updated successfully' : 'Showroom created successfully',
+      message: route.query.id ? 'Showroom updated successfully' : 'Showroom created successfully',
     })
     router.push('/recruiter/showroom')
   } catch (error) {
@@ -453,6 +464,7 @@ const copied = async () => {
 }
 
 const goBack = () => {
+  selectedSR.value = null
   router.back()
 }
 

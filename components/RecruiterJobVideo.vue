@@ -29,7 +29,7 @@
 
       <div v-else class="grid grid-cols-2 gap-8 overflow-y-scroll">
         <div v-if="selectedVideo" class="flex flex-col gap-4">
-          <BaseVideoPlayer poster-image=" " :videoUrl="selectedVideo" showPlayIcon />
+          <BaseVideoPlayer :poster-image="videoPlaceholder" :videoUrl="selectedVideo" showPlayIcon />
         </div>
         <div v-else class="flex items-center justify-center">
           <BaseIcon class="h-24 w-24 text-gray-300 prime-video" />
@@ -75,7 +75,7 @@
                 class="flex items-center justify-between gap-2 rounded-lg border p-4"
               >
                 <BaseVideoPlayer
-                  poster-image=" "
+                  :poster-image="videoPlaceholder"
                   showPlayIcon
                   :video-url="video.jobReelPath"
                   class="h-16 w-24 rounded-lg"
@@ -117,6 +117,7 @@ import BaseImage from '~/components/base/Image.vue'
 import BaseButton from '~/components/base/Button.vue'
 import BaseVideoPlayer from '~/components/base/VideoPlayer.vue'
 import BaseIcon from '~/components/base/Icon.vue'
+import videoPlaceholder from '../public/images/placeholderVideo.png'
 import type { JobAdDetail } from '~/ts/types/job.types'
 
 const props = defineProps<{

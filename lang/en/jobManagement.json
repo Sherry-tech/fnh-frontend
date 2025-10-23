@@ -95,6 +95,7 @@
     "additionalInfo": "Additional Information",
     "website": "Website",
     "tags": "Tags",
+    "duplicateTag": "This tag has already been added.",
     "internalRef": "Internal Reference Number",
     "galleryTitle": "Upload pictures for the company gallery and select 4 of them",
     "picturesUploaded": "pictures uploaded",

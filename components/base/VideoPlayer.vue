@@ -24,7 +24,7 @@
         playsinline
         ref="videoPlayer"
         @contextmenu="
-          e => {
+          (e: any) => {
             e.preventDefault()
           }
         "
@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import defaultImg from '../../public/user/default-pic.png'
+import defaultImg from '../../public/images/placeholderVideo.png'
 const isVideoPlaying = ref<boolean>(false)
 const isVideoPlayed = ref<boolean>(false)
 const videoPlayer = ref<HTMLMediaElement | null>(null)

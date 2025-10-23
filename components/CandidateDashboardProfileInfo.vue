@@ -20,11 +20,11 @@
           <slot name="actions" :toggleVisible="toggleVisible" :edit="edit" v-if="isEditable && $slots.actions" />
           <slot name="date" />
           <slot name="CMStatus" v-if="$slots.actions" />
-          <div v-if="params.fromRS" class="absolute right-0">
+          <div v-if="params.fromRS || params.fromCM" class="absolute right-0">
             <BaseIcon
-              class="cursor-pointer text-2xl prime-arrow-left"
+              class="cursor-pointer text-xl prime-arrow-left"
               @click="$router.back()"
-              v-tooltip="'Back to recruiting search'"
+              v-tooltip.top="params.fromRS ? 'Back to recruiting search' : 'Back to candidate management'"
             />
           </div>
           <div class="flex flex-col items-start justify-start gap-2 xl:flex-row xl:items-center">

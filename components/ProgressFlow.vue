@@ -84,7 +84,7 @@
           <input type="file" class="hidden" name="file" @change="uploadDocChange" accept="application/pdf" />
           <p>Click here to select file</p>
         </label>
-        <small> Maximum filesize: <strong>5 MB</strong> </small>
+        <small> Maximum file size: <strong>5 MB</strong> </small>
         <small> File Types: <strong>PDF</strong> </small>
         <BaseButton
           :label="isUploading ? 'Uploading...' : 'Upload'"
@@ -327,7 +327,7 @@ const handleDownload = async (fileName: string, url: string, item: any) => {
 
 const handleDelete = async (id: string, item: any) => {
   if (await checkAndUpdate(item)) return
-  await pfStore.deleteDocPF({ id, candidateEmail: props.candidateDetails.userEmail })
+  await pfStore.deleteDocPF({ pfId: id, candidateEmail: props.candidateDetails.userEmail })
   await handleStatusChange('missing', { ...item, id })
   await updatePF()
   showSuccess({ message: 'File deleted successfully!' })

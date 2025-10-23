@@ -658,6 +658,11 @@ export const useJobcodeStore = defineStore(
       } else reject()
     }
 
+    const setJobcodeDataByBookingId = (data: Jobcode[]) => {
+      console.log('data: ', data)
+      jobcodeDataByBookingId.value = data
+    }
+
     return {
       jobcodeData,
       initiating,
@@ -690,6 +695,7 @@ export const useJobcodeStore = defineStore(
       getJobCodeByBookingId,
       getJobcodeById,
       jobcodeDataByBookingId,
+      setJobcodeDataByBookingId,
       initiateInterview,
       saveOptin,
       requestAttempt,

@@ -109,7 +109,6 @@ let _validateField: Function
 
 const handlePreview = async () => {
   try {
-    console.log('HEEEE')
     if (props.disabled) {
       emit('next')
       return
@@ -119,6 +118,7 @@ const handlePreview = async () => {
     if (_validateField) {
       console.log('check', _validateField)
       const field = await _validateField()
+      console.log('field: ', field)
       if (!field.valid) {
         showError({ message: 'Please correct errors' })
         return
@@ -131,9 +131,10 @@ const handlePreview = async () => {
     if (isJCPro.value || route.query.precire === 'true') {
       if (jobCodeQuestions.value.length < 7) {
         showError({ message: 'Please add atleast 7 questions to proceed' })
+        return
       }
-      return
     }
+    console.log('HEEEE')
     await upsertJC()
     getJobCodeByBookingId(bookingId.value)
     emit('next')
@@ -194,6 +195,7 @@ const saveJC = async () => {
 }
 
 const upsertJC = async () => {
+  console.log('upsertJC called')
   const JC = jobcodeDataByBookingId.value[0]
   const payload: any = {
     jobcode_title: jobcodeGeneralInfo.value.jobcodeTitle,

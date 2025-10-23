@@ -10,6 +10,9 @@
     "options": "Options"
   },
   "linkCopied": "Link copied to clipboard",
+  "update": {
+    "title": "Update Showroom"
+  },
   "create": {
     "title": "Create New Showroom",
     "showroomTitle": "Showroom Title",
@@ -43,7 +46,8 @@
     "copyUrl": "Copy Showroom URL",
     "cancel": "Cancel",
     "create": "Create",
-    "atLeastOneCandidate": "Please select at least one candidate"
+    "atLeastOneCandidate": "Please select at least one candidate",
+    "showroomTitleRequired": "Showroom title is required"
   },
   "detail": {
     "showroomName": "Showroom Name",
