@@ -7,7 +7,7 @@
       class="mb-4 flex w-full cursor-pointer flex-col items-center justify-center rounded-md border-surface-400 bg-surface-100 p-10 hover:border-2 hover:border-dotted"
       :class="{ 'border-2 border-dotted': isOverDropZone }"
       @dragover.prevent
-      >
+    >
       <input
         type="file"
         name="file"
@@ -16,11 +16,11 @@
         accept="application/pdf"
         @click="uploadDocClick"
         @change="uploadDocChange"
-      >
+      />
 
       <div v-auto-animate class="mb-4 flex flex-row flex-wrap items-center justify-center gap-4">
         <div v-for="(file, index) in selectedFiles" :key="index" class="flex flex-col items-center">
-          <BaseIcon v-if="loading" class="z-10 text-xl text-primary-500 prime-spinner animate-spin" />
+          <BaseIcon v-if="loading" class="z-10 animate-spin text-xl text-primary-500 prime-spinner" />
           <BaseIcon v-else class="z-10 text-xl text-red-500 prime-times" @click.prevent="removeFile(file)" />
           <BaseIcon class="text-5xl prime-file-pdf" />
           <p>{{ file.name }}</p>
@@ -46,23 +46,23 @@
 </template>
 
 <script setup lang="ts">
-
-const { createDoc, getDetails } = useCandidateStore()
+const { createDoc, getDetails, getDetailsById, candidateDetailsById } = useCandidateStore()
 const { candidateDetails } = storeToRefs(useCandidateStore())
 
 const { t } = useI18n()
 const { showWarning } = useMetruToast()
 const [loading, toggleLoading] = useToggle()
-
+const { isRecruiter } = useAuthStore()
+const route = useRoute('candidate-profile-id')
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 
 const selectedFiles = ref<File[]>([])
 
 const dropZoneRef = ref<HTMLLabelElement>()
 
-
 const { isOverDropZone } = useDropZone(dropZoneRef, {
   onDrop,
-  dataTypes: ['application/pdf']
+  dataTypes: ['application/pdf'],
 })
 
 function onDrop(files: File[] | null) {
@@ -115,7 +115,6 @@ const checkFileSize = (file: File) => {
     return true
   }
   return false
-
 }
 
 const createFile = (files: File[] | FileList | null) => {
@@ -141,20 +140,23 @@ const close = () => {
 }
 
 const handleUpload = async () => {
-  if(!selectedFiles.value.length) return
+  if (!selectedFiles.value.length) return
   const documentsToUpload = selectedFiles.value.map(async (file: File) => {
-    return await createDoc({
+    const payload: any = {
       docType: file.name.replace('.pdf', '').replace(/\s/g, ''),
-      documentfile: file
-    })
+      documentfile: file,
+    }
+    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+    return await createDoc(payload)
   })
   try {
     toggleLoading(true)
     await Promise.all(documentsToUpload)
-    await getDetails({disableLoader: true})
+    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    else await getDetails({ disableLoader: true })
     toggleLoading(false)
     close()
-  } catch(e) {
+  } catch (e) {
     console.error(e)
   }
 }

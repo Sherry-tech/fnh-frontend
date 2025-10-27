@@ -117,12 +117,15 @@ const props = defineProps<{
 }>()
 
 const { careerStages } = useCareerStage()
+const route = useRoute('candidate-profile-id')
 const { employmentTypes } = useEmploymentTypes()
 const { graduationTypes } = useGraduationTypes()
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 const { countriesList } = useCountriesList()
 const { $dayjs } = useNuxtApp()
+const { isRecruiter } = storeToRefs(useAuthStore())
 
-const { updateProfile, getDetails } = useCandidateStore()
+const { updateProfile, getDetails, updateProfileByRec, getDetailsById } = useCandidateStore()
 
 const { handleSubmit, setValues, values } = useForm({
   keepValuesOnUnmount: true,
@@ -183,20 +186,38 @@ const isStudent = (careerStage: string | undefined) => careerStage === 'Student'
 
 const submit = handleSubmit(async values => {
   try {
-    await updateProfile({
-      careerStage: values.careerStage.value,
-      profession: values.profession,
-      company: values.company,
-      interCourseofStudies: values.interCourseofStudies,
-      universityName: values.universityName,
-      interHigestGraduation: values.highestGraduation.value,
-      preferdTypeOfHiring: values.employmentType.value,
-      candidateDOB: values.candidateDOB?.toISOString(),
-      cAddress: values.address,
-      cTelephone: values.phone,
-      candidateNationality: values.nationality.value,
-    })
-    await getDetails({ disableLoader: true })
+    if (isRecruiter.value) {
+      await updateProfileByRec({
+        careerStage: values.careerStage.value,
+        profession: values.profession,
+        company: values.company,
+        interCourseofStudies: values.interCourseofStudies,
+        universityName: values.universityName,
+        interHigestGraduation: values.highestGraduation.value,
+        preferdTypeOfHiring: values.employmentType.value,
+        candidateDOB: values.candidateDOB?.toISOString(),
+        cAddress: values.address,
+        cTelephone: values.phone,
+        candidateNationality: values.nationality.value,
+        candidateEmail: props.candidateDetails?.userEmail,
+      })
+      await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    } else {
+      await updateProfile({
+        careerStage: values.careerStage.value,
+        profession: values.profession,
+        company: values.company,
+        interCourseofStudies: values.interCourseofStudies,
+        universityName: values.universityName,
+        interHigestGraduation: values.highestGraduation.value,
+        preferdTypeOfHiring: values.employmentType.value,
+        candidateDOB: values.candidateDOB?.toISOString(),
+        cAddress: values.address,
+        cTelephone: values.phone,
+        candidateNationality: values.nationality.value,
+      })
+      await getDetails({ disableLoader: true })
+    }
     close()
   } catch (e) {
     console.error(e)

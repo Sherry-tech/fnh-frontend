@@ -64,6 +64,16 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       },
     })
   },
+  updateProfileByRec(payload: UpdateCandidateProfilePayload) {
+    return $apiV1<UpdateCandidateProfileResponse>({
+      method: 'POST',
+      url: `profile/candidate/update/byrecruiter`,
+      data: payload,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+  },
   addExperience(payload: AddExperiencePayload) {
     return $apiV2<AddExperienceResponse>({
       method: 'POST',
@@ -120,11 +130,11 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       data: payload,
     })
   },
-  deleteLanguageById(language_id: string) {
+  deleteLanguageById(data: { language_id: string; candidateEmail?: string }) {
     return $apiV2<ApiDeleteResponse>({
       method: 'POST', // 'DELETE'
       url: `${basePath}/delete/language`,
-      data: { id: language_id },
+      data: data,
     })
   },
   addSkill(payload: AddSkillPayload) {
@@ -134,11 +144,11 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       data: payload,
     })
   },
-  deleteSkillById(skillId: string) {
+  deleteSkillById(data: { skillId: string; candidateEmail?: string }) {
     return $apiV2<ApiDeleteResponse>({
       method: 'POST', // 'DELETE'
       url: `${basePath}/delete/skill`,
-      data: { skillId },
+      data: data,
     })
   },
   createDoc(payload: CreateDocumentPayload) {

@@ -153,6 +153,7 @@ export type UpdateCandidateProfilePayload = {
   preferdTypeOfHiring?: string
   profession?: string
   company?: string
+  candidateEmail?: string
   interCourseofStudies?: string
   universityName?: string
   cAddress?: string
@@ -176,10 +177,12 @@ export type AddSkillResponse = {
 
 export type AddSkillPayload = {
   skillLabel: string
+  candidateEmail?: string
 }
 
 export type AddExperiencePayload = {
   id: string
+  candidateEmail?: string
   position: string
   fieldOfActivity: string
   employmentType: string
@@ -242,6 +245,7 @@ export type AddEducationPayload = {
   courseFromYear: string
   courseToMonth: string
   courseToYear: string
+  candidateEmail?: string
 }
 
 export type AddEducationResponse = {
@@ -296,6 +300,7 @@ export type CreateDocumentPayload = {
    */
   docType: string
   documentfile: Blob
+  candidateEmail?: string
 }
 
 export type CandidateSkill = {

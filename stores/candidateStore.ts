@@ -9,6 +9,7 @@ import type {
   AddExperiencePayload,
   AddLanguagePayload,
   AddSkillPayload,
+  CandidateDetailsByIdResponse,
   CandidateDetailsPrivateResponse,
   CandidateDetailsResponse,
   CandidateInfoResponse,
@@ -31,6 +32,7 @@ export const useCandidateStore = defineStore(
     >()
     const isCI = ref<boolean>(false)
     const PFFiles = ref<PFFiles[]>([])
+    const candidateDetailsById = ref<CandidateDetailsByIdResponse>()
     const closeupPrivateDetails = ref<CandidateDetailsPrivateResponse & { pages: string[] }>()
     const candidateDetails = ref<CandidateDetailsResponse>()
     const closeupCount = ref<number>(0)
@@ -119,6 +121,7 @@ export const useCandidateStore = defineStore(
         const response = await candidateRepo.getDetailsById(candidate_id, PF)
         setLoading(false)
         const data = response.data[0]
+        candidateDetailsById.value = data
         if (data.corporateIdentityCandidate) {
           PFFiles.value = mapPFDocs(data.CanProgressFlow[0]?.fileDetails)
         }
@@ -167,6 +170,19 @@ export const useCandidateStore = defineStore(
     const updateProfile = async (payload: UpdateCandidateProfilePayload) => {
       try {
         await candidateRepo.updateProfile(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message: 'Please select carrer stage first.' })
+          throw e
+        }
+      }
+    }
+
+    const updateProfileByRec = async (payload: UpdateCandidateProfilePayload) => {
+      try {
+        await candidateRepo.updateProfileByRec(payload)
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
@@ -281,9 +297,9 @@ export const useCandidateStore = defineStore(
       }
     }
 
-    const deleteLanguage = async (language_id: string) => {
+    const deleteLanguage = async (data: { language_id: string; candidateEmail?: string }) => {
       try {
-        await candidateRepo.deleteLanguageById(language_id)
+        await candidateRepo.deleteLanguageById(data)
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
@@ -307,9 +323,9 @@ export const useCandidateStore = defineStore(
       }
     }
 
-    const deleteSkill = async (skillId: string) => {
+    const deleteSkill = async (data: { skillId: string; candidateEmail?: string }) => {
       try {
-        await candidateRepo.deleteSkillById(skillId)
+        await candidateRepo.deleteSkillById(data)
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
@@ -411,8 +427,10 @@ export const useCandidateStore = defineStore(
       closeupPrivateDetails,
       getDetailsById,
       createProfile,
+      updateProfileByRec,
       updateProfile,
       addExperience,
+      candidateDetailsById,
       updateExperience,
       deleteExperience,
       addEducation,

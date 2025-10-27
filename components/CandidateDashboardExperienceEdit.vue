@@ -125,7 +125,9 @@ import type { SelectValue } from '~/ts/types/general.types'
 const { $dayjs } = useNuxtApp()
 
 const props = defineProps<{ experience?: CandidatePracticalExp }>()
-
+const { isRecruiter } = useAuthStore()
+const route = useRoute('candidate-profile-id')
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 const { t } = useI18n()
 const { confirm } = useConfirm()
 const { careerStages } = useCareerStage()
@@ -135,7 +137,8 @@ const { industryList } = useIndustryList()
 const { employeeNumbers } = useEmployeeNumbers()
 const form = ref<HTMLFormElement>()
 
-const { updateExperience, addExperience, deleteExperience, getDetails } = useCandidateStore()
+const { updateExperience, addExperience, deleteExperience, getDetails, getDetailsById, candidateDetailsById } =
+  useCandidateStore()
 
 const selectInput = () =>
   yup.object().shape({
@@ -158,10 +161,7 @@ const { handleSubmit, setValues, values, isSubmitting, validate } = useForm({
       }),
       dateRange: yup.mixed<Date[]>().when('isPresent', {
         is: false,
-        then: () =>
-          yup
-            .tuple([yup.date().required(), yup.date().required('Please select end period')])
-            .required(),
+        then: () => yup.tuple([yup.date().required(), yup.date().required('Please select end period')]).required(),
         otherwise: schema => schema.optional(),
       }),
       isPresent: yup.boolean().oneOf([true, false]).default(false),
@@ -258,8 +258,10 @@ const handleSave = handleSubmit(async values => {
       website: values.website,
       ...mapDates(),
     }
+    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
     props.experience ? await updateExperience(payload) : await addExperience(payload)
-    await getDetails({ disableLoader: true })
+    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    else await getDetails({ disableLoader: true })
     close()
   } catch (e) {
     console.error(e)

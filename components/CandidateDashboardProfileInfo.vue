@@ -22,7 +22,7 @@
           <slot name="CMStatus" v-if="$slots.actions" />
           <div v-if="params.fromRS || params.fromCM" class="absolute right-0">
             <BaseIcon
-              class="cursor-pointer text-xl prime-arrow-left"
+              class="cursor-pointer text-2xl prime-arrow-left"
               @click="$router.back()"
               v-tooltip.top="params.fromRS ? 'Back to recruiting search' : 'Back to candidate management'"
             />

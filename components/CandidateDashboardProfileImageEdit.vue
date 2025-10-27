@@ -6,13 +6,13 @@
       @click="selectImage"
     >
       <div
-        v-if="!isUploading"
+        v-if="!isUploading && !isRecruiter"
         class="absolute left-0 top-0 hidden h-full w-full items-center justify-center rounded-md backdrop-blur-sm group-hover:flex"
       >
         <BaseIcon class="text-6xl text-primary-500 prime-upload" />
       </div>
       <div
-        v-else
+        v-else-if="!isRecruiter"
         class="absolute left-0 top-0 flex h-full w-full items-center justify-center rounded-md backdrop-blur-sm"
       >
         <BaseIcon class="animate-spin text-6xl text-primary-500 prime-spinner" />
@@ -20,23 +20,27 @@
     </div>
 
     <input ref="fileInput" type="file" name="image" class="hidden" accept="image/*" @change="openCropper" />
+    <div v-if="!isRecruiter">
+      <BaseButton v-if="!profileImage" class="w-full" @click="selectImage">
+        {{ $t('candidate.dashboard.profile.addProfilePicButton') }}
+      </BaseButton>
 
-    <BaseButton v-if="!profileImage" class="w-full" @click="selectImage">
-      {{ $t('candidate.dashboard.profile.addProfilePicButton') }}
-    </BaseButton>
+      <BaseButton v-else severity="danger" class="w-full" @click="handleDelete">
+        {{ $t('candidate.dashboard.profile.deleteProfilePicButton') }}
+      </BaseButton>
 
-    <BaseButton v-else severity="danger" class="w-full" @click="handleDelete">
-      {{ $t('candidate.dashboard.profile.deleteProfilePicButton') }}
-    </BaseButton>
+      <BaseButton
+        v-if="!candidateDetails?.cProfileVideo"
+        class="w-full"
+        severity="secondary"
+        @click="recordProfileVideo"
+        >{{ $t('candidate.dashboard.profile.recordProfileVideoButton') }}</BaseButton
+      >
 
-    <BaseButton v-if="!candidateDetails?.cProfileVideo" class="w-full" severity="secondary" @click="recordProfileVideo">{{
-      $t('candidate.dashboard.profile.recordProfileVideoButton')
-    }}</BaseButton>
-
-    <BaseButton v-else class="w-full" severity="danger" @click="handleDeleteProfileVideo">{{
-      $t('candidate.dashboard.profile.deleteProfileVideoButton')
-    }}</BaseButton>
-
+      <BaseButton v-else class="w-full" severity="danger" @click="handleDeleteProfileVideo">{{
+        $t('candidate.dashboard.profile.deleteProfileVideoButton')
+      }}</BaseButton>
+    </div>
     <BaseDialog
       v-model:visible="visible"
       :header="$t('candidate.dashboard.profile.cropProfilePicText')"
@@ -74,6 +78,7 @@ const { candidateDetails } = storeToRefs(useCandidateStore())
 const { updateProfile, deleteProfilePicture, getDetails, deleteProfileVideo } = useCandidateStore()
 const { t, locale } = useI18n()
 const { confirm } = useConfirm()
+const { isRecruiter } = storeToRefs(useAuthStore())
 
 const fileInput = ref<HTMLInputElement>()
 const cropperRef = ref<InstanceType<typeof Cropper>>()
@@ -83,6 +88,7 @@ const croppedImage = ref<File>()
 const [isUploading, toggleUploading] = useToggle()
 
 const selectImage = () => {
+  if (isRecruiter.value) return
   fileInput.value?.click()
 }
 

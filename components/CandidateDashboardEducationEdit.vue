@@ -87,11 +87,14 @@ import type { SelectValue } from '~/ts/types/general.types'
 const { $dayjs } = useNuxtApp()
 
 const props = defineProps<{ education?: CandidateEducation }>()
-
+const { isRecruiter } = useAuthStore()
+const route = useRoute('candidate-profile-id')
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 const { t } = useI18n()
 const { confirm } = useConfirm()
 const { graduationTypes } = useGraduationTypes()
-const { updateEducation, addEducation, deleteEducation, getDetails } = useCandidateStore()
+const { updateEducation, addEducation, deleteEducation, getDetails, getDetailsById, candidateDetailsById } =
+  useCandidateStore()
 const form = ref<HTMLFormElement>()
 
 const selectInput = () =>
@@ -198,8 +201,10 @@ const handleSave = handleSubmit(async values => {
       focus: values.focus,
       ...mapDates(),
     }
+    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
     props.education ? await updateEducation(payload) : await addEducation(payload)
-    await getDetails({ disableLoader: true })
+    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    else await getDetails({ disableLoader: true })
     close()
   } catch (e) {
     console.error(e)

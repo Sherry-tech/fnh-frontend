@@ -35,7 +35,10 @@
 <script setup lang="ts">
 import type { CandidateSkill } from '~/ts/types/candidate.types'
 
-const { addSkill, deleteSkill, getDetails } = useCandidateStore()
+const { addSkill, deleteSkill, getDetails, candidateDetailsById, getDetailsById } = useCandidateStore()
+const { isRecruiter } = useAuthStore()
+const route = useRoute('candidate-profile-id')
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 
 defineProps<{
   isEditable: boolean
@@ -53,8 +56,11 @@ const { handleSubmit, resetForm } = useForm<{ skill: string }>()
 
 const addNewSkill = handleSubmit(async values => {
   try {
-    await addSkill({ skillLabel: values.skill })
-    await getDetails({ disableLoader: true })
+    const payload: any = { skillLabel: values.skill }
+    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+    await addSkill(payload)
+    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    else await getDetails({ disableLoader: true })
     resetForm()
     newSkill.value = ''
   } catch (e) {
@@ -63,7 +69,11 @@ const addNewSkill = handleSubmit(async values => {
 })
 
 const removeSkill = async (id: string) => {
-  await deleteSkill(id)
-  await getDetails({ disableLoader: true })
+  console.log('isRecruiter: ', isRecruiter)
+  const payload: any = { skillId: id }
+  if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+  await deleteSkill(payload)
+  if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+  else await getDetails({ disableLoader: true })
 }
 </script>

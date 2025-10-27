@@ -38,11 +38,14 @@ import * as yup from 'yup'
 
 import type { CandidateLang } from '~/ts/types/candidate.types'
 import type { SelectValue } from '~/ts/types/general.types'
-const { deleteLanguage, updateLanguage, getDetails } = useCandidateStore()
+const { deleteLanguage, updateLanguage, getDetails, getDetailsById, candidateDetailsById } = useCandidateStore()
 const { languageExpertLevel } = useLanguageList()
 const { t } = useI18n()
 const editLang = ref<boolean>(false)
 const { confirm } = useConfirm()
+const { isRecruiter } = useAuthStore()
+const route = useRoute('candidate-profile-id')
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 
 const props = defineProps<{
   lang: CandidateLang
@@ -74,14 +77,16 @@ const save = handleSubmit(async values => {
       message: t('candidate.dashboard.langauages.confirmLangSaveMsg'),
     })
     if (confirmResponse.rejected) return
-
-    await updateLanguage({
+    const payload: any = {
       id: props.lang._id.$oid,
       languageName: props.lang.languageName,
       expertLevel: values.languageExpertLevel.label,
       expertLevelScore: values.languageExpertLevel.value,
-    })
-    await getDetails({ disableLoader: true })
+    }
+    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+    await updateLanguage(payload)
+    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    else await getDetails({ disableLoader: true })
     editLang.value = false
   } catch (e) {
     console.error(e)
@@ -94,8 +99,12 @@ const removeLanguage = async (id: string) => {
     message: t('candidate.dashboard.langauages.confirmLangDeleteMsg'),
   })
   if (confirmResponse.rejected) return
-
-  await deleteLanguage(id)
-  await getDetails({ disableLoader: true })
+  const payload: any = {
+    language_id: id,
+  }
+  if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+  await deleteLanguage(payload)
+  if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+  else await getDetails({ disableLoader: true })
 }
 </script>

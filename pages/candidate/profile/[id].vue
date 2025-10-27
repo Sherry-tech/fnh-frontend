@@ -1,11 +1,21 @@
 <template>
   <div>
     <div v-if="showProfile" class="grid gap-6">
-      <CandidateDashboardProfile :isEditable="false" :candidate-details="candidateDetails" />
-      <CandidateDashboardSkills :isEditable="false" :candidate-skills="candidateDetails?.canSkill" />
-      <CandidateDashboardExperience :isEditable="false" :candidate-experience="candidateDetails?.canPracExp" />
-      <CandidateDashboardEducation :isEditable="false" :candidate-education="candidateDetails?.canEdu" />
-      <CandidateDashboardLanguages :isEditable="false" :candidate-languages="candidateDetails?.canLang" />
+      <CandidateDashboardProfile :isEditable="isEditable" :candidate-details="candidateDetails">
+        <template #actions="{ toggleVisible, edit }">
+          <div class="absolute right-8">
+            <BaseIcon class="cursor-pointer text-2xl prime-file-edit" />
+            <NuxtLink external target="_blank" to="/candidate/dossier">
+              <i name="" class="iconify cursor-pointer text-2xl prime-print" />
+            </NuxtLink>
+            <BaseIcon class="cursor-pointer text-2xl prime-pencil" @click="edit" />
+          </div>
+        </template>
+      </CandidateDashboardProfile>
+      <CandidateDashboardSkills :isEditable="isEditable" :candidate-skills="candidateDetails?.canSkill" />
+      <CandidateDashboardExperience :isEditable="isEditable" :candidate-experience="candidateDetails?.canPracExp" />
+      <CandidateDashboardEducation :isEditable="isEditable" :candidate-education="candidateDetails?.canEdu" />
+      <CandidateDashboardLanguages :isEditable="isEditable" :candidate-languages="candidateDetails?.canLang" />
       <CandidateDashboardCertificates
         :isEditable="false"
         :isPFEnabled="!!isPFEnabled"
@@ -37,20 +47,30 @@ definePageMeta({
 
 const route = useRoute('candidate-profile-id')
 const { getDetailsById } = useCandidateStore()
+const { candidateDetailsById: candidateDetails } = storeToRefs(useCandidateStore())
+const { isRecruiter } = storeToRefs(useAuthStore())
 const loading = ref<boolean>(false)
-const candidateDetails = ref<CandidateDetailsByIdResponse>()
-const { recruiterInfo } = storeToRefs(useRecruiterStore())
+
+const { recruiterInfo, isCI } = storeToRefs(useRecruiterStore())
 const isPFEnabled = ref<boolean>(false)
 // const { candidateDetails, isLoading } = storeToRefs(useCandidateStore())
 onMounted(async () => {
   loading.value = true
-  console.log('PF', recruiterInfo.value?.corporateInfo.progressFlowEnabled)
   const details = await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
-  candidateDetails.value = details
+
   isPFEnabled.value =
-    !!candidateDetails.value?.corporateInfo![0].progressFlowEnabled &&
-    !!recruiterInfo.value?.corporateInfo.progressFlowEnabled
+    !!details?.corporateInfo![0].progressFlowEnabled && !!recruiterInfo.value?.corporateInfo.progressFlowEnabled
   loading.value = false
+})
+
+const isEditable = computed(() => {
+  if (
+    isRecruiter.value &&
+    isCI.value &&
+    candidateDetails.value?.companyId == recruiterInfo.value?.corporateInfo.companyId
+  )
+    return true
+  else return false
 })
 
 const showProfile = computed(() => {

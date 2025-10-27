@@ -26,15 +26,12 @@ const { t } = useI18n()
 
 onBeforeMount(async () => {
   const data = await candidateStore.getDetails()
-  console.log('data: ', data)
   if (data!.corporateIdentityCandidate) {
-    console.log('Applying CI Color')
     const styleDetails = data!.corporateInfo![0].corporateIdentityStyleDetails
     if (styleDetails?.length && styleDetails[0].primaryColor1 && styleDetails[0].secondaryColor1) {
       applyCIColor({ primary: styleDetails[0].secondaryColor1, secondary: styleDetails[0].primaryColor1 })
     }
   } else {
-    console.log('Applying Default Color')
     applyDefaultColor()
   }
 })

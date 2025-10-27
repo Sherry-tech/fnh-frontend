@@ -50,7 +50,10 @@
 import * as yup from 'yup'
 import type { CandidateLang } from '~/ts/types/candidate.types'
 
-const { addLanguage, getDetails } = useCandidateStore()
+const { addLanguage, getDetails, getDetailsById, candidateDetailsById } = useCandidateStore()
+const { isRecruiter } = useAuthStore()
+const route = useRoute('candidate-profile-id')
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 // const { candidateDetails } = storeToRefs(useCandidateStore())
 const { languageList, languageExpertLevel } = useLanguageList()
 
@@ -87,13 +90,16 @@ const { handleSubmit, resetForm } = useForm({
 
 const addNewLanguage = handleSubmit(async values => {
   try {
-    toggleLoading(true)
-    await addLanguage({
+    const payload: any = {
       languageName: values.language.value,
       expertLevel: values.languageExpertLevel.label,
       expertLevelScore: values.languageExpertLevel.value,
-    })
-    await getDetails({ disableLoader: true })
+    }
+    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+    toggleLoading(true)
+    await addLanguage(payload)
+    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    else await getDetails({ disableLoader: true })
     resetForm()
     toggleLoading(false)
   } catch (e) {
