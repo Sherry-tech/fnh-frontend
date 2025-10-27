@@ -115,8 +115,24 @@
     dismissableMask
     :style="{ width: '50vw' }"
     :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
+    :header="false"
+    :modal="true"
+    :closable="false"
   >
-    <h3>Candidate does not belong to your company</h3>
+    <div class="flex flex-col items-center p-5 text-center">
+      <!-- <div
+        class="mb-4 flex h-24 w-24 items-center justify-center rounded-full"
+        style="background-color: #e0f2f1; color: #00897b"
+      >
+        <i class="pi pi-info-circle text-6xl" style="color: #00897b"></i>
+      </div> -->
+      <h2 class="mb-2 text-2xl font-bold">Invitation note</h2>
+      <p class="mb-6 text-gray-600">
+        This candidate is not registered with your company. Invite the candidate to your company. Additional candidate
+        mail address required.
+      </p>
+      <BaseButton label="OK" severity="secondary" @click="isModalVisible = false" />
+    </div>
   </BaseDialog>
   <RecruiterCMShare :visible="shareCandidate" @close="shareCandidate = false" />
 </template>
