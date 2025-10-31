@@ -16,6 +16,7 @@ export type EmailPayload = {
   name: string
   email: string
   message: string
+  telephone?: string
 }
 
 export type ResetPasswordPayload = {

@@ -68,6 +68,7 @@ const sidebarProps = ref([
   {
     label: 'Products',
     icon: 'prime-clone',
+    route: '/recruiter/products',
   },
   {
     label: 'Showroom',

@@ -8,7 +8,7 @@
             class="flex items-center justify-between"
             :class="{ 'mb-10 border-b border-primary-500 pb-2': hasBorder }"
           >
-            <p class="text-2xl font-medium">
+            <p class="text-2xl font-medium" :class="[props.titleStyles]">
               {{ title }}
               <span class="ml-1 text-primary-500">{{ required ? '*' : '' }}</span>
             </p>
@@ -32,6 +32,7 @@ const props = withDefaults(
     border?: boolean
     stretchedIcons?: boolean
     required?: boolean
+    titleStyles?: string
   }>(),
   {
     title: undefined,

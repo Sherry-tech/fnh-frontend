@@ -91,4 +91,27 @@ export type RecruiterInfo = {
   companyLogo: string
   rsSubscriptionCount: number
   corporateInfo: CorporateInfo
+  jaPlusSubscriptionCount: number
+  jcProSubscriptionStatus: string
+  jaPlusIntervalType: string
+  jaPlusStartDate: string
+  jcProSubscriptionPeriod: string
+  jcProSubscriptionAmt: number
+  jaPlusSubscriptionId: string
+  jcProSubscriptionId: string
+  jaPlusMaxRecruiter: number
+  jaPlusSubscriptionPeriod: string
+  jcProIntervalType: string
+  jcProEnabled: boolean
+  jcProMaxRecruiter: number
+  jaPlusSubscriptionStatus: string
+  jcProStartDate: string
+  jaPlusEnabled: boolean
+  jaPlusSubscriptionAmt: number
+  rsMaxRecruiter: number
+  jcProSubscriptionCount: number
+  jcProTaxAmt: number
+  jaPlusTaxAmt: number
+  jaPlusTaxPercentage: number
+  jcProTaxPercentage: number
 }

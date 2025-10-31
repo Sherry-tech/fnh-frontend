@@ -103,7 +103,7 @@ onMounted(async () => {
       return
     }
     if (!recruiterInfo.value?.rsEnabled) {
-      navigateTo('/recruiter/recruitingSearchSubscriptionDetail')
+      navigateTo('/recruiter/products?product_purchase=RS')
       return
     }
     setFieldValue('textSearch', params.textSearch || '')

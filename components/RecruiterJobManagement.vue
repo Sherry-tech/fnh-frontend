@@ -10,8 +10,14 @@
       </template>
     </BaseSection>
     <div v-if="!showArchive">
-      <BaseSection class="mt-4">
-        <div class="mb-4 text-xl font-semibold">{{ $t('jobManagement.inactiveProducts') }}</div>
+      <BaseSection class="mt-4" titleStyles="!font-semibold text-xl" :title="$t('jobManagement.inactiveProducts')">
+        <template #icons>
+          <BaseIcon
+            v-if="purchasedProducts.length"
+            class="prime cursor-pointer text-2xl text-secondary-500 prime-plus"
+            @click="isModalVisible = true"
+          />
+        </template>
         <BaseTable
           :tableData="mappedInactiveList"
           :columns="inactiveColumns"
@@ -104,6 +110,14 @@
     </div>
   </div>
 
+  <RecruiterJMCreateProduct
+    :forCI="false"
+    :purchased-products="purchasedProducts"
+    :visible="isModalVisible"
+    @close="() => (isModalVisible = false)"
+    :company-id="recruiterInfo!.corporateInfo.companyId"
+  />
+
   <BaseDialog
     v-model:visible="showJobCodeDialog"
     pt:title="text-left"
@@ -167,7 +181,6 @@ import type { Jobcode } from '~/ts/types/jobcode.types'
 import * as yup from 'yup'
 
 const { $dayjs } = useNuxtApp()
-
 const showContactDialog = ref(false)
 const JMStore = useJobManagementStore()
 const { sendMail } = useAuthStore()
@@ -176,7 +189,7 @@ const { activeList, inactiveList, archiveList, expiredList } = storeToRefs(JMSto
 const { getActiveList, getInactiveList, getExpiredList, getArchiveList } = JMStore
 const { showInfo, showSuccess } = useMetruToast()
 const { t, locale } = useI18n()
-
+const isModalVisible = ref<boolean>(false)
 const showJobCodeDialog = ref(false)
 const loading = ref<boolean>(false)
 const sendingMail = ref<boolean>(false)
@@ -201,6 +214,14 @@ const { handleSubmit, setValues } = useForm({
       message: yup.string().required(t('jobManagement.validation.messageRequired')),
     }),
   ),
+})
+
+const purchasedProducts = computed(() => {
+  const info = recruiterInfo.value!
+  let products: string[] = []
+  if (info.jaPlusEnabled) products.push('JobAd +')
+  if (info.jcProEnabled) products.push('Jobcode Pro')
+  return products
 })
 
 onMounted(async () => {

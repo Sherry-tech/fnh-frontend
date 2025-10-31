@@ -28,6 +28,10 @@
 <script setup lang="ts">
 import useJobManagementStore from '~/stores/jobManagementStore'
 
+const JMStore = useJobManagementStore()
+
+const emit = defineEmits(['close', 'addProduct'])
+
 const props = defineProps<{
   visible: boolean
   forCI: boolean
@@ -108,13 +112,18 @@ const availableProducts = computed(() => {
         prod.value.companyId = props.companyId
         return prod
       })
+  } else {
+    return products
+      .filter(prod => props.purchasedProducts.includes(prod.label))
+      .map(prod => {
+        prod.value.runTime = 90
+        prod.value.companyId = props.companyId
+        return prod
+      })
   }
 })
 
 const selectedProduct = ref(availableProducts.value![0].value)
-
-const JMStore = useJobManagementStore()
-const emit = defineEmits(['close', 'addProduct'])
 
 const handleCloseButtonClick = () => {
   emit('close')
@@ -128,9 +137,8 @@ const dialogPassThrough = {
 
 const bookProduct = async () => {
   try {
-    console.log('pord', selectedProduct.value)
-    console.log('num', props.categoryNo)
-    const prod = await JMStore.createProduct(selectedProduct.value)
+    await JMStore.createProduct(selectedProduct.value)
+    await JMStore.getInactiveList()
     emit('addProduct')
     emit('close')
   } catch (e) {

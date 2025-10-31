@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import defaultImg from '../../public/images/placeholderVideo.png'
+import defaultImg from '../../public/images/default-pic.png'
 const isVideoPlaying = ref<boolean>(false)
 const isVideoPlayed = ref<boolean>(false)
 const videoPlayer = ref<HTMLMediaElement | null>(null)
@@ -50,16 +50,23 @@ const videoPlayer = ref<HTMLMediaElement | null>(null)
 //   processingHeading = 'Processing',
 //   processingText = '',
 //   videoUrl,
-const props = defineProps<{
-  videoUrl: string
-  isVideoProcessing?: boolean
-  posterImage?: string
-  showPlayIcon?: boolean
-  displayAsIs?: boolean
-  showDownload?: boolean
-  processingText?: string
-  processingHeading?: string
-}>()
+
+const props = withDefaults(
+  defineProps<{
+    videoUrl: string
+    isVideoProcessing?: boolean
+    posterImage?: string
+    showPlayIcon?: boolean
+    displayAsIs?: boolean
+    showDownload?: boolean
+    processingText?: string
+    processingHeading?: string
+    videoPoster?: boolean
+  }>(),
+  {
+    videoPoster: false,
+  },
+)
 
 const playVideo = () => {
   videoPlayer.value?.play()

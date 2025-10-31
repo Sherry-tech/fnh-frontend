@@ -69,6 +69,10 @@ const login = handleSubmit(async values => {
       skipValidation: false,
     })
 
+    if (queryParams.value?.includes('product')) {
+      router.push(`/recruiter/products${queryParams.value}`)
+      return
+    }
     router.push(`/${queryParams.value || ''}`)
   } catch (e) {
     console.error(e)

@@ -120,12 +120,6 @@
     :closable="false"
   >
     <div class="flex flex-col items-center p-5 text-center">
-      <!-- <div
-        class="mb-4 flex h-24 w-24 items-center justify-center rounded-full"
-        style="background-color: #e0f2f1; color: #00897b"
-      >
-        <i class="pi pi-info-circle text-6xl" style="color: #00897b"></i>
-      </div> -->
       <h2 class="mb-2 text-2xl font-bold">Invitation note</h2>
       <p class="mb-6 text-gray-600">
         This candidate is not registered with your company. Invite the candidate to your company. Additional candidate
@@ -140,7 +134,6 @@
 <script setup lang="ts">
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { is } from '@vee-validate/rules'
 
 const props = defineProps<{
   candidateDetails: Partial<CandidateDetailsResponse> & Record<string, any>
