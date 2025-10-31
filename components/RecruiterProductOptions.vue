@@ -2,6 +2,7 @@
   <div>
     <div class="mb-4 grid grid-cols-1 justify-center gap-6 md:grid-cols-2 lg:grid-cols-3">
       <RecruiterProductCard
+        v-if="purchasedInfo"
         v-for="product in products"
         :key="product.heading"
         :heading="product.heading"
@@ -72,6 +73,7 @@ const isPurchased = computed(() => {
 
 const purchasedInfo = computed(() => {
   const info = recruiterInfo.value!
+  if (!info) return
   return {
     'JobAd +': {
       intervalType: info.jaPlusIntervalType,
