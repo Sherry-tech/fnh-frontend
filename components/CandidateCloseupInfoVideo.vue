@@ -10,7 +10,7 @@
     :style="{ width: '50vw' }"
     :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
   >
-    <BaseCustomVideoPlayer showPlayIcon :videoUrl="videoUrl" />
+    <BaseVideoPlayer showPlayIcon :videoUrl="videoUrl" />
   </BaseDialog>
 </template>
 

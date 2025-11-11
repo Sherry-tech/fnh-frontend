@@ -59,7 +59,10 @@ const companyLogo = computed(() => {
     return isCICan.value
       ? candidateDetails.value?.corporateInfo && candidateDetails.value?.corporateInfo[0].companyLogo
       : '/logos/metru-logo-white.png'
-  } else return isCI.value ? recruiterInfo.value?.corporateInfo.companyLogo : '/logos/metru-logo-white.png'
+  } else
+    return isCI.value
+      ? recruiterInfo.value?.corporateInfo.companyLogo || '/logos/metru-logo-white.png'
+      : '/logos/metru-logo-white.png'
 })
 
 const items = ref([

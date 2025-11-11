@@ -7,6 +7,7 @@ import { mapPlans } from '~/utils/mapProducts'
 export const useProductStore = defineStore('product', () => {
   const selectedPlan = ref<Record<string, any>>({})
   const step = ref('product')
+  const { showError } = useMetruToast()
   const productsRepo = productsRepository()
   const subscriptionInfo = ref<Record<string, any>>({})
   const products = ref({
@@ -123,7 +124,7 @@ export const useProductStore = defineStore('product', () => {
       subscriptionInfo.value = { ...updatedInfo }
     } catch (e) {
       if (isAxiosError(e)) {
-        showError({ message: 'There is a warning' })
+        console.error('ERROR')
         throw e
       }
     }

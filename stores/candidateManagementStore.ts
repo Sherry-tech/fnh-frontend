@@ -513,6 +513,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
         comments: commentsOnCandidate,
         answers: answers[candidate.email],
         rating: rating,
+        precireData: item.PrecireData,
         appliedDate: item.jobadAppliedDate.$date || item.jobcodeAppliedDate.$date,
 
         // Add any other fields from AppliedListItem that may be needed

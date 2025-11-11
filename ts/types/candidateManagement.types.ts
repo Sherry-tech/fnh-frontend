@@ -223,6 +223,42 @@ export type Comment = {
   }>
 }
 
+/**
+ * Describes the innermost score and percentile object.
+ */
+interface ResultDetail {
+  percentile: number
+  score: number
+}
+
+/**
+ * Describes an individual result item within the precireResult array.
+ */
+interface PrecireResultItem {
+  resultDetails: ResultDetail[]
+  slNo: number
+  results: string
+}
+
+/**
+ * Describes the main data object within the root array.
+ */
+export interface PrecireData {
+  precireResultDate: {
+    /** This appears to be a MongoDB/BSON date format.
+     * In your application, you would typically parse this string into a Date object.
+     */
+    $date: string
+  }
+  precireResult: PrecireResultItem[]
+  transcribeText: string
+}
+
+/**
+ * The root type, which is an array of PrecireData objects.
+ */
+type PrecireReport = PrecireData[]
+
 export type AppliedListItem = {
   created_at: {
     $date: string // ISO 8601 date string
@@ -246,7 +282,7 @@ export type AppliedListItem = {
   canStatus: number
   firstName: string
   jobCodeTitle: string
-  PrecireData: Array<any> // Based on the empty array, you might refine this if you know the content
+  PrecireData: PrecireReport // Based on the empty array, you might refine this if you know the content
   copied: boolean
   jobadAppliedDate: {
     $date: string

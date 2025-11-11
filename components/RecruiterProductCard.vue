@@ -157,7 +157,6 @@ const recruiterCount = ref<number>(3)
 const loading = ref(false)
 
 onMounted(async () => {
-  console.log('options: ', props.userOptions)
   calculatePrice()
   if (props.isPurchased) {
     loading.value = true

@@ -16,6 +16,7 @@
     "@vueuse/integrations": "^11.1.0",
     "@vueuse/nuxt": "^10.11.1",
     "axios": "^1.7.5",
+    "chart.js": "^4.5.1",
     "get-blob-duration": "^1.2.0",
     "html2pdf.js": "^0.10.2",
     "invert-color": "^2.0.0",

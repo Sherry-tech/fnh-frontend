@@ -29,7 +29,7 @@
       name="aiFieldOfActivity"
       option-value="value"
       :label="$t('jobManagement.JC.aiAnalysis')"
-      :options="fieldsOfActivity"
+      :options="fieldsOfActivity.slice(0, fieldsOfActivity.length - 1)"
       :placeholder="$t('jobManagement.JC.selectField')"
     />
   </div>

@@ -113,17 +113,18 @@ const availableProducts = computed(() => {
         return prod
       })
   } else {
-    return products
+    const prods = products
       .filter(prod => props.purchasedProducts.includes(prod.label))
       .map(prod => {
         prod.value.runTime = 90
         prod.value.companyId = props.companyId
         return prod
       })
+    console.log('prods: ', prods)
   }
 })
 
-const selectedProduct = ref(availableProducts.value![0].value)
+const selectedProduct = ref(availableProducts.value?.length ? availableProducts.value![0].value : null)
 
 const handleCloseButtonClick = () => {
   emit('close')
@@ -136,6 +137,7 @@ const dialogPassThrough = {
 }
 
 const bookProduct = async () => {
+  if (!selectedProduct.value) return
   try {
     await JMStore.createProduct(selectedProduct.value)
     await JMStore.getInactiveList()

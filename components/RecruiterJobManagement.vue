@@ -3,9 +3,12 @@
   <div v-else>
     <BaseSection :title="$t('jobManagement.title')" :border="false">
       <template #icons>
-        <div class="flex cursor-pointer items-center gap-2" @click="showContactDialog = true">
-          <i class="pi pi-envelope text-base" />
-          <span>{{ $t('global.general.contactUs') }}</span>
+        <div class="flex items-center gap-6">
+          <div class="flex cursor-pointer items-center gap-2" @click="showContactDialog = true">
+            <i class="pi pi-envelope text-base" />
+            <span>{{ $t('global.general.contactUs') }}</span>
+          </div>
+          <InfoVideo video-name="JM" />
         </div>
       </template>
     </BaseSection>
@@ -111,6 +114,7 @@
   </div>
 
   <RecruiterJMCreateProduct
+    v-if="purchasedProducts.length"
     :forCI="false"
     :purchased-products="purchasedProducts"
     :visible="isModalVisible"

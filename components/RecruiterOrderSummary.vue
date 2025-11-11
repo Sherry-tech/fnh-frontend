@@ -91,8 +91,8 @@ const startSubscription = async () => {
       subscriberEmail: recruiterInfo.value.email,
       addressLine_1: '',
       addressLine_2: '',
-      returnUrl: `${window.location.origin}/products?approved=true`,
-      cancelUrl: `${window.location.origin}/products?cancelled=true`,
+      returnUrl: `${window.location.origin}/recruiter/products?approved=true`,
+      cancelUrl: `${window.location.origin}/recruiter/products?cancelled=true`,
     }
     const res = await productStore.createSubscription(data)
     window.location.href = res.Approval

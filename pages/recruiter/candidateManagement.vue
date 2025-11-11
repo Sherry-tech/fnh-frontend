@@ -7,9 +7,12 @@
       class="mb-4"
     >
       <template #icons>
-        <div class="flex cursor-pointer items-center gap-2" @click="inviteCandidate = true">
-          <i class="pi pi-envelope" />
-          <span>{{ $t('candidateManagement.invite') }}</span>
+        <div class="flex items-center gap-6">
+          <div class="flex cursor-pointer items-center gap-2" @click="inviteCandidate = true">
+            <i class="pi pi-envelope" />
+            <span>{{ $t('candidateManagement.invite') }}</span>
+          </div>
+          <InfoVideo video-name="CM_ivite" />
         </div>
       </template>
     </BaseSection>
@@ -44,9 +47,13 @@
             :options="sortOptions"
             :default-value="sortOptions[0].value"
           />
+          <InfoVideo video-name="CM_sort" />
         </div>
       </template>
-      <div class="mb-2">{{ $t('candidateManagement.desc') }}</div>
+      <div class="flex items-center justify-between">
+        <div class="mb-2">{{ $t('candidateManagement.desc') }}</div>
+        <InfoVideo video-name="CM_canbox" />
+      </div>
       <RecruiterCMPanel
         v-if="sortedList.length"
         v-for="(item, indx) in sortedList"

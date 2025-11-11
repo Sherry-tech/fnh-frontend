@@ -19,10 +19,10 @@ export default function useFieldsOfActivity() {
         label: t('Design and layout'),
         value: t('Design and layout'),
       },
-      {
-        label: t('Management/strategic management'),
-        value: t('Management/strategic management'),
-      },
+      // {
+      //   label: t('Management/strategic management'),
+      //   value: t('Management/strategic management'),
+      // },
       {
         label: t('Craft trades'),
         value: t('Craft trades'),
@@ -93,7 +93,7 @@ export default function useFieldsOfActivity() {
       },
       {
         label: t('Distribution/Sales'),
-        value: t('Distribution/Sales'),
+        value: t('Sales'),
       },
       {
         label: t('Other Professions'),

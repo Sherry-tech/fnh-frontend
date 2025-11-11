@@ -166,7 +166,6 @@ const saveJC = async () => {
     const info = await infoValidation()
     const validateQues = await _validateQuestions()
     if (_validateField) {
-      console.log('check', _validateField)
       const field = await _validateField()
       if (!field.valid) {
         showError({ message: 'Please correct errors' })
@@ -174,17 +173,14 @@ const saveJC = async () => {
       }
     }
     if (!info.valid || !validateQues) {
-      console.log('info', info.valid)
-      console.log('ques', validateQues)
-      console.log('HERE')
       showError({ message: 'Please correct errors' })
       return
     }
     if (isJCPro.value || route.query.precire === 'true') {
       if (jobCodeQuestions.value.length < 7) {
         showError({ message: 'Please add atleast 7 questions to proceed' })
+        return
       }
-      return
     }
     await upsertJC()
     showSuccess({ message: 'Jobcode saved successfully' })

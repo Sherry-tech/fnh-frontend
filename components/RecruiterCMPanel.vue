@@ -18,7 +18,11 @@
           @click="notesMode = !notesMode"
         />
         <!-- <img src="/candidateManagement/ai-2.png" class="max-w-[25px]" /> -->
-        <BaseIcon class="cursor-pointer bg-slate-400 text-xl prime-chart-bar xl:text-2xl" />
+        <BaseIcon
+          class="cursor-pointer text-xl prime-chart-bar xl:text-2xl"
+          :class="[hidePrecire ? 'bg-slate-400' : '', { 'bg-secondary-500': precireMode }]"
+          @click="!hidePrecire ? (precireMode = !precireMode) : null"
+        />
         <BaseIcon class="cursor-pointer text-xl prime-trash xl:text-2xl" @click="handleDelete" />
       </div>
     </template>
@@ -68,6 +72,13 @@
       </transition>
     </template>
   </CandidateDashboardProfileInfo>
+  <template v-if="precireMode">
+    <div class="mb-4 flex items-center justify-end gap-4 px-6">
+      <span>Show full data</span>
+      <BaseToggleSwitch v-model="showFullPrecireData" />
+    </div>
+    <PrecireAnalysis :chart-data="precireData" :category="computedFieldOfActivity || ''" />
+  </template>
   <template v-if="notesMode">
     <RecruiterCMNote
       v-for="(comment, indx) in candidate.comments.comments"
@@ -134,6 +145,7 @@
 <script setup lang="ts">
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import capitalizeFirstLetter from '~/utils/capatalise'
 
 const props = defineProps<{
   candidateDetails: Partial<CandidateDetailsResponse> & Record<string, any>
@@ -156,7 +168,8 @@ onBeforeUnmount(() => {
   document.removeEventListener('mousedown', handleClickOutside)
 })
 const notesMode = ref<boolean>(false)
-
+const precireMode = ref<boolean>(false)
+const showFullPrecireData = ref<boolean>(false)
 const note = ref<string>('')
 const rating = ref<number>(0)
 const { query } = useRoute()
@@ -167,6 +180,7 @@ const showPopover = ref(false)
 const recruiterStore = useRecruiterStore()
 const { t } = useI18n()
 const { confirm } = useConfirm()
+const { isJCPro, aiAnalysisFieldOfActivity } = storeToRefs(useJobcodeStore())
 const { recruiterInfo, isCI } = storeToRefs(recruiterStore)
 const candidateManagementStore = useCandidateManagementStore()
 const { candidateStatuses } = storeToRefs(candidateManagementStore)
@@ -233,6 +247,35 @@ const handleDelete = async () => {
   showSuccess({ message: 'Applicant deleted successfully' })
   candidateManagementStore.removeApplicant(candidate.value.userEmail!)
 }
+
+const fullPrecireData = computed(() => {
+  return props.candidateDetails.precireData.length && props.candidateDetails.precireData[0].precireResult
+    ? props.candidateDetails.precireData[0].precireResult
+    : []
+})
+
+const precireData = computed(() => {
+  if (showFullPrecireData.value) {
+    return fullPrecireData.value
+  }
+  return fullPrecireData.value.slice(0, 5)
+})
+
+const hidePrecire = computed(() => {
+  return !isJCPro.value
+})
+
+const computedFieldOfActivity = computed(() => {
+  const aiField = aiAnalysisFieldOfActivity.value || ''
+  if (aiField.includes('/')) {
+    return capitalizeFirstLetter(aiField.split('/')[0].trim())
+  } else if (aiField.includes(' ')) {
+    const words = aiField.split(' ').map(word => capitalizeFirstLetter(word.trim()))
+    return words.join(' ')
+  } else {
+    return capitalizeFirstLetter(aiField)
+  }
+})
 
 const handleSave = async () => {
   if (!note.value) return
