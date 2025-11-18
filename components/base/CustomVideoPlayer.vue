@@ -4,7 +4,7 @@
       class="absolute bottom-0 left-0 right-0 top-0 z-[5] flex items-center justify-center"
       v-if="showPlayIcon && !isVideoPlayed && videoUrl"
     >
-      <i class="iconify ph-play-fill cursor-pointer text-4xl text-white" @click="playVideo" />
+      <i class="iconify cursor-pointer text-4xl text-white ph-play-fill" @click="playVideo" />
     </div>
 
     <div class="h-full" v-if="videoUrl">
@@ -13,6 +13,8 @@
         :class="[displayAsIs ? 'object-contain' : '']"
         :src="videoUrl"
         :poster="posterImage"
+        webkit-playsinline
+        preload="metadata"
         playsinline
         ref="videoPlayer"
         @contextmenu="
@@ -24,14 +26,13 @@
         disable-picture-in-picture
         @ended="handleVideoEnd"
         @timeupdate="updateBar"
-        :controls="false"
       />
     </div>
     <div class="absolute bottom-[10%] left-0 right-0 flex items-center justify-center" v-if="isVideoPlayed">
       <div class="flex w-[80%] items-center justify-center gap-5">
         <div>
-          <i v-if="isVideoPaused" @click="play" class="iconify ph-play-fill cursor-pointer text-2xl text-white"></i>
-          <i v-else class="iconify prime-pause cursor-pointer text-2xl text-white" @click="pause"></i>
+          <i v-if="isVideoPaused" @click="play" class="iconify cursor-pointer text-2xl text-white ph-play-fill"></i>
+          <i v-else class="iconify cursor-pointer text-2xl text-white prime-pause" @click="pause"></i>
         </div>
         <div class="flex-1" @mousedown="pause" @mouseup="play" @touchstart="pause" @touchend="play">
           <BaseSlider v-model="sliderVal" @change="handleTimeChange" />

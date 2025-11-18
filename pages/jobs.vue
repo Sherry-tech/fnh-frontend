@@ -1,11 +1,13 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
   <div id="JSCon">
-    <PrimeProgressSpinner
-      v-if="pageState === 'loading'"
-      style="width: 32px; height: 32px; display: flex; height: 90vh"
-      strokeWidth="6"
-    />
+    <div v-if="pageState === 'loading'" class="mx-auto my-9 max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
+      <Loading />
+      <Loading />
+      <Loading />
+      <Loading />
+      <Loading />
+    </div>
     <div v-if="pageState === 'error'" class="flex justify-center align-middle">
       {{ $t('global.error.noData') }}
     </div>
@@ -130,14 +132,16 @@
           pt:pcBadge="bg-primary-500"
         />
       </div>
-      <JobSearchResults
-        v-if="!fetchingJobs && jobResults.length"
-        :results="jobResults"
-        :marked-jobs="markedJobs"
-        :remove-bookmark="handleRemoveBookmark"
-        :add-to-bookmarks="handleAddToBookmark"
-        :tab="JobTabs.JOBS"
-      />
+      <div class="mx-auto grid gap-6">
+        <JobSearchResults
+          v-if="!fetchingJobs && jobResults.length"
+          :results="jobResults"
+          :marked-jobs="markedJobs"
+          :remove-bookmark="handleRemoveBookmark"
+          :add-to-bookmarks="handleAddToBookmark"
+          :tab="JobTabs.JOBS"
+        />
+      </div>
       <div class="flex items-center justify-center" v-if="!fetchingJobs && jobResults.length === 0">
         <p class="text-2xl text-gray-500">No jobs found</p>
       </div>

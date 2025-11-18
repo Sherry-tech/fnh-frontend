@@ -49,7 +49,7 @@ const sidebarProps = ref([
   {
     label: 'Business Profile',
     icon: 'prime-building',
-    route: '/recruiter/dashboard',
+    route: '/recruiter/businessProfile/aboutUs',
   },
   {
     label: 'Job Management',

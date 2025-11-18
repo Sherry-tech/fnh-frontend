@@ -30,9 +30,13 @@ const props = defineProps<{
   placeholder?: string
   required?: boolean
   labelPosition?: 'top' | 'left'
+  initialValue?: string | undefined // Add this prop
 }>()
 
 // The `name` is returned in a function because we want to make sure it stays reactive
 // If the name changes you want `useField` to be able to pick it up
-const { value, errorMessage } = useField<string>(() => props.name, undefined, { syncVModel: true })
+const { value, errorMessage } = useField<string>(() => props.name, undefined, {
+  syncVModel: true,
+  initialValue: props.initialValue,
+})
 </script>
