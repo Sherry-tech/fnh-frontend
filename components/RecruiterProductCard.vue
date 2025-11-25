@@ -205,15 +205,13 @@ const nextBillingDate = computed(() => {
 
   const status = props.purchasedInfo.subscriptionStatus
   const _nextBillingDate = info?.billing_info?.next_billing_time
-  const lastPayment = info?.billing_info?.last_payment
+  const cycles = info?.billing_info?.cycle_executions[0].cycles_completed
 
   if (status !== 'CANCELLED' && _nextBillingDate) {
     return formatDateToIsoString(_nextBillingDate)
   } else if (status === 'CANCELLED') {
-    const lastDate = dayjs(props.purchasedInfo.startDate).add(
-      props.purchasedInfo.subscriptionCount,
-      `${props.purchasedInfo.intervalType}` as any,
-    )
+    const lastDate = dayjs(props.purchasedInfo.startDate).add(cycles, `${props.purchasedInfo.intervalType}` as any)
+
     return formatDateToIsoString(lastDate.toDate())
   } else return undefined
 })

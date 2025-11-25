@@ -225,6 +225,7 @@ const purchasedProducts = computed(() => {
   let products: string[] = []
   if (info.jaPlusEnabled) products.push('JobAd +')
   if (info.jcProEnabled) products.push('Jobcode Pro')
+  console.log('products: ', products)
   return products
 })
 

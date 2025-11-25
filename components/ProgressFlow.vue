@@ -74,9 +74,9 @@
       </template>
       <div class="flex flex-col items-center justify-center gap-4">
         <div class="flex w-full items-center justify-between">
-          <span v-if="uploadFile" class="font-medium">
+          <span v-if="uploadFile" class="flex items-center font-medium">
             {{ uploadFile.name }}
-            <i class="fa fa-times remove-file" @click="uploadFile = undefined"></i>
+            <BaseIcon class="prime cursor-pointer prime-times" @click="uploadFile = undefined" />
           </span>
           <span v-else>No file selected</span>
         </div>
@@ -334,9 +334,6 @@ const handleDelete = async (id: string, item: any) => {
 }
 
 const handleStatusChange = async (val: string, item: any) => {
-  if (val !== 'missing') {
-    if (await checkAndUpdate(item)) return
-  }
   if (props.candidateView) return
   await pfStore.updateStatusPF({
     pfId: item.id,

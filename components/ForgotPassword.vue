@@ -13,7 +13,7 @@
         <BaseButton size="small" class="block w-full" type="submit">{{ $t('Reset Password') }}</BaseButton>
         <NuxtLink
           v-if="props.loginLink"
-          to="/signup/login"
+          :to="companyParam ? `/${companyParam}/signup/login` : '/signup/login'"
           class="mb-2 mt-2 block w-full text-left text-sm underline"
           replace
           >{{ $t('Back to login') }}</NuxtLink
@@ -29,12 +29,17 @@ import * as yup from 'yup'
 const auth = useAuthStore()
 const { isCandidate, isRecruiter } = storeToRefs(auth)
 const router = useRouter()
+const route = useRoute()
 const { handleSubmit } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
       email: yup.string().max(50).email().required().lowercase(),
     }),
   ),
+})
+
+const companyParam = computed(() => {
+  if ((route.params as any).companyName) return (route.params as any).companyName[0].split('-').join(' ')
 })
 
 const props = withDefaults(defineProps<{ loginLink?: boolean }>(), {

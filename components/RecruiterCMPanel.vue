@@ -10,20 +10,34 @@
     </template>
     <template #actions>
       <div class="absolute right-9 flex items-center">
-        <BaseIcon class="cursor-pointer text-xl prime-share-alt xl:text-2xl" @click="shareCandidate = true" />
-        <BaseIcon v-if="candidate.closeUpConnected" class="cursor-pointer text-xl prime-file xl:text-2xl" />
         <BaseIcon
+          v-tooltip.top="'Share'"
+          class="cursor-pointer text-xl prime-share-alt xl:text-2xl"
+          @click="shareCandidate = true"
+        />
+        <BaseIcon
+          v-tooltip.top="'View Close-up'"
+          v-if="candidate.closeUpConnected"
+          class="cursor-pointer text-xl prime-file xl:text-2xl"
+        />
+        <BaseIcon
+          v-tooltip.top="'Add Note'"
           class="cursor-pointer text-xl prime-pencil xl:text-2xl"
           :class="{ 'bg-secondary-500': notesMode }"
           @click="notesMode = !notesMode"
         />
         <!-- <img src="/candidateManagement/ai-2.png" class="max-w-[25px]" /> -->
         <BaseIcon
+          v-tooltip.top="'Analysis'"
           class="cursor-pointer text-xl prime-chart-bar xl:text-2xl"
           :class="[hidePrecire ? 'bg-slate-400' : '', { 'bg-secondary-500': precireMode }]"
           @click="!hidePrecire ? (precireMode = !precireMode) : null"
         />
-        <BaseIcon class="cursor-pointer text-xl prime-trash xl:text-2xl" @click="handleDelete" />
+        <BaseIcon
+          v-tooltip.top="'Delete'"
+          class="cursor-pointer text-xl prime-trash xl:text-2xl"
+          @click="handleDelete"
+        />
       </div>
     </template>
     <template #date>

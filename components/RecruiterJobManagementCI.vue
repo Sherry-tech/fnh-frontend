@@ -24,11 +24,13 @@
               v-if="index !== 0"
               class="pi pi-arrow-up cursor-pointer"
               style="font-size: 1rem"
+              v-tooltip.top="t('jobManagement.moveUp')"
               @click="moveProductUp(category, data, index)"
             />
             <i
               v-if="index !== category.products.length - 1"
               class="pi pi-arrow-down cursor-pointer"
+              v-tooltip.top="t('jobManagement.moveDown')"
               style="font-size: 1rem"
               @click="moveProductDown(category, data, index)"
             />

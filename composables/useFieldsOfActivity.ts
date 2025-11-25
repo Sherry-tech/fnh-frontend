@@ -5,7 +5,7 @@ export default function useFieldsOfActivity() {
     const options = [
       {
         label: t('Administration/processing'),
-        value: t('Administration/processing'),
+        value: t('Administration'),
       },
       {
         label: t('Education and training'),
@@ -33,7 +33,7 @@ export default function useFieldsOfActivity() {
       },
       {
         label: t('Engineering/development and construction'),
-        value: t('Engineering/development and construction'),
+        value: t('Engineering'),
       },
       {
         label: t('Maintenance'),
@@ -77,7 +77,7 @@ export default function useFieldsOfActivity() {
       },
       {
         label: t('Accounting/Finance'),
-        value: t('Accounting/Finance'),
+        value: t('Accounting'),
       },
       {
         label: t('Law'),
@@ -85,11 +85,11 @@ export default function useFieldsOfActivity() {
       },
       {
         label: t('Editorial/Documentation'),
-        value: t('Editorial/Documentation'),
+        value: t('Editorial'),
       },
       {
         label: t('Security/Civil Protection'),
-        value: t('Security/Civil Protection'),
+        value: t('Security'),
       },
       {
         label: t('Distribution/Sales'),

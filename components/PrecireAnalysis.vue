@@ -16,9 +16,14 @@ const props = defineProps({
 })
 
 const optimalValuesData = usePrecireOptimalValues()
+const dummyPrecire = useDummyPrecire()
 
 const optimalValues = computed(() => {
   return optimalValuesData[props.category as keyof typeof optimalValuesData] || []
+})
+
+const precireData = computed(() => {
+  return props.chartData.length > 0 ? props.chartData : dummyPrecire
 })
 
 const capitalize = (str: string): string => {
@@ -57,9 +62,9 @@ const getBarColor = (precireValueTitle: string, precireValue: number) => {
 }
 
 const chartDataProcessed = computed(() => {
-  const labels = props.chartData.map(item => item.results)
-  const data = props.chartData.map(item => Math.round((item.resultDetails[0]?.percentile || 0) / 10))
-  const backgroundColors = props.chartData.map(item => {
+  const labels = precireData.value.map(item => item.results)
+  const data = precireData.value.map(item => Math.round((item.resultDetails[0]?.percentile || 0) / 10))
+  const backgroundColors = precireData.value.map(item => {
     const title = item.results
     const value = item.resultDetails[0]?.percentile || 0
     return getBarColor(title, value)
@@ -165,8 +170,8 @@ const setDynamicPhrase = (precireValue: number, title: string) => {
 }
 
 onMounted(() => {
-  if (props.chartData.length > 0) {
-    const firstItem = props.chartData[0]
+  if (precireData.value.length > 0) {
+    const firstItem = precireData.value[0]
     updateHoveredData(firstItem.results, firstItem.resultDetails[0]?.percentile || 0)
   }
 })

@@ -59,6 +59,8 @@ const companyLogo = computed(() => {
   if (isCandidate.value) {
     return isCICan.value
       ? candidateDetails.value?.corporateInfo && candidateDetails.value?.corporateInfo[0].companyLogo
+        ? candidateDetails.value?.corporateInfo[0].companyLogo
+        : '/logos/metru-logo-white.png'
       : '/logos/metru-logo-white.png'
   } else
     return isCI.value

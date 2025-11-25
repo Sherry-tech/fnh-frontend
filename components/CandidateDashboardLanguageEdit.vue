@@ -15,6 +15,7 @@
 
     <div v-if="isEditing" class="col-span-12 grid grid-cols-12 items-center gap-4 sm:col-span-4">
       <BaseSelect
+        :key="`${editLang}`"
         name="languageExpertLevel"
         required
         :options="languageExpertLevel"

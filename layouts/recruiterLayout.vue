@@ -20,6 +20,7 @@
 <script setup lang="ts">
 const { userType } = useAuthStore()
 const recStore = useRecruiterStore()
+const authStore = useAuthStore()
 const { recruiterInfo, isCI } = storeToRefs(recStore)
 const pfStrore = usePFStore()
 let intervalId: NodeJS.Timeout
@@ -32,6 +33,9 @@ onBeforeMount(async () => {
     applyCIColor({ primary: styleDetails[0].secondaryColor1, secondary: styleDetails[0].primaryColor1 })
   } else {
     applyDefaultColor()
+  }
+  if (isCI.value) {
+    await authStore.getCompanyInfo(recInfo?.corporateInfo.compName || '')
   }
   if (recInfo?.corporateInfo.progressFlowEnabled && recInfo?.corporateInfo.corporateIdentityStyle) {
     await pfStrore.getActivities({ count: 200 })

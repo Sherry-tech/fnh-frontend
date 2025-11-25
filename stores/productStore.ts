@@ -121,7 +121,7 @@ export const useProductStore = defineStore('product', () => {
       const res = await productsRepo.subscriptionInfo(id)
       const updatedInfo: Record<string, any> = {}
       updatedInfo[id] = res.data
-      subscriptionInfo.value = { ...updatedInfo }
+      subscriptionInfo.value = { ...subscriptionInfo.value, ...updatedInfo }
     } catch (e) {
       if (isAxiosError(e)) {
         console.error('ERROR')

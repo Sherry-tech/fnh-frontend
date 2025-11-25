@@ -47,17 +47,26 @@
             <h3 class="my-2 font-semibold">Share Jobvideo</h3>
 
             <div class="flex items-center justify-start gap-2">
-              <a :href="`https://www.facebook.com/sharer/sharer.php?u=${jobAdLink}`" target="_blank">
-                <BaseButton rounded icon="pi pi-facebook" />
+              <a
+                :class="[!!selectedVideo ? '' : 'pointer-events-none']"
+                :href="`https://www.facebook.com/sharer/sharer.php?u=${jobAdLink}`"
+                target="_blank"
+              >
+                <BaseButton :disable="!selectedVideo" rounded icon="pi pi-facebook" />
               </a>
               <a
+                :class="[!!selectedVideo ? '' : 'pointer-events-none']"
                 :href="`https://www.linkedin.com/shareArticle?mini=true&url=${jobAdLink}&title=Jobreel%20-%20metru&source=metru`"
                 target="_blank"
               >
-                <BaseButton rounded icon="pi pi-linkedin" />
+                <BaseButton :disable="!selectedVideo" rounded icon="pi pi-linkedin" />
               </a>
-              <a :href="`https://www.xing.com/app/user?op=share&url=${jobAdLink}`" target="_blank">
-                <BaseButton rounded class="!p-2">
+              <a
+                :class="[!!selectedVideo ? '' : 'pointer-events-none']"
+                :href="`https://www.xing.com/app/user?op=share&url=${jobAdLink}`"
+                target="_blank"
+              >
+                <BaseButton :disable="!selectedVideo" rounded class="!p-2">
                   <img src="/job/xing.png" class="w-6" />
                 </BaseButton>
               </a>

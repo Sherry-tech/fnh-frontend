@@ -31,6 +31,7 @@ const activeStep = computed(() => stepMap[step.value] || 1)
             >
               <i class="pi pi-shop" />
             </span>
+            <span class="text-gray-500"> Product </span>
           </button>
           <Divider />
         </div>
@@ -49,23 +50,27 @@ const activeStep = computed(() => stepMap[step.value] || 1)
             >
               <i class="pi pi-shopping-cart" />
             </span>
+            <span class="text-gray-500"> Purchase </span>
           </button>
           <Divider />
         </div>
       </BaseStep>
       <BaseStep v-slot="{ value, a11yAttrs }" asChild :value="3">
         <div class="flex flex-row pl-2" v-bind="a11yAttrs.root">
-          <span
-            :class="[
-              'inline-flex h-14 w-14 items-center justify-center rounded-full border-2',
-              {
-                'border-primary-500 bg-primary-500 text-primary-contrast': parseInt(String(value), 10) <= activeStep,
-                'border-surface-200 dark:border-surface-700': parseInt(String(value), 10) > activeStep,
-              },
-            ]"
-          >
-            <i class="pi pi-money-bill" />
-          </span>
+          <button class="inline-flex flex-col gap-2 border-0 bg-transparent" v-bind="a11yAttrs.header">
+            <span
+              :class="[
+                'inline-flex h-14 w-14 items-center justify-center rounded-full border-2',
+                {
+                  'border-primary-500 bg-primary-500 text-primary-contrast': parseInt(String(value), 10) <= activeStep,
+                  'border-surface-200 dark:border-surface-700': parseInt(String(value), 10) > activeStep,
+                },
+              ]"
+            >
+              <i class="pi pi-money-bill" />
+            </span>
+            <span class="text-gray-500"> Payment </span>
+          </button>
         </div>
       </BaseStep>
     </BaseStepList>

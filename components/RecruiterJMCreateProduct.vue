@@ -121,6 +121,7 @@ const availableProducts = computed(() => {
         return prod
       })
     console.log('prods: ', prods)
+    return prods
   }
 })
 

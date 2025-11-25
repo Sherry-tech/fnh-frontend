@@ -1,6 +1,6 @@
 export default function usePrecireOptimalValues() {
   const values = {
-    'Customer Service': [
+    'Customer service': [
       { precireResult: 'Positive', optimalValue: 10 },
       { precireResult: 'Reliable', optimalValue: 8 },
       { precireResult: 'Supportive', optimalValue: 10 },
@@ -186,7 +186,7 @@ export default function usePrecireOptimalValues() {
       { precireResult: 'Friendly', optimalValue: 10 },
       { precireResult: 'Composed', optimalValue: 8 },
     ],
-    'Engineering/Development And Construction': [
+    Engineering: [
       { precireResult: 'Positive', optimalValue: 5 },
       { precireResult: 'Reliable', optimalValue: 9 },
       { precireResult: 'Supportive', optimalValue: 7 },
@@ -527,7 +527,7 @@ export default function usePrecireOptimalValues() {
       { precireResult: 'Friendly', optimalValue: 8 },
       { precireResult: 'Composed', optimalValue: 9 },
     ],
-    'Accounting/Finance': [
+    Accounting: [
       { precireResult: 'Positive', optimalValue: 6 },
       { precireResult: 'Reliable', optimalValue: 10 },
       { precireResult: 'Supportive', optimalValue: 7 },
@@ -589,7 +589,7 @@ export default function usePrecireOptimalValues() {
       { precireResult: 'Friendly', optimalValue: 8 },
       { precireResult: 'Composed', optimalValue: 7 },
     ],
-    'Editorial/Documentation': [
+    Editorial: [
       { precireResult: 'Positive', optimalValue: 8 },
       { precireResult: 'Reliable', optimalValue: 10 },
       { precireResult: 'Supportive', optimalValue: 8 },
@@ -620,7 +620,7 @@ export default function usePrecireOptimalValues() {
       { precireResult: 'Friendly', optimalValue: 8 },
       { precireResult: 'Composed', optimalValue: 9 },
     ],
-    'Security/Civil Protection': [
+    Security: [
       { precireResult: 'Positive', optimalValue: 5 },
       { precireResult: 'Reliable', optimalValue: 10 },
       { precireResult: 'Supportive', optimalValue: 9 },

@@ -20,7 +20,7 @@
     </div>
 
     <input ref="fileInput" type="file" name="image" class="hidden" accept="image/*" @change="openCropper" />
-    <div v-if="!isRecruiter">
+    <div class="flex flex-col gap-2" v-if="!isRecruiter">
       <BaseButton v-if="!profileImage" class="w-full" @click="selectImage">
         {{ $t('candidate.dashboard.profile.addProfilePicButton') }}
       </BaseButton>

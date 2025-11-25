@@ -6,6 +6,8 @@
   "categories": "Categories",
   "newCategory": "New category",
   "bookProduct": "Book Product",
+  "moveUp": "Move Up",
+  "moveDown": "Move Down",
   "selectProduct": "Select product type",
   "archiveProduct": "Archived Product",
   "showArchive": "Archive",

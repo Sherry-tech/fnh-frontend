@@ -4,7 +4,7 @@
       class="absolute bottom-0 left-0 right-0 top-0 z-[5] flex items-center justify-center"
       v-if="(showPlayIcon || true) && !isVideoPlayed && videoUrl"
     >
-      <i class="iconify cursor-pointer text-4xl text-white ph-play-fill" @click="playVideo" />
+      <i class="iconify cursor-pointer text-4xl text-gray-300 shadow-md ph-play-fill" @click="playVideo" />
     </div>
 
     <div
@@ -20,7 +20,7 @@
         class="h-full w-full object-cover"
         :class="[displayAsIs ? '!object-contain' : '']"
         :src="videoUrl"
-        :poster="posterImage || defaultImg"
+        :poster="posterImage || ''"
         playsinline
         ref="videoPlayer"
         @contextmenu="
@@ -28,6 +28,7 @@
             e.preventDefault()
           }
         "
+        preload="metadata"
         @pause="isVideoPlaying = false"
         disable-picture-in-picture
         :controls="isVideoPlayed"
@@ -67,6 +68,23 @@ const props = withDefaults(
     videoPoster: false,
   },
 )
+
+onMounted(() => {
+  if (videoPlayer.value && !props.posterImage) {
+    videoPlayer.value.addEventListener('loadedmetadata', loadVideoFrame)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (videoPlayer.value && !props.posterImage) {
+    videoPlayer.value.removeEventListener('loadedmetadata', loadVideoFrame)
+  }
+})
+
+const loadVideoFrame = () => {
+  if (!videoPlayer.value) return
+  videoPlayer.value.currentTime = 0.2
+}
 
 const playVideo = () => {
   videoPlayer.value?.play()

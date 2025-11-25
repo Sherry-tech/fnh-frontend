@@ -17,9 +17,11 @@
       />
 
       <div class="mt-4 w-full">
-        <NuxtLink to="/signup/forgotPassword" class="mb-2 block w-full text-right text-sm underline">{{
-          $t('signup.forgotPasswordButton')
-        }}</NuxtLink>
+        <NuxtLink
+          :to="companyParam ? `/${companyParam}/signup/forgotPassword` : '/signup/forgotPassword'"
+          class="mb-2 block w-full text-right text-sm underline"
+          >{{ $t('signup.forgotPasswordButton') }}</NuxtLink
+        >
         <BaseButton size="small" class="block w-full text-base" type="submit">{{
           $t('signup.loginButton')
         }}</BaseButton>
@@ -27,9 +29,12 @@
 
       <p class="w-full text-center text-sm">
         {{ $t('signup.newHere') }}
-        <NuxtLink to="/signup/newAccount" class="text-secondary-500" replace>{{
-          $t('signup.createAccountButton')
-        }}</NuxtLink>
+        <NuxtLink
+          :to="companyParam ? `/${companyParam}/signup/newAccount` : '/signup/newAccount'"
+          class="text-secondary-500"
+          replace
+          >{{ $t('signup.createAccountButton') }}</NuxtLink
+        >
       </p>
     </div>
   </form>
@@ -50,6 +55,10 @@ onMounted(() => {
     // Show a toast if the user is coming from email activation url
     if (route.query.activation) showSuccess({ message: 'Congratulations! Your account is activated' })
   }, 200)
+})
+
+const companyParam = computed(() => {
+  if ((route.params as any).companyName) return (route.params as any).companyName[0].split('-').join(' ')
 })
 
 const { handleSubmit } = useForm({

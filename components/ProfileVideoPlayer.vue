@@ -3,7 +3,7 @@
     <div
       v-if="!isVideoPlayed"
       class="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-cover bg-center"
-      :style="{ 'background-image': `url(${poster || defaultImg})` }"
+      :style="{ 'background-image': `url(${posterImg})` }"
     >
       <BaseIcon v-if="src" class="cursor-pointer text-4xl text-white ph-play-fill" @click="playVideo" />
     </div>
@@ -30,7 +30,8 @@
 
 <script setup lang="ts">
 import defaultImg from '~/assets/images/user/default-pic.png'
-defineProps<{
+
+const props = defineProps<{
   poster?: string
   src?: string
 }>()
@@ -38,6 +39,24 @@ defineProps<{
 const videoRef = ref<HTMLVideoElement>()
 const isPlaying = ref(false)
 const isVideoPlayed = ref<boolean>(false)
+
+onMounted(() => {
+  if (videoRef.value) {
+    videoRef.value.addEventListener('loadedmetadata', metadataLoaded)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (videoRef.value) {
+    videoRef.value.removeEventListener('loadedmetadata', metadataLoaded)
+  }
+})
+
+const posterImg = computed(() => {
+  if (props.src && !props.poster) return ''
+  else if (!props.poster && !props.src) return defaultImg
+  else return props.poster || ''
+})
 
 const playVideo = () => {
   if (!videoRef.value) return
@@ -47,6 +66,11 @@ const playVideo = () => {
   videoRef.value.play()
   videoRef.value.controls = true
   isPlaying.value = true
+}
+
+const metadataLoaded = () => {
+  if (!videoRef.value) return
+  if (props.src && !props.poster) videoRef.value.currentTime = 0.5
 }
 
 const handlePause = () => {
