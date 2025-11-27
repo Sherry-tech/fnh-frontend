@@ -1,44 +1,50 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { emailRepository } from '~/repository/email'
+import type { EmailListResponse } from '~/ts/types/email.types'
 
 export const useEmailStore = defineStore('email', () => {
-  const { $apiV1 } = useNuxtApp()
-  const emails = ref([])
-  const email = ref(null)
+  const emails = ref<EmailListResponse>([])
+  const email = ref<EmailListResponse | null>(null)
+  const repository = emailRepository()
 
   const getEmailList = async () => {
     try {
-      const response = await $apiV1({
-        method: 'GET',
-        url: '/metru/v3/imap/email/list',
-      })
-      emails.value = response.data
+      const response = await repository.getEmailList()
+      emails.value = mapEmails(response.data)
     } catch (error) {
       console.error('Error fetching email list:', error)
     }
   }
 
+  const mapEmails = (emails: EmailListResponse) => {
+    const mappedEmails = emails.map(email => {
+      email.status = email.status || 'User'
+      email.name = email.sender
+      return {
+        ...email,
+        progress: '',
+      }
+    })
+
+    return mappedEmails
+  }
+
   const sendEmail = async (data: FormData) => {
     try {
-      await $apiV1({
-        method: 'POST',
-        url: '/metru/v3/imap/smtp/send',
-        data,
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
+      await repository.sendEmail(data)
     } catch (error) {
       console.error('Error sending email:', error)
     }
   }
 
+  const updateEmailList = (newEmails: EmailListResponse) => {
+    emails.value = newEmails
+  }
+
   const deleteEmail = async (data: { name: string; message_id: string }) => {
     try {
-      await $apiV1({
-        method: 'GET',
-        url: `/metru/v3/imap/delete/${data.name}/${data.message_id}`,
-      })
+      await repository.deleteEmail(data)
     } catch (error) {
       console.error('Error deleting email:', error)
     }
@@ -46,10 +52,7 @@ export const useEmailStore = defineStore('email', () => {
 
   const getEmail = async (data: { email: string; message_id: string }) => {
     try {
-      const response = await $apiV1({
-        method: 'GET',
-        url: `/metru/v3/imap/read/${data.email}/${data.message_id}`,
-      })
+      const response = await repository.getEmail(data)
       email.value = response.data
     } catch (error) {
       console.error('Error fetching email:', error)
@@ -60,6 +63,7 @@ export const useEmailStore = defineStore('email', () => {
     emails,
     email,
     getEmailList,
+    updateEmailList,
     sendEmail,
     deleteEmail,
     getEmail,

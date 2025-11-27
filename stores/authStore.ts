@@ -18,12 +18,14 @@ import type {
 import { authRepository } from '~/repository/auth'
 import { AxiosError } from 'axios'
 import type { Company } from '~/ts/types/jobcode.types'
+import { useEmailStore } from './emailStore'
 
 export const useAuthStore = defineStore(
   'authStore',
   () => {
     const auth = authRepository()
     const { showSuccess, showWarning } = useMetruToast()
+    const { updateEmailList } = useEmailStore()
     const { recruiterInfo } = storeToRefs(useRecruiterStore())
     const companyInfo = ref<Company | undefined>()
     const isLoggedIn = ref(false)
@@ -260,6 +262,7 @@ export const useAuthStore = defineStore(
       try {
         await auth.logOut()
         isLoggedIn.value = false
+        updateEmailList([])
         verification_token.value = ''
         userType.value = ''
         userEmail.value = ''
