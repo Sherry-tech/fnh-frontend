@@ -17,6 +17,7 @@
                 :label="$t('candidateManagement.emailLabel')"
                 :placeholder="$t('candidateManagement.emailPlaceholder')"
                 type="email"
+                :readonly="!!route.query.email"
               />
             </div>
             <div class="col-span-3">
@@ -46,7 +47,7 @@
             </div>
             <div class="col-span-1 flex items-end">
               <BaseIcon
-                v-if="fields.length > 1"
+                v-if="fields.length > 1 && !route.query.email"
                 class="cursor-pointer text-2xl text-red-500 prime-trash"
                 @click="remove(index)"
               />
@@ -55,7 +56,12 @@
         </div>
 
         <div class="mb-6">
-          <button type="button" class="flex items-center gap-2 text-primary-500" @click="addAnother">
+          <button
+            v-if="!route.query.email"
+            type="button"
+            class="flex items-center gap-2 text-primary-500"
+            @click="addAnother"
+          >
             <i class="pi pi-plus-circle" />
             <span>{{ $t('candidateManagement.addAnother') }}</span>
           </button>
@@ -154,13 +160,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watchEffect } from 'vue'
 import * as yup from 'yup'
 import { useFieldArray, useForm } from 'vee-validate'
 import type { InviteList, InviteListCandidate } from '~/ts/types/candidateManagement.types'
 import dayjs from '#build/dayjs.imports.mjs'
+import { useRoute } from 'vue-router'
 
 const { t } = useI18n()
+const route = useRoute()
 const intervalKey = ref<NodeJS.Timeout>()
 const CMStore = useCandidateManagementStore()
 const { inviteList } = storeToRefs(CMStore)
@@ -278,6 +286,12 @@ const { handleSubmit, meta, setFieldValue } = useForm({
 })
 
 const { remove, push, fields } = useFieldArray('invites')
+
+watchEffect(() => {
+  if (route.query.email && typeof route.query.email === 'string') {
+    setFieldValue('invites.0.email', route.query.email)
+  }
+})
 
 const addAnother = () => {
   push({ email: '', firstName: '', lastName: '', template: '' })

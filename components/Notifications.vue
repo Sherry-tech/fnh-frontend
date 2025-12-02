@@ -54,11 +54,11 @@ onMounted(async () => {
 })
 
 const settingsList = computed(() => [
-  {
-    label: 'For a new message in my metru mailbox.',
-    model: 'emailMessage',
-    value: settings.value.emailMessage ? 'Yes' : 'No',
-  },
+  // {
+  //   label: 'For a new message in my metru mailbox.',
+  //   model: 'emailMessage',
+  //   value: settings.value.emailMessage ? 'Yes' : 'No',
+  // },
   {
     label: 'For a new application.',
     model: 'candidateApplication',

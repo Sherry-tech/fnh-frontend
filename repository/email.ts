@@ -1,4 +1,4 @@
-import type { EmailListResponse } from '~/ts/types/email.types'
+import type { EmailListResponse, EmailResponse } from '~/ts/types/email.types'
 
 export const emailRepository = ({ $apiV3 } = useNuxtApp()) => ({
   getEmailList() {
@@ -27,7 +27,7 @@ export const emailRepository = ({ $apiV3 } = useNuxtApp()) => ({
   },
 
   getEmail(data: { email: string; message_id: string }) {
-    return $apiV3<EmailListResponse>({
+    return $apiV3<EmailResponse>({
       method: 'GET',
       url: `/imap/read/${data.email}/${data.message_id}`,
     })

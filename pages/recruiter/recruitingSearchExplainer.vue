@@ -21,6 +21,6 @@ const { recruiterInfo } = useRecruiterStore()
 const handleClick = () => {
   localStorage.setItem('rsExplainerViewed', 'true')
   if (recruiterInfo?.rsEnabled) navigateTo('/recruiter/recruitingSearch/search')
-  else navigateTo('recruiter/products?product_purchase=RS')
+  else navigateTo('/recruiter/products?product_purchase=RS')
 }
 </script>

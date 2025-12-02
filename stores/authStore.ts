@@ -24,6 +24,7 @@ export const useAuthStore = defineStore(
   'authStore',
   () => {
     const auth = authRepository()
+    const route = useRoute()
     const { showSuccess, showWarning } = useMetruToast()
     const { updateEmailList } = useEmailStore()
     const { recruiterInfo } = storeToRefs(useRecruiterStore())

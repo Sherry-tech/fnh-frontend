@@ -3,7 +3,7 @@
     <BaseSection :title="!$route.query.email ? 'Incoming Overview' : 'Inbox'">
       <template #icons>
         <div class="flex items-center space-x-2">
-          <BaseButton v-if="$route.query.email" @click="$router.push({ query: {} })"> Back </BaseButton>
+          <BaseButton v-if="$route.query.senderEmail" @click="$router.push({ query: {} })"> Back </BaseButton>
           <BaseButton severity="secondary" @click="$router.push('/recruiter/emails/compose-email')">
             Compose email
           </BaseButton>
@@ -41,7 +41,8 @@
             </div>
           </template>
           <template #Invite="{ data }">
-            <BaseButton size="small" @click="inviteCandidate(data.name)"> Invite </BaseButton>
+            <BaseButton severity="secondary" size="small" label="Invite" @click="handleInvite(data)" />
+            <JCInvite :visible="openedInviteId === data.message_id" @update:visible="openedInviteId = null" />
           </template>
           <template #Progress="{ data }">
             {{ getProgress(data) }}
@@ -50,17 +51,17 @@
             <div class="flex items-center justify-end space-x-2">
               <BaseIcon v-if="data.status?.includes('CP')" title="Open CP" class="prime cursor-pointer prime-user" />
               <BaseIcon
-                v-if="!$route.query.email"
+                v-if="!$route.query.senderEmail"
                 class="prime cursor-pointer prime-arrow-right"
                 title="Open inbox"
-                @click="$router.push({ query: { email: data.name } })"
+                @click="$router.push({ query: { senderEmail: data.name } })"
               />
               <BaseIcon
                 class="prime cursor-pointer prime-envelope"
                 title="Open email"
                 @click="
                   $router.push({
-                    path: '/recruiter/emails/preview',
+                    path: '/recruiter/emails/preview-email',
                     query: { email: imapConfig?.imap_email, id: data.message_id, sender: data.name },
                   })
                 "
@@ -137,6 +138,7 @@ console.log('emails: ', emails.value)
 const loading = ref(false)
 const isConfigError = ref(false)
 const isInfoModalVisible = ref(false)
+const openedInviteId = ref<string | null>(null)
 const { confirm } = useConfirm()
 
 const selectedSender = ref<string | undefined>(undefined)
@@ -181,7 +183,7 @@ const tableData = computed(() => {
 })
 
 watch(
-  () => route.query.email,
+  () => route.query.senderEmail,
   newEmail => {
     selectedSender.value = newEmail as string | undefined
   },
@@ -201,6 +203,11 @@ const fetchEmails = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const handleInvite = (data: any) => {
+  router.push({ query: { email: data.sender } })
+  openedInviteId.value = data.message_id
 }
 
 const checkConfig = async () => {
@@ -245,7 +252,6 @@ const getProgress = (data: any) => {
 }
 
 const handleDelete = async (rowData: any) => {
-  console.log('rowData: ', rowData.message_id)
   const confirmation = await confirm({ message: 'Are you sure you want to delete this Email?' })
   if (confirmation.accepted) {
     try {
@@ -261,6 +267,6 @@ const handleDelete = async (rowData: any) => {
 }
 
 onMounted(() => {
-  checkConfig()
+  if (emails.value.length === 0) checkConfig()
 })
 </script>

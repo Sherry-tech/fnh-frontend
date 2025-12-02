@@ -4,6 +4,7 @@
       <BaseVideoPlayer
         :posterImage="candidateDetails?.cProfilePic"
         :videoUrl="candidateDetails?.cProfileVideo"
+        videoPoster
         showPlayIcon
         displayAsIs
         class="mx-auto aspect-square max-w-72"

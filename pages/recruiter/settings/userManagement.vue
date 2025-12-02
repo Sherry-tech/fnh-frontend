@@ -9,6 +9,7 @@
         <Loading v-for="i in 5" :key="i" class-list="max-w-[200px]" />
       </template>
       <BaseCard
+        v-else
         v-for="(rec, indx) in recruiters"
         :key="indx.toString()"
         pt:root="drop-shadow-md max-w-[200px] relative"
@@ -32,7 +33,7 @@
         </template>
       </BaseCard>
     </div>
-    <template v-if="pendingList.length">
+    <template v-if="pendingList.length && !loading">
       <BaseHeading text="Pending Invitations" class="mt-8" />
       <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <BaseCard

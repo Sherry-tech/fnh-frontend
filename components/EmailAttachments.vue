@@ -1,19 +1,21 @@
 <template>
   <div>
-    <PrimeOverlayBadge :value="attachments?.length">
-      <BaseIcon class="prime prime-paperclip" @click="toggle" />
+    <PrimeOverlayBadge size="small" :value="attachments?.length">
+      <BaseIcon class="prime cursor-pointer prime-paperclip" @click="toggle" />
     </PrimeOverlayBadge>
-    <BasePopover ref="popover">
-      <div
-        v-for="(attachment, index) in attachments"
-        :key="index"
-        class="dropdown-item"
-        @click="handleFilePreview(attachment)"
-      >
-        {{ attachment.filename }}
+    <Primepopover ref="popover">
+      <div class="flex flex-col">
+        <div
+          v-for="(attachment, index) in attachments"
+          :key="index"
+          class="border-b p-2 hover:cursor-pointer hover:bg-gray-100"
+          @click="handleFilePreview(attachment)"
+        >
+          {{ attachment.filename }}
+        </div>
+        <div v-if="!attachments?.length">No attachments</div>
       </div>
-      <div v-if="!attachments?.length">No attachments</div>
-    </BasePopover>
+    </Primepopover>
     <AttachmentPreview
       :visible="isPreviewOpen"
       :document="document"

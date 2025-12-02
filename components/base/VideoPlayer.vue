@@ -20,7 +20,7 @@
         class="h-full w-full object-cover"
         :class="[displayAsIs ? '!object-contain' : '']"
         :src="videoUrl"
-        :poster="posterImage || ''"
+        :poster="computedPosterImage"
         playsinline
         ref="videoPlayer"
         @contextmenu="
@@ -73,6 +73,10 @@ onMounted(() => {
   if (videoPlayer.value && !props.posterImage) {
     videoPlayer.value.addEventListener('loadedmetadata', loadVideoFrame)
   }
+})
+
+const computedPosterImage = computed(() => {
+  return props.videoPoster ? props.posterImage || defaultImg : ''
 })
 
 onBeforeUnmount(() => {

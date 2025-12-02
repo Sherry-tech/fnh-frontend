@@ -18,6 +18,7 @@ const useJobManagementStore = defineStore('jobManagementStore', () => {
     try {
       const response = await jobManagement.getActiveList()
       activeList.value = response.data
+      return response.data
     } catch (e) {
       if (isAxiosError(e)) {
         const message = e?.response?.data

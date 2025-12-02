@@ -1,23 +1,23 @@
 <template>
   <div class="card flex justify-center">
-    <BaseDialog v-model:visible="visible" @hide="handleHide" class="w-screen md:w-1/2">
-      <template #header>
+    <BaseDialog v-model:visible="showDialog" @hide="handleHide" class="w-screen md:w-1/2">
+      <div>
         <div class="flex w-full items-center justify-between">
-          <h2 class="text-lg font-bold">
+          <h2 class="text-lg">
             {{ fileName }}
           </h2>
           <a :href="document" :download="fileName" class="p-dialog-header-icon p-link">
-            <BaseIcon name="pi pi-download" />
+            <BaseIcon class="prime prime-download" />
           </a>
         </div>
-      </template>
-      <div v-if="visible" class="flex items-center justify-center">
-        <img v-if="type === 'image'" :src="document" :alt="fileName" class="h-auto max-w-full" />
-        <VuePDF v-else-if="type === 'pdf'" v-for="page in pages" :key="page" :page="page" :pdf="pdf" fit-parent />
-        <div v-else class="text-center">
-          <BaseIcon name="pi pi-file" style="font-size: 10rem" />
-          <div class="mt-2">
-            {{ fileName }}
+
+        <div v-if="showDialog" class="flex items-center justify-center">
+          <img v-if="type === 'image'" :src="document" :alt="fileName" class="h-auto max-w-full" />
+          <div v-else-if="type === 'pdf'">
+            <VuePDF v-for="page in pages" :key="page" :page="page" :pdf="pdf" fit-parent />
+          </div>
+          <div v-else class="text-center">
+            <BaseIcon class="prime prime-file" style="font-size: 10rem" />
           </div>
         </div>
       </div>
@@ -41,10 +41,12 @@ const props = defineProps<{
 
 const pdf = ref()
 const pages = ref(0)
+const showDialog = ref(props.visible)
 
 watch(
   () => props.visible,
   newValue => {
+    showDialog.value = newValue
     if (newValue && props.type === 'pdf') {
       const loadingTask = PDFJS.getDocument(props.document)
       pdf.value = loadingTask

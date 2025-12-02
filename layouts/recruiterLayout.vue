@@ -20,6 +20,7 @@
 <script setup lang="ts">
 const { userType } = useAuthStore()
 const recStore = useRecruiterStore()
+const route = useRoute()
 const authStore = useAuthStore()
 const { recruiterInfo, isCI } = storeToRefs(recStore)
 const pfStrore = usePFStore()
@@ -34,6 +35,7 @@ onBeforeMount(async () => {
   } else {
     applyDefaultColor()
   }
+
   if (isCI.value) {
     await authStore.getCompanyInfo(recInfo?.corporateInfo.compName || '')
   }

@@ -26,11 +26,20 @@ const productStore = useProductStore()
 const recruiterStore = useRecruiterStore()
 const { step } = storeToRefs(productStore)
 const { getInfo } = recruiterStore
+const { isCI } = storeToRefs(recruiterStore)
 const { getSubscriptionDetails, updateSubscription, updatePlans } = productStore
 
 const loading = ref(false)
 const route = useRoute()
 const { showSuccess } = useMetruToast()
+
+watch(isCI, newVal => {
+  console.log('newVal: ', newVal)
+  if (newVal) {
+    console.log('REDIRECTING ')
+    navigateTo('/recruiter/jobManagement')
+  }
+})
 
 onMounted(async () => {
   try {
