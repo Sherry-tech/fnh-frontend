@@ -89,6 +89,7 @@ const sidebarProps = ref([
   {
     label: 'Email',
     icon: 'prime-envelope',
+    route: '/recruiter/emails/list',
   },
 ])
 

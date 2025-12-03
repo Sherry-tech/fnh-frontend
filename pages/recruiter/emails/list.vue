@@ -20,6 +20,8 @@
 
       <div v-else class="mt-4">
         <BaseTable
+          paginator
+          rows="1"
           :columns="tableColumns"
           :table-data="tableData"
           :emptyMessage="'You have not created any e-mails yet!'"
@@ -73,15 +75,17 @@
       </div>
     </BaseSection>
 
-    <BaseDialog v-model:visible="isConfigError" title="Enable Email" @hide="isConfigError = false">
+    <BaseDialog v-model:visible="isConfigError" @hide="isConfigError = false" class="w-1/2">
+      <h1 class="mb-4 text-center text-xl font-semibold">Enable Email</h1>
       <div class="text-center">
-        <p class="mt-4">
+        <p class="my-4">
           Please configure IMAP/SMTP settings under Settings > Company to enable email functionality within metru.
         </p>
       </div>
-      <template #actions>
-        <BaseButton theme="primary" @click="navigateToSettings">OK</BaseButton>
-      </template>
+
+      <div class="text-center">
+        <BaseButton @click="navigateToSettings">OK</BaseButton>
+      </div>
     </BaseDialog>
 
     <BaseDialog v-model:visible="isInfoModalVisible" @hide="isInfoModalVisible = false">

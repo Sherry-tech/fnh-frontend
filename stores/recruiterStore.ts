@@ -96,11 +96,10 @@ export const useRecruiterStore = defineStore(
         smtpConfig.value = res.data
       } catch (e) {
         if (isAxiosError(e)) {
-          if (e.response?.status === 404) return
+          if (e.response?.status === 404) throw e
           const message = e?.response?.data
           console.error(message)
           showError({ message })
-          throw e
         }
       }
     }
@@ -112,11 +111,10 @@ export const useRecruiterStore = defineStore(
       } catch (e) {
         if (isAxiosError(e)) {
           console.log('code', e.response?.status)
-          if (e.response?.status === 404) return
+          if (e.response?.status === 404) throw e
           const message = e?.response?.data
           console.error(message)
           showError({ message })
-          throw e
         }
       }
     }
