@@ -10,7 +10,7 @@
       <template #header>
         <div
           ref="dropZoneRef"
-          class="flex min-h-[250px] flex-col items-center justify-center bg-[url(@/assets/images/businessProfile/bannerPlaceholder.svg)] bg-cover bg-center bg-no-repeat text-center"
+          class="relative flex min-h-[250px] flex-col items-center justify-center bg-[url(@/assets/images/businessProfile/bannerPlaceholder.svg)] bg-cover bg-center bg-no-repeat text-center"
           :class="[isOverDropZone ? 'border-2 border-dotted' : '']"
           :style="{
             backgroundImage: businessProfileInfo?.banner ? `url(${businessProfileInfo?.banner})` : '',
@@ -30,7 +30,17 @@
             class="text-base"
             @click="fileInputRef?.click()"
           />
-          <BaseButton v-else size="small" label="Delete" class="text-base" severity="danger" @click="deleteBanner" />
+          <BaseButton
+            variant="text"
+            rounded
+            severity="danger"
+            class="absolute right-4 top-4"
+            icon="pi pi-trash"
+            size="large"
+            raised
+            @click="deleteBanner"
+          />
+
           <input
             ref="fileInputRef"
             type="file"

@@ -15,6 +15,7 @@
             @click="deleteInside(media)"
           />
         </div>
+        <Loading v-if="isLoading" class="!h-full" />
       </div>
       <div class="mt-10 text-center text-surface-600">
         <p class="mb-4 cursor-pointer text-center text-2xl text-primary-500" @click="fileInputRef?.click()">
@@ -45,6 +46,8 @@ const fileInputRef = ref<HTMLInputElement | null>(null)
 const { showSuccess, showWarning } = useMetruToast()
 const { t } = useI18n()
 
+const isLoading = ref(false)
+
 const onFileChange = async (e: Event) => {
   const target = e.target as HTMLInputElement
   const files = target.files
@@ -53,9 +56,12 @@ const onFileChange = async (e: Event) => {
     fileName: file,
   })
   await actionUpload(formData)
+  target.value = ''
 }
+
 const actionUpload = async (formData: FormData) => {
   try {
+    isLoading.value = true
     const slNo = inside.value?.length ? inside.value?.[inside?.value?.length - 1].slNo + 1 : 1
     await uploadInsideMedia({ formData, slNo })
     await getProfile()
@@ -64,6 +70,8 @@ const actionUpload = async (formData: FormData) => {
     showUploadSuccess()
   } catch (e) {
     showUploadError()
+  } finally {
+    isLoading.value = false
   }
 }
 

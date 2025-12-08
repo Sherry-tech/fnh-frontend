@@ -39,7 +39,7 @@
         </div>
       </div>
 
-      <JobAdCompanyInfo v-if="jobAdDetail" :job="jobAdDetail" />
+      <JobAdCompanyInfo v-if="jobAdDetail && showInfo" :job="jobAdDetail" />
     </template>
   </BaseCard>
 
@@ -114,11 +114,17 @@ const isJobcode = (job: JobAdDetail['JobAd'][0]) => {
   return !!(job.Jobcode && job.Jobcode[0]) || (job.Booking && job.Booking[0] && job.Booking[0].isConnectedProduct)
 }
 
-const props = defineProps<{
-  bookingId: string
-  companyId: string
-  navigation: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    bookingId: string
+    companyId: string
+    navigation: boolean
+    showInfo?: boolean
+  }>(),
+  {
+    showInfo: true,
+  },
+)
 
 const generalInfo = computed(() => {
   return [

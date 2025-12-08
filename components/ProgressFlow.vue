@@ -69,9 +69,6 @@
     </BaseDialog>
 
     <BaseDialog v-model:visible="showUploadModal" class="w-screen md:w-1/3">
-      <template #header>
-        <h3 class="text-2xl font-medium">Upload</h3>
-      </template>
       <div class="flex flex-col items-center justify-center gap-4">
         <div class="flex w-full items-center justify-between">
           <span v-if="uploadFile" class="flex items-center font-medium">
@@ -250,6 +247,7 @@ const uploadDocChange = (e: Event) => {
 
   const newFile = new File([file], `${currentFile.value.name}.pdf`, { type: file.type })
   checkfile(newFile)
+  target.value = ''
 }
 
 const checkfile = (file: File) => {

@@ -62,8 +62,9 @@
             />
             <BaseIcon
               v-else
-              class="text-2xl text-secondary-500"
+              class="cursor-pointer text-2xl text-secondary-500"
               :class="[data.published ? 'prime-eye' : 'prime-eye-slash']"
+              v-tooltip.top="data.published ? 'Hide this KPI in business profile' : 'show this KPI in business profile'"
               @click="toggleUse(data, !data.published)"
             />
           </template>

@@ -19,10 +19,10 @@
       <template #icons>
         <BaseStepList>
           <BaseStep value="1"></BaseStep>
-          <BaseStep value="2"></BaseStep>
-          <BaseStep value="3"></BaseStep>
-          <BaseStep value="4"></BaseStep>
-          <BaseStep value="5"></BaseStep>
+          <BaseStep value="2" :disabled="+step < 2"></BaseStep>
+          <BaseStep value="3" :disabled="+step < 3"></BaseStep>
+          <BaseStep value="4" :disabled="+step < 4"></BaseStep>
+          <BaseStep value="5" :disabled="+step < 5"></BaseStep>
         </BaseStepList>
       </template>
     </BaseSection>
@@ -64,7 +64,13 @@
         />
       </BaseStepPanel>
       <BaseStepPanel pt:root="bg-transparent" value="5">
-        <JobAdDetail v-if="step === '5'" :booking-id="bookingId" :company-id="companyId" :navigation="false">
+        <JobAdDetail
+          v-if="step === '5'"
+          :booking-id="bookingId"
+          :company-id="companyId"
+          :navigation="false"
+          :show-info="false"
+        >
           <template #controls>
             <div class="mt-8 flex justify-between">
               <div class="flex gap-2">
@@ -127,6 +133,11 @@ const nextStep = () => {
   const currentStep = parseInt(step.value)
   if (currentStep < 5) {
     step.value = `${currentStep + 1}`
+  }
+}
+const handleStepChange = (val: string) => {
+  if (Number(step.value) > +val) {
+    step.value = val
   }
 }
 

@@ -17,7 +17,10 @@
           <div
             v-for="benefit in allBenefits"
             :key="benefit.benName"
-            :class="[selectedBenefit?.benName === benefit.benName ? 'border-primary-500' : 'border-surface-200']"
+            :class="[
+              selectedBenefit?.benName === benefit.benName ? 'border-primary-500' : 'border-surface-200',
+              isSelected(benefit.benName) ? 'pointer-events-none !cursor-auto opacity-50' : '',
+            ]"
             class="col-span-1 flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 text-center"
             @click="selectBenefit(benefit)"
           >
@@ -38,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import { is } from '@vee-validate/rules'
 import type { Benefit, CreateBenefitPayload, SelectedBenefit } from '~/ts/types/businessProfile.types'
 const [visible, toggleModal] = useToggle()
 const { getBenefits, createBenefit, updateProfile, getProfile, updateBenefit } = useBusinessProfileStore()
@@ -68,6 +72,10 @@ const saveBenefit = async () => {
     await updateProfile({ published: false })
     await getProfile()
   }
+}
+
+const isSelected = (benefitName: String) => {
+  return selectedBenefits.value?.find(bene => bene.copyBenName == benefitName)
 }
 
 const deleteBenefit = async (benefit: SelectedBenefit) => {

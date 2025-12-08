@@ -48,7 +48,7 @@
     </div>
     <div class="mt-8 flex justify-between">
       <div class="flex gap-2">
-        <BaseButton v-if="isConnected" @click="emit('previous')">Previous</BaseButton>
+        <BaseButton v-if="isConnected || jobAd" @click="emit('previous')">Previous</BaseButton>
         <BaseButton v-else @click="navigateTo('/recruiter/jobManagement')">Cancel</BaseButton>
       </div>
       <BaseButton v-if="isConnected || !isJCActive" @click="handlePreview">Preview</BaseButton>
@@ -74,6 +74,7 @@ const { recruiterInfo } = useRecruiterStore()
 const router = useRouter()
 const companyId = computed(() => String(route.query.companyId || ''))
 const bookingId = computed(() => String(route.query.bookingId || ''))
+const jobAd = computed(() => route.query.mainProduct === 'Job Advertisement')
 const { updateJC, createJC, getJobCodeByBookingId } = useJobcodeStore()
 const { isJCPro } = storeToRefs(useJobcodeStore())
 const { showSuccess, showError } = useMetruToast()
