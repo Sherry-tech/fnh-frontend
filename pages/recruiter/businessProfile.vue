@@ -31,6 +31,7 @@
             @click="fileInputRef?.click()"
           />
           <BaseButton
+            v-else
             variant="text"
             rounded
             severity="danger"
@@ -114,7 +115,10 @@ const tabs = computed((): BaseRouterTab[] => [
 ])
 
 onMounted(async () => {
-  await getProfile()
+  const res = await getProfile()
+  if (res?.length === 0) {
+    await updateProfile({ aboutUs: '', published: false })
+  }
   slogan.value = businessProfileInfo.value?.slogun || ''
 })
 

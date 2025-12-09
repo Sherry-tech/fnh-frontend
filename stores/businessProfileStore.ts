@@ -55,6 +55,7 @@ export const useBusinessProfileStore = defineStore(
         team.value = businessProfileInfo.value.BpTeams || []
         socials.value = businessProfileInfo.value.BPSocial || []
         inside.value = businessProfileInfo.value.BPInside || []
+        return response.data
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
