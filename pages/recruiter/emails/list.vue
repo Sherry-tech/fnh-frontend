@@ -21,7 +21,7 @@
       <div v-else class="mt-4">
         <BaseTable
           paginator
-          rows="1"
+          rows="10"
           :columns="tableColumns"
           :table-data="tableData"
           :emptyMessage="'You have not created any e-mails yet!'"

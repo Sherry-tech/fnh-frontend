@@ -17,7 +17,7 @@
       <div class="w-full">
         <BaseSkeleton v-if="!candidateDetails" class="min-h-72 w-full" />
         <div v-else-if="candidateDetails" class="relative h-full">
-          <slot name="actions" :toggleVisible="toggleVisible" :edit="edit" v-if="isEditable && $slots.actions" />
+          <slot name="actions" :toggleVisible="toggleVisible" :edit="edit" v-if="$slots.actions" />
           <slot name="date" />
           <slot name="CMStatus" v-if="$slots.actions" />
           <div v-if="params.fromRS || params.fromCM" class="absolute right-0">
@@ -31,6 +31,7 @@
             <slot v-if="$slots.nameLink" name="nameLink" />
             <h1 v-else class="text-left text-2xl xl:text-3xl">
               {{ candidateDetails?.userFirstName }} {{ candidateDetails?.userLastName }}
+              <slot name="internalRef" />
             </h1>
             <slot name="rating" />
           </div>

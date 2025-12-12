@@ -69,6 +69,19 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
+  const addRefrence = async (data: { candidateEmail: string; internalReference: string }) => {
+    try {
+      await candidateManagement.addReference(data)
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message: 'There is a warning' })
+        throw e
+      }
+    }
+  }
+
   const getSharedCandidates = async (email: string, bookingId: string) => {
     try {
       setLoading(true)
@@ -240,10 +253,12 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
-  const getAppliedList = async (companyId: string, bookingId: string) => {
+  const getAppliedList = async (companyId: string, bookingId: string, getListOnly: boolean = false) => {
     try {
       const response = await candidateManagement.getAppliedList(bookingId, companyId)
-
+      if (getListOnly) {
+        return response.data
+      }
       const _comments = await Promise.all(
         response.data.map(async (item: AppliedListItem) => {
           const email = item.candidate[0].email
@@ -594,6 +609,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     updateStatus,
     updateComment,
     sendComment,
+    addRefrence,
     candidateStatuses,
     fetchCandidateStatuses,
     setStatus,

@@ -229,15 +229,13 @@ const badgeText = ref('Denied')
 const badgeBgColor = ref('bg-red-500')
 const isSaving = ref(false)
 const { showSuccess } = useMetruToast()
-
+const route = useRoute()
 function togglePopover(event: MouseEvent) {
   showPopover.value = !showPopover.value
 }
 
 const handleNavigateToCandidateProfile = () => {
   if (isCI.value) {
-    console.log('canID', (candidate.value.canInfo![0] as any).companyId)
-    console.log('recID', recruiterInfo.value?.corporateInfo.companyId)
     if ((candidate.value.canInfo![0] as any).companyId !== recruiterInfo.value?.corporateInfo.companyId) {
       isModalVisible.value = true
       return
@@ -247,7 +245,7 @@ const handleNavigateToCandidateProfile = () => {
   navigateTo({
     name: 'candidate-profile-id',
     params: { id: candidate.value._id?.$oid! },
-    query: { fromCM: 'true' },
+    query: { fromCM: 'true', ...route.query, email: candidate.value.userEmail },
   })
 }
 

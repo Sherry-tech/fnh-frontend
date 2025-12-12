@@ -10,6 +10,9 @@
       <template #actions="{ toggleVisible, edit }">
         <slot name="actions" :toggleVisible="toggleVisible" :edit="edit" />
       </template>
+      <template #internalRef>
+        <div v-if="internalRef" class="inline text-xl">-({{ internalRef }})</div>
+      </template>
     </CandidateDashboardProfileInfo>
   </div>
 </template>
@@ -19,6 +22,7 @@ import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 defineProps<{
   isEditable: boolean
   candidateDetails?: CandidateDetailsResponse
+  internalRef?: string
 }>()
 const isEditing = ref(false)
 const toggleEdit = () => {

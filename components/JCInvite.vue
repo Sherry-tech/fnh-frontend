@@ -16,7 +16,7 @@
         :columns="tableColumns"
       >
         <template #name="{ data }">
-          <span>{{ data.JobAd[0]?.jobTitle }}</span>
+          <span>{{ data.JobCode[0]?.jobcode_title }}</span>
         </template>
         <template #actions="{ data }">
           <div class="flex items-center justify-end">
@@ -30,7 +30,7 @@
       :visible="inviteModalVisible"
       :booking-id="selectedJobCode.bookingId.toString()"
       :jobcode-id="selectedJobCode.JobCode[0]._id.$oid"
-      :job-title="selectedJobCode.JobAd[0].jobTitle"
+      :job-title="selectedJobCode.JobCode[0].jobcode_title"
       @close="inviteModalVisible = false"
     />
   </div>

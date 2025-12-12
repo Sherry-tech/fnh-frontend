@@ -33,6 +33,7 @@
       :id="candidate.candidateId[0]._id.$oid"
       :candidateDetails="candidate"
       :candidateEmail="candidate.userEmail"
+      @handleInvite="handleInvite"
       :isLiked="!!favoriteEmails?.includes(candidate.userEmail)"
     />
   </template>
@@ -50,12 +51,11 @@
     :showFilters="showFilters"
     @toggleFilters="toggleFilters"
   />
+  <JCInvite :visible="invite" @update:visible="invite = false" />
 </template>
 
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { CandidateProfile } from '~/ts/types/recruitingSearch.types'
-import RecruitingSearch from '../recruitingSearch.vue'
 const params = useUrlSearchParams<Record<string, any>>('history', {
   removeFalsyValues: true,
   removeNullishValues: true,
@@ -64,6 +64,7 @@ const RSStore = useRSStrore()
 const { totalCount, results, noResult, favoriteEmails } = storeToRefs(RSStore)
 const recStore = useRecruiterStore()
 const { getInfo } = recStore
+const invite = ref(false)
 const { recruiterInfo } = storeToRefs(recStore)
 const { showSuccess, showInfo } = useMetruToast()
 const showFilters = ref<boolean>(false)
@@ -125,6 +126,10 @@ const filtersCount = computed(() => {
   }
   return Object.keys(filters).length
 })
+
+const handleInvite = () => {
+  invite.value = true
+}
 
 const handleTextSearch = async () => {
   params.page = '1'

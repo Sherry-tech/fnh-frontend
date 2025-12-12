@@ -1,6 +1,6 @@
 import type { ImapPayload, RecruiterInfo, SmtpPayload } from '~/ts/types/recruiter.types'
 
-export const recruiterRepository = ({ $apiV1, $apiV3 } = useNuxtApp()) => ({
+export const recruiterRepository = ({ $apiV1, $apiV2, $apiV3 } = useNuxtApp()) => ({
   getInfo() {
     return $apiV1<RecruiterInfo>({
       method: 'GET',
@@ -20,6 +20,12 @@ export const recruiterRepository = ({ $apiV1, $apiV3 } = useNuxtApp()) => ({
       data: payload,
       url: 'registration/recruiter/company/updatelogo',
       headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+  getCandidateDetailsById(data: Record<string, unknown>) {
+    return $apiV2({
+      method: 'GET',
+      url: `/profile/candidate/findbyid?candidate_id=${data.id}&booking_id=${data.booking_id}`,
     })
   },
   deleteCompanyLogo() {

@@ -80,6 +80,9 @@
             </div>
           </div>
         </div>
+        <div class="text-right">
+          <BaseButton severity="secondary" size="small" label="Invite" @click="emit('handleInvite')" />
+        </div>
       </div>
     </div>
   </BaseSection>
@@ -107,6 +110,8 @@ const isProfessional = computed(() => {
     props.candidateDetails?.careerStage || '',
   )
 })
+
+const emit = defineEmits(['handleInvite'])
 
 const handleLike = (email: string) => {
   totalLikes.value = totalLikes.value++

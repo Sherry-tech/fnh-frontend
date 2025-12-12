@@ -103,6 +103,20 @@ export const useRecruiterStore = defineStore(
         }
       }
     }
+    const getCandidateDetailsById = async (data: { id: string; booking_id: string }) => {
+      try {
+        const res = await recruiterRepo.getCandidateDetailsById({ id: data.id, booking_id: data.booking_id })
+        return res.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          console.log('code', e.response?.status)
+          if (e.response?.status === 404) throw e
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+        }
+      }
+    }
 
     const getImap = async () => {
       try {
@@ -143,6 +157,7 @@ export const useRecruiterStore = defineStore(
       deleteCompanyLogo,
       getInfo,
       isCI,
+      getCandidateDetailsById,
       smtpConfig,
       imapConfig,
       updateImap,

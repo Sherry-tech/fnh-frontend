@@ -42,13 +42,13 @@ const cards = computed((): RSCard[] => [
     reversed: true,
     largeImg: true,
   },
-  {
-    to: '/recruiter/recruitingSearch/subscription',
-    description: t('recruitingSearch.subscriptionCardDes'),
-    heading: t('recruitingSearch.subscriptionCardHeading'),
-    backgroundUrl: '/recruiter/recruitingSearch/subscription.svg',
-    imgRT: true,
-    largeImg: true,
-  },
+  // {
+  //   to: '/recruiter/recruitingSearch/subscription',
+  //   description: t('recruitingSearch.subscriptionCardDes'),
+  //   heading: t('recruitingSearch.subscriptionCardHeading'),
+  //   backgroundUrl: '/recruiter/recruitingSearch/subscription.svg',
+  //   imgRT: true,
+  //   largeImg: true,
+  // },
 ])
 </script>

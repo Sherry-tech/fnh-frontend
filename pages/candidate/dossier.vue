@@ -1,5 +1,5 @@
 <template>
-  <div class="w-[1280px] mx-auto print:w-full py-10 print:p-0">
+  <div class="mx-auto w-[1280px] py-10 print:w-full print:p-0">
     <div v-if="isLoading" class="flex h-full w-full items-center justify-center">
       <BaseProgressSpinner strokeWidth="8" />
     </div>
@@ -8,23 +8,28 @@
     </div>
     <!-- CANDIDATE DOSSIER -->
     <div
-      v-if="candidateDetails && candidateInfo && !isLoading"
-      class="relative mx-auto rounded-lg bg-white p-8 shadow-xl w-full print:mx-0 print:mb-0 print:w-full print:p-0 print:shadow-none"
+      v-if="candidateDetails && !isLoading"
+      class="relative mx-auto w-full rounded-lg bg-white p-8 shadow-xl print:mx-0 print:mb-0 print:w-full print:p-0 print:shadow-none"
     >
       <!-- PRINT BUTTON -->
       <BaseButton
         rounded
         icon="iconify prime-print text-2xl"
         class="fixed bottom-4 right-4 p-7 shadow-sm sm:fixed sm:bottom-4 md:fixed md:top-4 lg:absolute lg:top-4 print:hidden"
-        @click="print"/>
+        @click="print"
+      />
       <!-- COMPANY RELATED HEADER -->
-      <section class="pl-10 flex justify-between print:pl-0">
-        <h2 v-if="internalRef" class="text-xl text-gray-500">{{ $t('global.candidate.reference') }}: {{ internalRef }}
+      <section class="flex justify-between pl-10 print:pl-0">
+        <h2 v-if="internalRef" class="text-xl text-gray-500">
+          {{ $t('global.candidate.reference') }}: {{ internalRef }}
         </h2>
         <img
-          v-if="candidateDetails.corporateInfo?.[0]?.companyLogo" :src="candidateDetails.corporateInfo?.[0]?.companyLogo"
-          alt="Company logo" class="mb-6 mr-10 h-24 w-24 print:h-12 print:w-12 print:mr-0" loading="lazy"
-        >
+          v-if="candidateDetails.corporateInfo?.[0]?.companyLogo"
+          :src="candidateDetails.corporateInfo?.[0]?.companyLogo"
+          alt="Company logo"
+          class="mb-6 mr-10 h-24 w-24 print:mr-0 print:h-12 print:w-12"
+          loading="lazy"
+        />
       </section>
       <!-- DOSSIER HEADER -->
       <section class="flex items-center space-x-14 pb-10 pl-10 print:pl-0">
@@ -32,10 +37,16 @@
           :src="candidateDetails.cProfilePic ?? defaultImg"
           alt="candidate-picture"
           class="mt-4 h-56 w-56 rounded-full border-4 border-solid border-secondary-500 print:h-44 print:w-44"
-          loading="lazy">
+          loading="lazy"
+        />
         <div>
           <h1 class="text-5xl print:text-4xl">
-            {{ formatFullName(candidateInfo.firstName, candidateInfo.lastName) }}
+            {{
+              formatFullName(
+                candidateDetails.firstName || candidateDetails.userFirstName,
+                candidateDetails.lastName || candidateDetails.userLastName,
+              )
+            }}
           </h1>
           <h3 v-if="candidateDetails.interCourseofStudies" class="mt-2 text-2xl text-gray-500">
             {{ candidateDetails.interCourseofStudies }}
@@ -81,7 +92,7 @@ import defaultImg from '~/assets/images/user/default-pic.png'
 // PrimeProgressBar color (Languages component)
 // Print format using linebreaks if needed to keep print
 
- definePageMeta({
+definePageMeta({
   layout: 'base-dossier-layout',
 })
 
@@ -89,8 +100,8 @@ const route = useRoute()
 const internalRef = route.query.ref
 
 const { getInfo, getDetailsById } = useCandidateStore()
-const { candidateDetails, candidateInfo, isLoading } = storeToRefs(useCandidateStore())
-
+const { candidateInfo, isLoading } = storeToRefs(useCandidateStore())
+const candidateDetails = ref<any>(null)
 const pageState = ref<PageState>('loading')
 
 const candidateData = computed(() => {
@@ -115,16 +126,22 @@ const print = () => window.print()
 
 onMounted(async () => {
   try {
-    const fetchedInfo = await getInfo()
-    if (!fetchedInfo?._id?.$oid) {
-      pageState.value = 'error'
-      return console.error('No valid ID found in info')
+    if (route.query.id) {
+      const fetchedDetailsById = await getDetailsById(route.query.id as string, false)
+      if (!fetchedDetailsById) {
+        pageState.value = 'error'
+        return console.error('Details not found for the given ID')
+      }
+      candidateDetails.value = fetchedDetailsById
+    } else {
+      const fetchedInfo = await getInfo()
+      if (!fetchedInfo?._id?.$oid) {
+        pageState.value = 'error'
+        return console.error('No valid ID found in info')
+      }
+      candidateDetails.value = fetchedInfo
     }
-    const fetchedDetailsById = await getDetailsById(fetchedInfo._id.$oid)
-    if (!fetchedDetailsById) {
-      pageState.value = 'error'
-      return console.error('Details not found for the given ID')
-    }
+
     pageState.value = 'ready'
   } catch (e) {
     console.error('Error fetching data:', e)

@@ -1,14 +1,33 @@
 <template>
   <div>
     <div v-if="showProfile" class="grid gap-6">
-      <CandidateDashboardProfile :isEditable="isEditable" :candidate-details="candidateDetails">
+      <CandidateDashboardProfile
+        :isEditable="isEditable"
+        :candidate-details="candidateDetails"
+        :internalRef="internalRef"
+      >
         <template #actions="{ toggleVisible, edit }">
           <div class="absolute right-8">
-            <BaseIcon class="cursor-pointer text-2xl prime-file-edit" />
-            <NuxtLink external target="_blank" to="/candidate/dossier">
-              <i name="" class="iconify cursor-pointer text-2xl prime-print" />
-            </NuxtLink>
-            <BaseIcon class="cursor-pointer text-2xl prime-pencil" @click="edit" />
+            <BaseIcon
+              class="cursor-pointer text-2xl prime-file-edit"
+              v-if="recruiterInfo?.corporateInfo.dossierEnabled && !fromRS"
+              v-tooltip.top="'Add internal reference'"
+              @click="toggleRefrence"
+            />
+
+            <i
+              v-if="!fromRS"
+              v-tooltip.top="'View candidate dossier'"
+              class="iconify cursor-pointer text-2xl prime-print"
+              @click="navigate"
+            />
+
+            <BaseIcon
+              v-tooltip.top="'Edit'"
+              class="cursor-pointer text-2xl prime-pencil"
+              @click="edit"
+              v-if="isEditable && !fromRS"
+            />
           </div>
         </template>
       </CandidateDashboardProfile>
@@ -24,7 +43,7 @@
       />
     </div>
     <div v-else>
-      <div class="flex h-screen items-center justify-center">
+      <div class="flex h-screen flex-col items-center justify-center">
         <Loading v-for="i in 3" v-if="loading" />
         <div v-else class="text-center">
           <BaseIcon class="mb-4 text-8xl text-primary-500 ph-smiley-sad" />
@@ -35,33 +54,60 @@
         </div>
       </div>
     </div>
+    <CandidateRefrenceModal
+      :reference="internalRef"
+      :email="candidateDetails?.canInfo?.[0]?.email || ''"
+      v-model:visible="showRefrenceModal"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { CandidateDetailsByIdResponse } from '~/ts/types/candidate.types'
-
 definePageMeta({
   layout: 'recruiter-layout',
 })
 
 const route = useRoute('candidate-profile-id')
 const { getDetailsById } = useCandidateStore()
+const CMStore = useCandidateManagementStore()
 const { candidateDetailsById: candidateDetails } = storeToRefs(useCandidateStore())
 const { isRecruiter } = storeToRefs(useAuthStore())
 const loading = ref<boolean>(false)
-
+const internalRef = ref('')
+const showRefrenceModal = ref<boolean>(false)
 const { recruiterInfo, isCI } = storeToRefs(useRecruiterStore())
 const isPFEnabled = ref<boolean>(false)
 // const { candidateDetails, isLoading } = storeToRefs(useCandidateStore())
 onMounted(async () => {
   loading.value = true
   const details = await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
-
-  isPFEnabled.value =
-    !!details?.corporateInfo![0].progressFlowEnabled && !!recruiterInfo.value?.corporateInfo.progressFlowEnabled
+  if (route.query.companyId && route.query.bookingId) {
+    //fetch applied list to check if candidate has applied to this company booking
+    const appliedList = await CMStore.getAppliedList(
+      route.query.companyId as string,
+      route.query.bookingId as string,
+      true,
+    )
+    const selectedCandidate = appliedList.find((item: any) => item.candidate[0].email === details?.canInfo?.[0].email)
+    console.log('selectedCandidate: ', selectedCandidate)
+    internalRef.value = selectedCandidate ? selectedCandidate.internalReference || '' : ''
+  }
+  //!!details?.corporateInfo![0].progressFlowEnabled &&
+  isPFEnabled.value = !!recruiterInfo.value?.corporateInfo.progressFlowEnabled
   loading.value = false
 })
+
+const navigate = () => {
+  if (!recruiterInfo.value?.corporateInfo.dossierEnabled) return
+  navigateTo(`/candidate/dossier?id=${route.params.id}`, { open: { target: '_blank' } })
+}
+const fromRS = computed(() => {
+  return !!route.query.fromRS
+})
+
+const toggleRefrence = () => {
+  showRefrenceModal.value = true
+}
 
 const isEditable = computed(() => {
   if (
