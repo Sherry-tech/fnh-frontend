@@ -13,6 +13,10 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  tooltip: {
+    type: Boolean,
+    default: true,
+  },
 })
 
 const optimalValuesData = usePrecireOptimalValues()
@@ -62,6 +66,7 @@ const getBarColor = (precireValueTitle: string, precireValue: number) => {
 }
 
 const chartDataProcessed = computed(() => {
+  console.log('DATA', precireData.value)
   const labels = precireData.value.map(item => item.results)
   const data = precireData.value.map(item => Math.round((item.resultDetails[0]?.percentile || 0) / 10))
   const backgroundColors = precireData.value.map(item => {
@@ -84,46 +89,60 @@ const chartDataProcessed = computed(() => {
   }
 })
 
-const chartOptions = {
-  scales: {
-    y: {
-      beginAtZero: true,
-      max: 10,
-      ticks: {
-        callback(value: number) {
-          return `${value}`
+const chartOptions = computed(() => {
+  return {
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 10,
+        ticks: {
+          callback(value: number) {
+            return `${value}`
+          },
         },
       },
     },
-  },
-  plugins: {
-    legend: {
-      display: false,
-    },
-    tooltip: {
-      callbacks: {
-        label(context: any) {
-          let label = context.dataset.label || ''
-          if (label) {
-            label += ': '
-          }
-          if (context.parsed.y !== null) {
-            label += `${context.parsed.y}`
-          }
-          return label
-        },
+    plugins: {
+      legend: {
+        display: false,
       },
+
+      tooltip: props.tooltip
+        ? {
+            position: 'nearest',
+            yAlign: 'bottom',
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            displayColors: false,
+            boxPadding: 6,
+            bodySpacing: 4,
+            titleSpacing: 4,
+            titleMarginBottom: 6,
+            z: 9999,
+            callbacks: {
+              label(context: any) {
+                let label = context.dataset.label || ''
+                if (label) {
+                  label += ': '
+                }
+                if (context.parsed.y !== null) {
+                  label += `${context.parsed.y}`
+                }
+                return label
+              },
+            },
+          }
+        : false,
     },
-  },
-  onHover: (event: any, chartElement: any) => {
-    if (chartElement.length > 0) {
-      const { index } = chartElement[0]
-      const label = chartDataProcessed.value.labels[index]
-      const value = chartDataProcessed.value.datasets[0].data[index]
-      updateHoveredData(label, value)
-    }
-  },
-}
+    onHover: (event: any, chartElement: any) => {
+      if (chartElement.length > 0) {
+        const { index } = chartElement[0]
+        const label = chartDataProcessed.value.labels[index]
+        const value = chartDataProcessed.value.datasets[0].data[index]
+        updateHoveredData(label, value)
+      }
+    },
+  }
+})
 
 const descriptions = usePrecireDescription()
 const dynamicDescriptions = usePrecireDynamicDescription()
@@ -135,6 +154,7 @@ const hoveredDynamicDescription = ref('')
 const hoveredOptimalValue = ref<number | undefined>()
 
 const updateHoveredData = (label: string, value: number) => {
+  if (!label || !value) return
   const formattedLabel = formatTitle(label)
   hoveredLabel.value = formattedLabel
   hoveredValue.value = value
@@ -179,7 +199,10 @@ onMounted(() => {
 
 <template>
   <div class="mx-auto w-full max-w-[800px] rounded-lg border border-gray-300 p-4">
-    <BaseChart type="bar" :data="chartDataProcessed" :options="chartOptions" />
+    <div class="relative">
+      <BaseChart type="bar" :data="chartDataProcessed" :options="chartOptions" />
+      <slot name="wrapper" v-if="$slots.wrapper" />
+    </div>
     <div v-if="hoveredLabel" class="mt-4 text-center">
       <h3 class="text-2xl font-bold">
         {{ hoveredLabel }}

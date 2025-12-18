@@ -77,7 +77,7 @@ export function usePrecireDynamicDescription() {
       `The participant is structured. She/he therefore communicates in logical structures and usually follows a common thread in conversations. Thus, it is usually easy for conversational partners to follow the explanations and understand the information. `,
       `The participant is very structured. She/he therefore communicates in logical structures and always follows a common thread in conversations. It is hence very easy for conversational partners to follow her/his explanations and understand the information, as everything is explained with a clear reference to each other. The strong structure makes it difficult for the participant to deal with spontaneous changes.`,
     ],
-    'Goal oriented': [
+    'Goal Oriented': [
       `The participant rarely appears goal-oriented. Even though the use of reasoning is often helpful to create understanding and to open up a holistic perspective, it is more difficult to return a conversation to the desired direction again and to initiate actions. The participant does not tend to communicate concise. This makes it harder to find pragmatic solutions and to pursue a long-term goal.`,
       `The participant sometimes appears goal-oriented, but often also pondering. Although the use of reasoning can be helpful in creating understanding and opening up a holistic perspective, it makes it more difficult to always return a conversation to the desired direction and to immediately initiate action. The participant does not tend to communicate concise. This makes it harder to find pragmatic solutions and to pursue a long-term goal.`,
       `The participant shows an average level of goal-orientation. This means that her/his statements are sometimes very action-oriented and demand immediate activities. On the other hand, she/he sometimes weighs up statements. This creates a balance between reflection and action. However, in an uncertain environment, quick and pragmatic actions are often useful. `,
@@ -219,7 +219,7 @@ export function usePrecireDynamicDescription() {
       `Participant communicates with little thoughtfulness. Considerations are given hardly any attention and the language usually appears emotional. Behavior may be impulsive, excited, and emotionally-reactive and even agitated.`,
     ],
 
-    'Self confident': [
+    'Self Confident': [
       `The participant seldom communicates self-confidence in social situations. She/he is often reserved or reticent and rarely talks on a personal level. Although this leads to her/him being perceived as seriously, it also means that she/he makes less use of individual relationships with others.`,
       `The participant only sometimes communicates self-confidence in social situations. She/he remains rather reserved and therefore seems to be less approachable. She/he usually lets others step into the spotlight and tends to hold back. Although this leads to her/him appearing serious, it also has the consequence that she/he is perceived as less present.`,
       `The participant conveyes an average level of self-confidence in social situations. Therefore, she/he keeps a balance between a reserved effect, in which she/he seems to be less approachable and situations in which she/he is perceived as outgoing. More self-confident communication could lead to an even stronger perception of presence, and networks being established and expanded more quickly.`,

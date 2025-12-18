@@ -234,7 +234,7 @@ interface ResultDetail {
 /**
  * Describes an individual result item within the precireResult array.
  */
-interface PrecireResultItem {
+export interface PrecireResultItem {
   resultDetails: ResultDetail[]
   slNo: number
   results: string

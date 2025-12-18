@@ -134,7 +134,7 @@ export const useCloseupStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showWarning({title: 'Invalid Voucher', message })
+          showWarning({ title: 'Invalid Voucher', message })
           throw e
         }
       }
@@ -157,6 +157,20 @@ export const useCloseupStore = defineStore(
       return +(totalTime / 3600).toFixed(2)
     }
 
+    const evaluatePrecire = async (data: string) => {
+      try {
+        const res = await closeupRepo.evaluatePrecire(data)
+        return res.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+
     return {
       upload,
       CUdelete,
@@ -174,6 +188,7 @@ export const useCloseupStore = defineStore(
       cartInfo,
       executePaypalPayment,
       saveCartInfo,
+      evaluatePrecire,
     }
   },
   { persist: { paths: ['billingInfo', 'paypalResource', 'closeupData'] } },

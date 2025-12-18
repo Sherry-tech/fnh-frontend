@@ -2,6 +2,7 @@ import type { CorporateIdentityStyleDetail } from './company.types'
 import type { ApiDate, DefaultLanguage, ID, ProgressFlowUpdateAction } from './general.types'
 import type { CloseupPages } from './closeup.types'
 import type { RouteLocationRaw } from 'vue-router'
+import type { PrecireResultItem } from './candidateManagement.types'
 
 /**
  * Response type for API endpoint V1 "https://mdevstage.de/v1/profile/candidate/candidateinfo"
@@ -398,7 +399,7 @@ export type CandidateCloseUp = {
   metruPDF: string
   metruVideoCoverLetterPage: number
   metruVideoSkills: string
-  // evaluatedResult: any[] TODO update the "any" declaration (ask backend)
+  evaluatedResult: { keyName: string; percentile: number; score: number; slNo: number }[]
   evaluatedLanguage: string
   updatedBy: string
   metruAccessible: boolean

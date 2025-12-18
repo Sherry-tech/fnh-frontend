@@ -25,6 +25,13 @@ export const closeupRepository = ({ $apiV2 } = useNuxtApp()) => ({
       data: data,
     })
   },
+  evaluatePrecire(data: string) {
+    return $apiV2({
+      method: 'POST',
+      url: '/closeup/candidate/evaluation',
+      data: data,
+    })
+  },
   updateCandidateCloseupCount(data: Record<string, unknown>) {
     return $apiV2({
       method: 'GET',
