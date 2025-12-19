@@ -4,11 +4,6 @@ import qs from 'qs'
 
 export const jobRepository = ({ $apiV2, $apiV1 } = useNuxtApp()) => ({
   getOpenJobs(payload: OpenJobsPayload) {
-    ////// temporary //////
-    const ls = localStorage.getItem('authStore')
-    const lsJson = jsonParse<LSAuthStore>(ls)
-    const candidateEmail = lsJson ? lsJson.userEmail : null
-    payload['candidateEmail'] = candidateEmail
     return $apiV2<OpenJobsResponse>({
       method: 'GET',
       url: `/jobad/search/app?${qs.stringify(payload, { skipNulls: true })}`,

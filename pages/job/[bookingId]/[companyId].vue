@@ -8,7 +8,7 @@
 const route = useRoute('job-bookingId-companyId')
 const { isLoggedIn } = useAuthStore()
 
-definePageMeta({
-  layout: 'candidate-layout',
-})
+// definePageMeta({
+//   layout: 'candidate-layout',
+// })
 </script>

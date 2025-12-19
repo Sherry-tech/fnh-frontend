@@ -5,6 +5,7 @@ import type { AppliedJob, JobAdDetail, OpenJobsPayload, SearchResult } from '~/t
 
 export const useJobStore = defineStore('jobStore', () => {
   const jobRepo = jobRepository()
+  const authStore = useAuthStore()
   const jobsCount = ref<number>(0)
   const jobResults = ref<SearchResult[]>([])
   const markedJobs = ref<AppliedJob[]>([])
@@ -15,6 +16,9 @@ export const useJobStore = defineStore('jobStore', () => {
 
   const getOpenJobs = async (payload: OpenJobsPayload) => {
     try {
+      if (authStore.isCandidate) {
+        payload.candidateEmail = authStore.userEmail
+      }
       const response = await jobRepo.getOpenJobs(payload)
       const allJobs = response.data
       console.log('STORE JOBS: ', allJobs)

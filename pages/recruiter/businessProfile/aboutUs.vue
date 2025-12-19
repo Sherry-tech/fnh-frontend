@@ -19,6 +19,16 @@ const { businessProfileInfo } = storeToRefs(useBusinessProfileStore())
 const { t } = useI18n()
 const content = ref(businessProfileInfo.value?.aboutUs || '')
 
+watch(
+  () => businessProfileInfo.value,
+  newVal => {
+    if (newVal) {
+      content.value = newVal.aboutUs || ''
+    }
+  },
+  { deep: true },
+)
+
 const save = async () => {
   try {
     await updateProfile({ aboutUs: content.value, published: false })

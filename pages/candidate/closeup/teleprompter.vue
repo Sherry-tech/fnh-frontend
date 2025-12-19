@@ -241,7 +241,7 @@ const hasEvaluatedFreePrecire = computed(() => {
 const isEvaluationCompleted = computed(() => {
   return (
     (closeupDetails.value?.evaluatedCount === 1 && singleEvaluation.value) ||
-    (!singleEvaluation && closeupDetails.value?.evaluatedCount === 3)
+    (!singleEvaluation.value && closeupDetails.value?.evaluatedCount === 3)
   )
 })
 

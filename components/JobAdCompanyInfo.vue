@@ -38,6 +38,7 @@
             </NuxtLink>
           </p>
           <p
+            v-if="!isRecruiter"
             class="text-secondary-500 hover:underline"
             :class="[job.appliedCandidateEmail.includes(userEmail!) ? 'pointer-events-none !text-gray-400' : '']"
             @click="handleApply"
@@ -62,7 +63,7 @@
 import type { JobAdDetail } from '~/ts/types/job.types'
 import defaultPic from '~/assets/images/user/default-pic.png'
 
-const { isLoggedIn, userEmail } = useAuthStore()
+const { isLoggedIn, userEmail, isRecruiter } = useAuthStore()
 const router = useRouter()
 const isModalOpen = ref<boolean>(false)
 const props = defineProps<{

@@ -67,7 +67,6 @@
     <template #content>
       <BaseHeading :text="jobAdDetail.jobTitle" />
       <BaseEditor pt:toolbar="hidden" :defaultValue="jobAdDetail.presentYourCompany" readonly />
-      <!-- <p>{{ jobAdDetail.presentYourCompany }}</p> -->
     </template>
   </BaseCard>
 
@@ -75,8 +74,6 @@
     <template #content>
       <BaseHeading text="Tasks" />
       <BaseEditor pt:toolbar="hidden" :defaultValue="jobAdDetail.taskDescription" readonly />
-
-      <!-- <p>{{ jobAdDetail.taskDescription }}</p> -->
     </template>
   </BaseCard>
 
@@ -84,7 +81,6 @@
     <template #content>
       <BaseHeading text="Qualification" />
       <BaseEditor pt:toolbar="hidden" :defaultValue="jobAdDetail.requiredQualification" readonly />
-      <!-- <p>{{ jobAdDetail.requiredQualification }}</p> -->
     </template>
   </BaseCard>
 
@@ -92,8 +88,6 @@
     <template #content>
       <BaseHeading text="Benefits" />
       <BaseEditor pt:toolbar="hidden" :defaultValue="jobAdDetail.employeeBenefits" readonly />
-
-      <!-- <p>{{ jobAdDetail.employeeBenefits }}</p> -->
     </template>
   </BaseCard>
   <slot name="controls" />
@@ -118,11 +112,12 @@ const props = withDefaults(
   defineProps<{
     bookingId: string
     companyId: string
-    navigation: boolean
+    navigation?: boolean
     showInfo?: boolean
   }>(),
   {
     showInfo: true,
+    navigation: false,
   },
 )
 
