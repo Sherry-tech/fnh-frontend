@@ -67,7 +67,7 @@
         name="consent"
         :message="
           $t('signup.consentLabel', {
-            companyName: companyInfo?.compName || 'metru',
+            companyName: companyInfo?.compName || 'herzblatt',
             TC: companyInfo ? companyInfo?.companyTermsCondition : '/terms-and-conditions',
             policy: companyInfo ? companyInfo.companyPrivacy : '/privacy-policy',
           })

@@ -22,10 +22,6 @@ export default defineNuxtConfig({
       target: 'es2022',
     },
   },
-
-  // app: {
-  //   // pageTransition: { name: 'page', mode: 'out-in' }
-  // },
   typescript: {
     strict: true,
   },

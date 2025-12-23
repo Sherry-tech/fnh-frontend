@@ -1,15 +1,14 @@
 <template>
-  <BaseDialog v-model:visible="showOptin" :header="$t('Enter Your Email')" class="w-full md:w-1/3" @after-hide="toggleOptin(false)">
+  <BaseDialog
+    v-model:visible="showOptin"
+    :header="$t('Enter Your Email')"
+    class="w-full md:w-1/3"
+    @after-hide="toggleOptin(false)"
+  >
     <div>
-      <BaseInput
-        :label="$t('E-mail')"
-        name="email"
-        required
-        type="email"
-        :disabled="isLoggedIn"
-      />
+      <BaseInput :label="$t('E-mail')" name="email" required type="email" :disabled="isLoggedIn" />
       <small v-if="isLoggedIn" class="text-sm text-secondary-500">{{
-        $t('You are logged in already, Log out of metru in order to use another email')
+        $t('You are logged in already, Log out of herzblatt in order to use another email')
       }}</small>
 
       <BaseCheckbox
@@ -21,7 +20,7 @@
 
     <div class="mt-4 flex items-center justify-center gap-6">
       <BaseButton :label="$t('Close')" @click="toggleOptin(false)" />
-      <BaseButton severity="secondary" :label="$t('Submit')" @click="submitOptin"/>
+      <BaseButton severity="secondary" :label="$t('Submit')" @click="submitOptin" />
     </div>
   </BaseDialog>
 </template>
@@ -36,7 +35,7 @@ const [showOptin, toggleOptin] = useToggle()
 
 onMounted(() => {
   setValues({
-    email: userEmail.value ? userEmail.value : ''
+    email: userEmail.value ? userEmail.value : '',
   })
 })
 
@@ -51,12 +50,12 @@ const { handleSubmit, setValues } = useForm({
 })
 
 const submitOptin = handleSubmit(async values => {
-  if(!jobcodeData.value) return
+  if (!jobcodeData.value) return
   try {
     toggleOptin()
     await saveOptin({
       email: values.email,
-      bookingId: jobcodeData.value?.Booking[0].bookingId
+      bookingId: jobcodeData.value?.Booking[0].bookingId,
     })
   } catch (e) {
     console.error(e)
@@ -64,6 +63,6 @@ const submitOptin = handleSubmit(async values => {
 })
 
 defineExpose({
-  toggleOptin
-}) 
+  toggleOptin,
+})
 </script>

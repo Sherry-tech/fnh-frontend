@@ -1,7 +1,7 @@
 <template>
   <div class="border-t bg-surface-50">
     <div>
-      <div class="p-12 lg:px-60 2xl:container">
+      <div class="p-12 2xl:container lg:px-60">
         <div class="grid grid-cols-4 gap-10 md:grid-cols-12">
           <template v-for="item in footerLinkSection" :key="item.header">
             <div class="col-span-4 text-center">
@@ -10,7 +10,9 @@
                   {{ item.header }}
                 </h6>
                 <div v-for="link in item.links" :key="link.title" class="leading-6 text-surface-600">
-                  <NuxtLink v-if="link.url" external :to="link.url" target="_blank" class="hover:text-secondary-500">{{ link.title }}</NuxtLink>
+                  <NuxtLink v-if="link.url" external :to="link.url" target="_blank" class="hover:text-secondary-500">{{
+                    link.title
+                  }}</NuxtLink>
                   <p v-else>{{ link.title }}</p>
                 </div>
               </div>
@@ -24,30 +26,30 @@
                 </h6>
                 <div class="flex justify-center gap-6 leading-6 text-surface-900">
                   <NuxtLink v-for="(link, index) in item.links" :key="index" external :to="link.url" target="_blank"
-                    ><BaseIcon :class="link.icon" class="text-2xl" /></NuxtLink>
+                    ><BaseIcon :class="link.icon" class="text-2xl"
+                  /></NuxtLink>
                 </div>
               </div>
             </div>
           </template>
         </div>
       </div>
-      <PrimeDivider/>
-      <div class="2xl:px-60 py-4 grid grid-cols-4 gap-10 md:grid-cols-12 2xl:container">
+      <PrimeDivider />
+      <div class="grid grid-cols-4 gap-10 py-4 2xl:container md:grid-cols-12 2xl:px-60">
         <div class="col-span-4 mx-auto lg:mx-0 2xl:ml-auto">
           <LanguageSelector />
         </div>
         <p class="col-span-4 mt-4 text-center">
           &copy; 2018 - {{ new Date().getFullYear() }} |
-          <b>metru GmbH</b>
+          <b>Herzblatt GmbH</b>
         </p>
-        <span class="col-span-4 mt-4 text-center"/>
+        <span class="col-span-4 mt-4 text-center" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-
 const { t } = useI18n()
 const { isCandidate } = useAuthStore()
 const isProd = useIsProd()
@@ -68,15 +70,15 @@ const footerLinkSection = computed(
         header: t('footer.company.header'),
         hide: !!companyInfo.corporateIdentityStyle,
         links: [
-          { title: t('footer.company.about'), url: isProd ? t('/aboutUs') : 'https://metru.io/about' },
-          { title: t('footer.company.press'), url: isProd ? t('/press') : 'https://metru.io/press' },
+          { title: t('footer.company.about'), url: isProd ? t('/aboutUs') : 'https://herzblatt.io/about' },
+          { title: t('footer.company.press'), url: isProd ? t('/press') : 'https://herzblatt.io/press' },
           {
             title: isCandidate ? t('footer.company.candidateBlog') : t('footer.company.recruiterBlog'),
             url: !isCandidate
-              ? 'https://recruiter-blog.metru.io/'
+              ? 'https://recruiter-blog.herzblatt.io/'
               : isProd
-                ? 'http://candidate-blog.metru.io/'
-                : 'https://metru.io/candidate-blog/candidate-blog-page',
+                ? 'http://candidate-blog.herzblatt.io/'
+                : 'https://herzblatt.io/candidate-blog/candidate-blog-page',
           },
         ],
       },
@@ -86,14 +88,15 @@ const footerLinkSection = computed(
           { title: t('footer.info.imprint'), url: companyInfo.companyImprints || '/imprint' },
           {
             title: t('footer.info.privacy'),
-            url: companyInfo.showRoomPrivacyTerms || companyInfo.companyPrivacy || 'https://metru.io/privacy-policy',
+            url:
+              companyInfo.showRoomPrivacyTerms || companyInfo.companyPrivacy || 'https://herzblatt.io/privacy-policy',
           },
           {
             title: t('footer.info.terms'),
             url:
               companyInfo.showRoomBusinessTerms ||
               companyInfo.companyTermsCondition ||
-              'https://metru.io/terms-and-conditions',
+              'https://herzblatt.io/terms-and-conditions',
           },
         ],
       },

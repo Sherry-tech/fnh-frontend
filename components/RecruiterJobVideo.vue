@@ -100,7 +100,7 @@
             <div>
               <p class="text-lg font-semibold">No Jobvideo available</p>
               <p class="text-sm text-gray-500">
-                Please use the metru Jobvideo App for your job posting to produce Jobvideo
+                Please use the herzblatt Jobvideo App for your job posting to produce Jobvideo
               </p>
             </div>
           </div>

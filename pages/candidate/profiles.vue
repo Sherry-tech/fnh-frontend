@@ -37,15 +37,15 @@
         <!-- <p class="mb-4 text-gray-600">Please enter your e-mail address to continue *</p> -->
         <BaseInput name="email" placeholder="Enter your e-mail address" type="email" />
         <p class="mt-4 text-sm text-gray-500">
-          metru is committed to protecting and respecting your privacy, and we’ll only use your personal information to
-          administer your access and to provide support for the accessed information. By clicking submit below, you
-          consent to allow metru to store and process the personal information submitted above to provide you the
+          herzblatt is committed to protecting and respecting your privacy, and we’ll only use your personal information
+          to administer your access and to provide support for the accessed information. By clicking submit below, you
+          consent to allow herzblatt to store and process the personal information submitted above to provide you the
           content requested. Also you agree to the
           <NuxtLink to="" class="text-primary-500 underline">terms and conditions</NuxtLink>, the
           <NuxtLink to="" class="text-primary-500 underline">privacy policy</NuxtLink>
           and the
           <NuxtLink to="" class="text-primary-500 underline">cookie policy</NuxtLink>
-          of metru.
+          of herzblatt.
         </p>
         <div class="mt-6 flex justify-end">
           <BaseButton type="submit" label="Submit" :disabled="!meta.valid" severity="secondary" />

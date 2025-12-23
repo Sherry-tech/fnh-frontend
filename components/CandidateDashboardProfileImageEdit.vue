@@ -79,7 +79,7 @@ const { updateProfile, deleteProfilePicture, getDetails, deleteProfileVideo } = 
 const { t, locale } = useI18n()
 const { confirm } = useConfirm()
 const { isRecruiter } = storeToRefs(useAuthStore())
-
+const { showError } = useMetruToast()
 const fileInput = ref<HTMLInputElement>()
 const cropperRef = ref<InstanceType<typeof Cropper>>()
 const visible = ref(false)
@@ -125,6 +125,11 @@ const crop = () => {
 
 const handleUpload = async () => {
   if (!candidateDetails.value || !croppedImage.value) return
+  if (!candidateDetails.value.careerStage) {
+    console.log('HDHHDH')
+    showError({ message: 'Please save career stage first' })
+    return
+  }
   toggleUploading(true)
   await updateProfile({ careerStage: candidateDetails.value.careerStage, cProfilePic: croppedImage.value })
   await getDetails({ disableLoader: true })

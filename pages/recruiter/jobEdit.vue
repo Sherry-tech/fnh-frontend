@@ -18,11 +18,11 @@
     <BaseSection :title="t('jobManagement.JC.jobAdvertisement')" stretched-icons>
       <template #icons>
         <BaseStepList>
-          <BaseStep value="1"></BaseStep>
-          <BaseStep value="2" :disabled="+step < 2"></BaseStep>
-          <BaseStep value="3" :disabled="+step < 3"></BaseStep>
-          <BaseStep value="4" :disabled="+step < 4"></BaseStep>
-          <BaseStep value="5" :disabled="+step < 5"></BaseStep>
+          <BaseStep value="1" @click="handleStepChange('1')"></BaseStep>
+          <BaseStep value="2" :disabled="+step < 2" @click="handleStepChange('2')"></BaseStep>
+          <BaseStep value="3" :disabled="+step < 3" @click="handleStepChange('3')"></BaseStep>
+          <BaseStep value="4" :disabled="+step < 4" @click="handleStepChange('4')"></BaseStep>
+          <BaseStep value="5" :disabled="+step < 5" @click="handleStepChange('5')"></BaseStep>
         </BaseStepList>
       </template>
     </BaseSection>

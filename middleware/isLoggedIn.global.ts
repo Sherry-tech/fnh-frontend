@@ -21,6 +21,9 @@ export default defineNuxtRouteMiddleware(to => {
     if (to.path === '/' && isCandidate && to.query.toJS === 'true') {
       return navigateTo('/jobs')
     }
+    if (to.path === '/' && isCandidate && to.query.closeup_purchase === 'true') {
+      return navigateTo('/candidate/closeupShop/closeupBasic')
+    }
     if (to.path === '/' && isCandidate) {
       return navigateTo('/candidate')
     }

@@ -1,6 +1,6 @@
 <template>
   <div class="flex min-h-screen items-center justify-center">
-    <BaseCard class="w-full md:w-[600px] m-6">
+    <BaseCard class="m-6 w-full md:w-[600px]">
       <template #content>
         <div v-if="jobcodeData">
           <div>
@@ -10,7 +10,7 @@
                   :src="jobcodeData.company[0].companyLogo || defaultCompanyLogo"
                   alt="company-logo"
                   class="aspect-square w-28 rounded-xl bg-primary-500"
-                >
+                />
                 <div class="text">
                   <h1 v-if="jobcodeData?.company" class="text-2xl font-semibold">
                     {{ jobcodeData.company[0].compName }}
@@ -19,7 +19,12 @@
                 </div>
               </div>
               <div>
-                <BaseVideoPlayer v-if="videoLink" :videoUrl="videoLink" class="rounded-xl my-4 overflow-hidden" showPlayIcon />
+                <BaseVideoPlayer
+                  v-if="videoLink"
+                  :videoUrl="videoLink"
+                  class="my-4 overflow-hidden rounded-xl"
+                  showPlayIcon
+                />
               </div>
               <div class="my-4">
                 <h3 class="mb-2 text-center text-2xl font-semibold">
@@ -43,15 +48,13 @@
           </div>
         </div>
         <div v-if="isMobile()" v-auto-animate class="mt-4 text-center">
-          <p class="text-primary-500 font-bold text-xl">{{ $t('How do you want to start the video interview?') }}</p>
-          <div class="flex gap-4 justify-center mt-4">
-            <BaseButton
-              @click="$router.push(`/video-interview/${jobcodeId}/${uniqueId}`)"
-            >
+          <p class="text-xl font-bold text-primary-500">{{ $t('How do you want to start the video interview?') }}</p>
+          <div class="mt-4 flex justify-center gap-4">
+            <BaseButton @click="$router.push(`/video-interview/${jobcodeId}/${uniqueId}`)">
               {{ $t('Continue on Browser') }}
             </BaseButton>
             <BaseButton severity="secondary" @click="toggleAppText">
-              {{ $t('metru App') }}
+              {{ $t('herzblatt App') }}
             </BaseButton>
           </div>
 

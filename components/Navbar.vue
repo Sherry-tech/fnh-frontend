@@ -42,9 +42,10 @@ const { isRecruiter, isCandidate } = storeToRefs(authStore)
 const router = useRouter()
 const { isLoggedIn } = authStore
 const { recruiterInfo, isCI } = storeToRefs(useRecruiterStore())
+const { companyInfo } = storeToRefs(useAuthStore())
 
 const logOut = async () => {
-  const companyName = recruiterInfo.value?.Company
+  const companyName = companyInfo.value?.compName
   await authStore.logOut()
   isCI.value && companyName ? router.push(`/${companyName}/signup/login`) : router.push('/signup/login')
 }
@@ -60,12 +61,12 @@ const companyLogo = computed(() => {
     return isCICan.value
       ? candidateDetails.value?.corporateInfo && candidateDetails.value?.corporateInfo[0].companyLogo
         ? candidateDetails.value?.corporateInfo[0].companyLogo
-        : '/logos/metru-logo-white.png'
-      : '/logos/metru-logo-white.png'
+        : '/logos/herzblatt-logo-white.png'
+      : '/logos/herzblatt-logo-white.png'
   } else
     return isCI.value
-      ? recruiterInfo.value?.corporateInfo.companyLogo || '/logos/metru-logo-white.png'
-      : '/logos/metru-logo-white.png'
+      ? recruiterInfo.value?.corporateInfo.companyLogo || '/logos/herzblatt-logo-white.png'
+      : '/logos/herzblatt-logo-white.png'
 })
 
 const items = ref([
@@ -77,7 +78,7 @@ const items = ref([
   {
     label: 'Settings',
     icon: 'prime-cog',
-    route: isRecruiter ? '/recruiter/settings/account' : '/candidate/settings/account',
+    route: isRecruiter.value ? '/recruiter/settings/account' : '/candidate/settings/account',
   },
   {
     label: 'Logout',

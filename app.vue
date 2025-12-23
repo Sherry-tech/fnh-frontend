@@ -1,7 +1,7 @@
 <template>
   <Head>
-    <Title>Metru</Title>
-    <Meta name="description" content="Metru Website" />
+    <Title>Herzblatt</Title>
+    <Meta name="description" content="Herzblatt Website, recruiting and online interviews" />
     <Link href="https://d1sge3z4c43rq6.cloudfront.net/fonts/metru-fonts.css" rel="stylesheet" />
   </Head>
   <PrimeToast />
@@ -24,6 +24,8 @@ useHead({
       content: 'width=device-width, initial-scale=1',
     },
   ],
+
+  link: [{ rel: 'icon', href: '/logos/fav.png' }],
 })
 
 const { applyDefaultColor } = useCIStyle()

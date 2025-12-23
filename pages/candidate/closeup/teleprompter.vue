@@ -131,8 +131,8 @@
                 <h2 class="mb-4 text-2xl font-semibold">Fully featured AI evaluation</h2>
                 <p class="mb-4">
                   If you already purchased Close-up Basic or Pro and would like to get the full evaluation, use
-                  <a href="mailto:service@metru.io" class="underline">service@metru.io</a> or the Tel. No. of the
-                  imprint, to update your product to Close-up Premium.
+                  <a href="mailto:service@herzblatt.io" class="underline">service@herzblatt.io</a> or the Tel. No. of
+                  the imprint, to update your product to Close-up Premium.
                 </p>
                 <p class="mb-6">
                   In any other case, please use the button 'BUY NOW' in your Close-up dashboard and select Close-up

@@ -140,12 +140,12 @@ const { updateCompanyInfo } = recruiterStore
 const isEditing = ref(false)
 
 const form = ref({
-  companyImprints: 'https://metru.io/imprint',
-  companyTermsCondition: 'https://metru.io/terms-and-conditions',
-  companyWebsite: 'https://metru.io',
-  showRoomBusinessTerms: 'https://metru.io/terms-and-conditions',
-  showRoomPrivacyTerms: 'https://metru.io/privacy-policy',
-  companyPrivacy: 'https://metru.io/privacy-policy',
+  companyImprints: 'https://herzblatt.io/imprint',
+  companyTermsCondition: 'https://herzblatt.io/terms-and-conditions',
+  companyWebsite: 'https://herzblatt.io',
+  showRoomBusinessTerms: 'https://herzblatt.io/terms-and-conditions',
+  showRoomPrivacyTerms: 'https://herzblatt.io/privacy-policy',
+  companyPrivacy: 'https://herzblatt.io/privacy-policy',
 })
 
 watch(

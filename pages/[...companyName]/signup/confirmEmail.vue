@@ -1,7 +1,7 @@
 <template>
   <div class="text-center">
-    <BaseIcon class="prime-envelope text-7xl"/>
-    <h1 class="text-lg">{{ $t('You have registered successfully on metru!') }}</h1>
+    <BaseIcon class="text-7xl prime-envelope" />
+    <h1 class="text-lg">{{ $t('You have registered successfully on herzblatt!') }}</h1>
     <p class="mt-4 w-full text-center text-sm">{{ $t('Please confirm your email address.') }}</p>
     <p class="w-full text-center text-sm">{{ $t('Just check your email inbox') }}</p>
     <a
@@ -12,10 +12,7 @@
     </a>
 
     <div class="card flex justify-center">
-      <BaseDialog
-        v-model:visible="visible"
-        :header="$t('Resend Email')"
-      >
+      <BaseDialog v-model:visible="visible" :header="$t('Resend Email')">
         <div class="px-10">
           <h1 class="mb-2 text-lg text-surface-700">
             {{ $t('Not received your activation email yet? Here are a few tips') }}

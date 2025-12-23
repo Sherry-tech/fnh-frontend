@@ -1,20 +1,17 @@
 <template>
   <div class="flex w-full justify-center">
-    <BaseCarousel
-      class="w-full md:w-[800px]"
-      :value="instructions"
-      :numVisible="1"
-      :numScroll="1"
-      :page="page"
-    >
+    <BaseCarousel class="w-full md:w-[800px]" :value="instructions" :numVisible="1" :numScroll="1" :page="page">
       <template #item="slotProps">
         <BaseCard
           v-if="slotProps.index === 0"
           class="h-[450px] bg-no-repeat md:bg-[url('/assets/images/top-left-wr.png')]"
         >
           <template #content>
-            <div class="flex items-center justify-center relative">
-              <BaseIcon class="text-2xl ph-caret-double-right absolute top-0 right-0 text-secondary-500 cursor-pointer" @click="page = 6"/>
+            <div class="relative flex items-center justify-center">
+              <BaseIcon
+                class="absolute right-0 top-0 cursor-pointer text-2xl text-secondary-500 ph-caret-double-right"
+                @click="page = 6"
+              />
               <!-- <img
             v-if="showSkipBtn"
             src="/assets/img/skip-btn.png"
@@ -22,13 +19,13 @@
             @click="onSkipBtn"
           > -->
               <div class="mt-12 text-center">
-                <h1 class="mb-6 text-4xl font-semibold">metru interview</h1>
+                <h1 class="mb-6 text-4xl font-semibold">herzblatt interview</h1>
                 <h1 class="mb-6 text-4xl font-semibold uppercase text-primary-500">SUITE</h1>
-                <p class="mb-6 text-lg font-medium px-10 md:px-24">
+                <p class="mb-6 px-10 text-lg font-medium md:px-24">
                   {{ $t('Welcome to the video interview with') }}
                   <span class="font-semibold text-primary-500"> {{ jobcodeData?.company[0].compName }}</span>
                 </p>
-                <p class="mb-6 px-10 text-lg md:px-28 font-normal">
+                <p class="mb-6 px-10 text-lg font-normal md:px-28">
                   {{
                     $t('Before we start, here are the most important things that you should check before you take off.')
                   }}
@@ -52,7 +49,7 @@
             <div class="flex h-full flex-col items-center justify-center text-center">
               <div class="mb-6 px-2 text-base md:px-36" v-html="slotProps.data.desc" />
               <div class="flex items-center justify-between">
-                <img :src="slotProps.data.img" alt="abstract-background-image" >
+                <img :src="slotProps.data.img" alt="abstract-background-image" />
               </div>
               <BaseButton
                 v-if="slotProps.index === 6"

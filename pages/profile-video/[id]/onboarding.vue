@@ -7,7 +7,7 @@
     <p class="mx-6 mb-4">
       {{
         $t(
-          'With your Profile video, you can be completely natural and realistic. With four ready-made questions we guide you through the recording, which of course you can repeat as often as you like. Watch the Profile video directly on your profile or you can send a link, which allows you to view your video without a metru account.',
+          'With your Profile video, you can be completely natural and realistic. With four ready-made questions we guide you through the recording, which of course you can repeat as often as you like. Watch the Profile video directly on your profile or you can send a link, which allows you to view your video without a herzblatt account.',
         )
       }}
     </p>

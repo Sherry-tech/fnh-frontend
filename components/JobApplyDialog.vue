@@ -70,7 +70,7 @@ const handleClose = () => {
 }
 
 const applicationText = computed(() => {
-  return `${t('Send your metru profile as an application for')}<br /> <span class="text-lg font-semibold text-secondary-500">"${props.job?.jobTitle || 'this job'}"</span> 
+  return `${t('Send your herzblatt profile as an application for')}<br /> <span class="text-lg font-semibold text-secondary-500">"${props.job?.jobTitle || 'this job'}"</span> 
         ${t('to')} 
         <span class="text-lg font-semibold text-secondary-500">"${props.job?.companyName || 'company'}"</span>.`
 })

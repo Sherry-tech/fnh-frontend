@@ -50,7 +50,8 @@
             {{ $t('recruiter.settings.progressflow.uploadAreaInfoDescription') }}
           </p>
           <p>
-            {{ $t('recruiter.settings.progressflow.enableFeature') }}<a href="mailto:sales@metru.io">sales@metru.io</a>
+            {{ $t('recruiter.settings.progressflow.enableFeature')
+            }}<a href="mailto:sales@herzblatt.io">sales@herzblatt.io</a>
           </p>
         </div>
       </div>

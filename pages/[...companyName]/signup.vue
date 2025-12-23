@@ -2,7 +2,9 @@
   <div class="relative grid h-auto min-h-[800px] grid-cols-8 overflow-hidden bg-white 2xl:container lg:grid-cols-12">
     <div class="absolute z-10 w-full p-10 text-center lg:p-6 lg:text-left">
       <img
-        :src="companyInfo ? companyInfo.companyLogo || '/logos/metru-logo.svg' : '/logos/metru-logo.svg'"
+        :src="
+          companyInfo ? companyInfo.companyLogo || '/logos/herzblatt-logo-dark.png' : '/logos/herzblatt-logo-dark.png'
+        "
         alt="metru-logo"
         class="inline-block w-48 lg:w-32"
       />

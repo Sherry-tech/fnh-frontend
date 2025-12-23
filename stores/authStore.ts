@@ -48,7 +48,7 @@ export const useAuthStore = defineStore(
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType
         userEmail.value = loginCredentials.username
-        showSuccess({ message: 'Welcome to Metru' })
+        showSuccess({ message: 'Welcome to Herzblatt' })
         return loginResponse
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
