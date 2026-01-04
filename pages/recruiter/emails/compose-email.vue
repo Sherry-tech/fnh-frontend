@@ -45,7 +45,7 @@
 const route = useRoute()
 const router = useRouter()
 const emailStore = useEmailStore()
-const { showGenericSuccess } = useMetruToast()
+const { showSuccess } = useMetruToast()
 
 const files = ref([])
 const subject = ref('')
@@ -70,11 +70,10 @@ const send = async () => {
     const formData = objectToFormData(payload)
 
     await emailStore.sendEmail(formData)
-    showGenericSuccess({
-      title: 'Email sent',
-      text: 'Email was sent successfully!',
+    showSuccess({
+      message: 'Email was sent successfully!',
     })
-    router.push({ name: 'recruiter-emails' })
+    router.push({ name: 'recruiter-emails-list' })
   } catch (e) {
     console.error('Error sending email:', e)
   } finally {

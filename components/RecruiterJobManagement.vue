@@ -30,11 +30,17 @@
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-1.5">
               <BaseIcon
+                v-tooltip.top="'Edit'"
                 v-if="data.JobAd.length || data.JobCode.length"
                 @click="navigateToJobEdit(data)"
                 class="cursor-pointer text-sm prime-pencil"
               />
-              <BaseIcon v-else @click="navigateToJobEdit(data)" class="cursor-pointer text-sm prime-external-link" />
+              <BaseIcon
+                v-tooltip.top="'Create'"
+                v-else
+                @click="navigateToJobEdit(data)"
+                class="cursor-pointer text-sm prime-external-link"
+              />
             </div>
           </template>
         </BaseTable>
@@ -50,14 +56,25 @@
         >
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-2">
-              <i class="pi pi-pencil cursor-pointer" @click="navigateToJobEdit(data)" style="font-size: 1rem" />
+              <i
+                v-tooltip.top="'Edit'"
+                class="pi pi-pencil cursor-pointer"
+                @click="navigateToJobEdit(data)"
+                style="font-size: 1rem"
+              />
               <i
                 v-if="data.JobCode.length"
                 class="pi pi-download cursor-pointer"
                 style="font-size: 1rem"
+                v-tooltip.top="'Download QR Code'"
                 @click="openJobCodeDialog(data)"
               />
-              <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
+              <i
+                v-tooltip.top="'Open candidate Management'"
+                class="pi pi-users cursor-pointer"
+                @click="navigateToCM(data)"
+                style="font-size: 1rem"
+              />
             </div>
           </template>
         </BaseTable>
@@ -73,7 +90,12 @@
         >
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-2">
-              <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
+              <i
+                v-tooltip.top="'Open candidate Management'"
+                class="pi pi-users cursor-pointer"
+                @click="navigateToCM(data)"
+                style="font-size: 1rem"
+              />
             </div>
           </template>
         </BaseTable>

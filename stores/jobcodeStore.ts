@@ -456,9 +456,10 @@ export const useJobcodeStore = defineStore(
         const { video_path, questionViewTime, question_text } = question
         if (!question_text) return
         // What if video_path doesn't load video files? Place checks for !2xx network status video files.
-        let vidDuration = video_path
-          ? await getBlobDuration(video_path) // Get video duration, should come from back-end
-          : questionViewTime || 30
+        // let vidDuration = video_path
+        //   ? await getBlobDuration(video_path) // Get video duration, should come from back-end
+        //   : questionViewTime || 30
+        let vidDuration = questionViewTime || 30 // setting view time from the BE since saving from the FE
         vidDuration = Math.round(vidDuration)
 
         //Connect to Jupiter about this because questionTrackRA and jobcode.question don't have the same question numbers.

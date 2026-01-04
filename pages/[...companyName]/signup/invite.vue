@@ -34,14 +34,14 @@
         <p class="mt-4 text-center text-xs text-gray-500">
           By clicking the register button you agree to the
           <a
-            href="https://www.metru.io/en-us/terms-and-conditions"
+            href="https://www.herzblatt.io/en-us/terms-and-conditions"
             target="_blank"
             class="font-medium text-primary-600 hover:text-primary-500"
             >business</a
           >
           and
           <a
-            href="https://www.metru.io/en-us/privacy-policy"
+            href="https://www.herzblatt.io/en-us/privacy-policy"
             target="_blank"
             class="font-medium text-primary-600 hover:text-primary-500"
             >privacy</a
@@ -61,7 +61,15 @@ const authStore = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 
-const { handleSubmit } = useForm({
+onMounted(() => {
+  setValues({
+    firstname: (route.query.firstName as string) || '',
+    lastname: (route.query.lastName as string) || '',
+    email: (route.query.email as string) || '',
+  })
+})
+
+const { handleSubmit, setValues } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
       firstname: yup.string().min(2).max(30).alpha_spaces().required(),
@@ -81,10 +89,9 @@ const inviteRegister = handleSubmit(async values => {
       password: values.password,
     }
 
-    await authStore.registerCandidate({
+    await authStore.inviteRegister({
       ...payload,
-      userType: 'Candidate',
-      companyId: route.query.compId as string,
+      compid: route.query.compId as string,
     })
 
     router.push('/signup/login')

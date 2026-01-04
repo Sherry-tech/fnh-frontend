@@ -94,6 +94,9 @@ const jobcodeDetail = computed(() =>
 )
 
 onMounted(async () => {
+  if (props.isConnected) {
+    getJobCodeByBookingId(bookingId.value)
+  }
   if (jobcodeDataByBookingId.value[0]?.activ) {
     const response = await confirm({
       title: 'Information',

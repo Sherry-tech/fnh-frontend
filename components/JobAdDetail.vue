@@ -18,7 +18,10 @@
       <div class="grid grid-cols-5 grid-rows-1 gap-x-8">
         <div class="col-span-1 p-2 text-center">
           <BaseImage width="100%" class="mb-2" :src="company?.companyLogo || noLogo" preview />
-          <NuxtLink to="" class="text-lg font-semibold">
+          <NuxtLink
+            :to="`/recruiter/businessProfilePublic/${company?.companyId}`"
+            class="text-lg font-semibold underline"
+          >
             {{ company?.compName }}
           </NuxtLink>
           <BaseDivider />

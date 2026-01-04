@@ -117,7 +117,7 @@ const isJCActive = computed(() => {
 })
 
 const JCTitle = computed(() => {
-  return isJCPro.value || route.query.precire
+  return isJCPro.value || route.query.precire === 'true'
     ? `${isJCActive.value ? t('jobManagement.JC.editJobcodePro') : t('jobManagement.JC.createJobcodePro')}`
     : `${isJCActive.value ? t('jobManagement.JC.editJobcode') : t('jobManagement.JC.createJobcode')}`
 })

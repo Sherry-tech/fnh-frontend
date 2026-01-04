@@ -50,7 +50,7 @@
                     !currentQuestion.video_path &&
                     !currentQuestion.question_text_path)
                 "
-                class="absolute top-0 z-10 h-full w-full bg-black opacity-50 rounded-lg"
+                class="absolute top-0 z-10 h-full w-full rounded-lg bg-black opacity-50"
               />
 
               <div class="absolute top-0 z-10 h-full w-full">
@@ -249,6 +249,7 @@ const answerTimer = createInterval(() => {
 const initiateRecordingProcess = async () => {
   if (!interviewQuestions.value) return
   questions.value = [...interviewQuestions.value]
+  console.log('interviewQuestions: ', interviewQuestions.value)
   currentQuestion.value = questions.value[currentQuestionIndex.value]
   try {
     if (continueIL.value) {
@@ -269,6 +270,7 @@ const initiateRecordingProcess = async () => {
 }
 
 const startQuestion = async () => {
+  questionTimeElapsed.value = 0
   enableStopRecording.value = false
   currentQuestion.value = questions.value?.[currentQuestionIndex.value]
   // If no redos left, Skip to next quest
@@ -292,7 +294,7 @@ const startQuestion = async () => {
 
   if (!currentQuestion.value) return
   const { vidDuration, video_path, questionViewTime, questionAnswerTime } = currentQuestion.value
-  questionTime.value = video_path ? vidDuration : questionViewTime // If video question then use video duration else use the viewTime.
+  questionTime.value = vidDuration // If video question then use video duration else use the viewTime.
   answerTime.value = questionAnswerTime
   questionTimer.start()
   recorder.value?.startStream()
@@ -468,7 +470,7 @@ const uploadAnswerVideo = async (questionNo: number, videoFile: File) => {
 const nextQuestion = () => {
   toggleAnswerUploading(false)
   answerVideoUploadProgress.value = 0
-  currentQuestionIndex.value++
+  currentQuestionIndex.value = currentQuestionIndex.value + 1
   if (currentQuestionIndex.value !== questions.value?.length) {
     startQuestion()
   } else {

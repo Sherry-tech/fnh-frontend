@@ -54,6 +54,7 @@ const defaultQuestion: any = {
 }
 
 const validateAll = async () => {
+  console.log('JC QUESTIONS', jobCodeQuestions.value)
   let result = true
   for (const child of childRefs.value) {
     let res = await child.validate()
