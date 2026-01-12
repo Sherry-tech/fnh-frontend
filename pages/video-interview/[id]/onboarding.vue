@@ -19,7 +19,7 @@
             @click="onSkipBtn"
           > -->
               <div class="mt-12 text-center">
-                <h1 class="mb-6 text-4xl font-semibold">herzblatt interview</h1>
+                <h1 class="mb-6 text-4xl font-semibold">Herzblatt Interview</h1>
                 <h1 class="mb-6 text-4xl font-semibold uppercase text-primary-500">SUITE</h1>
                 <p class="mb-6 px-10 text-lg font-medium md:px-24">
                   {{ $t('Welcome to the video interview with') }}

@@ -192,7 +192,7 @@ const setDynamicPhrase = (precireValue: number, title: string) => {
 onMounted(() => {
   if (precireData.value.length > 0) {
     const firstItem = precireData.value[0]
-    updateHoveredData(firstItem.results, firstItem.resultDetails[0]?.percentile || 0)
+    // updateHoveredData(firstItem.results, firstItem.resultDetails[0]?.percentile || 0)
   }
 })
 </script>

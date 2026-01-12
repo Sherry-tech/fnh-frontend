@@ -68,8 +68,12 @@
         :message="
           $t('signup.consentLabel', {
             companyName: companyInfo?.compName || 'herzblatt',
-            TC: companyInfo ? companyInfo?.companyTermsCondition : '/terms-and-conditions',
-            policy: companyInfo ? companyInfo.companyPrivacy : '/privacy-policy',
+            TC: companyInfo
+              ? companyInfo?.companyTermsCondition || 'https://herzblatt.io/terms-and-conditions'
+              : 'https://herzblatt.io/terms-and-conditions',
+            policy: companyInfo
+              ? companyInfo.companyPrivacy || 'https://herzblatt.io/privacy-policy'
+              : '/privacy-policy',
           })
         "
       />

@@ -133,10 +133,7 @@
                     </BaseButton>
                   </div>
                   <div v-if="!redoCountdown.isRunning.value">
-                    <BaseButton
-                      v-if="!recorder?.isRecording && !answerCountdown.isRunning.value"
-                      @click="answerCountdown.start()"
-                    >
+                    <BaseButton v-if="!recorder?.isRecording && !answerCountdown.isRunning.value" @click="start()">
                       {{ $t('Start recording') }}
                     </BaseButton>
                     <BaseButton
@@ -267,6 +264,11 @@ const initiateRecordingProcess = async () => {
   } catch (e) {
     console.log(e)
   }
+}
+
+const start = () => {
+  questionVideo.value?.pause()
+  answerCountdown.start()
 }
 
 const startQuestion = async () => {

@@ -42,7 +42,12 @@
 
 <script setup lang="ts">
 import { is } from '@vee-validate/rules'
-import type { Benefit, CreateBenefitPayload, SelectedBenefit } from '~/ts/types/businessProfile.types'
+import type {
+  Benefit,
+  CreateBenefitPayload,
+  SelectedBenefit,
+  UpdateBenefitPayload,
+} from '~/ts/types/businessProfile.types'
 const [visible, toggleModal] = useToggle()
 const { getBenefits, createBenefit, updateProfile, getProfile, updateBenefit } = useBusinessProfileStore()
 const { allBenefits, selectedBenefits } = storeToRefs(useBusinessProfileStore())
@@ -59,15 +64,21 @@ const selectBenefit = (benefit: Benefit) => {
 
 const saveBenefit = async () => {
   if (selectedBenefit.value) {
-    const benefitData: CreateBenefitPayload = {
-      slNo: props.serialNumber,
+    const benefitData: any = {
+      ...(!slotUsed.value?._id
+        ? {
+            slNo: props.serialNumber,
+            benefitType: props.benefitType,
+          }
+        : {}),
       copyBenName: selectedBenefit.value.benName,
       copyFilePath: selectedBenefit.value.benLink,
-      benefitType: props.benefitType,
-      published: false,
+      published: true,
+      ...(slotUsed.value?._id ? { benefitId: slotUsed.value._id.$oid } : {}),
     }
-    if (props.benefitType === 'top') benefitData.published = true
-    await createBenefit(benefitData)
+    if (slotUsed.value?._id) {
+      await updateBenefit(benefitData)
+    } else await createBenefit(benefitData)
     toggleModal(false)
     await updateProfile({ published: false })
     await getProfile()
@@ -92,6 +103,12 @@ const deleteBenefit = async (benefit: SelectedBenefit) => {
   await updateProfile({ published: false })
   await getProfile()
 }
+
+const slotUsed = computed(() => {
+  return selectedBenefits.value?.find(
+    benefit => benefit.slNo === props.serialNumber && benefit.benefitType === props.benefitType,
+  )
+})
 
 const alreadySelected = computed(() => {
   return selectedBenefits.value?.find(

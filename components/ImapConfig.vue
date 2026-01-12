@@ -84,6 +84,15 @@ const onCancel = () => {
 const onSubmit = handleSubmit(async values => {
   const payload: Partial<typeof values> = { ...values }
   delete payload.imap_security
+
+  // Only send password when user actually changed it.
+  // This prevents overwriting the existing password with the same value.
+  const currentPassword = imapConfig.value?.imap_password ?? ''
+  const nextPassword = values.imap_password ?? ''
+  if (nextPassword === currentPassword) {
+    payload.imap_password = ''
+  }
+
   await recruiterStore.updateImap(payload as ImapPayload)
   editMode.value = false
   await recruiterStore.getImap()

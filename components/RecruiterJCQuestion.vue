@@ -31,7 +31,7 @@
           :disabled="!!questionData.videoUrl"
           id="display-time"
           v-model="questionData.displayTime"
-          :min="0"
+          :min="10"
           :max="120"
           class="mt-2"
         />
@@ -41,7 +41,7 @@
           <label for="record-time" class="text-sm">{{ $t('jobManagement.JC.recordTime') }}</label>
           <span class="text-sm">{{ formatTime(questionData.recordTime) }}</span>
         </div>
-        <BaseSlider id="record-time" v-model="questionData.recordTime" :min="0" :max="180" :step="10" class="mt-2" />
+        <BaseSlider id="record-time" v-model="questionData.recordTime" :min="10" :max="180" :step="10" class="mt-2" />
       </div>
       <BaseSelect
         :defaultValue="questionObj.numberOfRedo"

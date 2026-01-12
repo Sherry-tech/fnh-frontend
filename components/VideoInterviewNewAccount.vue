@@ -1,6 +1,6 @@
 <template>
   <form @submit.prevent="register">
-    <h1 class="text-secondary-500 text-3xl font-medium mb-6">{{ $t('New Account') }}</h1>
+    <h1 class="mb-6 text-3xl font-medium text-secondary-500">{{ $t('New Account') }}</h1>
     <div v-auto-animate class="flex flex-row flex-wrap gap-4">
       <BaseInput
         name="firstname"
@@ -32,7 +32,20 @@
         required
       />
 
-      <BaseCheckbox name="consent" :message="$t('signup.consentLabel')" />
+      <BaseCheckbox
+        name="consent"
+        :message="
+          $t('signup.consentLabel', {
+            companyName: companyInfo?.compName || 'herzblatt',
+            TC: companyInfo
+              ? companyInfo?.companyTermsCondition || 'https://herzblatt.io/terms-and-conditions'
+              : 'https://herzblatt.io/terms-and-conditions',
+            policy: companyInfo
+              ? companyInfo.companyPrivacy || 'https://herzblatt.io/privacy-policy'
+              : '/privacy-policy',
+          })
+        "
+      />
 
       <div class="mt-4 w-full">
         <BaseButton size="small" class="block w-full" type="submit">{{ $t('signup.registerButton') }}</BaseButton>
@@ -47,6 +60,7 @@ import * as yup from 'yup'
 const authStore = useAuthStore()
 const { interviewTrackingData, jobcodeData } = storeToRefs(useJobcodeStore())
 const router = useRouter()
+const { companyInfo } = storeToRefs(authStore)
 
 const { handleSubmit, setValues } = useForm({
   keepValuesOnUnmount: true,
@@ -61,9 +75,10 @@ const { handleSubmit, setValues } = useForm({
   ),
 })
 
-if(interviewTrackingData.value) setValues({
-  email: interviewTrackingData.value.candidateEmail
-})
+if (interviewTrackingData.value)
+  setValues({
+    email: interviewTrackingData.value.candidateEmail,
+  })
 
 const register = handleSubmit(async values => {
   try {
@@ -72,14 +87,16 @@ const register = handleSubmit(async values => {
       lastName: values.lastname,
       email: values.email,
       password: values.password,
-      userType: 'Candidate'
+      userType: 'Candidate',
     })
     await authStore.login({
       username: values.email,
       password: values.password,
       skipValidation: true,
     })
-    jobcodeData.value?.uploadIL ? router.replace({ name: 'video-interview-id-upload' }) : router.replace({name: 'video-interview-id-completed'})
+    jobcodeData.value?.uploadIL
+      ? router.replace({ name: 'video-interview-id-upload' })
+      : router.replace({ name: 'video-interview-id-completed' })
   } catch (e) {
     console.error(e)
   }

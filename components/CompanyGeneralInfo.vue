@@ -1,5 +1,5 @@
 <template>
-  <BaseSection v-if="companyInfo" title="General information" border>
+  <BaseSection v-if="companyInfo" title="General Information" border>
     <template #icons>
       <BaseIcon v-if="!editMode" class="prime cursor-pointer prime-pencil" @click="toggleEditMode" />
     </template>

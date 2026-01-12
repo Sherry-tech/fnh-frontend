@@ -19,8 +19,11 @@
         <div class="col-span-1 p-2 text-center">
           <BaseImage width="100%" class="mb-2" :src="company?.companyLogo || noLogo" preview />
           <NuxtLink
-            :to="`/recruiter/businessProfilePublic/${company?.companyId}`"
-            class="text-lg font-semibold underline"
+            :to="
+              BFStore.businessProfilePublic?.published ? `/recruiter/businessProfilePublic/${company?.companyId}` : ''
+            "
+            class="text-lg font-semibold"
+            :class="[BFStore.businessProfilePublic?.published ? 'underline' : '']"
           >
             {{ company?.compName }}
           </NuxtLink>
@@ -104,6 +107,9 @@ import defaultImg from '~/assets/images/jobs/default-image.png'
 const { getJobAdById } = useJobStore()
 const loading = ref<boolean>(false)
 const router = useRouter()
+const BFStore = useBusinessProfileStore()
+const authStore = useAuthStore()
+const { verification_token } = storeToRefs(authStore)
 const jobAdDetail = ref<JobAdDetail['JobAd'][0] | undefined>(undefined)
 
 const company = ref<JobAdDetail['JobAd'][0]['companyProfile'][0] | undefined>(undefined)
@@ -169,7 +175,7 @@ onMounted(async () => {
       bookingId: props.bookingId,
       companyId: props.companyId,
     })
-    console.log('AD detials: ', res)
+    await BFStore.getPublicProfile(props.companyId, verification_token.value ? false : true)
     jobAdDetail.value = res?.JobAd[0]
     company.value = jobAdDetail.value?.companyProfile[0]
     loading.value = false

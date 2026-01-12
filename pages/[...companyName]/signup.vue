@@ -76,7 +76,7 @@ onBeforeMount(async () => {
 })
 
 const companyParam = computed(() => {
-  if ((route.params as any).companyName) return (route.params as any).companyName[0].split('-').join(' ')
+  if ((route.params as any).companyName) return (route.params as any).companyName[0]
 })
 
 const queryParams = computed(() => {

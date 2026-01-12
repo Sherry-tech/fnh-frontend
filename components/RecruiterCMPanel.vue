@@ -17,8 +17,9 @@
         />
         <BaseIcon
           v-tooltip.top="'View Close-up'"
-          v-if="candidate.closeUpConnected"
+          v-if="candidate.canInfo && (candidate.canInfo[0] as any).closeUpConnected"
           class="cursor-pointer text-xl prime-file xl:text-2xl"
+          @click="navigateTo(`/closeup/${candidate._id?.$oid}`, { open: { target: '_blank' } })"
         />
         <BaseIcon
           v-tooltip.top="'Add Note'"

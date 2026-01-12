@@ -32,6 +32,7 @@ export const useBusinessProfileStore = defineStore(
     const { showError } = useMetruToast()
 
     const getPublicProfile = async (companyId: string, noAuth = false) => {
+      console.log('noAuth: ', noAuth)
       try {
         const response = await businessProfileRepo.getPublicProfile({ companyId, noAuth })
         businessProfilePublic.value = response.data[0]

@@ -61,16 +61,8 @@
   >
     <div class="flex flex-col items-center gap-4 p-4">
       <div class="flex w-full flex-row items-center gap-6 rounded bg-gray-100 p-4">
-        <div class="relative" @mouseenter="showDownload = true" @mouseleave="showDownload = false">
-          <div class="absolute z-10 hidden h-full w-full backdrop-blur-sm" :class="{ '!block': showDownload }">
-            <div class="flex h-full items-center justify-evenly">
-              <a target="_blank" :href="selectedJC?.qr_code"
-                ><BaseIcon class="cursor-pointer text-4xl text-primary-500 prime-download"
-              /></a>
-            </div>
-          </div>
-          <BaseQRCode :url="selectedJC?.qr_code" />
-        </div>
+        <BaseQRCode :url="selectedJobCodeLink" download />
+
         <div class="flex flex-1 flex-col gap-2">
           <div>
             <span class="font-bold">JobCode ID:</span>

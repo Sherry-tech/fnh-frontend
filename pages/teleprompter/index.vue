@@ -5,119 +5,122 @@
         <BaseProgressSpinner />
       </div>
       <div v-if="closeupData && !answerUploading" class="relative flex items-center justify-center">
-        <BaseIcon class="prime-times text-4xl text-red-500 cursor-pointer absolute top-2 right-2 z-50" @click=cancel />
+        <BaseIcon
+          class="absolute right-2 top-2 z-50 cursor-pointer text-4xl text-red-500 prime-times"
+          @click="cancel"
+        />
         <div :class="{ 'relative aspect-[9/16] h-svh max-h-[1024px]': isNotCoverLetter }">
           <MediaRecorder ref="recorder" :portrait="isNotCoverLetter">
-
             <div v-if="!teleprompterStarted" class="absolute top-0 z-10 h-full w-full">
-            <div class="teleprompter-text-size teleprompter-animation h-full text-center text-white px-4">
-              <p>
-                {{ $t('Please set up a convenient teleprompter speed') }}
-              </p>
-              <br />
-              <p>
-                {{ teleprompterScript }}
-              </p>
-            </div>
+              <div class="teleprompter-text-size teleprompter-animation h-full px-4 text-center text-white">
+                <p>
+                  {{ $t('Please set up a convenient teleprompter speed') }}
+                </p>
+                <br />
+                <p>
+                  {{ teleprompterScript }}
+                </p>
+              </div>
 
-            <div class="absolute bottom-0 w-full p-6">
-              <div class="grid grid-cols-2 gap-40" :class="{ '!grid-cols-1 !gap-4': isNotCoverLetter }">
-                <div class="flex items-center justify-start gap-2" :class="{ 'justify-center': isNotCoverLetter }">
-                  <BaseIcon class="text-4xl text-white ph-speedometer" />
-                  <BaseSlider
-                    v-model="teleprompterSpeed"
-                    class="flex-1"
-                    :min="1"
-                    :max="120"
-                    :step="1"
-                    @slideend="updateTeleprompterSpeed"
-                  />
+              <div class="absolute bottom-0 w-full p-6">
+                <div class="grid grid-cols-2 gap-40" :class="{ '!grid-cols-1 !gap-4': isNotCoverLetter }">
+                  <div class="flex items-center justify-start gap-2" :class="{ 'justify-center': isNotCoverLetter }">
+                    <BaseIcon class="text-4xl text-white ph-speedometer" />
+                    <BaseSlider
+                      v-model="teleprompterSpeed"
+                      class="flex-1"
+                      :min="1"
+                      :max="120"
+                      :step="1"
+                      @slideend="updateTeleprompterSpeed"
+                    />
+                  </div>
+                  <div class="flex items-center justify-start gap-2" :class="{ 'justify-center': isNotCoverLetter }">
+                    <BaseIcon class="text-4xl text-white ph-text-t" />
+                    <BaseSlider
+                      v-model="teleprompterFontSize"
+                      class="flex-1"
+                      :min="1"
+                      :max="120"
+                      :step="1"
+                      @slideend="updateTeleprompterFontSize"
+                    />
+                  </div>
                 </div>
-                <div class="flex items-center justify-start gap-2" :class="{ 'justify-center': isNotCoverLetter }">
-                  <BaseIcon class="text-4xl text-white ph-text-t" />
-                  <BaseSlider
-                    v-model="teleprompterFontSize"
-                    class="flex-1"
-                    :min="1"
-                    :max="120"
-                    :step="1"
-                    @slideend="updateTeleprompterFontSize"
-                  />
+                <BaseButton class="mx-auto mt-4 block" @click="start">{{ $t('Continue') }}</BaseButton>
+              </div>
+            </div>
+
+            <div
+              v-if="questionTimer.isRunning.value || answerTimer.isRunning.value"
+              class="absolute top-0 z-10 h-full w-full"
+            >
+              <div
+                v-if="questionTimer.isRunning.value"
+                class="absolute top-0 z-10 flex h-full w-full items-center justify-center"
+              >
+                <img src="/images/face-cutout-camera.png" class="aspect-auto h-2/3" />
+              </div>
+              <div
+                class="relative mx-auto h-8 w-40 rounded-b-lg bg-surface-800 text-center text-xl font-semibold text-white"
+              >
+                <div v-if="recorder?.isRecording" class="absolute left-4 top-2 h-4 w-4 rounded-full bg-red-600">
+                  <div class="absolute left-0 top-0 h-4 w-4 animate-ping rounded-full bg-red-600" />
+                </div>
+                <p v-if="!recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value">
+                  {{ timerFormat(questionTime - questionTimeElapsed) }}
+                </p>
+                <p v-if="recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value">
+                  {{ timerFormat(answerTime) }}
+                </p>
+              </div>
+              <div
+                v-if="recorder?.isRecording"
+                class="teleprompter-text-size teleprompter-animation h-full px-4 text-center text-white"
+              >
+                <p>
+                  {{ teleprompterScript }}
+                </p>
+              </div>
+            </div>
+
+            <div
+              v-if="answerCountdown.isRunning.value"
+              class="absolute top-0 z-20 flex h-full w-full flex-col items-center justify-center gap-6"
+            >
+              <p class="text-8xl text-white">{{ answerCountdownTime }}</p>
+              <p class="text-5xl text-white">{{ $t('Take a deep breath...') }}</p>
+            </div>
+
+            <div v-if="redoCountdown.isRunning.value" class="absolute bottom-0 z-10 grid w-full flex-row gap-6">
+              <div class="absolute h-full w-full bg-black opacity-60" />
+              <div class="z-10 my-10 text-center text-white">
+                <p class="mb-6 text-2xl">{{ route.query.script }}</p>
+                <p class="mb-6 text-2xl font-semibold">{{ $t('Are you satisfied with your take?') }}</p>
+                <p class="mb-6 text-2xl font-semibold text-primary-500">{{ timerFormat(redoCountdownTime) }}</p>
+                <div class="flex items-center justify-center gap-6">
+                  <BaseButton @click="redo"> {{ $t('Redo') }} </BaseButton>
+                  <BaseButton severity="secondary" @click="saveQuestion"> {{ $t('Continue') }} </BaseButton>
                 </div>
               </div>
-              <BaseButton class="mx-auto mt-4 block" @click="start">{{ $t('Continue') }}</BaseButton>
             </div>
-          </div>
 
-          <div
-            v-if="questionTimer.isRunning.value || answerTimer.isRunning.value"
-            class="absolute top-0 z-10 h-full w-full"
-          >
             <div
-              v-if="questionTimer.isRunning.value"
-              class="absolute top-0 z-10 flex h-full w-full items-center justify-center"
+              v-if="teleprompterStarted && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value"
+              class="absolute bottom-0 z-10 flex w-full items-center justify-center p-6"
             >
-              <img src="/assets/images/face-cutout-camera.png" class="aspect-auto h-2/3" />
+              <BaseIcon
+                v-if="!recorder?.isRecording && !answerCountdown.isRunning.value"
+                class="cursor-pointer text-4xl text-red-500 ph-record-fill"
+                @click="answerCountdown.start()"
+              />
+              <BaseIcon
+                v-if="recorder?.isRecording && !answerCountdown.isRunning.value"
+                class="cursor-pointer text-4xl text-red-500 ph-stop-circle-bold"
+                @click="redoCountdown.start()"
+              />
             </div>
-            <div
-              class="relative mx-auto h-8 w-40 rounded-b-lg bg-surface-800 text-center text-xl font-semibold text-white"
-            >
-              <div v-if="recorder?.isRecording" class="absolute left-4 top-2 h-4 w-4 rounded-full bg-red-600">
-                <div class="absolute left-0 top-0 h-4 w-4 animate-ping rounded-full bg-red-600" />
-              </div>
-              <p v-if="!recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value">
-                {{ timerFormat(questionTime - questionTimeElapsed) }}
-              </p>
-              <p v-if="recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value">
-                {{ timerFormat(answerTime) }}
-              </p>
-
-              </div>
-              <div v-if="recorder?.isRecording" class="teleprompter-text-size teleprompter-animation h-full text-center text-white px-4">
-              <p>
-                {{ teleprompterScript }}
-              </p>
-            </div>
-          </div>
-
-          <div
-            v-if="answerCountdown.isRunning.value"
-            class="absolute top-0 z-20 flex h-full w-full flex-col items-center justify-center gap-6"
-          >
-            <p class="text-8xl text-white">{{ answerCountdownTime }}</p>
-            <p class="text-5xl text-white">{{ $t('Take a deep breath...') }}</p>
-          </div>
-
-          <div v-if="redoCountdown.isRunning.value" class="absolute bottom-0 z-10 grid w-full flex-row gap-6">
-            <div class="absolute h-full w-full bg-black opacity-60" />
-            <div class="z-10 my-10 text-center text-white">
-              <p class="mb-6 text-2xl">{{ route.query.script }}</p>
-              <p class="mb-6 text-2xl font-semibold">{{ $t('Are you satisfied with your take?') }}</p>
-              <p class="mb-6 text-2xl font-semibold text-primary-500">{{ timerFormat(redoCountdownTime) }}</p>
-              <div class="flex items-center justify-center gap-6">
-                <BaseButton @click="redo"> {{ $t('Redo') }} </BaseButton>
-                <BaseButton severity="secondary" @click="saveQuestion"> {{ $t('Continue') }} </BaseButton>
-              </div>
-            </div>
-          </div>
-
-          <div
-            v-if="teleprompterStarted && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value"
-            class="absolute bottom-0 z-10 flex w-full items-center justify-center p-6"
-          >
-            <BaseIcon
-              v-if="!recorder?.isRecording && !answerCountdown.isRunning.value"
-              class="cursor-pointer text-4xl text-red-500 ph-record-fill"
-              @click="answerCountdown.start()"
-            />
-            <BaseIcon
-              v-if="recorder?.isRecording && !answerCountdown.isRunning.value"
-              class="cursor-pointer text-4xl text-red-500 ph-stop-circle-bold"
-              @click="redoCountdown.start()"
-            />
-          </div>
           </MediaRecorder>
-          
         </div>
       </div>
 
@@ -146,7 +149,7 @@
 <script setup lang="ts">
 import axios, { type AxiosProgressEvent } from 'axios'
 import MediaRecorder from '~/components/MediaRecorder.vue'
-import type { Closeup } from '~/ts/types/closeup.types';
+import type { Closeup } from '~/ts/types/closeup.types'
 
 definePageMeta({
   layout: 'candidate-layout',
@@ -156,6 +159,7 @@ definePageMeta({
 const route = useRoute()
 const router = useRouter()
 const { confirm } = useConfirm()
+const { getDetails } = useCandidateStore()
 const { $apiV2 } = useNuxtApp()
 
 // const { closeupData } = storeToRefs(useCandidateStore())
@@ -292,6 +296,7 @@ const saveQuestion = async () => {
 
     // Upload not required at the moment for profile videos.
     await uploadAnswerVideo(formData)
+    await getDetails()
     router.push('/candidate/closeup/teleprompter')
     toggleSavingQuestion(false)
   } catch (e) {

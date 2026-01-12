@@ -107,7 +107,7 @@ export type UpdateBenefitPayload = {
   benefitId: string
   copyFilePath: string
   copyBenName: string
-  deleteFile: boolean
+  deleteFile?: boolean
   published: boolean
 }
 

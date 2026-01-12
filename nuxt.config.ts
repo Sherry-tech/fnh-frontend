@@ -1,11 +1,22 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import path from 'path'
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
   experimental: {
     typedPages: true,
   },
-
+  app: {
+    buildAssetsDir: '/assets/',
+  },
+  nitro: {
+    output: {
+      // Sets the main output directory to .output
+      dir: '.output',
+      // Sets the directory for static files within the main output dir to '.output/dist'
+      publicDir: path.join(__dirname, '.output/dist'),
+    },
+  },
   vite: {
     optimizeDeps: {
       esbuildOptions: {

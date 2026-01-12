@@ -39,7 +39,9 @@
   "private": true,
   "scripts": {
     "build": "nuxt build",
+    "build:staging": "nuxt build --dotenv .env.dev",
     "dev": "nuxt dev",
+    "deploy:staging": "scp -r -i ~/Documents/new-key-1-arbaaz.pem .output/dist naw@3.73.146.220:~/",
     "dev:staging": "nuxt dev --dotenv .env.dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",

@@ -114,12 +114,12 @@ export const useJobcodeStore = defineStore(
       await checkRecruiter()
       await checkDisabledInterview()
       await checkExpiredInterview()
-      await setNumberOfRestarts()
+      setNumberOfRestarts()
 
       await router.replace({
         name: 'video-interview-id-onboarding',
         params: { id: jobcodeId },
-        // query: { uniqueId }
+        query: { uniqueId },
       })
       toggleInitiating(false)
     }
@@ -337,6 +337,7 @@ export const useJobcodeStore = defineStore(
         continueIL.value = false
         await setQuestionInfo()
         await setRedosInfo()
+        setNumberOfRestarts()
         await checkForRestartsOrContinue()
         router.replace({ name: 'video-interview-id-questions' })
         return interviewTrackingData
