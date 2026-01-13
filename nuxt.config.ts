@@ -6,9 +6,6 @@ export default defineNuxtConfig({
   experimental: {
     typedPages: true,
   },
-  app: {
-    buildAssetsDir: '/assets/',
-  },
   nitro: {
     output: {
       // Sets the main output directory to .output

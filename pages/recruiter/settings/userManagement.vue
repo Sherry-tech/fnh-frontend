@@ -8,37 +8,38 @@
       <template v-if="loading">
         <Loading v-for="i in 5" :key="i" class-list="max-w-[200px]" />
       </template>
-      <BaseCard
-        v-else
-        v-for="(rec, indx) in recruiters"
-        :key="indx.toString()"
-        pt:root="drop-shadow-md max-w-[200px] relative"
-      >
-        <template #header>
-          <img alt="rec-pic" class="rounded-t-lg object-cover" :src="rec.recInfo[0]?.profilePic || defaultPic" />
-          <div
-            class="absolute right-2 top-2 cursor-pointer rounded-full"
-            @click="removeRecruiter(rec.recInfo[0]?.recruiterEmail)"
-          >
-            <BaseButton variant="text" rounded severity="danger" icon="pi pi-times" size="small" />
-          </div>
-        </template>
-        <template #title>
-          <div class="flex flex-nowrap items-center justify-between">
-            <div class="truncate">{{ rec.firstName }} {{ rec.lastName }}</div>
-          </div>
-        </template>
-        <template #subtitle>
-          <span class="text-gray-400">{{ rec.recInfo[0]?.recruiterRole }}</span>
-        </template>
-      </BaseCard>
+      <template v-else-if="recruiters?.length && !loading">
+        <BaseCard
+          v-for="(rec, indx) in recruiters"
+          :key="indx.toString()"
+          pt:root="drop-shadow-md max-w-[200px] relative"
+        >
+          <template #header>
+            <img alt="rec-pic" class="rounded-t-lg object-cover" :src="rec.recInfo?.[0]?.profilePic || defaultPic" />
+            <div
+              class="absolute right-2 top-2 cursor-pointer rounded-full"
+              @click="removeRecruiter(rec.recInfo?.[0]?.recruiterEmail)"
+            >
+              <BaseButton variant="text" rounded severity="danger" icon="pi pi-times" size="small" />
+            </div>
+          </template>
+          <template #title>
+            <div class="flex flex-nowrap items-center justify-between">
+              <div class="truncate">{{ rec.firstName }} {{ rec.lastName }}</div>
+            </div>
+          </template>
+          <template #subtitle>
+            <span class="text-gray-400">{{ rec.recInfo?.[0]?.recruiterRole }}</span>
+          </template>
+        </BaseCard>
+      </template>
     </div>
-    <template v-if="pendingList.length && !loading">
+    <template v-if="(pendingList?.length ?? 0) && !loading">
       <BaseHeading text="Pending Invitations" class="mt-8" />
       <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <BaseCard
           v-for="(rec, indx) in pendingList"
-          :key="indx.toString()"
+          :key="rec._id.$oid"
           pt:root="drop-shadow-md max-w-[200px] relative"
         >
           <template #header>
@@ -172,8 +173,8 @@ onMounted(async () => {
     loading.value = true
     await authStore.getRecList()
     await authStore.getPendingList()
-    recruiters.value = authStore.recruiters
-    pendingList.value = authStore.pendingList
+    // recruiters.value = authStore.recruiters
+    // pendingList.value = authStore.pendingList
   } catch (error) {
     console.error('Failed to fetch recruiters:', error)
   } finally {
@@ -181,7 +182,8 @@ onMounted(async () => {
   }
 })
 
-const removeRecruiter = async (email: string, pending: boolean = false) => {
+const removeRecruiter = async (email?: string, pending: boolean = false) => {
+  if (!email) return
   try {
     const { rejected } = await confirm({
       title: 'Remove Recruiter',

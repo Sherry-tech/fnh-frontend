@@ -39,11 +39,13 @@
           />
           <MediaRecorder ref="recorder" portrait>
             <div class="absolute top-0 flex h-4/6 w-full items-center justify-center">
-              <img v-if="recorder?.isRecording"
+              <img
+                v-if="recorder?.isRecording"
                 alt="Face cutout with camera hole"
-                src="/assets/images/face-cutout-camera.png" 
-                class="aspect-auto" 
-                :class="[(questionNumber) % 2 !== 0 ? 'w-56' : 'w-80']">
+                src="/images/face-cutout-camera.png"
+                class="aspect-auto"
+                :class="[questionNumber % 2 !== 0 ? 'w-56' : 'w-80']"
+              />
             </div>
           </MediaRecorder>
 
@@ -128,10 +130,7 @@
                   </BaseButton>
                 </div>
                 <div v-if="!redoCountdown.isRunning.value" class="mb-4">
-                  <BaseButton
-                    v-if="!recorder?.isRecording && !answerCountdown.isRunning.value"
-                    @click="questionVideo.pause(); answerCountdown.start()"
-                  >
+                  <BaseButton v-if="!recorder?.isRecording && !answerCountdown.isRunning.value" @click="start">
                     {{ $t('Start recording') }}
                   </BaseButton>
                   <BaseButton
@@ -203,6 +202,11 @@ const questionTimer = createInterval(() => {
     answerCountdown.start()
   }
 }, OneSecondInterval)
+
+const start = () => {
+  questionVideo.value?.pause()
+  answerCountdown.start()
+}
 
 const answerCountdownTime = ref(ANSWERCOUNTDOWNTIME)
 const answerCountdown = createInterval(() => {
@@ -345,7 +349,7 @@ const nextQuestion = async () => {
   answerVideoUploadProgress.value = 0
   currentQuestionIndex.value++
   questionNumber.value++
-  if (questionNumber.value <= questions.value?.length) {
+  if (questionNumber.value <= questions.value?.length!) {
     await recorder.value?.startStream()
     startQuestion()
   } else {
