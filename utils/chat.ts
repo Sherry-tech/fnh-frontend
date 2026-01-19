@@ -84,6 +84,11 @@ class Chat {
     }
   }
 
+  destroy() {
+    this.ws?.close()
+    this.ws = null
+  }
+
   reconnect() {
     return new Promise<void>(resolve => {
       this.ws = null

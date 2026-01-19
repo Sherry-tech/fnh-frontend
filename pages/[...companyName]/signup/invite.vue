@@ -60,6 +60,7 @@ import type { BasePayload } from '~/ts/types/auth.types'
 const authStore = useAuthStore()
 const router = useRouter()
 const route = useRoute()
+const { showSuccess } = useMetruToast()
 
 onMounted(() => {
   setValues({
@@ -93,7 +94,7 @@ const inviteRegister = handleSubmit(async values => {
       ...payload,
       compid: route.query.compId as string,
     })
-
+    showSuccess({ message: 'Registration successful. Check your email for account verification.' })
     router.push('/signup/login')
   } catch (e) {
     console.error(e)

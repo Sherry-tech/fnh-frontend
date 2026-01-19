@@ -27,6 +27,7 @@ export const useAuthStore = defineStore(
     const route = useRoute()
     const { showSuccess, showWarning } = useMetruToast()
     const { updateEmailList } = useEmailStore()
+    const chat = useChat()
     const { recruiterInfo } = storeToRefs(useRecruiterStore())
     const companyInfo = ref<Company | undefined>()
     const isLoggedIn = ref(false)
@@ -48,6 +49,7 @@ export const useAuthStore = defineStore(
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType
         userEmail.value = loginCredentials.username
+        chat.init()
         showSuccess({ message: 'Welcome to Herzblatt' })
         return loginResponse
       } catch (error: unknown) {
@@ -118,7 +120,7 @@ export const useAuthStore = defineStore(
     }) => {
       try {
         const response = await auth.inviteUser(payload)
-        recruiters.value = response.data
+        // recruiters.value = response.data
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           if (error?.response?.data.includes('found in db')) {
@@ -269,6 +271,7 @@ export const useAuthStore = defineStore(
         userEmail.value = ''
         recruiterInfo.value = null
         localStorage.clear()
+        chat.destroy()
         showSuccess({ message: 'Logged out' })
       } catch (error: unknown) {
         if (error instanceof AxiosError) {

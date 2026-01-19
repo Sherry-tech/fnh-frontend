@@ -94,7 +94,11 @@
               </div>
 
               <div class="flex items-center">
-                <BaseIcon class="prime cursor-pointer prime-ellipsis-h" @click="toggleMessageMenu" />
+                <BaseIcon
+                  v-if="selectedMessage"
+                  class="prime cursor-pointer prime-ellipsis-h"
+                  @click="toggleMessageMenu"
+                />
 
                 <div v-if="openMessageMenu" class="relative">
                   <div

@@ -158,6 +158,9 @@ const submit = handleSubmit(async values => {
 
 const showInviteDialog = ref(false)
 
+watch(recruiters, newVal => {
+  console.log('recruiters: ', newVal)
+})
 watch(showInviteDialog, isDialogVisible => {
   if (isDialogVisible) {
     resetForm({
