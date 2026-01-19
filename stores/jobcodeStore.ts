@@ -180,8 +180,8 @@ export const useJobcodeStore = defineStore(
           jobcodeSettings.departments = JC.jobCodeDepartment
           const questions = await Promise.all(
             JC.questions
-              .sort((a, b) => a.question_no - b.question_no)
-              .map(async ques => {
+              .sort((a: any, b: any) => a.question_no - b.question_no)
+              .map(async (ques: any) => {
                 if (ques.video_path && !ques.questionViewTime) {
                   const res = await fetch(ques.video_path)
                   const blob = await res.blob()

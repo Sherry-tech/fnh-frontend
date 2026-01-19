@@ -84,7 +84,7 @@ const onCancel = () => {
 const onSubmit = handleSubmit(async values => {
   const payload: Partial<typeof values> = { ...values }
   delete payload.smtp_security
-
+  payload.smtp_port = Number(values.smtp_port)
   // Only send password when user actually changed it.
   // This prevents overwriting the existing password with the same value.
   const currentPassword = smtpConfig.value?.smtp_password ?? ''

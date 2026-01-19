@@ -1,0 +1,694 @@
+<template>
+  <div>
+    <BaseSection title="Inbox" border>
+      <div class="grid grid-cols-12 gap-6">
+        <!-- LEFT: Chat list -->
+        <div class="col-span-12 lg:col-span-4">
+          <div class="rounded-xl bg-white shadow-sm ring-1 ring-black/5">
+            <div class="flex items-center gap-3 p-4">
+              <BaseButton
+                class="flex-1"
+                severity="secondary"
+                :disabled="authStore.isCandidate"
+                @click="openNewMessageDialog"
+              >
+                New Message
+              </BaseButton>
+            </div>
+
+            <div class="px-4 pb-4">
+              <BaseInput
+                v-model="search"
+                name="browseMessages"
+                type="text"
+                placeholder="Browse Messages"
+                class="w-full"
+                @input="filterList"
+              />
+            </div>
+
+            <div class="max-h-[560px] overflow-auto border-t border-surface-200">
+              <div v-if="isLoadingList" class="p-4 text-sm text-surface-500">Loading…</div>
+
+              <div v-else-if="filteredMessages.length" class="divide-y divide-surface-200">
+                <div
+                  v-for="m in filteredMessages"
+                  :key="m.id"
+                  type="button"
+                  class="flex w-full cursor-pointer items-start gap-4 p-4 text-left"
+                  :class="selectedMessage === m.id ? 'border-l-4 !border-l-secondary-500' : ''"
+                  @click="messageSelectedByEmail(m.userEmail)"
+                >
+                  <img class="h-14 w-14 rounded-md object-cover" :src="avatarUrl(m.profilePic)" alt="avatar" />
+
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-start justify-between gap-3">
+                      <p class="truncate text-lg font-semibold text-surface-900">
+                        {{ m.name }}
+                      </p>
+                      <p class="shrink-0 text-xs font-medium text-secondary-500">
+                        {{ formatListDate(m.date) }}
+                      </p>
+                    </div>
+
+                    <p class="truncate text-sm text-surface-500">
+                      {{ m.company || '' }}
+                    </p>
+
+                    <div class="mt-1 flex items-center justify-between gap-3">
+                      <p class="truncate text-sm" :class="m.unreadCount > 0 ? 'text-surface-900' : 'text-surface-500'">
+                        {{ m.subject || '' }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else class="flex flex-col items-center justify-center gap-3 p-10 text-center">
+                <img class="h-24 w-24 opacity-60" src="/images/default-pic.png" alt="No messages" />
+                <p class="text-sm text-surface-600">You have not received any messages yet</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Chat thread -->
+        <div class="col-span-12 lg:col-span-8">
+          <div class="rounded-xl bg-white shadow-sm ring-1 ring-black/5">
+            <!-- header -->
+            <div class="flex items-center justify-between gap-4 p-6">
+              <div class="flex items-center gap-4">
+                <img
+                  class="h-20 w-20 rounded-md object-cover"
+                  :src="avatarUrl(selectedMessageInfo?.profilePic)"
+                  alt="avatar"
+                />
+                <div>
+                  <p class="text-lg font-semibold text-secondary-500">
+                    {{ selectedMessageInfo?.subject || '' }}
+                  </p>
+                  <p class="text-2xl font-semibold text-surface-900">
+                    {{ selectedMessageInfo?.name || 'Select a chat' }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center">
+                <BaseIcon class="prime cursor-pointer prime-ellipsis-h" @click="toggleMessageMenu" />
+
+                <div v-if="openMessageMenu" class="relative">
+                  <div
+                    class="absolute right-0 top-2 z-10 w-40 overflow-hidden rounded-lg border border-surface-200 bg-white shadow-lg"
+                  >
+                    <button
+                      type="button"
+                      class="w-full px-4 py-2 text-left text-sm text-surface-700 hover:bg-surface-50"
+                      @click="delChatHistory"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="h-[3px] w-full bg-primary-500" />
+
+            <!-- messages -->
+            <div ref="messagesWrap" class="h-[520px] overflow-auto p-6">
+              <div v-if="!selectedMessageInfo" class="grid h-full place-items-center text-surface-500">
+                Select a conversation from the left
+              </div>
+
+              <div v-else-if="isLoadingHistory" class="grid h-full place-items-center text-surface-500">Loading…</div>
+
+              <div v-else class="space-y-6">
+                <template v-for="item in timeline" :key="item.key">
+                  <div v-if="item.type === 'day'" class="flex items-center gap-4 py-2">
+                    <div class="h-px flex-1 bg-surface-200" />
+                    <div class="text-xs font-semibold text-surface-500">{{ item.label }}</div>
+                    <div class="h-px flex-1 bg-surface-200" />
+                  </div>
+
+                  <div v-else class="flex" :class="item.isMine ? 'justify-end' : 'justify-start'">
+                    <div class="flex max-w-[70%] items-end gap-3" :class="item.isMine ? 'flex-row-reverse' : ''">
+                      <img
+                        v-if="!item.isMine"
+                        class="h-10 w-10 rounded-md object-cover"
+                        :src="avatarUrl(selectedMessageInfo?.profilePic)"
+                        alt="avatar"
+                      />
+
+                      <div>
+                        <div
+                          class="rounded-lg px-4 py-3 text-sm"
+                          :class="
+                            item.isMine
+                              ? 'bg-surface-100 text-surface-800'
+                              : 'bg-white text-secondary-500 ring-1 ring-surface-200'
+                          "
+                        >
+                          {{ item.message.msgBody }}
+                        </div>
+                        <div class="mt-1 text-xs text-surface-400" :class="item.isMine ? 'text-right' : 'text-left'">
+                          {{ formatTime(item.message.createdDate) }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- composer -->
+            <div class="border-t border-surface-200 p-6">
+              <div class="flex flex-col gap-3">
+                <textarea
+                  v-model="newChatMessage"
+                  class="min-h-[110px] w-full resize-none rounded-lg border border-surface-200 p-4 text-sm outline-none focus:border-primary-500"
+                  placeholder="Write Message..."
+                  :disabled="!selectedMessageInfo"
+                  @keydown.enter.exact.prevent="sendChatMessage"
+                />
+
+                <div class="flex items-center justify-end gap-3">
+                  <BaseButton
+                    severity="secondary"
+                    :disabled="!selectedMessageInfo || !newChatMessage"
+                    @click="sendChatMessage"
+                  >
+                    Send
+                  </BaseButton>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </BaseSection>
+
+    <!-- New Message Dialog -->
+    <BaseDialog
+      v-model:visible="showNewMessagePopup"
+      dismissableMask
+      :breakpoints="{ '767px': '95%' }"
+      :style="{ width: '60%' }"
+      pt:header="hidden"
+    >
+      <template #container>
+        <div class="rounded-xl bg-white">
+          <div class="flex items-start justify-between gap-4 border-b border-surface-200 p-6">
+            <h2 class="text-2xl font-semibold text-surface-900">Message</h2>
+            <button
+              type="button"
+              class="grid h-10 w-10 place-items-center rounded-lg text-secondary-500 hover:bg-secondary-50"
+              @click="closeNewMessagePopup"
+              aria-label="Close"
+            >
+              <span class="prime text-2xl prime-times" />
+            </button>
+          </div>
+
+          <form class="p-6" @submit.prevent="sendNewMessage">
+            <div class="grid gap-5">
+              <BaseSelect
+                v-model="newMessageReceiver"
+                name="recipient"
+                :options="recipientOptions"
+                option-value="value"
+                placeholder="Select recipient"
+                class="w-full"
+                :disabled="isLoadingRecipients"
+                filter
+              />
+
+              <textarea
+                v-model="newMessageText"
+                class="min-h-[340px] w-full resize-none rounded-lg border border-surface-200 p-4 text-sm outline-none focus:border-primary-500"
+                placeholder="your message text"
+              />
+            </div>
+
+            <div class="mt-6 flex items-center justify-end gap-4">
+              <BaseButton type="button" class="min-w-44" @click="closeNewMessagePopup">Cancel</BaseButton>
+              <BaseButton
+                type="submit"
+                severity="secondary"
+                class="min-w-44"
+                :disabled="!newMessageReceiver || !newMessageText"
+              >
+                Send
+              </BaseButton>
+            </div>
+          </form>
+        </div>
+      </template>
+    </BaseDialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import dayjs from 'dayjs'
+
+import type { SelectValue } from '~/ts/types/general.types'
+import type { CandidateListItem, ChatMessage, ChatListResponse, RecruiterListItem } from '~/ts/types/inbox.types'
+
+type ChatListItem = {
+  id: string
+  unreadCount: number
+  subject: string
+  userEmail: string
+  roomMembers: string[]
+  name: string
+  company: string | null
+  profilePic: string
+  date: number
+}
+
+type UiChatMessage = {
+  id: string
+  fromEmail: string
+  msgBody: string
+  createdDate: number
+}
+
+type TimelineItem =
+  | { type: 'day'; key: string; label: string }
+  | { type: 'msg'; key: string; isMine: boolean; message: UiChatMessage }
+
+const inboxStore = useInboxStore()
+const authStore = useAuthStore()
+// NOTE:
+// We intentionally do not rely on `inboxStore.isLoading` for the sidebar, because
+// the store loading flag is shared by both chat list + chat history.
+// Using local flags prevents showing a loading state in the conversations list
+// while we fetch chatHistory.
+const chat = useChat()
+const route = useRoute()
+const router = useRouter()
+const { $dayjs } = useNuxtApp()
+const { confirm } = useConfirm()
+
+const defaultProfilePic = '/user/default-pic.png'
+
+// UI state
+const openMessageMenu = ref(false)
+const selectedMessage = ref<string | null>(null)
+const selectedMessageInfo = ref<ChatListItem | null>(null)
+const roomMembers = ref<string[]>([])
+const toEmail = ref<string>('')
+const { showSuccess } = useMetruToast()
+
+const search = ref('')
+const allMessages = ref<ChatListItem[]>([])
+const filteredMessages = ref<ChatListItem[]>([])
+
+const chats = ref<UiChatMessage[]>([])
+const newChatMessage = ref('')
+
+const isLoadingList = ref(false)
+const isLoadingHistory = ref(false)
+
+// new message dialog
+const showNewMessagePopup = ref(false)
+const newMessageReceiver = ref('')
+const newMessageText = ref('')
+
+const isLoadingRecipients = ref(false)
+const recipientOptions = ref<SelectValue[]>([])
+
+const messagesWrap = ref<HTMLElement | null>(null)
+
+const avatarUrl = (src?: string | null) => {
+  if (!src) return defaultProfilePic
+  return src
+}
+
+const formatTime = (ts: number) => {
+  // time shown near message
+  return $dayjs(ts).format('hh:mm A')
+}
+
+const formatListDate = (ts: number) => {
+  // left list date: Today/Yesterday/weekday/yyy-mm-dd
+  const messageDate = $dayjs(ts).endOf('day')
+  const currentDate = $dayjs().endOf('day')
+  const diff = currentDate.diff(messageDate, 'days')
+  if (diff < 1) return $dayjs(ts).format('HH:mm')
+  if (diff === 1) return 'Yesterday'
+  if (diff > 1 && diff <= 7) return $dayjs(ts).format('dddd')
+  return $dayjs(ts).format('YYYY-MM-DD')
+}
+
+const scrollToBottom = async () => {
+  await nextTick()
+  if (!messagesWrap.value) return
+  messagesWrap.value.scrollTop = messagesWrap.value.scrollHeight
+}
+
+const filterList = () => {
+  const q = search.value.trim().toLowerCase()
+  if (!q) {
+    filteredMessages.value = allMessages.value.slice()
+    return
+  }
+  const keys: (keyof ChatListItem)[] = ['name', 'company', 'subject', 'userEmail']
+  filteredMessages.value = allMessages.value.filter(m => {
+    return keys.some(k => {
+      const val = m[k]
+      return val ? String(val).toLowerCase().includes(q) : false
+    })
+  })
+}
+
+const normalizeChatList = (response: ChatListResponse[]) => {
+  const fromEmail = authStore.userEmail || chat.fromEmail
+  const userList: ChatListItem[] = []
+  const seenCountFor = (containerIndex: number, email: string) => {
+    // API shape is inconsistent in types; keep it defensive
+    const container: any = response[containerIndex]
+    if (!container?.unseen?.length) return 0
+    let count = 0
+    container.unseen.forEach((un: any) => {
+      un?._id?.seenBy?.forEach((seenByUser: any) => {
+        if (seenByUser?.userEmail === email) count = un.count
+      })
+    })
+    return count
+  }
+
+  response.forEach((container: any, containerIndex: number) => {
+    container?.room?.forEach((room: any) => {
+      room?._id?.toEmail?.forEach((user: any) => {
+        if (!user?.userEmail) return
+        if (user.userEmail === fromEmail) return
+        if (userList.some(u => u.userEmail === user.userEmail)) return
+
+        userList.push({
+          id: user.userEmail,
+          unreadCount: seenCountFor(containerIndex, user.userEmail),
+          subject: room.firstSub || '',
+          userEmail: user.userEmail,
+          roomMembers: room.roomMembers || [fromEmail, user.userEmail],
+          name: `${user.userFirstName || ''} ${user.userLastName || ''}`.trim() || user.userEmail,
+          company: user.companyName || null,
+          profilePic: user.userProfilePic || defaultProfilePic,
+          date: room.lastDateTime?.$date ? new Date(room.lastDateTime.$date).getTime() : Date.now(),
+        })
+      })
+    })
+  })
+
+  userList.sort((a, b) => b.date - a.date)
+  allMessages.value = userList
+  filterList()
+}
+
+const getMessages = async (loading: boolean = true) => {
+  loading ? (isLoadingList.value = true) : null
+  try {
+    const data = await inboxStore.getChatList()
+    normalizeChatList(data)
+  } finally {
+    isLoadingList.value = false
+  }
+}
+
+const getChatHistory = async () => {
+  if (!roomMembers.value.length) return
+  isLoadingHistory.value = true
+  try {
+    const history = await inboxStore.getChatHistory(roomMembers.value)
+    // map to UI model and sort ascending
+    const mapped: UiChatMessage[] = (history || []).map((c: ChatMessage) => ({
+      id: c._id.$oid,
+      fromEmail: c.fromEmail,
+      msgBody: c.message,
+      createdDate: c.serverDateTime?.$date ? new Date(c.serverDateTime.$date).getTime() : Date.now(),
+    }))
+    mapped.sort((a, b) => a.createdDate - b.createdDate)
+    chats.value = mapped
+
+    chat.join(toEmail.value || null, roomMembers.value)
+    await inboxStore.updateSeen(roomMembers.value)
+    await scrollToBottom()
+  } finally {
+    isLoadingHistory.value = false
+  }
+}
+
+const messageSelectedByEmail = async (email: string) => {
+  const info = allMessages.value.find(m => m.userEmail === email) || null
+  selectedMessageInfo.value = info
+  selectedMessage.value = info?.id || null
+
+  if (!info) return
+  toEmail.value = info.userEmail
+  roomMembers.value = info.roomMembers
+
+  openMessageMenu.value = false
+
+  // update route query (so refresh keeps selection)
+  router.replace({ query: { ...route.query, email: encodeURIComponent(email) } })
+
+  await getChatHistory()
+}
+
+const toggleMessageMenu = () => {
+  openMessageMenu.value = !openMessageMenu.value
+}
+
+const sendChatMessage = () => {
+  if (!selectedMessageInfo.value) return
+  const text = newChatMessage.value?.trim()
+  console.log('text: ', text)
+  if (!text) return
+
+  chat.send({
+    message: text,
+    isMsg: true,
+    datetime: new Date(),
+  })
+}
+
+const buildRecipientOptions = (candidates: CandidateListItem[], recruiters: RecruiterListItem[]) => {
+  const opts: SelectValue[] = []
+
+  // candidates
+  candidates.forEach(item => {
+    const c = item?.Candidate
+    const email = c?.email
+    if (!email) return
+
+    const name = `${c?.firstName || ''} ${c?.lastName || ''}`.trim()
+    opts.push({
+      label: name ? `${name} (${email})` : String(email),
+      value: String(email),
+    })
+  })
+
+  // recruiters
+  recruiters.forEach(item => {
+    const email = item?.recInfo?.[0]?.recruiterEmail
+    if (!email) return
+
+    const fallbackName = item?.recInfo?.[0]?.recContact
+    const name = `${item?.firstName || ''} ${item?.lastName || ''}`.trim() || fallbackName || ''
+    opts.push({
+      label: name ? `${name} (${email})` : String(email),
+      value: String(email),
+    })
+  })
+
+  // de-dupe and avoid selecting yourself
+  const selfEmail = (authStore.userEmail || chat.fromEmail || '').toLowerCase()
+  const map = new Map<string, SelectValue>()
+  opts.forEach(o => {
+    const key = String(o.value || '').toLowerCase()
+    if (!key) return
+    if (selfEmail && key === selfEmail) return
+    if (!map.has(key)) map.set(key, o)
+  })
+
+  return Array.from(map.values()).sort((a, b) => String(a.label).localeCompare(String(b.label)))
+}
+
+const loadRecipients = async () => {
+  isLoadingRecipients.value = true
+  try {
+    const [candidates, recruiters] = await Promise.all([
+      inboxStore.getCandidatesList().catch(() => [] as CandidateListItem[]),
+      inboxStore.getRecruiterList().catch(() => [] as RecruiterListItem[]),
+    ])
+
+    recipientOptions.value = buildRecipientOptions(candidates, recruiters)
+  } finally {
+    isLoadingRecipients.value = false
+  }
+}
+
+const openNewMessageDialog = () => {
+  newMessageReceiver.value = ''
+  newMessageText.value = ''
+
+  // Open immediately — don't block the modal while fetching.
+  showNewMessagePopup.value = true
+
+  // If we already have options (or store-cached lists), we can keep them.
+  // Otherwise load in the background.
+  if (!recipientOptions.value.length) {
+    void loadRecipients()
+  }
+}
+
+const closeNewMessagePopup = () => {
+  showNewMessagePopup.value = false
+}
+
+const pendingNewMessageReceiver = ref<string | null>(null)
+
+const sendNewMessage = () => {
+  const to = newMessageReceiver.value.trim()
+  const msg = newMessageText.value.trim()
+  if (!to || !msg) return
+
+  // join explicit room for new message
+  const from = authStore.userEmail || chat.fromEmail
+  chat.join(to, [from || '', to])
+  chat.send({
+    message: msg,
+    isMsg: true,
+    subject: '',
+    datetime: new Date(),
+  })
+
+  pendingNewMessageReceiver.value = to
+
+  showNewMessagePopup.value = false
+}
+
+const delChatHistory = async () => {
+  if (!roomMembers.value.length) return
+  const res = await confirm({
+    type: 'confirm',
+    title: 'Delete Chat History?',
+    message: 'Are you sure you want to delete this chat history?',
+  })
+  if (!res.accepted) return
+
+  await inboxStore.deleteChatGroup(roomMembers.value)
+  // reset
+  chats.value = []
+  toEmail.value = ''
+  roomMembers.value = []
+  selectedMessage.value = null
+  selectedMessageInfo.value = null
+  openMessageMenu.value = false
+
+  // refresh list
+  await getMessages()
+}
+
+const timeline = computed<TimelineItem[]>(() => {
+  const from = authStore.userEmail || chat.fromEmail
+  const items: TimelineItem[] = []
+
+  let lastDayKey: string | null = null
+  chats.value.forEach(m => {
+    const dayKey = dayjs(m.createdDate).format('YYYY-MM-DD')
+    if (dayKey !== lastDayKey) {
+      // Avoid relying on the optional `calendar` Dayjs plugin
+      const created = $dayjs(m.createdDate).startOf('day')
+      const today = $dayjs().startOf('day')
+      const diffDays = today.diff(created, 'day')
+
+      const label =
+        diffDays === 0
+          ? 'Today'
+          : diffDays === 1
+            ? 'Yesterday'
+            : diffDays > 1 && diffDays <= 7
+              ? `Last ${created.format('dddd')}`
+              : created.format('DD/MM/YYYY')
+      items.push({ type: 'day', key: `day-${dayKey}`, label })
+      lastDayKey = dayKey
+    }
+
+    items.push({
+      type: 'msg',
+      key: `msg-${m.id}`,
+      isMine: m.fromEmail === from,
+      message: m,
+    })
+  })
+
+  return items
+})
+
+onMounted(async () => {
+  await getMessages()
+
+  // select from query or latest
+  const qEmail = typeof route.query.email === 'string' ? decodeURIComponent(route.query.email) : ''
+  if (qEmail) {
+    await messageSelectedByEmail(qEmail)
+  } else if (filteredMessages.value.length) {
+    await messageSelectedByEmail(filteredMessages.value[0].userEmail)
+  }
+
+  // websocket handlers
+  if (chat.ws) {
+    chat.ws.onopen = () => {
+      if (toEmail.value && roomMembers.value.length) chat.join(toEmail.value, roomMembers.value)
+    }
+
+    chat.ws.onmessage = async event => {
+      const message = JSON.parse(event.data)
+      if (!message?.msg) return
+
+      // backend payload isn't consistent across environments:
+      // sometimes it uses `recev`, sometimes `recipient` and it can be a string or string[]
+      const rawRecipient = message?.recev ?? message?.recipient
+      const recipients: string[] = Array.isArray(rawRecipient)
+        ? rawRecipient.filter(Boolean)
+        : rawRecipient
+          ? [rawRecipient]
+          : []
+
+      // ack
+      chat.receive({
+        fromEmail: message.username,
+        recipient: recipients,
+        isMsg: true,
+      })
+
+      if (message.username !== authStore.userEmail) {
+        showSuccess({ message: `New message received from ${message.username}` })
+      }
+
+      // refresh list and history
+      await getMessages(false)
+
+      // if a new message was initiated, auto-select that conversation when it appears
+      if (pendingNewMessageReceiver.value) {
+        const shouldSelect =
+          message?.username === pendingNewMessageReceiver.value || recipients.includes(pendingNewMessageReceiver.value)
+
+        if (shouldSelect) {
+          await messageSelectedByEmail(pendingNewMessageReceiver.value)
+          pendingNewMessageReceiver.value = null
+          return
+        }
+      }
+
+      if (selectedMessageInfo.value) {
+        await getChatHistory()
+      }
+
+      // clear composer if I sent it
+      if (message.username === (authStore.userEmail || chat.fromEmail)) {
+        newChatMessage.value = ''
+      }
+    }
+  }
+})
+</script>

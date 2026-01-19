@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import defaultImg from '~/assets/images/user/default-pic.png'
+import defaultImg from '/user/default-pic.png'
 
 const { recentActivityCount } = storeToRefs(usePFStore())
 

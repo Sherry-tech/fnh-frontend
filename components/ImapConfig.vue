@@ -84,7 +84,7 @@ const onCancel = () => {
 const onSubmit = handleSubmit(async values => {
   const payload: Partial<typeof values> = { ...values }
   delete payload.imap_security
-
+  payload.imap_port = Number(values.imap_port)
   // Only send password when user actually changed it.
   // This prevents overwriting the existing password with the same value.
   const currentPassword = imapConfig.value?.imap_password ?? ''

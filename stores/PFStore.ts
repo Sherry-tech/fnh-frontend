@@ -98,7 +98,6 @@ export const usePFStore = defineStore('PFStore', () => {
   const getNewStatusCandidatePF = async (payload: getNewStatusCandidatePayload) => {
     try {
       const res = await getNewStatusCandidate(payload)
-      console.log('RES', res.data)
       pfCandidateActivities.value = res.data
     } catch (e) {
       if (isAxiosError(e)) {
