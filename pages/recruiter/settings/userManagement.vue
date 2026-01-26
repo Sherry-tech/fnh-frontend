@@ -44,6 +44,9 @@
         >
           <template #header>
             <img alt="rec-pic" class="rounded-t-lg object-cover" :src="defaultPic" />
+            <div class="absolute right-2 top-2 cursor-pointer rounded-full" @click="removeRecruiter(rec.emailId, true)">
+              <BaseButton variant="text" rounded severity="danger" icon="pi pi-times" size="small" />
+            </div>
           </template>
           <template #title>
             <div class="flex flex-nowrap items-center justify-between">
@@ -131,8 +134,8 @@ const schema = yup.object({
   users: yup.array().of(
     yup.object({
       email: yup.string().email('Invalid email').required('Email is required'),
-      firstName: yup.string().required('First name is required'),
-      lastName: yup.string().required('Last name is required'),
+      firstName: yup.string().min(2).max(30).required('First name is required'),
+      lastName: yup.string().min(2).max(30).required('Last name is required'),
       recruiterDepartment: yup
         .array()
         .of(yup.string())

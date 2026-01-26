@@ -113,7 +113,10 @@ const slotUsed = computed(() => {
 const alreadySelected = computed(() => {
   return selectedBenefits.value?.find(
     benefit =>
-      benefit.slNo === props.serialNumber && benefit.benefitType === props.benefitType && benefit.copyBenName !== '',
+      benefit.slNo === props.serialNumber &&
+      benefit.benefitType === props.benefitType &&
+      benefit.copyBenName !== '' &&
+      benefit.published,
   )
 })
 

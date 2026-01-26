@@ -144,10 +144,6 @@ const props = defineProps<{
   selectedQuestion?: number
 }>()
 
-onMounted(() => {
-  console.log('params', params)
-})
-
 const isProfessional = computed(() => {
   return ['Professional experienced', 'Professional Experienced', 'Expert', 'Job Starter'].includes(
     props.candidateDetails?.careerStage || '',

@@ -24,17 +24,18 @@ export const publicRoutes: RouteLocation['name'][] = [
 
 export const isPublicRoute = (to: RouteLocationNormalized) => {
   const { isLoggedIn, isCandidate, isRecruiter } = useAuthStore()
-  const videoInterviewRegex = /\/video-interview\/[a-fA-F0-9]{24}\/[a-fA-F0-9]{24}\/?$/
+  const videoInterviewRegex =
+    /\/job-interview\/[a-fA-F0-9]{24}\/[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\/?$/
   if (videoInterviewRegex.test(to.path)) {
     const pathSegments = to.path.split('/')
     const uniqueId = pathSegments[3]
     const jcId = pathSegments[2]
-    window.location.href = `/video-interview/${jcId}?uniqueId=${uniqueId}`
+    window.location.href = `/job-interview/${jcId}?uniqueId=${uniqueId}`
     return true
   }
   // Allow routing to public routes for all users
   if (to.path.includes('/public') || publicRoutes.includes(to.name)) {
-    if (to.name === 'jobs' || to.name === 'job-bookingId-companyId') {
+    if (to.name === 'jobs' || to.name === 'job-bookingId-companyId' || to.name === 'candidate-profile-id') {
       if (!isLoggedIn) {
         setPageLayout('default')
       } else if (isCandidate) {

@@ -19,10 +19,10 @@
       >
         <img :src="image" class="h-full w-full rounded-none object-cover" />
         <div class="absolute inset-0 rounded-lg bg-black bg-opacity-50 opacity-0 group-hover:opacity-100">
-          <BaseIcon v-if="!isSelected(image)" class="absolute right-2 top-2 h-6 w-6 text-white prime-check-circle" />
+          <!-- <BaseIcon v-if="!isSelected(image)" class="absolute right-2 top-2 h-6 w-6 text-white prime-check-circle" /> -->
         </div>
         <div v-if="isSelected(image)" class="absolute inset-0 rounded-lg">
-          <BaseIcon class="absolute right-2 top-2 h-6 w-6 text-white prime-check-circle" />
+          <!-- <BaseIcon class="absolute right-2 top-2 h-6 w-6 text-white prime-check-circle" /> -->
         </div>
 
         <BaseIcon

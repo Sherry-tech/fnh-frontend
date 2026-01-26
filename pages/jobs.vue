@@ -54,6 +54,7 @@
               :remove-bookmark="handleRemoveBookmark"
               :add-to-bookmarks="handleAddToBookmark"
               :tab="JobTabs.JOBS"
+              :show-options="!isRecruiter"
             />
             <div class="flex items-center justify-center" v-if="!fetchingJobs && jobResults.length === 0">
               <p class="text-2xl text-gray-500">No jobs found</p>
@@ -82,6 +83,7 @@
               :remove-bookmark="handleRemoveBookmark"
               :add-to-bookmarks="handleAddToBookmark"
               :tab="JobTabs.BOOKMARKS"
+              :show-options="!isRecruiter"
             />
           </div>
           <div v-if="!markedJobs.length" class="flex h-[50vh] flex-col items-center justify-center">
@@ -105,6 +107,7 @@
               :remove-bookmark="handleRemoveBookmark"
               :add-to-bookmarks="handleAddToBookmark"
               :tab="JobTabs.APPLICATIONS"
+              :show-options="!isRecruiter"
             />
           </div>
         </PrimeTabPanel>
@@ -140,6 +143,7 @@
           :remove-bookmark="handleRemoveBookmark"
           :add-to-bookmarks="handleAddToBookmark"
           :tab="JobTabs.JOBS"
+          :show-options="!isRecruiter"
         />
       </div>
       <div class="flex items-center justify-center" v-if="!fetchingJobs && jobResults.length === 0">
@@ -177,7 +181,7 @@ const pageState = ref<PageState>('loading')
 const { showSuccess } = useMetruToast()
 const showFilters = ref<boolean>(false)
 const fetchingJobs = ref<boolean>(false)
-const { isLoggedIn } = useAuthStore()
+const { isLoggedIn, isRecruiter } = useAuthStore()
 const params = useUrlSearchParams<Record<string, any>>('history', {
   removeFalsyValues: true,
   removeNullishValues: true,

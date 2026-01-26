@@ -34,7 +34,7 @@
       <!-- DOSSIER HEADER -->
       <section class="flex items-center space-x-14 pb-10 pl-10 print:pl-0">
         <img
-          :src="candidateDetails.cProfilePic ?? defaultImg"
+          :src="candidateDetails.cProfilePic || '/user/default-pic.png'"
           alt="candidate-picture"
           class="mt-4 h-56 w-56 rounded-full border-4 border-solid border-secondary-500 print:h-44 print:w-44"
           loading="lazy"
@@ -43,8 +43,8 @@
           <h1 class="text-5xl print:text-4xl">
             {{
               formatFullName(
-                candidateDetails.firstName || candidateDetails.userFirstName,
-                candidateDetails.lastName || candidateDetails.userLastName,
+                candidateDetails.userFirstName || candidateDetails.userFirstName,
+                candidateDetails.userLastName || candidateDetails.userLastName,
               )
             }}
           </h1>
@@ -85,7 +85,6 @@
 
 <script setup lang="ts">
 import type { PageState } from '~/ts/types/general.types'
-import defaultImg from '~/assets/images/user/default-pic.png'
 
 // TODO
 // Precire section
@@ -99,9 +98,9 @@ definePageMeta({
 const route = useRoute()
 const internalRef = route.query.ref
 
-const { getInfo, getDetailsById } = useCandidateStore()
-const { candidateInfo, isLoading } = storeToRefs(useCandidateStore())
-const candidateDetails = ref<any>(null)
+const { getInfo, getDetailsById, getDetails } = useCandidateStore()
+const { candidateInfo, isLoading, candidateDetails } = storeToRefs(useCandidateStore())
+// const candidateDetails = ref<any>(null)
 const pageState = ref<PageState>('loading')
 
 const candidateData = computed(() => {
@@ -134,12 +133,12 @@ onMounted(async () => {
       }
       candidateDetails.value = fetchedDetailsById
     } else {
-      const fetchedInfo = await getInfo()
+      const fetchedInfo = await getDetails()
       if (!fetchedInfo?._id?.$oid) {
         pageState.value = 'error'
         return console.error('No valid ID found in info')
       }
-      candidateDetails.value = fetchedInfo
+      // candidateDetails.value = fetchedInfo
     }
 
     pageState.value = 'ready'

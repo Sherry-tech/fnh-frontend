@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="showProfile" class="grid gap-6">
+    <div v-if="showProfile" class="mx-auto grid max-w-[1080px] gap-6">
       <CandidateDashboardProfile
         :isEditable="isEditable"
         :candidate-details="candidateDetails"
@@ -16,7 +16,7 @@
             />
 
             <i
-              v-if="!fromRS"
+              v-if="!fromRS && isLoggedIn"
               v-tooltip.top="'View candidate dossier'"
               class="iconify cursor-pointer text-2xl prime-print"
               @click="navigate"
@@ -71,7 +71,7 @@ const route = useRoute('candidate-profile-id')
 const { getDetailsById } = useCandidateStore()
 const CMStore = useCandidateManagementStore()
 const { candidateDetailsById: candidateDetails } = storeToRefs(useCandidateStore())
-const { isRecruiter } = storeToRefs(useAuthStore())
+const { isRecruiter, isLoggedIn } = storeToRefs(useAuthStore())
 const loading = ref<boolean>(false)
 const internalRef = ref('')
 const showRefrenceModal = ref<boolean>(false)
