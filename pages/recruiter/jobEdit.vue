@@ -97,6 +97,7 @@ import RecruiterJobVideo from '~/components/RecruiterJobVideo.vue'
 import BaseButton from '~/components/base/Button.vue'
 
 const { getJobAdById, publish } = useJobStore()
+const genAIStore = useGenAIStore()
 const { getJobCodeByBookingId } = useJobcodeStore()
 const { t } = useI18n()
 const route = useRoute('recruiter-jobEdit')
@@ -128,6 +129,7 @@ onUnmounted(() => {
   jobcodeGeneralInfo.value.description = ''
   jobcodeGeneralInfo.value.jobcodeTitle = ''
   jobcodeGeneralInfo.value.onboardingTitle = ''
+  genAIStore.resetStore()
 })
 const nextStep = () => {
   const currentStep = parseInt(step.value)

@@ -22,7 +22,7 @@
                 <span class="font-semibold">{{ $t('jobManagement.JC.question') }} {{ index + 1 }}</span>
                 <p class="ml-4 text-gray-600">{{ question.question_text }}</p>
               </div>
-              <BaseIcon class="prime prime-play" @click="playVideo(question.video_path)" />
+              <BaseIcon v-if="question.video_path" class="prime prime-play" @click="playVideo(question.video_path)" />
             </li>
           </ul>
         </div>

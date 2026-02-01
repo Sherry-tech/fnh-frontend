@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-y-6">
-    <div v-for="(question, index) in jobCodeQuestions" :key="question._id?.$oid">
+    <div v-for="(question, index) in jobCodeQuestions" :key="question._id?.$oid || index">
       <RecruiterJCQuestion
         :questionObj="question"
         :ques-no="question.question_no"
@@ -30,12 +30,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useJobcodeStore } from '~/stores/jobcodeStore'
 import RecruiterJCQuestion from '~/components/RecruiterJCQuestion.vue'
 
 const jobcodeStore = useJobcodeStore()
+const genAIStore = useGenAIStore()
+const { jobQuestions } = storeToRefs(genAIStore)
 const { jobCodeQuestions } = storeToRefs(jobcodeStore)
 const emit = defineEmits(['validateQuestions'])
 const route = useRoute()
@@ -53,8 +55,17 @@ const defaultQuestion: any = {
   delete: false,
 }
 
+const applyGeneratedQuestions = (questions: { question: string }[]) => {
+  // Reset child refs to avoid pointing to old components after list replacement
+  childRefs.value = []
+  jobCodeQuestions.value = questions.map((q, index) => ({
+    ...defaultQuestion,
+    question_no: index + 1,
+    question_text: q.question,
+  }))
+}
+
 const validateAll = async () => {
-  console.log('JC QUESTIONS', jobCodeQuestions.value)
   let result = true
   for (const child of childRefs.value) {
     let res = await child.validate()
@@ -68,10 +79,30 @@ const validateAll = async () => {
 
 onMounted(() => {
   emit('validateQuestions', validateAll)
-  if (jobCodeQuestions.value.length === 0) {
+  if (jobCodeQuestions.value.length === 0 && (!jobQuestions.value || jobQuestions.value.length === 0)) {
     jobCodeQuestions.value.push({ ...defaultQuestion, question_text: '' })
+    return
+  }
+  if (jobCodeQuestions.value.length === 0 && jobQuestions.value && jobQuestions.value.length > 0) {
+    applyGeneratedQuestions(jobQuestions.value)
+    return
   }
 })
+
+watch(
+  jobCodeQuestions,
+  newQues => {
+    if (newQues.length === 0 && (!jobQuestions.value || jobQuestions.value.length === 0)) {
+      jobCodeQuestions.value.push({ ...defaultQuestion, question_text: '' })
+      return
+    }
+    if (newQues.length === 0 && jobQuestions.value && jobQuestions.value.length > 0) {
+      applyGeneratedQuestions(jobQuestions.value)
+      return
+    }
+  },
+  { deep: true },
+)
 
 const addQuestion = () => {
   const nextQuesNum =
@@ -97,8 +128,6 @@ const deleteQuestion = (index: number) => {
 }
 
 const moveQuestion = (from: number, to: number) => {
-  console.log('from', from)
-  console.log('to', to)
   const [movedQuestion] = jobCodeQuestions.value.splice(from, 1)
   jobCodeQuestions.value.splice(to, 0, movedQuestion)
 

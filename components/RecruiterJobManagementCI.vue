@@ -147,6 +147,8 @@ onMounted(() => {
   fetch()
 })
 
+const emit = defineEmits(['openConfigureDialog'])
+
 const fetch = async () => {
   loading.value = true
   await JMStore.getCategoryList(recruiterInfo.value?.corporateInfo.companyId!)
@@ -206,17 +208,21 @@ const mapProducts = () => {
 }
 
 const navigateToEdit = async (data: any) => {
-  navigateTo({
-    path: '/recruiter/jobEdit',
-    query: {
-      bookingId: data.bookingId,
-      companyId: data.companyId.$oid,
-      mainProduct: data.mainProduct,
-      isConnected: data.isConnectedProduct,
-      precire: data.isPrecire,
-      jobReel: data.jobReelTag,
-    },
-  })
+  if (data.JobAd.length || data.JobCode.length) {
+    navigateTo({
+      path: '/recruiter/jobEdit',
+      query: {
+        bookingId: data.bookingId,
+        companyId: data.companyId.$oid,
+        mainProduct: data.mainProduct,
+        isConnected: data.isConnectedProduct,
+        precire: data.isPrecire,
+        jobReel: data.jobReelTag,
+      },
+    })
+  } else {
+    emit('openConfigureDialog', data)
+  }
 }
 
 const navigateToCM = async (data: any) => {

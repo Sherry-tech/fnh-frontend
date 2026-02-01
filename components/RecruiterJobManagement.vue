@@ -38,7 +38,7 @@
               <BaseIcon
                 v-tooltip.top="'Create'"
                 v-else
-                @click="navigateToJobEdit(data)"
+                @click="navigateToJobEdit(data, true)"
                 class="cursor-pointer text-sm prime-external-link"
               />
             </div>
@@ -59,7 +59,7 @@
               <i
                 v-tooltip.top="'Edit'"
                 class="pi pi-pencil cursor-pointer"
-                @click="navigateToJobEdit(data)"
+                @click="navigateToJobEdit(data, true)"
                 style="font-size: 1rem"
               />
               <i
@@ -216,6 +216,8 @@ const selectedJC = ref<Jobcode | null>(null)
 const selectedJobCodeId = ref('')
 const selectedJobCodeLink = ref('')
 
+const emit = defineEmits(['openConfigureDialog'])
+
 watch(locale, newVal => {
   console.log('newVal: ', newVal)
 })
@@ -266,7 +268,11 @@ const submitContactForm = handleSubmit(async values => {
   }
 })
 
-const navigateToJobEdit = async (data: any) => {
+const navigateToJobEdit = async (data: any, configure: boolean = false) => {
+  if (configure) {
+    emit('openConfigureDialog', data)
+    return
+  }
   await navigateTo({
     path: '/recruiter/jobEdit',
     query: {

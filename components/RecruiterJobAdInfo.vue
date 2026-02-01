@@ -204,6 +204,7 @@ const { graduationTypes: graduations } = useGraduationTypes()
 const { careerStages } = useCareerStage()
 const { industryList: industries } = useIndustryList()
 const { showError } = useMetruToast()
+const { jobDescription } = useGenAIStore()
 const { employmentTypes } = useEmploymentTypes()
 const { updateGeneralInformation, createGeneralInformation, getJobAdById } = useJobStore()
 const { fieldsOfActivity } = useFieldsOfActivity()
@@ -232,6 +233,42 @@ const handleWordCount = (event: any, key: keyof typeof wordLimits) => {
   const wordCount = event.textValue.trim().length
   descriptions[key] = event.htmlValue
   wordLimits[key] = 999 - wordCount
+}
+
+interface JobDetails {
+  responsibilities: string
+  requirements: string
+}
+
+const parseJobContent = (text: string): JobDetails | null => {
+  // Regex 1: The starting point
+  const respRegex = /responsibilities/i
+
+  // Regex 2: The marker for the next section (Qualifications OR Requirements)
+  // The 's?' makes the plural 's' optional
+  const nextSectionRegex = /qualification[s]?|requirement[s]?/i
+
+  const respMatch = respRegex.exec(text)
+  if (!respMatch) return null
+
+  // Search for the next section marker ONLY in the text AFTER responsibilities
+  const textAfterResp = text.slice(respMatch.index + respMatch[0].length)
+  const nextMatch = nextSectionRegex.exec(textAfterResp)
+
+  if (!nextMatch) {
+    return null
+  }
+
+  // Calculate the absolute index of the second marker in the original string
+  const nextSectionAbsoluteIndex = respMatch.index + respMatch[0].length + nextMatch.index
+
+  return {
+    // Everything from 'Responsibilities' up to the start of the next section
+    responsibilities: text.slice(respMatch.index, nextSectionAbsoluteIndex).trim(),
+
+    // Everything from the next section marker to the very end
+    requirements: text.slice(nextSectionAbsoluteIndex).trim(),
+  }
 }
 
 const salaryTypes = [
@@ -313,7 +350,13 @@ const stripHtmlTags = (htmlString: string) => {
   return htmlString.replace(regex, '')
 }
 
-const updateWordCounts = () => {
+const updateWordCounts = (genDescriptions: boolean = false) => {
+  if (genDescriptions) {
+    wordLimits.requiredQualification = 999 - stripHtmlTags(descriptions.requiredQualification).length
+    wordLimits.taskDescription = 999 - stripHtmlTags(descriptions.taskDescription).length
+    return
+  }
+  if (props.jobAdDetail === undefined) return
   const { presentYourCompany, requiredQualification, taskDescription, employeeBenefits } = props.jobAdDetail
   const companyDescription = stripHtmlTags(presentYourCompany)
   const _requiredQualification = stripHtmlTags(requiredQualification)
@@ -342,10 +385,20 @@ onMounted(() => {
       jobLocation: jobDetail.jobLocation,
     })
     descriptions.presentYourCompany = jobDetail.presentYourCompany
-    descriptions.requiredQualification = jobDetail.requiredQualification
-    descriptions.taskDescription = jobDetail.taskDescription
+    // descriptions.requiredQualification = jobDetail.requiredQualification
+    // descriptions.taskDescription = jobDetail.taskDescription
     descriptions.employeeBenefits = jobDetail.employeeBenefits
     updateWordCounts()
+  }
+
+  if (jobDescription) {
+    const parsedDetails = parseJobContent(jobDescription)
+    console.log('parsedDetails: ', parsedDetails)
+    if (Object.keys(parsedDetails || {}).length > 0) {
+      descriptions.taskDescription = parsedDetails?.responsibilities || ''
+      descriptions.requiredQualification = parsedDetails?.requirements || ''
+      updateWordCounts(true)
+    }
   }
 })
 </script>

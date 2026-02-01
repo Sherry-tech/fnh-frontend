@@ -190,6 +190,7 @@ export const useJobcodeStore = defineStore(
                 return ques
               }),
           )
+          console.log('questions in ST: ', questions)
           jobCodeQuestions.value = questions
         } else {
           isJCPro.value = false

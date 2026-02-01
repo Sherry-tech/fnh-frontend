@@ -53,6 +53,7 @@ const props = defineProps<{
 const emit = defineEmits(['validateInfo'])
 const route = useRoute()
 const { jobcodeGeneralInfo } = storeToRefs(useJobcodeStore())
+const { jobTitle, jobDescription } = useGenAIStore()
 const companyId = computed(() => String(route.query.companyId || ''))
 const bookingId = computed(() => String(route.query.bookingId || ''))
 const { validate, setFieldValue } = useForm({
@@ -65,6 +66,9 @@ const { validate, setFieldValue } = useForm({
 
 onMounted(() => {
   emit('validateInfo', validate)
-  setFieldValue('jobcodeTitle', jobcodeGeneralInfo.value.jobcodeTitle)
+
+  if (jobTitle) {
+    jobcodeGeneralInfo.value.jobcodeTitle = jobTitle
+  } else setFieldValue('jobcodeTitle', jobcodeGeneralInfo.value.jobcodeTitle)
 })
 </script>
