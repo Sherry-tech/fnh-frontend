@@ -9,7 +9,7 @@ import type {
   TrimmingInformationPayload,
 } from '~/ts/types/jobcode.types'
 
-export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
+export const jobcodeRepository = ({ $apiV1, $apiV3 } = useNuxtApp()) => ({
   getJobcodeById(params: JobcodeRequestParams) {
     return $apiV1<JobcodeResponse>({
       method: 'GET',
@@ -100,6 +100,13 @@ export const jobcodeRepository = ({ $apiV1 } = useNuxtApp()) => ({
       method: 'POST',
       data: payload,
       url: '/jobcode/update',
+    })
+  },
+  performJCEvaluation(payload: GenericObject) {
+    return $apiV3({
+      method: 'POST',
+      data: payload,
+      url: 'ai/jobcode/evaluation',
     })
   },
   deleteJCQuestion(payload: GenericObject) {

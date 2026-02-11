@@ -18,7 +18,7 @@
         @delete="deleteQuestion"
       />
     </div>
-    <div class="flex justify-end">
+    <div v-if="jobCodeQuestions.length < 10" class="flex justify-end">
       <BaseButton theme="secondary" @click="addQuestion">
         <template #icon>
           <BaseIcon name="pi pi-plus" />
@@ -67,7 +67,8 @@ const applyGeneratedQuestions = (questions: { question: string }[]) => {
 
 const validateAll = async () => {
   let result = true
-  for (const child of childRefs.value) {
+  const quesRefs = childRefs.value.slice(0, jobCodeQuestions.value.length)
+  for (const child of quesRefs) {
     let res = await child.validate()
     if (!res.valid) {
       result = false

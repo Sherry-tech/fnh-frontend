@@ -68,7 +68,7 @@ onMounted(() => {
   emit('validateInfo', validate)
 
   if (jobTitle) {
-    jobcodeGeneralInfo.value.jobcodeTitle = jobTitle
+    setFieldValue('jobcodeTitle', jobTitle)
   } else setFieldValue('jobcodeTitle', jobcodeGeneralInfo.value.jobcodeTitle)
 })
 </script>

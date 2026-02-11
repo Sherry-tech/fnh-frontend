@@ -55,7 +55,7 @@
         </div>
       </div>
 
-      <div class="flex justify-end">
+      <div v-if="canAddCustomQuestion" class="flex justify-end">
         <BaseButton severity="secondary" class="font-semibold" @click="addCustomQuestion">
           <span class="flex items-center gap-2">
             <BaseIcon class="prime prime-plus" />
@@ -91,7 +91,11 @@ const emit = defineEmits<{
   navigate: []
 }>()
 
+const MAX_QUESTIONS = 10
+
 const descriptionPreview = computed(() => truncate(jobDescription.value, 240))
+
+const canAddCustomQuestion = computed(() => (jobQuestions.value?.length ?? 0) < MAX_QUESTIONS)
 
 const updateQuestion = (index: number, val: string) => {
   genAIStore.updateJobQuestion(index, val)
@@ -106,6 +110,7 @@ const deleteQuestion = (index: number) => {
 }
 
 const addCustomQuestion = () => {
+  if (!canAddCustomQuestion.value) return
   genAIStore.addCustomJobQuestion('')
 }
 

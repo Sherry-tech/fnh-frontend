@@ -7,6 +7,7 @@
             type="text"
             :label="t('jobManagement.JAInfo.jobTitle')"
             name="jobTitle"
+            :default-value="jobTitle"
             :placeholder="t('jobManagement.JAInfo.jobTitlePlaceholder')"
             required
           />
@@ -204,7 +205,7 @@ const { graduationTypes: graduations } = useGraduationTypes()
 const { careerStages } = useCareerStage()
 const { industryList: industries } = useIndustryList()
 const { showError } = useMetruToast()
-const { jobDescription } = useGenAIStore()
+const { jobDescription, jobTitle } = useGenAIStore()
 const { employmentTypes } = useEmploymentTypes()
 const { updateGeneralInformation, createGeneralInformation, getJobAdById } = useJobStore()
 const { fieldsOfActivity } = useFieldsOfActivity()

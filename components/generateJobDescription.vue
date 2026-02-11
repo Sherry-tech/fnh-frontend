@@ -94,7 +94,8 @@
       <BaseTextarea
         v-if="jobDescription"
         name="jobDescriptionSummary"
-        :value="jobDescription"
+        v-model="jobDescription"
+        :default-value="jobDescription"
         :rows="8"
         :maxlength="maxChars"
         placeholder="Example: We're looking for a Senior Software Engineer..."

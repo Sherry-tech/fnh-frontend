@@ -138,7 +138,6 @@ const handlePreview = async () => {
         return
       }
     }
-    console.log('HEEEE')
     await upsertJC()
     getJobCodeByBookingId(bookingId.value)
     emit('next')

@@ -233,13 +233,13 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
       const commentIndx = application.comments.comments.findIndex(
         (comment: any) => (comment._id?.$oid || comment.id) === data.commentId,
       )
-      console.log('comment index', commentIndx)
+
       application.comments.comments.splice(commentIndx, 1)
       application.rating = application.comments.comments.reduce(
         (acc: number, curr: Comment) => Math.max(acc, curr.rating),
         0,
       )
-      console.log('application after delete', application)
+
       sortedList.value[candidateApplicationIndx] = { ...application }
       sortedList.value = [...sortedList.value]
       return response.data
@@ -365,7 +365,6 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
       const response = await candidateManagement.getInvitedCandidateList(bookingId, noAuth)
 
       const list = mapStatusAndInviteDate(response.data)
-      console.log('LIST', list)
       inviteList.value = list
       return response.data
     } catch (e) {

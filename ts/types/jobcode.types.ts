@@ -1,5 +1,34 @@
 export type JobcodeResponse = Array<Jobcode | InviteInfo>
 
+export interface MongoId {
+  $oid: string
+}
+
+export interface CandidateScores {
+  experience: number
+  overall: number
+  relevance: number
+  skills_match: number
+}
+
+export interface CandidateEvaluation {
+  candidate_id: string
+  summary: string
+  candidate_email: string
+  scores: CandidateScores
+}
+
+export interface AIEvaluation {
+  _id: MongoId
+  booking_id: number
+  company_id: MongoId
+  // Keeping the key as 'candidate_evalution' to match your API's spelling
+  candidate_evalution: CandidateEvaluation[]
+}
+
+// If you are fetching a list:
+export type AIEvaluationList = AIEvaluation[]
+
 export type Jobcode = {
   updated_at: CreatedAt
   enableTranscription: boolean
@@ -16,6 +45,7 @@ export type Jobcode = {
   created_at: CreatedAt
   RecruiterInfo: RecruiterInfo[]
   activ: boolean
+  OpenApiEvaluation?: AIEvaluationList
   onBoardingTitle: string
   webexRooms: WebexRooms
   precirePriority: string[]

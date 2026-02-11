@@ -315,6 +315,19 @@ export const useJobcodeStore = defineStore(
       }
     }
 
+    const JCEval = async (payload: GenericObject) => {
+      try {
+        await jobcode.performJCEvaluation(payload)
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showWarning({ message })
+          throw e
+        }
+      }
+    }
+
     const checkExpiredInterview = async () => {
       if (jobcodeData.value?.expired) {
         const response = await confirm({
@@ -690,6 +703,7 @@ export const useJobcodeStore = defineStore(
       jobcodePublish,
       onboardingVideo,
       mergeType,
+      JCEval,
       transcriptionLanguage,
       aiAnalysisFieldOfActivity,
       removeVideo,

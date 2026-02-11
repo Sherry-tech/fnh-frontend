@@ -7,7 +7,18 @@
       class="mb-4"
     >
       <template #icons>
-        <div class="flex items-center gap-6">
+        <div class="flex items-center justify-center gap-6">
+          <BaseButton
+            v-if="isEvalDue"
+            class="font-semibold"
+            severity="secondary"
+            size="small"
+            @click="generateEvaluation"
+            :disabled="!isEvalDue"
+          >
+            <BaseIcon class="prime text-lg prime-bolt" />
+            AI Evaluate
+          </BaseButton>
           <div class="flex cursor-pointer items-center gap-2" @click="inviteCandidate = true">
             <i class="pi pi-envelope" />
             <span>{{ $t('candidateManagement.invite') }}</span>
@@ -50,15 +61,66 @@
           <InfoVideo video-name="CM_sort" />
         </div>
       </template>
+
+      <!-- AI Top Recommendation -->
+      <div
+        v-if="AIEval?.highest"
+        class="mb-4 overflow-hidden rounded-2xl border-2 border-green-400 bg-gradient-to-b from-green-100 to-white"
+      >
+        <div class="flex items-start gap-4 p-5">
+          <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-green-400">
+            <BaseIcon class="text-3xl text-white prime-trophy" />
+          </div>
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="text-2xl font-semibold text-green-400">AI Top Recommendation</div>
+              <div class="rounded-full bg-green-500 px-3 py-1 text-sm font-semibold text-white">BEST MATCH</div>
+            </div>
+            <div class="mt-1 text-surface-500">Based on skills, experience, and job requirements analysis</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-4 px-5 pb-5 md:flex-row md:items-end md:justify-between">
+          <div class="flex-1">
+            <div class="text-3xl font-semibold text-surface-900">{{ AIEval.highest.name || '' }}</div>
+            <div class="mt-1 text-surface-500">{{ AIEval.highest.summary || '' }}</div>
+
+            <div class="mt-6 flex flex-wrap gap-10">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Relevance</div>
+                <div class="text-2xl font-semibold text-green-400">{{ AIEval.highest.scores.relevance }}%</div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Experience</div>
+                <div class="text-2xl font-semibold text-green-400">{{ AIEval.highest.scores.experience }}%</div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Skills</div>
+                <div class="text-2xl font-semibold text-green-400">{{ AIEval.highest.scores.skills_match }}%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex w-full items-center justify-end md:w-auto">
+            <div class="rounded-2xl bg-gradient-to-b from-green-300 to-green-600 p-5 text-center text-white">
+              <div class="text-3xl font-bold leading-none">{{ AIEval.highest.scores.overall }}%</div>
+              <div class="mt-1 text-sm uppercase tracking-wider">Overall Score</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="flex items-center justify-between">
         <div class="mb-2">{{ $t('candidateManagement.desc') }}</div>
         <InfoVideo video-name="CM_canbox" />
       </div>
+
       <RecruiterCMPanel
         v-if="sortedList.length"
         v-for="(item, indx) in sortedList"
         :key="item._id.$oid"
         :candidateDetails="{ ...item }"
+        :eval-data="(AIEval && (AIEval as any)[item.userEmail]) || undefined"
         :selectedQuestion="selectedQuestion.value.questionNumber"
         :booking-id="`${query.bookingId as string}`"
         :company-id="`${query.companyId as string}`"
@@ -78,6 +140,8 @@
 </template>
 
 <script setup lang="ts">
+import type { CandidateEvaluation } from '~/ts/types/jobcode.types'
+
 const candidateManagementStore = useCandidateManagementStore()
 const jobcodeStore = useJobcodeStore()
 const { jobcodeDataByBookingId } = storeToRefs(jobcodeStore)
@@ -127,6 +191,48 @@ onUnmounted(async () => {
 
 watch(sortedList, newVal => {
   console.log('sorted List', newVal)
+})
+
+const generateEvaluation = async () => {
+  loading.value = true
+  await jobcodeStore.JCEval({
+    booking_id: query.bookingId as string,
+  })
+  await candidateManagementStore.getAppliedList(query.companyId! as string, query.bookingId! as string)
+  loading.value = false
+}
+const AIEval = computed(() => {
+  if (
+    jobcodeDataByBookingId.value &&
+    jobcodeDataByBookingId.value[0] &&
+    jobcodeDataByBookingId.value[0].OpenApiEvaluation &&
+    sortedList.value.length !== 0
+  ) {
+    const aiEval = jobcodeDataByBookingId.value[0].OpenApiEvaluation[0].candidate_evalution.reduce<
+      Record<string, CandidateEvaluation & { name?: string }>
+    >((acc: any, curr) => {
+      acc[curr.candidate_email] = curr
+      return acc
+    }, {})
+    const highest = jobcodeDataByBookingId.value[0].OpenApiEvaluation[0].candidate_evalution.sort(
+      (a, b) => b.scores.overall - a.scores.overall,
+    )[0]
+    aiEval.highest = highest
+    const highestCandidate = sortedList.value.find(candidate => candidate.userEmail === highest.candidate_email)
+    if (highestCandidate) {
+      aiEval.highest.name = `${highestCandidate.userFirstName} ${highestCandidate.userLastName}`
+    }
+    return aiEval
+  } else {
+    return undefined
+  }
+})
+
+const isEvalDue = computed(() => {
+  const appliedCandidates = sortedList.value.map(candidate => candidate.userEmail)
+  if (appliedCandidates.length === 1) return false
+  const evalCandidates = AIEval.value ? Object.keys(AIEval.value).filter(key => key !== 'highest') : []
+  return !evalCandidates.every(candidate => appliedCandidates.includes(candidate))
 })
 
 const questions = computed(() => {

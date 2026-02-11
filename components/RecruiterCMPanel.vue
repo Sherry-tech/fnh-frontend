@@ -87,6 +87,53 @@
       </transition>
     </template>
   </CandidateDashboardProfileInfo>
+
+  <!-- AI Evaluation (render only when evalData is provided) -->
+  <div
+    v-if="evalData && !notesMode"
+    class="relative float-right mx-6 my-4 w-3/4 max-w-[1200px] rounded-2xl border border-indigo-200 bg-indigo-50/50 p-6 pt-12"
+  >
+    <!-- Match badge (based on overall score) -->
+    <div
+      v-if="matchLabel"
+      class="absolute -top-6 left-1/2 z-10 -translate-x-1/2 select-none rounded-full px-5 py-3 text-center text-xl font-extrabold uppercase tracking-wide text-white shadow-lg"
+      :class="matchBadgeBg"
+    >
+      {{ matchLabel }}
+    </div>
+
+    <div class="mb-6 text-2xl font-semibold text-green-500">✨ AI Evaluation</div>
+
+    <div class="flex flex-wrap gap-7">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Relevance</div>
+        <div class="text-2xl font-semibold" :class="scoreTextColor">
+          {{ formatPercent(evalData?.scores?.relevance) }}
+        </div>
+      </div>
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Experience</div>
+        <div class="text-2xl font-semibold" :class="scoreTextColor">
+          {{ formatPercent(evalData?.scores?.experience) }}
+        </div>
+      </div>
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Skills match</div>
+        <div class="text-2xl font-semibold" :class="scoreTextColor">
+          {{ formatPercent(evalData?.scores?.skills_match) }}
+        </div>
+      </div>
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Overall score</div>
+        <div class="text-2xl font-semibold" :class="scoreTextColor">{{ formatPercent(evalData?.scores?.overall) }}</div>
+      </div>
+    </div>
+
+    <p v-if="evalData?.summary" class="mt-6 leading-relaxed text-surface-700">
+      {{ evalData.summary }}
+    </p>
+  </div>
+
   <template v-if="precireMode">
     <div class="mb-4 flex items-center justify-end gap-4 px-6">
       <span>Show full data</span>
@@ -94,6 +141,7 @@
     </div>
     <PrecireAnalysis :chart-data="precireData" :category="computedFieldOfActivity || ''" />
   </template>
+
   <template v-if="notesMode">
     <RecruiterCMNote
       v-for="(comment, indx) in candidate.comments.comments"
@@ -161,6 +209,7 @@
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import capitalizeFirstLetter from '~/utils/capatalise'
+import type { CandidateEvaluation } from '~/ts/types/jobcode.types'
 
 const props = defineProps<{
   candidateDetails: Partial<CandidateDetailsResponse> & Record<string, any>
@@ -168,6 +217,7 @@ const props = defineProps<{
   bookingId: string
   jobcodeId: string
   jobadId: string
+  evalData?: CandidateEvaluation
   selectedQuestion: number
 }>()
 
@@ -200,6 +250,52 @@ const { recruiterInfo, isCI } = storeToRefs(recruiterStore)
 const candidateManagementStore = useCandidateManagementStore()
 const { candidateStatuses } = storeToRefs(candidateManagementStore)
 const shareCandidate = ref<boolean>(false)
+
+const formatPercent = (val?: number) => (typeof val === 'number' && Number.isFinite(val) ? `${Math.round(val)}%` : '-')
+
+const overallScore = computed(() => props.evalData?.scores?.overall)
+
+type MatchTier = 'best' | 'good' | 'potential' | 'unknown'
+const matchTier = computed<MatchTier>(() => {
+  const score = overallScore.value
+  if (typeof score !== 'number' || !Number.isFinite(score)) return 'unknown'
+  if (score > 85) return 'best'
+  if (score >= 65) return 'good'
+  return 'potential'
+})
+
+const matchLabel = computed(() => {
+  if (matchTier.value === 'best') return 'BEST MATCH'
+  if (matchTier.value === 'good') return 'GOOD MATCH'
+  if (matchTier.value === 'potential') return 'POTENTIAL'
+  return ''
+})
+
+const matchBadgeBg = computed(() => {
+  switch (matchTier.value) {
+    case 'best':
+      return 'bg-gradient-to-r from-emerald-500 to-emerald-600'
+    case 'good':
+      return 'bg-gradient-to-r from-blue-500 to-blue-600'
+    case 'potential':
+      return 'bg-gradient-to-r from-amber-500 to-orange-500'
+    default:
+      return 'bg-surface-400'
+  }
+})
+
+const scoreTextColor = computed(() => {
+  switch (matchTier.value) {
+    case 'best':
+      return 'text-green-500'
+    case 'good':
+      return 'text-blue-600'
+    case 'potential':
+      return 'text-orange-600'
+    default:
+      return 'text-surface-600'
+  }
+})
 
 const statusColors = {
   New: 'bg-primary-500',
