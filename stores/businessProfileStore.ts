@@ -67,6 +67,24 @@ export const useBusinessProfileStore = defineStore(
       }
     }
 
+    const generateAboutus = async (url: string) => {
+      try {
+        const response = await businessProfileRepo.generateAboutus({ url })
+        businessProfileInfo.value = {
+          ...(businessProfileInfo.value ?? ({} as BusinessProfile)),
+          aboutUs: response.data.about_us,
+        }
+        return response.data.about_us
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
+      }
+    }
+
     const updateProfile = async (data: {
       published: boolean
       deleteBanner?: boolean
@@ -241,6 +259,7 @@ export const useBusinessProfileStore = defineStore(
       socials,
       inside,
       getProfile,
+      generateAboutus,
       getPublicProfile,
       updateProfile,
       updateBanner,

@@ -1,4 +1,3 @@
-import { use } from 'chai'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { emailRepository } from '~/repository/email'
@@ -9,6 +8,10 @@ import type { Product } from '~/ts/types/jobManagement.types'
 export const useEmailStore = defineStore('email', () => {
   const emails = ref<EmailListResponse>([])
   const email = ref<EmailResponse | null>(null)
+  const aiReply = ref('')
+  const subjectText = ref('')
+  // cached list of active job codes (JCs)
+  const activeJC = ref<Product[]>([])
   const repository = emailRepository()
   const JMRepo = useJobManagementStore()
 
@@ -46,7 +49,7 @@ export const useEmailStore = defineStore('email', () => {
     emails.value = newEmails
   }
 
-  const getActiveJC = async () => {
+  const getActiveJCs = async () => {
     try {
       const response = await JMRepo.getActiveList()
       const JCList: Product[] = []
@@ -55,17 +58,34 @@ export const useEmailStore = defineStore('email', () => {
           JCList.push(job)
         }
       })
-      return JCList
+      activeJC.value = JCList
+      return activeJC.value
     } catch (error) {
       console.error('Error fetching active job cards:', error)
+      activeJC.value = []
+      return activeJC.value
     }
   }
+
+  // backwards compatibility (older components call getActiveJC)
+  const getActiveJC = () => getActiveJCs()
 
   const deleteEmail = async (data: { name: string; message_id: string }) => {
     try {
       await repository.deleteEmail(data)
     } catch (error) {
       console.error('Error deleting email:', error)
+    }
+  }
+
+  const getAIReply = async (data: Record<string, any>) => {
+    try {
+      const res = await repository.getAIReply(data)
+      const { subject, body } = parseEmailResponse(res.data.reply_text)
+      aiReply.value = body
+      subjectText.value = subject
+    } catch (error) {
+      console.error('Error getting AI reply:', error)
     }
   }
 
@@ -81,10 +101,15 @@ export const useEmailStore = defineStore('email', () => {
   return {
     emails,
     email,
+    activeJC,
     getEmailList,
     updateEmailList,
     sendEmail,
+    getActiveJCs,
     getActiveJC,
+    getAIReply,
+    aiReply,
+    subjectText,
     deleteEmail,
     getEmail,
   }

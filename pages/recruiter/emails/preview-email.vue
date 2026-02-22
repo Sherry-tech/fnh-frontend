@@ -10,6 +10,7 @@
         </div>
         <div class="flex items-center gap-5 text-gray-600">
           <BaseIcon
+            v-tooltip.top="'Reply'"
             class="prime cursor-pointer prime-reply"
             @click="
               navigateTo({ path: '/recruiter/emails/compose-email', query: { email: senderEmail, reply: 'true' } })
@@ -18,9 +19,14 @@
 
           <EmailAttachments v-if="email.attachments && email.attachments.length > 0" :attachments="email.attachments" />
 
-          <BaseIcon class="prime cursor-pointer prime-user-plus" @click="showJCInvite = true" />
-          <BaseIcon class="prime cursor-pointer prime-print" @click="handlePrint" />
-          <BaseIcon class="prime cursor-pointer prime-trash" @click="deleteEmail" />
+          <BaseIcon v-tooltip.top="'Reply with AI'" class="prime cursor-pointer prime-bolt" @click="handleBoltInvite" />
+          <BaseIcon
+            v-tooltip.top="'Invite'"
+            class="prime cursor-pointer prime-user-plus"
+            @click="showJCInvite = true"
+          />
+          <BaseIcon v-tooltip.top="'Print'" class="prime cursor-pointer prime-print" @click="handlePrint" />
+          <BaseIcon v-tooltip.top="'Delete'" class="prime cursor-pointer prime-trash" @click="deleteEmail" />
         </div>
       </div>
 
@@ -35,12 +41,12 @@
       <BaseTextArea v-model="emailBody" name="emailBody" :rows="10" readonly />
     </div>
     <div v-else class="py-8 text-center text-gray-500">Could not load email.</div>
-    <JCInvite v-model:visible="showJCInvite" />
+    <JCInvite v-model:visible="showJCInvite" :selectable="isSelectJC" @ok="setSelectedJC" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useEmailStore } from '~/stores/emailStore'
@@ -51,6 +57,7 @@ import { useVueToPrint } from 'vue-to-print'
 import EmailAttachments from '~/components/EmailAttachments.vue'
 import BaseTextArea from '~/components/base/Textarea.vue'
 import JCInvite from '~/components/JCInvite.vue'
+import type { Product } from '~/ts/types/jobManagement.types'
 
 const showJCInvite = ref(false)
 const componentRef = ref()
@@ -62,9 +69,10 @@ const { t } = useI18n()
 const route = useRoute()
 const emailStore = useEmailStore()
 const { confirm } = useConfirm()
-const { showSuccess } = useMetruToast()
-
+const { showSuccess, showWarning } = useMetruToast()
+const selectedJobCode = ref<Product | null>(null)
 const loading = ref(true)
+const isSelectJC = ref(false)
 const senderEmail = ref('')
 
 const email = computed(() => emailStore.email)
@@ -84,13 +92,54 @@ const formattedDate = computed(() => {
 onMounted(async () => {
   const messageId = route.query.id as string
   const emailAddress = route.query.email as string
-  senderEmail.value = emailAddress
+  const sender = route.query.sender as string
+  senderEmail.value = sender
 
   if (messageId && emailAddress) {
     await emailStore.getEmail({ email: emailAddress, message_id: messageId })
   }
   loading.value = false
 })
+
+watch(showJCInvite, newVal => {
+  if (!newVal) isSelectJC.value = false
+})
+
+watch(selectedJobCode, async newVal => {
+  if (newVal) {
+    getReply(newVal)
+  }
+})
+
+const getReply = async (data?: Product) => {
+  try {
+    const payload: Record<string, any> = {
+      from_email: email.value?.sender,
+      email_body: email.value?.body,
+      subject: email.value?.subject,
+    }
+    if (data) {
+      payload.jobcode_ID = data._id.$oid
+    }
+    loading.value = true
+    await emailStore.getAIReply(payload)
+    loading.value = false
+    navigateTo({ path: '/recruiter/emails/compose-email', query: { email: senderEmail.value, reply: 'true' } })
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const handleBoltInvite = async () => {
+  // fetch active job codes; if any exist, open JCInvite in selectable mode
+  const active = await emailStore.getActiveJCs()
+  if (active?.length) {
+    isSelectJC.value = true
+    showJCInvite.value = true
+  } else {
+    getReply()
+  }
+}
 
 const deleteEmail = async () => {
   const confirmation = await confirm({ message: 'Are you sure you want to delete this Email?' })
@@ -101,5 +150,9 @@ const deleteEmail = async () => {
     showSuccess({ message: 'The email has been deleted successfully.' })
     navigateTo('/recruiter/emails/list')
   }
+}
+
+const setSelectedJC = (data: Product | null) => {
+  selectedJobCode.value = data
 }
 </script>

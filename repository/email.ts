@@ -26,6 +26,14 @@ export const emailRepository = ({ $apiV3 } = useNuxtApp()) => ({
     })
   },
 
+  getAIReply(data: Record<string, any>) {
+    return $apiV3({
+      method: 'POST',
+      url: '/ai/email/reply',
+      data,
+    })
+  },
+
   getEmail(data: { email: string; message_id: string }) {
     return $apiV3<EmailResponse>({
       method: 'GET',

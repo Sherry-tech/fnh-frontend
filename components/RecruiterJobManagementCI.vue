@@ -35,7 +35,7 @@
               @click="moveProductDown(category, data, index)"
             />
             <i
-              class="pi pi-pencil"
+              class="pi pi-pencil cursor-pointer"
               @click="data.productType !== 'jobcode' ? navigateToEdit(data) : ''"
               style="font-size: 1rem"
             />
@@ -208,7 +208,7 @@ const mapProducts = () => {
 }
 
 const navigateToEdit = async (data: any) => {
-  if (data.JobAd.length || data.JobCode.length) {
+  if (data.JobAd.length || data.JobCode.length || (data.productType as string).toLowerCase() === 'jobad') {
     navigateTo({
       path: '/recruiter/jobEdit',
       query: {

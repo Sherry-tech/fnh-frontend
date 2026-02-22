@@ -14,19 +14,29 @@
         empty-message="No active job codes available, Book from Job Management"
         :table-data="jobCodes"
         :columns="tableColumns"
+        :row-class="props.selectable ? getRowClass : undefined"
       >
+        <template v-if="props.selectable" #select="{ data }">
+          <div class="flex items-center justify-center">
+            <BaseRadio v-model="selectedKey" :value="getRowKey(data)" name="jc-invite-select" />
+          </div>
+        </template>
         <template #name="{ data }">
           <span>{{ data.JobCode[0]?.jobcode_title }}</span>
         </template>
-        <template #actions="{ data }">
+        <template v-if="!props.selectable" #actions="{ data }">
           <div class="flex items-center justify-end">
             <BaseButton severity="secondary" size="small" label="Invite" @click="openInviteModal(data)" />
           </div>
         </template>
       </BaseTable>
+
+      <div v-if="props.selectable" class="mt-4 flex justify-center">
+        <BaseButton severity="secondary" label="OK" :disabled="!selectedJobCode" @click="confirmSelection" />
+      </div>
     </BaseDialog>
     <RecruiterCMInvite
-      v-if="selectedJobCode"
+      v-if="!props.selectable && selectedJobCode"
       :visible="inviteModalVisible"
       :booking-id="selectedJobCode.bookingId.toString()"
       :jobcode-id="selectedJobCode.JobCode[0]._id.$oid"
@@ -37,26 +47,40 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useEmailStore } from '~/stores/emailStore'
 import type { Product } from '~/ts/types/jobManagement.types'
 
 const props = defineProps<{
   visible: boolean
+  selectable?: boolean
 }>()
 
-const emit = defineEmits(['update:visible'])
+const emit = defineEmits<{
+  (e: 'update:visible', value: boolean): void
+  (e: 'ok', value: Product | null): void
+}>()
 
 const emailStore = useEmailStore()
 const inviteModalVisible = ref(false)
 const jobCodes = ref<Product[]>([])
 const selectedJobCode = ref<Product | null>(null)
+const selectedKey = ref<string | null>(null)
 const loading = ref(false)
 
-const tableColumns = [
-  { field: 'name', header: 'Name', template: true },
-  { field: 'actions', header: '', template: true },
-]
+const tableColumns = computed(() => {
+  if (props.selectable) {
+    return [
+      { field: 'select', header: '', template: true, style: 'width: 3rem' },
+      { field: 'name', header: 'Name', template: true },
+    ]
+  }
+
+  return [
+    { field: 'name', header: 'Name', template: true },
+    { field: 'actions', header: '', template: true },
+  ]
+})
 
 watch(
   () => props.visible,
@@ -65,15 +89,51 @@ watch(
       try {
         loading.value = true
         jobCodes.value = (await emailStore.getActiveJC()) || []
+        selectedJobCode.value = null
+        selectedKey.value = null
       } finally {
         loading.value = false
       }
+    } else {
+      inviteModalVisible.value = false
     }
   },
 )
 
 const openInviteModal = (jobCode: Product) => {
+  if (props.selectable) return
   selectedJobCode.value = jobCode
   inviteModalVisible.value = true
 }
+
+const getRowKey = (jobCode: Product) => {
+  return jobCode._id.$oid
+}
+
+const selectJobCode = (id: string) => {
+  const jobCode = jobCodes.value.find(jc => getRowKey(jc) === id)
+  if (jobCode) {
+    selectedJobCode.value = jobCode
+  }
+}
+
+watch(selectedKey, newVal => {
+  if (newVal) {
+    const jobCode = selectJobCode(newVal)
+  }
+})
+
+const getRowClass = (data: Product) => {
+  const isSelected = selectedKey.value && getRowKey(data) === selectedKey.value
+  return ['cursor-pointer', isSelected ? 'bg-secondary-50' : undefined].filter(Boolean).join(' ')
+}
+
+const confirmSelection = () => {
+  emit('ok', selectedJobCode.value)
+  emit('update:visible', false)
+}
+
+defineExpose({
+  selectedJobCode,
+})
 </script>

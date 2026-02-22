@@ -59,7 +59,7 @@
               <i
                 v-tooltip.top="'Edit'"
                 class="pi pi-pencil cursor-pointer"
-                @click="navigateToJobEdit(data, true)"
+                @click="navigateToJobEdit(data)"
                 style="font-size: 1rem"
               />
               <i

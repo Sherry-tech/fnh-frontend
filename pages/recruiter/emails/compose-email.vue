@@ -27,7 +27,7 @@
         </div>
 
         <div class="mt-6 flex items-center justify-end gap-3">
-          <BaseButton type="button" class="btn btn-secondary" @click="navigateTo('/recruiter/emails/list')">
+          <BaseButton type="button" class="btn btn-secondary" @click="handleCancel">
             {{ $t('Cancel') }}
           </BaseButton>
           <BaseButton severity="secondary" type="submit" class="btn btn-primary" :disabled="loading">
@@ -46,16 +46,22 @@ const route = useRoute()
 const router = useRouter()
 const emailStore = useEmailStore()
 const { showSuccess } = useMetruToast()
+const { subjectText, aiReply } = storeToRefs(emailStore)
 
 const files = ref([])
-const subject = ref('')
+const subject = ref(subjectText.value || '')
 const email = ref(route.query.email || '')
-const body = ref('')
+const body = ref(aiReply.value || '')
 const loading = ref(false)
 const fileDoc = ref(null)
 
 const emailReadonly = computed(() => !!route.query.reply)
 
+const handleCancel = () => {
+  subjectText.value = ''
+  aiReply.value = ''
+  navigateTo('/recruiter/emails/list')
+}
 const send = async () => {
   try {
     loading.value = true

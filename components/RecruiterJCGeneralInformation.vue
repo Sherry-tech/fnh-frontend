@@ -6,6 +6,7 @@
           :label="$t('jobManagement.JC.enterJobcodeTitle')"
           required
           v-model="jobcodeGeneralInfo.jobcodeTitle"
+          :defaultValue="jobTitle || jobcodeGeneralInfo.jobcodeTitle"
           name="jobcodeTitle"
           type="text"
           :placeholder="$t('jobManagement.JC.enterJobcodeTitle')"
@@ -53,7 +54,7 @@ const props = defineProps<{
 const emit = defineEmits(['validateInfo'])
 const route = useRoute()
 const { jobcodeGeneralInfo } = storeToRefs(useJobcodeStore())
-const { jobTitle, jobDescription } = useGenAIStore()
+const { jobTitle } = storeToRefs(useGenAIStore())
 const companyId = computed(() => String(route.query.companyId || ''))
 const bookingId = computed(() => String(route.query.bookingId || ''))
 const { validate, setFieldValue } = useForm({
@@ -67,8 +68,9 @@ const { validate, setFieldValue } = useForm({
 onMounted(() => {
   emit('validateInfo', validate)
 
-  if (jobTitle) {
-    setFieldValue('jobcodeTitle', jobTitle)
+  if (jobTitle.value) {
+    setFieldValue('jobcodeTitle', jobTitle.value)
+    jobcodeGeneralInfo.value.jobcodeTitle = jobTitle.value
   } else setFieldValue('jobcodeTitle', jobcodeGeneralInfo.value.jobcodeTitle)
 })
 </script>

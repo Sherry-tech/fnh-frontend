@@ -10,7 +10,7 @@ import type {
   UpdateTeamPayload,
 } from '~/ts/types/businessProfile.types'
 
-export const businessProfileRepository = ({ $api } = useNuxtApp()) => ({
+export const businessProfileRepository = ({ $api, $apiV3 } = useNuxtApp()) => ({
   getProfile() {
     return $api<BusinessProfile[]>({
       method: 'GET',
@@ -139,6 +139,14 @@ export const businessProfileRepository = ({ $api } = useNuxtApp()) => ({
     return $api<[BusinessProfilePublic]>({
       method: 'GET',
       url: `/v1/profile/candidate/business/profile?companyId=${data.companyId}${data.noAuth ? '&noauth=true' : ''}`,
+    })
+  },
+
+  generateAboutus(data: { url: string }) {
+    return $apiV3({
+      method: 'POST',
+      url: `/ai/bp/about-us`,
+      data,
     })
   },
 })

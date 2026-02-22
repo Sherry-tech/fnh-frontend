@@ -196,9 +196,9 @@ watch(sortedList, newVal => {
 const generateEvaluation = async () => {
   loading.value = true
   await jobcodeStore.JCEval({
-    booking_id: query.bookingId as string,
+    booking_id: Number(query.bookingId),
   })
-  await candidateManagementStore.getAppliedList(query.companyId! as string, query.bookingId! as string)
+  await jobcodeStore.getJobCodeByBookingId(query.bookingId as string)
   loading.value = false
 }
 const AIEval = computed(() => {
@@ -206,6 +206,7 @@ const AIEval = computed(() => {
     jobcodeDataByBookingId.value &&
     jobcodeDataByBookingId.value[0] &&
     jobcodeDataByBookingId.value[0].OpenApiEvaluation &&
+    jobcodeDataByBookingId.value[0].OpenApiEvaluation[0]?.candidate_evalution &&
     sortedList.value.length !== 0
   ) {
     const aiEval = jobcodeDataByBookingId.value[0].OpenApiEvaluation[0].candidate_evalution.reduce<
@@ -232,6 +233,7 @@ const isEvalDue = computed(() => {
   const appliedCandidates = sortedList.value.map(candidate => candidate.userEmail)
   if (appliedCandidates.length === 1) return false
   const evalCandidates = AIEval.value ? Object.keys(AIEval.value).filter(key => key !== 'highest') : []
+  if (evalCandidates.length === 0 && appliedCandidates.length >= 2) return true
   return !evalCandidates.every(candidate => appliedCandidates.includes(candidate))
 })
 
