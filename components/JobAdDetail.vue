@@ -56,7 +56,7 @@
         <div class="flex flex-col items-center justify-center gap-2 bg-slate-100 p-3" v-if="isJobcode(jobAdDetail)">
           <BaseImage :src="jobAdDetail.Jobcode[0].qr_code" width="100" height="100" alt="qr-code" preview />
           <p class="text-center text-sm font-semibold">
-            Scan the job code with the herzblatt app and start that Job Interview.
+            Scan the job code with the Find & Hire app and start that Job Interview.
           </p>
         </div>
         <div class="grid grid-cols-4 gap-3">

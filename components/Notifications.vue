@@ -70,7 +70,7 @@ const settingsList = computed(() => [
     value: settings.value.candidateNotesRating ? 'Yes' : 'No',
   },
   {
-    label: 'When herzblatt changes the business terms / privacy policy / cookie terms etc.',
+    label: 'When Find & Hire changes the business terms / privacy policy / cookie terms etc.',
     model: 'metruTerms',
     value: settings.value.metruTerms ? 'Yes' : 'No',
   },

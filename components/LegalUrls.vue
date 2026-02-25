@@ -140,12 +140,12 @@ const { updateCompanyInfo } = recruiterStore
 const isEditing = ref(false)
 
 const form = ref({
-  companyImprints: 'https://herzblatt.io/imprint',
-  companyTermsCondition: 'https://herzblatt.io/terms-and-conditions',
-  companyWebsite: 'https://herzblatt.io',
-  showRoomBusinessTerms: 'https://herzblatt.io/terms-and-conditions',
-  showRoomPrivacyTerms: 'https://herzblatt.io/privacy-policy',
-  companyPrivacy: 'https://herzblatt.io/privacy-policy',
+  companyImprints: 'https://find-hire.com/imprint',
+  companyTermsCondition: 'https://find-hire.com/terms-and-conditions',
+  companyWebsite: 'https://find-hire.com',
+  showRoomBusinessTerms: 'https://find-hire.com/terms-and-conditions',
+  showRoomPrivacyTerms: 'https://find-hire.com/privacy-policy',
+  companyPrivacy: 'https://find-hire.com/privacy-policy',
 })
 
 watch(

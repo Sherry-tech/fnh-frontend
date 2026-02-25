@@ -1,7 +1,7 @@
 <template>
   <Head>
-    <Title>Herzblatt</Title>
-    <Meta name="description" content="Herzblatt Website, recruiting and online interviews" />
+    <Title>Find & Hire</Title>
+    <Meta name="description" content="Find & Hire Website, recruiting and online interviews" />
     <Link href="https://d1sge3z4c43rq6.cloudfront.net/fonts/metru-fonts.css" rel="stylesheet" />
   </Head>
   <PrimeToast />

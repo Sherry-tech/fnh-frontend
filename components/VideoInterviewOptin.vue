@@ -8,7 +8,7 @@
     <div>
       <BaseInput :label="$t('E-mail')" name="email" required type="email" :disabled="isLoggedIn" />
       <small v-if="isLoggedIn" class="text-sm text-secondary-500">{{
-        $t('You are logged in already, Log out of herzblatt in order to use another email')
+        $t('You are logged in already, Log out of Find & Hire in order to use another email')
       }}</small>
 
       <BaseCheckbox

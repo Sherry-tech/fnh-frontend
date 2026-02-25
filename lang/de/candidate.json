@@ -24,8 +24,8 @@
     "confirmP": "Passwort bestätige",
     "resetPasswordQuestion": "Du hast dein Passwort vergessen?",
     "forgorPasswordLinkText": "Hier klicken",
-    "mailNotification": "Bei einer neuen Nachricht in meinem herzblatt Postfach.",
-    "TCNotification": "Wenn herzblatt die Geschäftsbedingungen / Datenschutzbestimmungen / Cookie-Bedingungen usw. ändert.",
+    "mailNotification": "Bei einer neuen Nachricht in meinem Find & Hire Postfach.",
+    "TCNotification": "Wenn Find & Hire die Geschäftsbedingungen / Datenschutzbestimmungen / Cookie-Bedingungen usw. ändert.",
     "emailAlerts": "E-Mail Benachrichtigungen"
   },
   "dashboard": {
@@ -63,7 +63,7 @@
     },
     "certificates": {
       "title": "Zertifikate und andere Dokumente",
-      "uploadMessage": "Füge deinem herzblatt Profil relevante Dokumente hinzu.",
+      "uploadMessage": "Füge deinem Find & Hire Profil relevante Dokumente hinzu.",
       "uploadDragMessage": "Hier klicken um Dateien auszuwählen oder per Drag & Drop in dieses Fenster ziehen.",
       "uploadfileSizeMessage": "Maximale Dateigröße",
       "uploadFileType": "Dateity",

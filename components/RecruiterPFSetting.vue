@@ -51,7 +51,7 @@
           </p>
           <p>
             {{ $t('recruiter.settings.progressflow.enableFeature')
-            }}<a href="mailto:sales@herzblatt.io">sales@herzblatt.io</a>
+            }}<a href="mailto:sales@find-hire.com">sales@find-hire.com</a>
           </p>
         </div>
       </div>

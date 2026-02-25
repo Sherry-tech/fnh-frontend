@@ -54,7 +54,7 @@
               {{ $t('Continue on Browser') }}
             </BaseButton>
             <BaseButton severity="secondary" @click="toggleAppText">
-              {{ $t('herzblatt App') }}
+              {{ $t('Find & Hire App') }}
             </BaseButton>
           </div>
 

@@ -34,14 +34,14 @@
         <p class="mt-4 text-center text-xs text-gray-500">
           By clicking the register button you agree to the
           <a
-            href="https://www.herzblatt.io/en-us/terms-and-conditions"
+            href="https://www.find-hire.com/en-us/terms-and-conditions"
             target="_blank"
             class="font-medium text-primary-600 hover:text-primary-500"
             >business</a
           >
           and
           <a
-            href="https://www.herzblatt.io/en-us/privacy-policy"
+            href="https://www.find-hire.com/en-us/privacy-policy"
             target="_blank"
             class="font-medium text-primary-600 hover:text-primary-500"
             >privacy</a

@@ -36,12 +36,12 @@
         name="consent"
         :message="
           $t('signup.consentLabel', {
-            companyName: companyInfo?.compName || 'herzblatt',
+            companyName: companyInfo?.compName || 'Find & Hire',
             TC: companyInfo
-              ? companyInfo?.companyTermsCondition || 'https://herzblatt.io/terms-and-conditions'
-              : 'https://herzblatt.io/terms-and-conditions',
+              ? companyInfo?.companyTermsCondition || 'https://find-hire.com/terms-and-conditions'
+              : 'https://find-hire.com/terms-and-conditions',
             policy: companyInfo
-              ? companyInfo.companyPrivacy || 'https://herzblatt.io/privacy-policy'
+              ? companyInfo.companyPrivacy || 'https://find-hire.com/privacy-policy'
               : '/privacy-policy',
           })
         "

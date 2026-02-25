@@ -6,7 +6,7 @@
           {{ $t('You seem to be using an unsupported browser.') }}
         </h1>
         <p class="mb-4">
-          {{ $t('To get the best interview experience with herzblatt, please use one of the following browsers.') }}
+          {{ $t('To get the best interview experience with Find & Hire, please use one of the following browsers.') }}
         </p>
         <p class="mb-4">
           {{ $t('Make sure you are using the latest version of your browser.') }}

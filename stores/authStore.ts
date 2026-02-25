@@ -50,7 +50,7 @@ export const useAuthStore = defineStore(
         userType.value = loginResponse.userType
         userEmail.value = loginCredentials.username
         chat.init()
-        showSuccess({ message: 'Welcome to Herzblatt' })
+        showSuccess({ message: 'Welcome to Find & Hire' })
         return loginResponse
       } catch (error: unknown) {
         if (error instanceof AxiosError) {

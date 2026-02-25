@@ -5,14 +5,14 @@
     </div>
     <div v-else v-auto-animate class="h-full 2xl:container sm:py-6">
       <BaseCard
-        class="h-full rounded-none sm:rounded-lg sm:mx-6"
+        class="h-full rounded-none sm:mx-6 sm:rounded-lg"
         pt:header="relative"
         pt:body="p-0 h-full min-h-[600px] aspect-[9/16] mx-auto bg-surface-50 rounded-none sm:rounded-lg overflow-y-auto scrollBar"
         pt:content="p-0 h-full"
       >
         <template #header>
           <div class="absolute top-0 z-10 hidden w-full justify-between p-6 md:flex">
-            <img class="w-32 rounded-xl" src="assets/images/logos/metru-logo.svg?url" />
+            <img class="w-32 rounded-xl" src="assets/images/logos/find-hire-logo.png?url" />
             <BaseIcon
               v-show="route.name !== 'video-interview-id-onboarding'"
               class="cursor-pointer text-4xl prime-times"
@@ -57,7 +57,7 @@ const handleAbort = async () => {
     message: 'Do you want to cancel the Profile video recording?',
   })
   if (confirmResponse.rejected) return
-  router.replace({name: 'candidate-dashboard'})
+  router.replace({ name: 'candidate-dashboard' })
 }
 
 onMounted(async () => {

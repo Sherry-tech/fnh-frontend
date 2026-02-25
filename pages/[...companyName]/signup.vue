@@ -1,12 +1,13 @@
 <template>
   <div class="relative grid h-auto min-h-[800px] grid-cols-8 overflow-hidden bg-white 2xl:container lg:grid-cols-12">
-    <div class="absolute z-10 w-full p-10 text-center lg:p-6 lg:text-left">
+    <div class="absolute z-10 w-full p-5 text-center lg:p-3 lg:text-left" :class="[companyInfo ? 'lg:px-8' : '']">
       <img
         :src="
-          companyInfo ? companyInfo.companyLogo || '/logos/herzblatt-logo-dark.png' : '/logos/herzblatt-logo-dark.png'
+          companyInfo ? companyInfo.companyLogo || '/logos/find-hire-logo-dark.svg' : '/logos/find-hire-logo-dark.svg'
         "
-        alt="metru-logo"
-        class="inline-block w-48 lg:w-32"
+        alt="find-hire-logo"
+        class="inline-block w-52"
+        :class="[companyInfo ? '!w-16' : '']"
       />
     </div>
     <loginBlob class="absolute hidden lg:block" />

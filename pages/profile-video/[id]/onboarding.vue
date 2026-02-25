@@ -1,5 +1,5 @@
 <template>
-  <div class="text-center py-2">
+  <div class="py-2 text-center">
     <h1 class="my-4 text-4xl font-bold">
       {{ $t('Shoot ') }}<span class="text-secondary-500">{{ $t('Profile video') }}</span>
     </h1>
@@ -7,7 +7,7 @@
     <p class="mx-6 mb-4">
       {{
         $t(
-          'With your Profile video, you can be completely natural and realistic. With four ready-made questions we guide you through the recording, which of course you can repeat as often as you like. Watch the Profile video directly on your profile or you can send a link, which allows you to view your video without a herzblatt account.',
+          'With your Profile video, you can be completely natural and realistic. With four ready-made questions we guide you through the recording, which of course you can repeat as often as you like. Watch the Profile video directly on your profile or you can send a link, which allows you to view your video without a Find & Hire account.',
         )
       }}
     </p>

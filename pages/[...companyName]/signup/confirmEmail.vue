@@ -1,7 +1,7 @@
 <template>
   <div class="text-center">
     <BaseIcon class="text-7xl prime-envelope" />
-    <h1 class="text-lg">{{ $t('You have registered successfully on herzblatt!') }}</h1>
+    <h1 class="text-lg">{{ $t('You have registered successfully on Find & Hire!') }}</h1>
     <p class="mt-4 w-full text-center text-sm">{{ $t('Please confirm your email address.') }}</p>
     <p class="w-full text-center text-sm">{{ $t('Just check your email inbox') }}</p>
     <a

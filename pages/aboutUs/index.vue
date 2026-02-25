@@ -1,6 +1,6 @@
 <template>
-  <div class="flex justify-center items-center gap-8 flex-col py-8 px-4 min-h-screen">
-    <img src="@/assets/images/logos/metru-logo.svg" class="max-w-[200px]" >
+  <div class="flex min-h-screen flex-col items-center justify-center gap-8 px-4 py-8">
+    <img src="@/assets/images/logos/find-hire-logo.png" class="max-w-[200px]" />
     <h4 class="text-2xl text-primary-500">
       {{ $t('aboutUs.headingText') }}
     </h4>
@@ -12,6 +12,6 @@
 
 <script setup lang="ts">
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
 })
 </script>

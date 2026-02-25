@@ -24,8 +24,8 @@
     "confirmP": "Confirm Password",
     "resetPasswordQuestion": "Did you forgot your password?",
     "forgorPasswordLinkText": "Click here",
-    "mailNotification": "For a new message in my herzblatt mailbox.",
-    "TCNotification": "When herzblatt changes the business terms / privacy policy / cookie terms etc.",
+    "mailNotification": "For a new message in my Find & Hire mailbox.",
+    "TCNotification": "When Find & Hire changes the business terms / privacy policy / cookie terms etc.",
     "emailAlerts": "Email alerts"
   },
   "dashboard": {
@@ -66,7 +66,7 @@
     },
     "certificates": {
       "title": "Certificates and other documents",
-      "uploadMessage": "Add your herzblatt profile relevant documents.",
+      "uploadMessage": "Add your Find & Hire profile relevant documents.",
       "uploadDragMessage": "Click here to select files or drag and drop files directly in this window.",
       "uploadfileSizeMessage": "Maximum filesize",
       "uploadFileType": "File Types",

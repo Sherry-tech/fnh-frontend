@@ -79,7 +79,7 @@
       <h1 class="mb-4 text-center text-xl font-semibold">Enable Email</h1>
       <div class="text-center">
         <p class="my-4">
-          Please configure IMAP/SMTP settings under Settings > Company to enable email functionality within herzblatt.
+          Please configure IMAP/SMTP settings under Settings > Company to enable email functionality within Find & Hire.
         </p>
       </div>
 
@@ -91,16 +91,16 @@
     <BaseDialog v-model:visible="isInfoModalVisible" @hide="isInfoModalVisible = false">
       <div>
         <h1 class="mb-4 text-center text-xl font-bold">Status and Progress</h1>
-        <p class="font-bold">This label indicates the current status within the herzblatt platform.</p>
+        <p class="font-bold">This label indicates the current status within the Find & Hire platform.</p>
         <ul class="list-inside list-disc">
-          <li><span class="font-semibold">User:</span> The person has not yet registered with herzblatt.</li>
-          <li><span class="font-semibold">CP:</span> The candidate has registered with herzblatt.</li>
+          <li><span class="font-semibold">User:</span> The person has not yet registered with Find & Hire.</li>
+          <li><span class="font-semibold">CP:</span> The candidate has registered with Find & Hire.</li>
           <li>
-            <span class="font-semibold">CP JA:</span> The candidate is registered with herzblatt and has applied to a
+            <span class="font-semibold">CP JA:</span> The candidate is registered with Find & Hire and has applied to a
             JobAd.
           </li>
           <li>
-            <span class="font-semibold">CP JC:</span> The candidate is registered with herzblatt and has applied and
+            <span class="font-semibold">CP JC:</span> The candidate is registered with Find & Hire and has applied and
             submitted a video interview.
           </li>
         </ul>

@@ -21,7 +21,7 @@
 
         <div
           v-tooltip.top="
-            'When applying on herzblatt.de/jobs or to a herzblatt video-interview, the recruiter will see your Close-up instead of your Profile page, if you enable this option.'
+            'When applying on find-hire.com/jobs or to a Find & Hire video-interview, the recruiter will see your Close-up instead of your Profile page, if you enable this option.'
           "
           class="flex flex-wrap items-center gap-4"
         >

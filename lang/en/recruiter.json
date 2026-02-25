@@ -21,15 +21,15 @@
     "confirmP": "Confirm Password",
     "resetPasswordQuestion": "Did you forgot your password?",
     "forgorPasswordLinkText": "Click here",
-    "mailNotification": "For a new message in my herzblatt mailbox.",
-    "TCNotification": "When herzblatt changes the business terms / privacy policy / cookie terms etc.",
+    "mailNotification": "For a new message in my Find & Hire mailbox.",
+    "TCNotification": "When Find & Hire changes the business terms / privacy policy / cookie terms etc.",
     "emailAlerts": "Email alerts",
     "progressflow": {
       "enterDesignator": "Enter the designator",
       "addDocument": "Add document",
       "uploadAreaInfoTitle": "Change the upload area of your candidates and add a list of related document designators.",
-      "uploadAreaInfoDescription": "The herzblatt document upload area allows the candidate to upload any PDF document with any given name. The Progressflow offers the CI recruiter the possibility to define designators, to which the candidates upload their documents. This also limits the amount of documents a candidate can upload to the number of designators configured.",
-      "enableFeature": "To enable this feature, please contact herzblatt via email:",
+      "uploadAreaInfoDescription": "The Find & Hire document upload area allows the candidate to upload any PDF document with any given name. The Progressflow offers the CI recruiter the possibility to define designators, to which the candidates upload their documents. This also limits the amount of documents a candidate can upload to the number of designators configured.",
+      "enableFeature": "To enable this feature, please contact Find & Hire via email:",
       "docNameRequired": "Document name is required",
       "docNameExists": "Document name already exists"
     }

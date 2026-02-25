@@ -41,7 +41,7 @@
         </div>
         <p class="col-span-4 mt-4 text-center">
           &copy; 2018 - {{ new Date().getFullYear() }} |
-          <b>Herzblatt GmbH</b>
+          <b>Find & Hire GmbH</b>
         </p>
         <span class="col-span-4 mt-4 text-center" />
       </div>
@@ -70,33 +70,33 @@ const footerLinkSection = computed(
         header: t('footer.company.header'),
         hide: !!companyInfo.corporateIdentityStyle,
         links: [
-          { title: t('footer.company.about'), url: isProd ? t('/aboutUs') : 'https://herzblatt.io/about' },
-          { title: t('footer.company.press'), url: isProd ? t('/press') : 'https://herzblatt.io/press' },
+          { title: t('footer.company.about'), url: isProd ? t('/aboutUs') : 'https://find-hire.com/about' },
+          { title: t('footer.company.press'), url: isProd ? t('/press') : 'https://find-hire.com/press' },
           {
             title: isCandidate ? t('footer.company.candidateBlog') : t('footer.company.recruiterBlog'),
             url: !isCandidate
-              ? 'https://recruiter-blog.herzblatt.io/'
+              ? 'https://recruiter-blog.find-hire.com/'
               : isProd
-                ? 'http://candidate-blog.herzblatt.io/'
-                : 'https://herzblatt.io/candidate-blog/candidate-blog-page',
+                ? 'http://candidate-blog.find-hire.com/'
+                : 'https://find-hire.com/candidate-blog/candidate-blog-page',
           },
         ],
       },
       {
         header: t('footer.info.header'),
         links: [
-          { title: t('footer.info.imprint'), url: companyInfo.companyImprints || '/imprint' },
+          { title: t('footer.info.imprint'), url: companyInfo.companyImprints || 'https://find-hire.com/imprint' },
           {
             title: t('footer.info.privacy'),
             url:
-              companyInfo.showRoomPrivacyTerms || companyInfo.companyPrivacy || 'https://herzblatt.io/privacy-policy',
+              companyInfo.showRoomPrivacyTerms || companyInfo.companyPrivacy || 'https://find-hire.com/privacy-policy',
           },
           {
             title: t('footer.info.terms'),
             url:
               companyInfo.showRoomBusinessTerms ||
               companyInfo.companyTermsCondition ||
-              'https://herzblatt.io/terms-and-conditions',
+              'https://find-hire.com/terms-and-conditions',
           },
         ],
       },

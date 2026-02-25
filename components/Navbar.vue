@@ -5,7 +5,7 @@
         <BaseIcon class="text-3xl text-white prime-bars hover:cursor-pointer" @click="toggleSidebar" />
       </div>
       <div class="col-span-1 justify-self-center lg:justify-self-start">
-        <img :src="companyLogo" alt="metru-logo" class="inline-block h-12" />
+        <img :src="companyLogo" alt="metru-logo" class="inline-block h-16" />
       </div>
       <div v-if="isLoggedIn" class="col-span-1 justify-self-end lg:col-span-2">
         <BaseIcon
@@ -61,12 +61,12 @@ const companyLogo = computed(() => {
     return isCICan.value
       ? candidateDetails.value?.corporateInfo && candidateDetails.value?.corporateInfo[0].companyLogo
         ? candidateDetails.value?.corporateInfo[0].companyLogo
-        : '/logos/herzblatt-logo-white.png'
-      : '/logos/herzblatt-logo-white.png'
+        : '/logos/find-hire-logo-light.svg'
+      : '/logos/find-hire-logo-light.svg'
   } else
     return isCI.value
-      ? recruiterInfo.value?.corporateInfo.companyLogo || '/logos/herzblatt-logo-white.png'
-      : '/logos/herzblatt-logo-white.png'
+      ? recruiterInfo.value?.corporateInfo.companyLogo || '/logos/find-hire-logo-light.svg'
+      : '/logos/find-hire-logo-light.svg'
 })
 
 const items = ref([

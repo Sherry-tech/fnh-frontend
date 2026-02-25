@@ -1,13 +1,13 @@
 {
   "title": "Job Interview",
-  "jiq1": "What is the herzblatt Jobinterview?",
-  "jia1p1": "The Jobinterview is a time-shift interview with a company to which you have applied or would like to apply. The company will provide you with a link, QR- or numerical code to the job interview and you can start right away. You can also find some job advertisements in our job market, where you can apply directly for a job interview. After the interview you will be asked questions which you can answer. The company will watch the video and based on your answers and your personality they can decide much better if you fit into the company or not. Depending on the interview question you can explain your background, your motivation and your goals. The interview is not scheduled. The interview will take place with a time shift. You are free to decide when is the right time, where and how you have time to record your job interview with the herzblatt App or on the web.",
+  "jiq1": "What is the Find & Hire Jobinterview?",
+  "jia1p1": "The Jobinterview is a time-shift interview with a company to which you have applied or would like to apply. The company will provide you with a link, QR- or numerical code to the job interview and you can start right away. You can also find some job advertisements in our job market, where you can apply directly for a job interview. After the interview you will be asked questions which you can answer. The company will watch the video and based on your answers and your personality they can decide much better if you fit into the company or not. Depending on the interview question you can explain your background, your motivation and your goals. The interview is not scheduled. The interview will take place with a time shift. You are free to decide when is the right time, where and how you have time to record your job interview with the Find & Hire App or on the web.",
 
   "jiq2": "How do I conduct a Jobinterview?",
-  "jia2p1": "You can access the Jobinterview in different ways. For example, via a link that the recruiter sends you directly or via the QR or numerical code. You can also start the Jobinterview directly via the Job market if the company has linked your job advertisement to it. Either you start the interview via the herzblatt App that you have previously installed on your smartphone or via your browser. As soon as you have started the job interview, the first video question will be displayed. After a countdown of 5 seconds, the recording starts. Depending on the question you have 30 seconds to 3 minutes to answer. You will be informed in advance if there are any further attempts to answer the questions. When you have finished answering all questions, you can trim the beginning and end of each question. ",
+  "jia2p1": "You can access the Jobinterview in different ways. For example, via a link that the recruiter sends you directly or via the QR or numerical code. You can also start the Jobinterview directly via the Job market if the company has linked your job advertisement to it. Either you start the interview via the Find & Hire App that you have previously installed on your smartphone or via your browser. As soon as you have started the job interview, the first video question will be displayed. After a countdown of 5 seconds, the recording starts. Depending on the question you have 30 seconds to 3 minutes to answer. You will be informed in advance if there are any further attempts to answer the questions. When you have finished answering all questions, you can trim the beginning and end of each question. ",
 
   "jiq3": "What should I pay attention to during a job interview?",
-  "jia3p1": "A few points you should pay attention to in a job interview with herzblatt:",
+  "jia3p1": "A few points you should pay attention to in a job interview with Find & Hire:",
   "jia3p2": "- Appropriate clothing",
   "jia3p3": "Even if you are at home - dress as you would appear for the job interview. Please do not wear clothes with logos and inscriptions. The viewer will be too distracted from you.",
   "jia3p4": "- The recording background ",
@@ -28,11 +28,11 @@
   "jia4p8": "Link Google Playstore: https://play.google.com/store/apps/details",
 
   "jiq5": "What happens with my data?",
-  "jia5p1": "If you have recorded a Jobinterview and have not yet used herzblatt, you will create an account with e-mail and password after recording.",
+  "jia5p1": "If you have recorded a Jobinterview and have not yet used Find & Hire, you will create an account with e-mail and password after recording.",
   "jia5p2": "Your Jobinterview will then be sent to the company. 2 months after the end of the job and after completion of the application process we delete your job interview. At the same time, we will withdraw access to your data from the company to which you have sent the application.",
 
-  "jiq6": "What does the use of herzblatt cost me?",
-  "jia6p1": "The use of the herzblatt Jobinterview is free of charge for the candidate.",
+  "jiq6": "What does the use of Find & Hire cost me?",
+  "jia6p1": "The use of the Find & Hire Jobinterview is free of charge for the candidate.",
 
   "jiq7": "Can I look at the questions in advance and thus prepare myself for the interview?",
   "jia7p1": "The answers to the questions should be authentic. The situation is like in a personal interview - spontaneous. ",
@@ -43,13 +43,13 @@
   "jia8p2": "The company also decides on the number of possible repetitions. This number of possible recordings per question will be communicated to you at the beginning of the interview. ",
   "jia8p3": "Please note that if your answer is recorded again, the previous answer to this question will be deleted immediately. ",
 
-  "jiq9": "Can I download the herzblatt job interview?",
+  "jiq9": "Can I download the Find & Hire job interview?",
   "jia9p1": "No. We save the job interview for the time it takes to fill the position. 2 months after the end of the job and after completion of the application process we will delete your Jobinterview and withdraw access to all data from the company to which you have applied.   ",
 
   "jiq10": "Is it possible to skip a question?",
   "jia10p1": "You can skip the question display, but skipping the answer recording is not possible. But you can decide to do so immediately, not to give an answer to a question and interrupt the recording of the question after 3 seconds. Afterwards, you continue with the next question.  ",
 
-  "jiq11": "Is the herzblatt Jobinterview a live interview?",
+  "jiq11": "Is the Find & Hire Jobinterview a live interview?",
   "jia11p1": "No. The Jobinterview is a time-shift interview. The recording of the entrepreneur questions takes place at a different time than your video recording. ",
   "jia11p2": "You will answer the interview questions later.",
 
@@ -69,11 +69,11 @@
   "jia14p3": "2. Is there enough memory on the phone?",
   "jia14p4": "3. And the battery? Is its capacity OK",
   "jia14p5": "Can we help you personally?  ",
-  "jia14p6": "Please write to us at office{'@'}herzblatt.de or use the chat on our website.",
+  "jia14p6": "Please write to us at office{'@'}find-hire.com or use the chat on our website.",
   "jia14p7": "You can reach us by phone at 0221 16 82 36 84.",
 
   "jiq15": "How can I delete my account?",
   "jia15p1": "Currently, you cannot delete your account in the settings. But you are welcome to contact us.  ",
   "jia15p2": "We will then take care of the deletion process.  ",
-  "jia15p3": "Feel free to write to us at support{'@'}herzblatt.io or use the chat on our website. You can reach us by phone under 0221 16 82 36 84."
+  "jia15p3": "Feel free to write to us at support{'@'}find-hire.com or use the chat on our website. You can reach us by phone under 0221 16 82 36 84."
 }
