@@ -7,7 +7,7 @@
         "
         alt="find-hire-logo"
         class="inline-block w-52"
-        :class="[companyInfo ? '!w-16' : '']"
+        :class="[companyInfo?.companyLogo ? '!w-16' : '']"
       />
     </div>
     <loginBlob class="absolute hidden lg:block" />

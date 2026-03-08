@@ -17,9 +17,12 @@
       <BaseIcon class="animate-spin text-6xl text-primary-500 prime-spinner" />
     </div>
 
-    <div v-if="!image" class="flex flex-col items-center text-center">
+    <div v-if="!image && !props.showDefaultImg" class="flex flex-col items-center text-center">
       <BaseIcon class="prime mb-1 prime-building" />
       <span class="text-sm">Upload image under 5MB</span>
+    </div>
+    <div v-if="!image && props.showDefaultImg" class="flex flex-col items-center text-center">
+      <img :src="defaultImg" />
     </div>
   </div>
 
@@ -50,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultImg from '/user/default-pic.png'
 import { Cropper, type TransformParams } from 'vue-advanced-cropper'
 import 'vue-advanced-cropper/dist/style.css'
 import 'vue-advanced-cropper/dist/theme.bubble.css'
@@ -63,9 +67,10 @@ const { showError } = useMetruToast()
 
 const props = defineProps<{
   image?: string
-  delete?: () => Promise<any>
+  delete?: (payload?: Record<string, any>) => Promise<any>
   upload: (payload: Record<string, any>) => Promise<any>
   keyName: string
+  showDefaultImg?: boolean
 }>()
 
 const defaultSize = ({ imageSize, visibleArea }: TransformParams) => {
@@ -94,7 +99,6 @@ const openCropper = (e: Event) => {
   const target = e.target as HTMLInputElement
   const file = target.files?.[0]
   if (file && file.size < 5 * 1024 * 1024) {
-    console.log('file valid')
     const reader = new FileReader()
     reader.readAsDataURL(file)
     reader.onload = e => {
@@ -108,15 +112,27 @@ const openCropper = (e: Event) => {
 
 const handleDelete = async () => {
   toggleUploading(true)
-  props.delete && (await props.delete())
-  toggleUploading(false)
+  try {
+    props.delete && (await props.delete())
+  } catch (e) {
+    // ignore
+  } finally {
+    // Clear the native file input so selecting the same file again triggers `change`
+    // Note: for security reasons browsers only allow clearing file inputs by assigning an empty string.
+    if (fileInput.value) fileInput.value.value = ''
+    toggleUploading(false)
+  }
 }
 
 const handleUpload = async () => {
-  toggleUploading(true)
-  const payload: Record<string, any> = {}
-  payload[props.keyName] = croppedImage.value
-  props.upload && (await props.upload(payload))
-  toggleUploading(false)
+  try {
+    toggleUploading(true)
+    const payload: Record<string, any> = {}
+    payload[props.keyName] = croppedImage.value
+    props.upload && (await props.upload(payload))
+    toggleUploading(false)
+  } catch (e) {
+    toggleUploading(false)
+  }
 }
 </script>

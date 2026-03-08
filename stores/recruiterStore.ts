@@ -47,6 +47,23 @@ export const useRecruiterStore = defineStore(
       }
     }
 
+    const updateProfilePic = async (payload: FormData | Record<string, any>, remove: boolean = false) => {
+      try {
+        const data = objectToFormData(payload)
+        const res = await recruiterRepo.updateProfilePic(data, remove)
+        getInfo()
+        return res
+      } catch (e) {
+        setLoading(false)
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
+      }
+    }
+
     const deleteCompanyLogo = async () => {
       try {
         const res = await recruiterRepo.deleteCompanyLogo()
@@ -157,6 +174,7 @@ export const useRecruiterStore = defineStore(
       deleteCompanyLogo,
       getInfo,
       isCI,
+      updateProfilePic,
       getCandidateDetailsById,
       smtpConfig,
       imapConfig,

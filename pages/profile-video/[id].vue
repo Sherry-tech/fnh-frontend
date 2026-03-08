@@ -12,7 +12,7 @@
       >
         <template #header>
           <div class="absolute top-0 z-10 hidden w-full justify-between p-6 md:flex">
-            <img class="w-32 rounded-xl" src="assets/images/logos/find-hire-logo.png?url" />
+            <img class="w-52 rounded-xl" src="assets/images/logos/find-hire-logo.png?url" />
             <BaseIcon
               v-show="route.name !== 'video-interview-id-onboarding'"
               class="cursor-pointer text-4xl prime-times"

@@ -41,6 +41,7 @@
 import SettingsEmailEdit from '~/components/RecruiterSettingsEmailEdit.vue'
 import SettingsNameEdit from '~/components/RecruiterSettingsNameEdit.vue'
 import SettingsPasswordEdit from '~/components/RecruiterSettingsPasswordEdit.vue'
+import SettingsProfilePictureUpload from '~/components/RecruiterProfilePicUpload.vue'
 
 const { t } = useI18n()
 

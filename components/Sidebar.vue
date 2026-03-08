@@ -21,7 +21,13 @@
         >
           <template #start>
             <span class="flex flex-row items-center gap-4 p-6 pt-1">
-              <img :src="profilePic || defaultImg" alt="profile-picture" class="h-28 w-28 rounded-md" />
+              <img
+                v-if="userType === 'Candidate'"
+                :src="profilePic || defaultImg"
+                alt="profile-picture"
+                class="h-28 w-28 rounded-md"
+              />
+              <RecruiterProfilePicUpload v-else />
               <div class="text-center">
                 <h1 class="text-xl font-semibold">{{ firstName }} {{ lastName }}</h1>
                 <p class="mx-auto mt-2 w-fit rounded-lg border border-surface-500 px-3 py-1 leading-5">
