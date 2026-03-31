@@ -61,7 +61,7 @@ const currentVideo = ref<RecordedVideo>()
 const trimmingDone = ref(false)
 
 const transformRecordedVideos = () => {
-  const createUrl = (file: File) => isSafari() ? webkitURL.createObjectURL(file) : URL.createObjectURL(file)
+  const createUrl = (file: File) => URL.createObjectURL(file)
   videosRecorded.value = videosRecorded.value.map(item => ({
     ...item,
     videoFile: item.file instanceof File ? createUrl(item.file) : '',

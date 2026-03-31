@@ -4,7 +4,7 @@
       <template #item="slotProps">
         <BaseCard
           v-if="slotProps.index === 0"
-          class="h-[450px] bg-no-repeat md:bg-[url('/assets/images/top-left-wr.png')]"
+          class="h-auto min-h-[300px] md:min-h-[450px] bg-no-repeat md:bg-[url('/assets/images/top-left-wr.png')]"
         >
           <template #content>
             <div class="relative flex items-center justify-center">
@@ -44,7 +44,7 @@
             </div>
           </template>
         </BaseCard>
-        <BaseCard v-else class="h-[450px]" pt:body="h-full" pt:content="h-full">
+        <BaseCard v-else class="h-auto min-h-[300px] md:min-h-[450px]" pt:body="h-full" pt:content="h-full">
           <template #content>
             <div class="flex h-full flex-col items-center justify-center text-center">
               <div class="mb-6 px-2 text-base md:px-36" v-html="slotProps.data.desc" />
