@@ -54,7 +54,7 @@
         </div>
 
         <div class="col-span-2">
-          <BaseInput placeholder="Enter your & no." type="text" label="Address" :required="true" name="address" />
+          <BaseInput placeholder="Enter your address." type="text" label="Address" :required="true" name="address" />
         </div>
 
         <div class="col-span-1">
