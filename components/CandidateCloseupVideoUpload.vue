@@ -38,7 +38,11 @@
       @change="change"
     />
     <div class="text-center">
-      <BaseButton class="w-full leading-none md:mb-12" disabled v-tooltip.bottom="$t('CU.upgradeDisabled')">
+      <BaseButton
+        class="w-full leading-none md:mb-12"
+        :disabled="candidateDetails?.closeUpEnrollType !== 'Premium'"
+        v-tooltip.bottom="candidateDetails?.closeUpEnrollType !== 'Premium' ? $t('CU.upgradeDisabled') : undefined"
+      >
         Upgrade
       </BaseButton>
     </div>

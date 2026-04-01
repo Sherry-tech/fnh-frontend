@@ -7,7 +7,6 @@
             type="text"
             :label="t('jobManagement.JAInfo.jobTitle')"
             name="jobTitle"
-            :default-value="jobTitle"
             :placeholder="t('jobManagement.JAInfo.jobTitlePlaceholder')"
             required
           />
@@ -390,6 +389,8 @@ onMounted(() => {
     // descriptions.taskDescription = jobDetail.taskDescription
     descriptions.employeeBenefits = jobDetail.employeeBenefits
     updateWordCounts()
+  } else if (jobTitle) {
+    setValues({ jobTitle })
   }
 
   if (jobDescription) {
