@@ -157,6 +157,34 @@ export const useCloseupStore = defineStore(
       return +(totalTime / 3600).toFixed(2)
     }
 
+    const upgradeCloseup = async (payload: { upgradeCount: number; candidateEmail: string }) => {
+      try {
+        const response = await closeupRepo.upgradeCloseup(payload)
+        return response.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          showWarning({ message })
+          console.error(message)
+          throw e
+        }
+      }
+    }
+
+    const adminUpgradeCloseup = async (payload: { upgradeDone: boolean; candidateEmail: string }) => {
+      try {
+        const response = await closeupRepo.adminUpgradeCloseup(payload)
+        return response.data
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          showWarning({ message })
+          console.error(message)
+          throw e
+        }
+      }
+    }
+
     const evaluatePrecire = async (data: string) => {
       try {
         const res = await closeupRepo.evaluatePrecire(data)
@@ -189,6 +217,8 @@ export const useCloseupStore = defineStore(
       executePaypalPayment,
       saveCartInfo,
       evaluatePrecire,
+      upgradeCloseup,
+      adminUpgradeCloseup,
     }
   },
   { persist: { paths: ['billingInfo', 'paypalResource', 'closeupData'] } },

@@ -1,6 +1,20 @@
 import type { Closeup, CloseupWatchTime, PaypalResource } from '~/ts/types/closeup.types'
 
 export const closeupRepository = ({ $apiV2 } = useNuxtApp()) => ({
+  upgradeCloseup(data: { upgradeCount: number; candidateEmail: string }) {
+    return $apiV2<Closeup>({
+      method: 'POST',
+      url: '/closeup/candidate/upload',
+      data,
+    })
+  },
+  adminUpgradeCloseup(data: { upgradeDone: boolean; candidateEmail: string }) {
+    return $apiV2({
+      method: 'POST',
+      url: '/closeup/admin/upload',
+      data,
+    })
+  },
   CUDelete(data: Record<string, unknown>) {
     return $apiV2({
       method: 'POST',

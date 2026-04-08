@@ -21,6 +21,7 @@
       videoName="CoverLetter"
       :candidateProfilePicture="candidateDetails?.cProfilePic"
       :videoLink="closeupDetails?.metruVideoCoverLetter || ''"
+      :upgrading="isUpgrading"
       @change="change"
     />
     <CandidateCloseupVideo
@@ -28,6 +29,7 @@
       videoName="CV"
       :candidateProfilePicture="candidateDetails?.cProfilePic"
       :videoLink="closeupDetails?.metruVideoCV || ''"
+      :upgrading="isUpgrading"
       @change="change"
     />
     <CandidateCloseupVideo
@@ -35,15 +37,18 @@
       videoName="Skills"
       :candidateProfilePicture="candidateDetails?.cProfilePic"
       :videoLink="closeupDetails?.metruVideoSkills || ''"
+      :upgrading="isUpgrading"
       @change="change"
     />
     <div class="text-center">
       <BaseButton
         class="w-full leading-none md:mb-12"
-        :disabled="candidateDetails?.closeUpEnrollType !== 'Premium'"
-        v-tooltip.bottom="candidateDetails?.closeUpEnrollType !== 'Premium' ? $t('CU.upgradeDisabled') : undefined"
+        :disabled="!enableUpgrade || upgradeInProgress"
+        v-tooltip.bottom="upgradeTooltip"
+        @click="handleUpgrade"
       >
-        Upgrade
+        <span>{{ $t('CU.upgrade') }}</span>
+        <i v-if="upgradeInProgress" class="pi pi-spin pi-spinner ml-2" />
       </BaseButton>
     </div>
     <div class="hidden flex-col items-center justify-center md:flex">
@@ -74,7 +79,58 @@
 <script setup lang="ts">
 const candidateStore = useCandidateStore()
 const { candidateDetails, closeupDetails } = storeToRefs(candidateStore)
+const closeupStore = useCloseupStore()
+const auth = useAuthStore()
+const { confirm } = useConfirm()
+const { showSuccess } = useMetruToast()
+const { t } = useI18n()
+
 const emit = defineEmits(['handleChange', 'togglePreview'])
+const upgradeInProgress = ref(false)
+
+const enableUpgrade = computed(() => {
+  return (
+    candidateDetails.value?.closeUpEnrollType === 'Premium' &&
+    !closeupDetails.value?.upgradeDone &&
+    !closeupDetails.value?.upgradeCount &&
+    !!(
+      closeupDetails.value?.metruVideoCoverLetter ||
+      closeupDetails.value?.metruVideoCV ||
+      closeupDetails.value?.metruVideoSkills
+    )
+  )
+})
+
+const isUpgrading = computed(() => {
+  return !closeupDetails.value?.upgradeDone && closeupDetails.value?.upgradeCount === 1
+})
+
+const upgradeTooltip = computed(() => {
+  if (candidateDetails.value?.closeUpEnrollType !== 'Premium') return t('CU.upgradeDisabled')
+  if (closeupDetails.value?.upgradeCount === 1 || closeupDetails.value?.upgradeDone) return t('CU.upgradeLimit2')
+  return undefined
+})
+
+const handleUpgrade = async () => {
+  const response = await confirm({
+    title: t('CU.upgradeNow'),
+    message: t('CU.upgradeLimit'),
+    acceptBtnLabel: t('CU.yesDoIt'),
+    rejectBtnLabel: t('CU.notYet'),
+  })
+  if (response.rejected) return
+  try {
+    upgradeInProgress.value = true
+    await closeupStore.upgradeCloseup({
+      upgradeCount: (closeupDetails.value?.upgradeCount ?? 0) + 1,
+      candidateEmail: auth.userEmail,
+    })
+    showSuccess({ message: t('CU.upgradeSuccess') })
+    emit('handleChange')
+  } finally {
+    upgradeInProgress.value = false
+  }
+}
 
 const change = () => {
   emit('handleChange')

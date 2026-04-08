@@ -2,8 +2,8 @@
   <div>
     <div class="relative mx-auto mb-6 overflow-hidden rounded-lg">
       <div
-        v-if="false"
-        class="z-100 absolute flex h-full w-full flex-col items-center justify-center bg-surface-100 text-white opacity-85"
+        v-if="upgrading"
+        class="absolute z-[100] flex h-full w-full flex-col items-center justify-center bg-black/70 text-white opacity-85"
       >
         <div class="text-xl font-medium">{{ $t('CU.upgrading') }}</div>
         <div>{{ $t('CU.workingOnVideos') }}</div>
@@ -74,6 +74,7 @@ const props = defineProps<{
   videoName: string
   candidateProfilePicture: string | undefined | null
   page: number
+  upgrading?: boolean
 }>()
 const defaultPageValue = computed(() => ({ label: `Page ${props.page}`, value: props.page }))
 const { setFieldValue } = useForm({
