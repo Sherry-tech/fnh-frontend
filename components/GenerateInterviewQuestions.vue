@@ -129,9 +129,9 @@ const emit = defineEmits<{
 }>()
 
 watch(step, newStep => {
-  // Clear job description and questions when going back to step 1
   if (newStep === 1) {
     setFieldValue('jobTitle', jobTitle.value || '')
+    genAIStore.updateJobDescription('')
   }
 })
 
