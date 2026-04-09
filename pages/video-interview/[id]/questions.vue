@@ -436,7 +436,7 @@ const uploadAnswerVideo = async (questionNo: number, videoFile: File) => {
       url: uploadUrl,
       data: videoFile,
       headers: {
-        'Content-Type': 'video/mp4',
+        'Content-Type': videoFile.type || 'video/mp4',
       },
       cancelToken: axiosCancelTokenSource.token,
       onUploadProgress: function (progressEvent: AxiosProgressEvent) {
@@ -501,9 +501,11 @@ const saveRecording = async (questionNo: number, arrIndex: number): Promise<File
   return new Promise(resolve => {
     recorder.value?.stopRecording().then(async () => {
       const blob = await recorder.value?.getBlob()
-      const fileName = `answer-${questionNo}.mp4`
+      const mimeType = recorder.value?.getMimeType() || 'video/mp4'
+      const ext = mimeType.startsWith('video/webm') ? 'webm' : 'mp4'
+      const fileName = `answer-${questionNo}.${ext}`
       if (blob) {
-        const recordedFile = new File([blob], fileName, { type: 'video/mp4' })
+        const recordedFile = new File([blob], fileName, { type: mimeType })
         if (videosRecorded.value.findIndex(item => item.fileName === fileName) < 0) {
           videosRecorded.value.push({
             file: recordedFile,

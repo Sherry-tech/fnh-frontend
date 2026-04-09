@@ -78,9 +78,9 @@ const startRecording = async () => {
 }
 
 const stopRecording = async () => {
-  await stopStream()
   isRecording.value = false
-  return await recorder.value?.stopRecording()
+  await recorder.value?.stopRecording()
+  await stopStream()
 }
 
 const pauseRecording = async () => {
@@ -97,6 +97,10 @@ const getBlob = async () => {
   return await recorder.value?.getBlob()
 }
 
+const getMimeType = () => {
+  return recorder.value?.getMimeType() || 'video/mp4'
+}
+
 onBeforeUnmount(async () => {
   await stopStream()
 })
@@ -111,5 +115,6 @@ defineExpose({
   pauseRecording,
   resumeRecording,
   getBlob,
+  getMimeType,
 })
 </script>

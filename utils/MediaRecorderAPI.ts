@@ -4,34 +4,54 @@ export default class MediaRecorderAPI {
   private blob: Blob | null = null;
   private stream: MediaStream;
   private options: MediaRecorderOptions;
+  private mimeType: string;
 
   constructor(stream: MediaStream, options?: MediaRecorderOptions) {
     this.stream = stream;
-    this.options = options || {};
+    this.mimeType = MediaRecorderAPI.getSupportedMimeType();
+    this.options = options || { mimeType: this.mimeType };
     this.initiate();
+  }
+
+  static getSupportedMimeType(): string {
+    const types = [
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm',
+    ];
+    return types.find(type => MediaRecorder.isTypeSupported(type)) || '';
+  }
+
+  getMimeType(): string {
+    return this.mimeType;
   }
 
   private initiate(): void {
     this.recorder = new MediaRecorder(this.stream, this.options);
     this.recorder.ondataavailable = (e: BlobEvent) => {
-      this.chunks.push(e.data);
-      // Alternatively, create Blob on stop:
-      // this.blob = new Blob(this.chunks, { type: 'video/mp4' });
+      if (e.data && e.data.size > 0) this.chunks.push(e.data);
     };
   }
 
   async startRecording(): Promise<void> {
+    this.chunks = [];
     if(this.recorder) this.recorder.start();
   }
 
   stopRecording(): Promise<void> {
     return new Promise((resolve) => {
-      if(this.recorder) {
+      if(this.recorder && this.recorder.state !== 'inactive') {
         this.recorder.onstop = () => {
-          // Combine chunks into a single Blob on stop
-          this.blob = new Blob(this.chunks, { type: 'video/mp4' });
+          this.blob = new Blob(this.chunks, { type: this.mimeType });
           resolve();
         };
+        this.recorder.stop();
+      } else {
+        if (this.chunks.length > 0) {
+          this.blob = new Blob(this.chunks, { type: this.mimeType });
+        }
+        resolve();
       }
     });
   }
