@@ -94,7 +94,7 @@ import type { BaseRouterTab } from '~/ts/types/general.types'
 const { t } = useI18n()
 const { showWarning, showSuccess } = useMetruToast()
 const { recruiterInfo } = storeToRefs(useRecruiterStore())
-const { getProfile, updateProfile, updateBanner } = useBusinessProfileStore()
+const { getProfile, createProfile, updateProfile, updateBanner } = useBusinessProfileStore()
 const { businessProfileInfo } = storeToRefs(useBusinessProfileStore())
 
 const slogan = ref('')
@@ -116,8 +116,9 @@ const tabs = computed((): BaseRouterTab[] => [
 
 onMounted(async () => {
   const res = await getProfile()
-  if (res?.length === 0) {
-    await updateProfile({ aboutUs: '', published: false })
+  if (!res || res.length === 0) {
+    await createProfile({ aboutUs: '' })
+    await getProfile()
   }
   slogan.value = businessProfileInfo.value?.slogun || ''
 })

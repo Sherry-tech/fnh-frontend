@@ -51,11 +51,13 @@ export const useBusinessProfileStore = defineStore(
       try {
         const response = await businessProfileRepo.getProfile()
         businessProfileInfo.value = response.data[0]
-        kpis.value = businessProfileInfo.value.BPKpi || []
-        selectedBenefits.value = businessProfileInfo.value.BPBenefits || []
-        team.value = businessProfileInfo.value.BpTeams || []
-        socials.value = businessProfileInfo.value.BPSocial || []
-        inside.value = businessProfileInfo.value.BPInside || []
+        if (businessProfileInfo.value) {
+          kpis.value = businessProfileInfo.value.BPKpi || []
+          selectedBenefits.value = businessProfileInfo.value.BPBenefits || []
+          team.value = businessProfileInfo.value.BpTeams || []
+          socials.value = businessProfileInfo.value.BPSocial || []
+          inside.value = businessProfileInfo.value.BPInside || []
+        }
         return response.data
       } catch (e) {
         if (isAxiosError(e)) {
@@ -75,6 +77,20 @@ export const useBusinessProfileStore = defineStore(
           aboutUs: response.data.about_us,
         }
         return response.data.about_us
+      } catch (e) {
+        if (isAxiosError(e)) {
+          const message = e?.response?.data
+          console.error(message)
+          showError({ message })
+          throw e
+        }
+      }
+    }
+
+    const createProfile = async (data: { aboutUs: string }) => {
+      try {
+        const response = await businessProfileRepo.createProfile(data)
+        return response.data
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
@@ -261,6 +277,7 @@ export const useBusinessProfileStore = defineStore(
       getProfile,
       generateAboutus,
       getPublicProfile,
+      createProfile,
       updateProfile,
       updateBanner,
       updateTeam,
