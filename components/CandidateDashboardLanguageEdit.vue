@@ -101,7 +101,7 @@ const removeLanguage = async (id: string) => {
   })
   if (confirmResponse.rejected) return
   const payload: any = {
-    language_id: id,
+    id: id,
   }
   if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
   await deleteLanguage(payload)

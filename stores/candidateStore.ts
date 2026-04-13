@@ -297,7 +297,7 @@ export const useCandidateStore = defineStore(
       }
     }
 
-    const deleteLanguage = async (data: { language_id: string; candidateEmail?: string }) => {
+    const deleteLanguage = async (data: { id: string; candidateEmail?: string }) => {
       try {
         await candidateRepo.deleteLanguageById(data)
       } catch (e) {

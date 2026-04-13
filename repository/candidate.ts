@@ -130,7 +130,7 @@ export const candidateRepository = ({ $apiV1, $apiV2 } = useNuxtApp()) => ({
       data: payload,
     })
   },
-  deleteLanguageById(data: { language_id: string; candidateEmail?: string }) {
+  deleteLanguageById(data: { id: string; candidateEmail?: string }) {
     return $apiV2<ApiDeleteResponse>({
       method: 'POST', // 'DELETE'
       url: `${basePath}/delete/language`,
