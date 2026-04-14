@@ -241,32 +241,33 @@ interface JobDetails {
 }
 
 const parseJobContent = (text: string): JobDetails | null => {
-  // Regex 1: The starting point
-  const respRegex = /responsibilities/i
+  // Match section headers only — keyword must be followed by an optional closing **
+  // and then a colon, e.g. "Responsibilities:", "**Responsibilities:**"
+  // This prevents false splits on inline uses like "…to refine project requirements."
+  const respRegex = /(?:\*{0,2})responsibilities(?:\*{0,2})\s*:/i
+  const nextSectionRegex = /(?:\*{0,2})(?:qualification[s]?|requirement[s]?)(?:\*{0,2})\s*:/i
 
-  // Regex 2: The marker for the next section (Qualifications OR Requirements)
-  // The 's?' makes the plural 's' optional
-  const nextSectionRegex = /qualification[s]?|requirement[s]?/i
+  let respMatch = respRegex.exec(text)
+  // Fallback: no colon — still find the header, but use strict colon-based split for the second section
+  if (!respMatch) {
+    respMatch = /responsibilities/i.exec(text)
+    if (!respMatch) return null
+  }
 
-  const respMatch = respRegex.exec(text)
-  if (!respMatch) return null
-
-  // Search for the next section marker ONLY in the text AFTER responsibilities
+  // Search for the next section header ONLY in the text AFTER responsibilities
   const textAfterResp = text.slice(respMatch.index + respMatch[0].length)
   const nextMatch = nextSectionRegex.exec(textAfterResp)
 
-  if (!nextMatch) {
-    return null
-  }
+  if (!nextMatch) return null
 
-  // Calculate the absolute index of the second marker in the original string
+  // Calculate the absolute index of the second header in the original string
   const nextSectionAbsoluteIndex = respMatch.index + respMatch[0].length + nextMatch.index
 
   return {
-    // Everything from 'Responsibilities' up to the start of the next section
+    // Everything from 'Responsibilities' header up to the start of the next header
     responsibilities: text.slice(respMatch.index, nextSectionAbsoluteIndex).trim(),
 
-    // Everything from the next section marker to the very end
+    // Everything from the next header to the end
     requirements: text.slice(nextSectionAbsoluteIndex).trim(),
   }
 }
