@@ -17,6 +17,7 @@ const businessProfileStore = useBusinessProfileStore()
 const jobStore = useJobStore()
 const page = ref(1)
 const { jobResults, jobsCount } = storeToRefs(jobStore)
+const { recruiterInfo } = storeToRefs(useRecruiterStore())
 import type { BusinessProfile, BusinessProfilePublic } from '~/ts/types/businessProfile.types'
 import { JobTabs } from '~/ts/types/job.types'
 
@@ -69,10 +70,38 @@ onMounted(async () => {
     const route = useRoute('recruiter-businessProfilePublic-id')
     const id = route.params.id as string
     const auth = authStore.verification_token
-    const res = await businessProfileStore.getPublicProfile(id, auth ? false : true)
-    if (res && res.companyInfo.length)
-      await jobStore.getOpenJobs({ companyName: res!.companyInfo[0].compName, page: 1, count: 10 })
-    businessProfile.value = businessProfileStore.businessProfilePublic
+    const isRecruiterOwnProfile =
+      !!auth && authStore.isRecruiter && recruiterInfo.value?.corporateInfo?.companyId === id
+
+    if (isRecruiterOwnProfile) {
+      // Recruiter previewing their own profile: use the private authenticated endpoint
+      // so that saved-but-not-yet-published data (banner, slogan, etc.) is always visible.
+      await businessProfileStore.getProfile()
+      const profile = businessProfileStore.businessProfileInfo
+      if (profile) {
+        businessProfile.value = {
+          ...profile,
+          BPTeams: profile.BpTeams as any,
+          companyInfo: [
+            {
+              _id: { ['$oid']: '' } as any,
+              compName: recruiterInfo.value!.corporateInfo.compName,
+              companyLogo: recruiterInfo.value!.corporateInfo.companyLogo,
+            },
+          ],
+        } as BusinessProfilePublic
+        const compName = recruiterInfo.value?.corporateInfo?.compName
+        if (compName) {
+          await jobStore.getOpenJobs({ companyName: compName, page: 1, count: 10 })
+        }
+      }
+    } else {
+      // Public / candidate view: use the public endpoint which only returns published profiles
+      const res = await businessProfileStore.getPublicProfile(id, auth ? false : true)
+      if (res && res.companyInfo.length)
+        await jobStore.getOpenJobs({ companyName: res!.companyInfo[0].compName, page: 1, count: 10 })
+      businessProfile.value = businessProfileStore.businessProfilePublic
+    }
   } catch (err) {
     console.error('Error fetching public business profile:', err)
   }
