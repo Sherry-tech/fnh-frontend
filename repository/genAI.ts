@@ -13,4 +13,21 @@ export const genAIRepository = ({ $apiV3 } = useNuxtApp()) => ({
       data,
     })
   },
+  uploadCVByFile(file: File) {
+    const formData = new FormData()
+    formData.append('file', file)
+    return $apiV3<{ filename: string; content_type: string; extracted_text: string }>({
+      method: 'POST',
+      url: 'ai/cv/upload',
+      data: formData,
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+  getTeleprompterContent(cv_text: string) {
+    return $apiV3<{ cv: string; cover_letter: string; skills: string }>({
+      method: 'POST',
+      url: 'ai/teleprompter-content',
+      data: { cv_text },
+    })
+  },
 })

@@ -73,6 +73,16 @@ onMounted(() => {
   emitChange()
 })
 
+watch(
+  () => props.text,
+  newVal => {
+    if (newVal !== userInput.value) {
+      userInput.value = newVal || ''
+      emitChange()
+    }
+  },
+)
+
 const emit = defineEmits<{
   change: [{[key: string]: string }]
 }>()

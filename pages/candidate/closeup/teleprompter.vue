@@ -16,7 +16,21 @@
           </div>
 
           <div class="hidden flex-wrap items-center gap-4 md:flex">
+            <BaseButton
+              severity="secondary"
+              class="leading-none"
+              label="Generate Script"
+              :loading="generating"
+              @click="triggerFilePicker"
+            />
             <BaseButton severity="secondary" class="leading-none" :label="$t('Save')" :loading="saving" @click="save" />
+            <input
+              ref="fileInput"
+              type="file"
+              accept="application/pdf"
+              class="hidden"
+              @change="onGenerateFileSelected"
+            />
           </div>
         </div>
       </template>
@@ -29,19 +43,19 @@
         </div>
         <CandidateCloseupTeleprompterInput
           header="Cover letter"
-          :text="closeupDetails?.coverLetterText"
+          :text="coverLetterText"
           :is-uploaded="!!closeupDetails?.metruVideoCoverLetter"
           @change="handleChange"
         />
         <CandidateCloseupTeleprompterInput
           header="CV"
-          :text="closeupDetails?.cvText"
+          :text="cvText"
           :is-uploaded="!!closeupDetails?.metruVideoCV"
           @change="handleChange"
         />
         <CandidateCloseupTeleprompterInput
           header="Skills"
-          :text="closeupDetails?.skillText"
+          :text="skillText"
           :is-uploaded="!!closeupDetails?.metruVideoSkills"
           @change="handleChange"
         />
@@ -175,12 +189,44 @@ const teleprompterObject = ref({
   Skills: '',
 })
 
+const coverLetterText = ref(closeupDetails.value?.coverLetterText || '')
+const cvText = ref(closeupDetails.value?.cvText || '')
+const skillText = ref(closeupDetails.value?.skillText || '')
+
+const fileInput = ref<HTMLInputElement | null>(null)
+const { generateFromFile, generating } = useVideoScript()
+const { showWarning: showGenWarning, showSuccess: showGenSuccess } = useMetruToast()
+
 watch(closeupDetails, newVal => {
   if (newVal) {
     lang.value = newVal.evaluatedLanguage
     field.value = newVal.evaluatedField
+    coverLetterText.value = newVal.coverLetterText || ''
+    cvText.value = newVal.cvText || ''
+    skillText.value = newVal.skillText || ''
   }
 })
+
+const triggerFilePicker = () => {
+  if (fileInput.value) fileInput.value.value = ''
+  fileInput.value?.click()
+}
+
+const onGenerateFileSelected = async (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+  if (file.type !== 'application/pdf') {
+    showGenWarning({ message: 'Please select a PDF file.' })
+    return
+  }
+  const content = await generateFromFile(file)
+  if (!content) return
+  coverLetterText.value = content.cover_letter || ''
+  cvText.value = content.cv || ''
+  skillText.value = content.skills || ''
+  showGenSuccess({ message: 'Video script generated successfully.' })
+}
 
 const handleChange = (e: { [key: string]: string }) => {
   teleprompterObject.value = { ...teleprompterObject.value, ...e }
