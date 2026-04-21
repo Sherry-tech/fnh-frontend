@@ -23,7 +23,14 @@
               :loading="generating"
               @click="triggerFilePicker"
             />
-            <BaseButton severity="secondary" class="leading-none" :label="$t('Save')" :loading="saving" @click="save" />
+            <BaseButton
+              severity="secondary"
+              class="leading-none"
+              :label="$t('Save')"
+              :loading="saving"
+              :disabled="generating"
+              @click="save"
+            />
             <input
               ref="fileInput"
               type="file"
@@ -45,19 +52,25 @@
           header="Cover letter"
           :text="coverLetterText"
           :is-uploaded="!!closeupDetails?.metruVideoCoverLetter"
+          :disabled="generating"
           @change="handleChange"
+          @start="startTeleprompter"
         />
         <CandidateCloseupTeleprompterInput
           header="CV"
           :text="cvText"
           :is-uploaded="!!closeupDetails?.metruVideoCV"
+          :disabled="generating"
           @change="handleChange"
+          @start="startTeleprompter"
         />
         <CandidateCloseupTeleprompterInput
           header="Skills"
           :text="skillText"
           :is-uploaded="!!closeupDetails?.metruVideoSkills"
+          :disabled="generating"
           @change="handleChange"
+          @start="startTeleprompter"
         />
       </template>
     </BaseCard>
@@ -167,7 +180,8 @@
 <script setup lang="ts">
 import capitalizeFirstLetter from '~/utils/capatalise'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const router = useRouter()
 
 const languageList = [
   { label: t('German'), value: 'German' },
@@ -220,12 +234,49 @@ const onGenerateFileSelected = async (event: Event) => {
     showGenWarning({ message: 'Please select a PDF file.' })
     return
   }
-  const content = await generateFromFile(file)
+  const content = await generateFromFile(file, locale.value)
   if (!content) return
   coverLetterText.value = content.cover_letter || ''
   cvText.value = content.cv || ''
   skillText.value = content.skills || ''
+  teleprompterObject.value = {
+    'Cover letter': coverLetterText.value,
+    CV: cvText.value,
+    Skills: skillText.value,
+  }
+  try {
+    await upload({
+      candidateEmail: closeupDetails.value?.candidateEmail,
+      coverLetterText: coverLetterText.value,
+      cvText: cvText.value,
+      skillText: skillText.value,
+    })
+  } catch (e) {
+    console.error(e)
+  }
   showGenSuccess({ message: 'Video script generated successfully.' })
+}
+
+const startTeleprompter = async ({
+  header,
+  text,
+}: {
+  header: 'Cover letter' | 'CV' | 'Skills'
+  text: string
+}) => {
+  teleprompterObject.value = { ...teleprompterObject.value, [header]: text }
+  try {
+    await upload({
+      candidateEmail: closeupDetails.value?.candidateEmail,
+      coverLetterText: teleprompterObject.value['Cover letter'],
+      cvText: teleprompterObject.value['CV'],
+      skillText: teleprompterObject.value['Skills'],
+    })
+  } catch (e) {
+    console.error(e)
+    return
+  }
+  router.push(`/teleprompter?script=${header}`)
 }
 
 const handleChange = (e: { [key: string]: string }) => {

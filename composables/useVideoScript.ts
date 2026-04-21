@@ -8,13 +8,13 @@ export const useVideoScript = () => {
   const { showWarning } = useMetruToast()
   const generating = ref(false)
 
-  const generateFromFile = async (file: File): Promise<VideoScriptContent | null> => {
+  const generateFromFile = async (file: File, language?: string): Promise<VideoScriptContent | null> => {
     try {
       generating.value = true
       const genRepo = genAIRepository()
 
       const uploadRes = await genRepo.uploadCVByFile(file)
-      const contentRes = await genRepo.getTeleprompterContent(uploadRes.data.extracted_text)
+      const contentRes = await genRepo.getTeleprompterContent(uploadRes.data.extracted_text, language)
 
       videoScriptContent.value = contentRes.data
       return contentRes.data

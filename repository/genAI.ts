@@ -23,11 +23,11 @@ export const genAIRepository = ({ $apiV3 } = useNuxtApp()) => ({
       headers: { 'Content-Type': 'multipart/form-data' },
     })
   },
-  getTeleprompterContent(cv_text: string) {
+  getTeleprompterContent(cv_text: string, language?: string) {
     return $apiV3<{ cv: string; cover_letter: string; skills: string }>({
       method: 'POST',
       url: 'ai/teleprompter-content',
-      data: { cv_text },
+      data: language ? { cv_text, language } : { cv_text },
     })
   },
 })

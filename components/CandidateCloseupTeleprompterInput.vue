@@ -14,11 +14,17 @@
       name="input"
       type="text"
       rows="10"
+      :disabled="disabled"
       :placeholder="$t('Text for your videoscript - type or paste')"
       @input="emitChange"
     />
     <div v-if="!isUploaded" class="flex justify-end">
-      <BaseButton severity="secondary" class="leading-none" :disabled="!userInput" @click="testMediaAccess">
+      <BaseButton
+        severity="secondary"
+        class="leading-none"
+        :disabled="!userInput || disabled"
+        @click="testMediaAccess"
+      >
         {{ $t('Start Teleprompter') }}
       </BaseButton>
     </div>
@@ -30,15 +36,12 @@ const props = defineProps<{
   header: 'Cover letter' | 'CV' | 'Skills'
   text?: string
   isUploaded?: boolean
+  disabled?: boolean
 }>()
 
 const userInput = ref('')
 
-const closeupStore = useCloseupStore()
-const { candidateInfo } = storeToRefs(useCandidateStore())
-
 const { showWarning, showSuccess } = useMetruToast()
-const router = useRouter()
 
 const testMediaAccess = async () => {
   const isUserMediaAvailable = await checkMediaAccess()
@@ -46,20 +49,7 @@ const testMediaAccess = async () => {
     showSuccess({
       message: 'Camera & microphone access granted!',
     })
-
-    const textKeyMap = {
-      'Cover letter': 'coverLetterText',
-      CV: 'cvText',
-      Skills: 'skillText',
-    }
-
-    const payload = {
-      candidateEmail: candidateInfo.value?.email,
-      [textKeyMap[props.header]]: userInput.value,
-    }
-
-    await closeupStore.upload(payload)
-    router.push(`/teleprompter?script=${props.header}`)
+    emit('start', { header: props.header, text: userInput.value })
   } else {
     showWarning({
       title: 'Camera or microphone not detected!',
@@ -85,6 +75,7 @@ watch(
 
 const emit = defineEmits<{
   change: [{[key: string]: string }]
+  start: [{ header: 'Cover letter' | 'CV' | 'Skills'; text: string }]
 }>()
 
 const emitChange = () => emit('change', {[props.header]: userInput.value})
