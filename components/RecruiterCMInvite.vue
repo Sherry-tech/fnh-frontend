@@ -130,9 +130,9 @@
           <template #options="{ data }">
             <div class="flex items-center justify-center gap-2">
               <BaseIcon
-                v-if="!isCancelEnabled(data)"
+                v-if="!isCancelEnabled(data) && !data.requestAttemptList.length"
                 class="prime mr-3 cursor-pointer bg-red-500 prime-stop-circle"
-                @click="isCancelEnabled(data) ? '' : cancelInvite(data)"
+                @click="cancelInvite(data)"
                 v-tooltip.top="$t('candidateManagement.stopInvite')"
               />
               <BaseIcon

@@ -5,6 +5,7 @@
       :inputId="name"
       :name="name"
       binary
+      pt:root="relative -top-1"
       pt:box="w-5 h-5"
       :invalid="(!value && meta.dirty) || !!errorMessage"
     />
