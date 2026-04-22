@@ -32,6 +32,10 @@ const standardBenefits = computed(() => {
   return businessProfile.value?.BPBenefits.filter(benefit => benefit.benefitType === 'standard')
 })
 
+const visibleTeamMembers = computed(() => {
+  return businessProfile.value?.BPTeams.filter(member => member.recInfo?.[0]?.recPublish)
+})
+
 const bannerImage = computed(() => businessProfile.value?.banner || '/images/default-banner.png')
 
 const logoImage = computed(() => businessProfile.value?.companyInfo[0].companyLogo || '/images/default-logo.svg')
@@ -213,7 +217,7 @@ onMounted(async () => {
               <BaseSection title="Team">
                 <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                   <RecruiterBusinessProfileTeamCard
-                    v-for="member in businessProfile?.BPTeams"
+                    v-for="member in visibleTeamMembers"
                     :key="member._id.$oid"
                     :member="member"
                     public
@@ -269,7 +273,7 @@ onMounted(async () => {
               <BaseSection>
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                   <RecruiterBusinessProfileTeamCard
-                    v-for="member in businessProfile?.BPTeams"
+                    v-for="member in visibleTeamMembers"
                     :key="member._id.$oid"
                     :member="member"
                     public
