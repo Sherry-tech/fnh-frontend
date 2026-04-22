@@ -189,7 +189,7 @@ const languageList = [
 ]
 
 const { fieldsOfActivity } = useFieldsOfActivity()
-const { closeupDetails } = storeToRefs(useCandidateStore())
+const { closeupDetails, candidateDetails } = storeToRefs(useCandidateStore())
 const { getDetails } = useCandidateStore()
 const dummyPrecire = useDummyPrecire()
 const lang = ref(closeupDetails.value?.evaluatedLanguage || '')
@@ -246,7 +246,7 @@ const onGenerateFileSelected = async (event: Event) => {
   }
   try {
     await upload({
-      candidateEmail: closeupDetails.value?.candidateEmail,
+      candidateEmail: candidateDetails.value?.userEmail,
       coverLetterText: coverLetterText.value,
       cvText: cvText.value,
       skillText: skillText.value,
@@ -267,7 +267,7 @@ const startTeleprompter = async ({
   teleprompterObject.value = { ...teleprompterObject.value, [header]: text }
   try {
     await upload({
-      candidateEmail: closeupDetails.value?.candidateEmail,
+      candidateEmail: candidateDetails.value?.userEmail,
       coverLetterText: teleprompterObject.value['Cover letter'],
       cvText: teleprompterObject.value['CV'],
       skillText: teleprompterObject.value['Skills'],
@@ -378,7 +378,7 @@ const evaluate = async () => {
     let evaluatedText = Object.values(teleprompterObject.value).join(' ')
     evaluatedText = removeEscapeSeq(evaluatedText)
     const payload = {
-      candidateEmail: closeupDetails.value?.candidateEmail,
+      candidateEmail: candidateDetails.value?.userEmail,
       coverLetterText: teleprompterObject.value['Cover letter'],
       cvText: teleprompterObject.value['CV'],
       skillText: teleprompterObject.value['Skills'],
@@ -408,7 +408,7 @@ const removeEscapeSeq = (str: string) => {
 const save = async () => {
   toggleSaving(true)
   const payload = {
-    candidateEmail: closeupDetails.value?.candidateEmail,
+    candidateEmail: candidateDetails.value?.userEmail,
     coverLetterText: teleprompterObject.value['Cover letter'],
     cvText: teleprompterObject.value['CV'],
     skillText: teleprompterObject.value['Skills'],
