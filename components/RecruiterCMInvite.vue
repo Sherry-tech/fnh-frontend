@@ -82,7 +82,7 @@
       <div class="mt-8">
         <h2 class="mb-4 text-xl font-semibold">{{ $t('candidateManagement.interviewOverview') }}</h2>
 
-        <BaseTable :table-data="inviteList.length ? inviteList[0].candidateList : []" :columns="tableColumns">
+        <BaseTable :table-data="flattenedRows" :columns="tableColumns">
           <template #name="{ data }">
             <span class="ml-2">{{ data.firstName + ' ' + data.lastName }}</span>
           </template>
@@ -92,11 +92,7 @@
           <template #status="{ data }">
             <div class="flex items-center justify-center">
               <BaseButton
-                v-if="
-                  data.requestAttemptList.length &&
-                  !data.requestAttemptList[0].isGranted &&
-                  !data.requestAttemptList[0].isRejected
-                "
+                v-if="data.attempt && !data.attempt.isGranted && !data.attempt.isRejected"
                 severity="secondary"
                 @click="grantPopup(data)"
               >
@@ -104,7 +100,7 @@
               </BaseButton>
               <BaseButton
                 v-else-if="
-                  !data.requestAttemptList.length &&
+                  !data.attempt &&
                   !data.status.includes('Email') &&
                   !data.sentReminder &&
                   !data.recruiterCancelled &&
@@ -118,8 +114,8 @@
               </BaseButton>
               <span v-else>
                 {{
-                  data.requestAttemptList.length
-                    ? data.requestAttemptList[0].isGranted
+                  data.attempt
+                    ? data.attempt.isGranted
                       ? $t('candidateManagement.granted')
                       : $t('candidateManagement.declined')
                     : $t(data.status)
@@ -130,23 +126,36 @@
           <template #options="{ data }">
             <div class="flex items-center justify-center gap-2">
               <BaseIcon
-                v-if="!isCancelEnabled(data) && !data.requestAttemptList.length"
+                v-if="!isCancelEnabled(data) && !data.attempt"
                 class="prime mr-3 cursor-pointer bg-red-500 prime-stop-circle"
                 @click="cancelInvite(data)"
                 v-tooltip.top="$t('candidateManagement.stopInvite')"
               />
               <BaseIcon
-                v-if="data.recruiterCancelled && data.candidateCancelled && data.interviewDone && data.resentMail"
+                v-if="
+                  data.isLastForCandidate &&
+                  data.recruiterCancelled &&
+                  data.candidateCancelled &&
+                  data.interviewDone &&
+                  data.resentMail
+                "
                 class="prime mr-3 cursor-pointer prime-replay"
                 v-tooltip="$t('candidateManagement.resendInvite')"
                 @click="sendReminder(data, 'resend')"
               />
               <BaseIcon
-                v-if="data.recruiterCancelled && data.candidateCancelled && data.interviewDone && data.resentMail"
+                v-if="
+                  data.isLastForCandidate &&
+                  data.recruiterCancelled &&
+                  data.candidateCancelled &&
+                  data.interviewDone &&
+                  data.resentMail
+                "
                 class="prime mr-3 cursor-pointer bg-green-500 prime-check"
                 v-tooltip="$t('candidateManagement.inviteSentAlready')"
               />
               <BaseIcon
+                v-if="data.isLastForCandidate"
                 class="mr-3 cursor-pointer prime-trash"
                 @click="deleteInvite(data)"
                 v-tooltip="$t('candidateManagement.deleteInvite')"
@@ -185,13 +194,35 @@ const props = defineProps<{
 const emit = defineEmits(['close'])
 const loading = ref<boolean>(false)
 const sending = ref<boolean>(false)
-const getType = (data: InviteList['candidateList'][0]) => {
-  if (data.requestAttemptList.length) {
-    const type = data.requestAttemptList[0].isAutomatic
-      ? t('candidateManagement.automatic')
-      : t('candidateManagement.manual')
-    return type
-  } else return t('candidateManagement.invitation')
+const flattenedRows = computed(() => {
+  const candidates = inviteList.value[0]?.candidateList ?? []
+  const rows: any[] = []
+  candidates.forEach(candidate => {
+    const attempts = candidate.requestAttemptList ?? []
+    if (!attempts.length) {
+      rows.push({ ...candidate, attempt: null, attemptIndex: -1, isLastForCandidate: true })
+      return
+    }
+    attempts.forEach((attempt, idx) => {
+      const attemptDateISO = attempt.requestDate?.$date
+      rows.push({
+        ...candidate,
+        attempt,
+        attemptIndex: idx,
+        isLastForCandidate: idx === attempts.length - 1,
+        invitationDate: attemptDateISO ? dayjs(attemptDateISO).format('YYYY-MM-DD') : candidate.invitationDate,
+        message: attempt.requestMessage || '',
+      })
+    })
+  })
+  return rows
+})
+
+const getType = (data: any) => {
+  if (data.attempt) {
+    return data.attempt.isAutomatic ? t('candidateManagement.automatic') : t('candidateManagement.manual')
+  }
+  return t('candidateManagement.invitation')
 }
 const emailTemplates = ref([
   { label: t('candidateManagement.germanDu'), value: 'Deutsch (Du)' },
