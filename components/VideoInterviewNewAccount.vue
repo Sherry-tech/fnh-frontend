@@ -42,7 +42,7 @@
               : 'https://find-hire.com/terms-and-conditions',
             policy: companyInfo
               ? companyInfo.companyPrivacy || 'https://find-hire.com/privacy-policy'
-              : '/privacy-policy',
+              : 'https://find-hire.com/privacy-policy',
           })
         "
       />

@@ -26,6 +26,25 @@ export const useGenAIStore = defineStore(
     const isLoadingJobDescription = ref(false)
     const isLoadingJobQuestions = ref(false)
 
+    const formatJobDescription = (data: Awaited<ReturnType<typeof genAIRepo.getJobDes>>['data']) => {
+      if (data.job_description) return data.job_description
+
+      const description = data['Job Description']?.trim()
+      const responsibilities = data.Responsibilities ?? []
+      const requirements = data.Requirements ?? []
+      const sections: string[] = []
+
+      if (description) sections.push(description)
+      if (responsibilities.length) {
+        sections.push(`Responsibilities:\n${responsibilities.map(item => `- ${item}`).join('\n')}`)
+      }
+      if (requirements.length) {
+        sections.push(`Requirements:\n${requirements.map(item => `- ${item}`).join('\n')}`)
+      }
+
+      return sections.join('\n\n')
+    }
+
     const getJobDescription = async () => {
       const job_title = jobTitle.value.trim()
       console.log('job_title: ', job_title)
@@ -36,7 +55,7 @@ export const useGenAIStore = defineStore(
       try {
         const res = await genAIRepo.getJobDes({ job_title })
 
-        const des = res.data.job_description
+        const des = formatJobDescription(res.data)
         console.log('des: ', des)
         jobDescription.value = des
         return jobDescription

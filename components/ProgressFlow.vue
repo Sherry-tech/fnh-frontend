@@ -62,8 +62,14 @@
       </template>
     </BaseTable>
 
-    <BaseDialog v-model:visible="pdfViewerVisible" class="w-screen md:w-1/2">
-      <div v-if="pdfViewerVisible">
+    <BaseDialog v-model:visible="pdfViewerVisible" class="w-screen md:w-1/2" @hide="resetPdfPreview">
+      <div v-if="pdfLoading" class="flex min-h-40 items-center justify-center">
+        <BaseIcon class="prime-spinner animate-spin text-4xl text-primary-500" />
+      </div>
+      <div v-else-if="pdfError" class="py-8 text-center text-surface-600">
+        {{ pdfError }}
+      </div>
+      <div v-else-if="pdfViewerVisible">
         <VuePDF v-for="page in pdfPages" :key="page" :page="page" :pdf="pdf" fit-parent />
       </div>
     </BaseDialog>
@@ -110,7 +116,7 @@ import invert from 'invert-color'
 import { VuePDF } from '@tato30/vue-pdf'
 import * as PDFJS from 'pdfjs-dist'
 import PDFWorker from 'pdfjs-dist/legacy/build/pdf.worker.min?url'
-import type { CandidateDetailsByIdResponse, CandidateDetailsResponse } from '~/ts/types/candidate.types'
+import type { CandidateDetailsByIdResponse, CandidateDetailsResponse, PFFiles } from '~/ts/types/candidate.types'
 
 PDFJS.GlobalWorkerOptions.workerSrc = PDFWorker
 
@@ -127,9 +133,12 @@ const route = useRoute('candidate-profile-id')
 const pdfViewerVisible = ref(false)
 const pdf = ref()
 const pdfPages = ref(0)
+const pdfLoading = ref(false)
+const pdfError = ref('')
+const pdfObjectUrl = ref('')
 const showUploadModal = ref(false)
 const uploadFile = ref<File>()
-const currentFile = ref()
+const currentFile = ref<PFFiles>()
 const isUploading = ref(false)
 const forwardModalOpen = ref(false)
 
@@ -199,7 +208,7 @@ const statusOptions: Record<string, string[]> = {
   accepted: ['view', 'download'],
 }
 
-const getRowClass = (item: any) => {
+const getRowClass = (item: PFFiles) => {
   return { backgroundColor: rowColors[item.status] }
 }
 
@@ -225,7 +234,7 @@ const getAvailableOptions = (status: string) => {
   }
 }
 
-const handleUpload = async (item: any) => {
+const handleUpload = async (item: PFFiles) => {
   if (await checkAndUpdate(item)) return
   currentFile.value = { ...item }
   showUploadModal.value = true
@@ -243,7 +252,7 @@ const updatePF = async () => {
 const uploadDocChange = (e: Event) => {
   const target = e.target as HTMLInputElement
   const file = target.files?.[0]
-  if (!file) return
+  if (!file || !currentFile.value) return
 
   const newFile = new File([file], `${currentFile.value.name}.pdf`, { type: file.type })
   checkfile(newFile)
@@ -260,6 +269,8 @@ const checkfile = (file: File) => {
 }
 
 const uploadDesignatorFile = async () => {
+  if (!currentFile.value) return
+
   try {
     isUploading.value = true
     const data = new FormData()
@@ -279,7 +290,7 @@ const uploadDesignatorFile = async () => {
   }
 }
 
-const checkAndUpdate = async (item: any) => {
+const checkAndUpdate = async (item: PFFiles) => {
   const oldStatus = item.status
   const oldDocUrl = item.docUrl
 
@@ -297,15 +308,47 @@ const checkAndUpdate = async (item: any) => {
   return false
 }
 
-const handleView = (docUrl: string, item: any) => {
-  const loadingTask = PDFJS.getDocument(docUrl)
-  pdf.value = loadingTask
-  loadingTask.promise.then(pdf => (pdfPages.value = pdf.numPages))
-  pdfViewerVisible.value = true
-  console.log('view', docUrl, item)
+const resetPdfPreview = () => {
+  pdf.value?.destroy?.()
+  pdf.value = undefined
+  pdfPages.value = 0
+  pdfLoading.value = false
+  pdfError.value = ''
+  if (pdfObjectUrl.value) {
+    URL.revokeObjectURL(pdfObjectUrl.value)
+    pdfObjectUrl.value = ''
+  }
 }
 
-const handleDownload = async (fileName: string, url: string, item: any) => {
+const handleView = async (docUrl: string, item: PFFiles) => {
+  if (await checkAndUpdate(item)) return
+
+  resetPdfPreview()
+  pdfViewerVisible.value = true
+  pdfLoading.value = true
+
+  try {
+    const res = await fetch(docUrl)
+    if (!res.ok) throw new Error(`Failed to load document: ${res.status}`)
+
+    const blob = await res.blob()
+    const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' })
+    pdfObjectUrl.value = URL.createObjectURL(pdfBlob)
+
+    const loadingTask = PDFJS.getDocument(pdfObjectUrl.value)
+    pdf.value = loadingTask
+    const loadedPdf = await loadingTask.promise
+    pdfPages.value = loadedPdf.numPages
+  } catch (error) {
+    console.error('Error previewing file:', error)
+    pdfError.value = 'Document preview failed.'
+    showError({ message: 'Document preview failed.' })
+  } finally {
+    pdfLoading.value = false
+  }
+}
+
+const handleDownload = async (fileName: string, url: string, item: PFFiles) => {
   if (await checkAndUpdate(item)) return
   try {
     const res = await fetch(url)
@@ -323,7 +366,7 @@ const handleDownload = async (fileName: string, url: string, item: any) => {
   }
 }
 
-const handleDelete = async (id: string, item: any) => {
+const handleDelete = async (id: string, item: PFFiles) => {
   if (await checkAndUpdate(item)) return
   await pfStore.deleteDocPF({ pfId: id, candidateEmail: props.candidateDetails.userEmail })
   await handleStatusChange('missing', { ...item, id })
@@ -331,7 +374,7 @@ const handleDelete = async (id: string, item: any) => {
   showSuccess({ message: 'File deleted successfully!' })
 }
 
-const handleStatusChange = async (val: string, item: any) => {
+const handleStatusChange = async (val: string, item: PFFiles) => {
   if (props.candidateView) return
   await pfStore.updateStatusPF({
     pfId: item.id,
@@ -340,4 +383,6 @@ const handleStatusChange = async (val: string, item: any) => {
   })
   await updatePF()
 }
+
+onBeforeUnmount(resetPdfPreview)
 </script>

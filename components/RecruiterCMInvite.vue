@@ -158,7 +158,7 @@
                 v-if="data.isLastForCandidate"
                 class="mr-3 cursor-pointer prime-trash"
                 @click="deleteInvite(data)"
-                v-tooltip="$t('candidateManagement.deleteInvite')"
+                v-tooltip="$t('global.general.delete')"
               />
             </div>
           </template>
