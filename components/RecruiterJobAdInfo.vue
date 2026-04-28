@@ -17,14 +17,16 @@
             required
             option-value="value"
           />
-          <div class="flex items-end gap-4">
+          <div class="flex items-start gap-4">
             <BaseInput
               :label="t('jobManagement.JAInfo.salary')"
               name="salary"
               :placeholder="t('jobManagement.JAInfo.salaryPlaceholder')"
               type="text"
             />
-            <BaseSelect name="salaryType" :options="salaryTypes" option-value="value" />
+            <div class="mt-9 w-full">
+              <BaseSelect name="salaryType" :options="salaryTypes" option-value="value" />
+            </div>
           </div>
           <BaseSelect
             :label="t('jobManagement.JAInfo.careerStage')"

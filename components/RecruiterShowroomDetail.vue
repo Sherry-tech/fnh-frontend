@@ -12,7 +12,7 @@
     <nav v-if="recInfo" class="mb-4 rounded-md bg-white p-2">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <img :src="recInfo.companyLogo || '/logos/metru-logo.svg'" alt="metru-logo" class="inline-block h-12" />
+          <img :src="recInfo.companyLogo || '/logos/find-hire-logo-dark.svg'" alt="find-hire-logo" class="inline-block h-12" />
           <div>
             <span class="font-semibold">{{ recInfo.companyName }}</span>
             <i class="pi pi-info-circle ml-2 cursor-pointer" style="font-size: 1rem" @click="toggleInfoDialog" />

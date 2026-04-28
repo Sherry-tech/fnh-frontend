@@ -1,7 +1,7 @@
 <template>
   <iframe
     class="frame"
-    :src="locale === 'en' ? 'https://www.metru.io/recruiting-search-en' : 'https://www.metru.io/recruiting-search'"
+    :src="locale === 'en' ? 'https://find-hire.com/recruiting-search-en' : 'https://find-hire.com/recruiting-search'"
     style="border: none; position: relative; height: 1000px; width: 100%"
     title="Recruiting search explainer"
   ></iframe>
