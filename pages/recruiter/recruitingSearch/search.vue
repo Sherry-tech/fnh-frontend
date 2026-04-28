@@ -6,7 +6,7 @@
     <BaseInput
       class="mr-4 flex-1"
       :placeholder="$t('recruitingSearch.searchInputPlaceholder')"
-      name="textSearch"
+      name="textsearch"
       type="text"
     />
     <BaseButton
@@ -51,7 +51,7 @@
     :showFilters="showFilters"
     @toggleFilters="toggleFilters"
   />
-  <JCInvite :visible="invite" @update:visible="invite = false" />
+  <JCInvite :visible="invite" :candidate-data="inviteCandidate" @update:visible="invite = false" />
 </template>
 
 <script setup lang="ts">
@@ -65,6 +65,7 @@ const { totalCount, results, noResult, favoriteEmails } = storeToRefs(RSStore)
 const recStore = useRecruiterStore()
 const { getInfo } = recStore
 const invite = ref(false)
+const inviteCandidate = ref<{ email: string; firstName: string; lastName: string } | null>(null)
 const { recruiterInfo } = storeToRefs(recStore)
 const { showSuccess, showInfo } = useMetruToast()
 const showFilters = ref<boolean>(false)
@@ -73,7 +74,7 @@ const fetchingCandidates = ref<boolean>(false)
 const { values, setFieldValue } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
-      textSearch: yup.string().trim(),
+      textsearch: yup.string().trim(),
     }),
   ),
 })
@@ -107,7 +108,7 @@ onMounted(async () => {
       navigateTo('/recruiter/products?product_purchase=RS')
       return
     }
-    setFieldValue('textSearch', params.textSearch || '')
+    setFieldValue('textsearch', params.textsearch || '')
     fetchingCandidates.value = true
     await RSStore.searchCandidates({ ...params, page: +params.page || 1, count: 10 })
     await RSStore.getFavorites()
@@ -120,20 +121,21 @@ onMounted(async () => {
 const filtersCount = computed(() => {
   let filters = { ...params }
   if (filters.page) delete filters.page
-  if (filters.textSearch) delete filters.textSearch
+  if (filters.textsearch) delete filters.textsearch
   for (let key in filters) {
     if (!filters[key]) delete filters[key]
   }
   return Object.keys(filters).length
 })
 
-const handleInvite = () => {
+const handleInvite = (data: { email: string; firstName: string; lastName: string }) => {
+  inviteCandidate.value = data
   invite.value = true
 }
 
 const handleTextSearch = async () => {
   params.page = '1'
-  params.textSearch = values.textSearch || null
+  params.textsearch = values.textsearch || null
   fetchingCandidates.value = true
   await RSStore.searchCandidates({ ...params, count: 10, page: 1 })
   fetchingCandidates.value = false

@@ -36,12 +36,13 @@
       </div>
     </BaseDialog>
     <RecruiterCMInvite
-      v-if="!props.selectable && selectedJobCode"
+      v-if="!props.selectable && selectedJobCode && inviteModalVisible"
       :visible="inviteModalVisible"
       :booking-id="selectedJobCode.bookingId.toString()"
       :jobcode-id="selectedJobCode.JobCode[0]._id.$oid"
       :job-title="selectedJobCode.JobCode[0].jobcode_title"
-      @close="inviteModalVisible = false"
+      :candidate-data="props.candidateData"
+      @close="closeInviteModal"
     />
   </div>
 </template>
@@ -54,6 +55,7 @@ import type { Product } from '~/ts/types/jobManagement.types'
 const props = defineProps<{
   visible: boolean
   selectable?: boolean
+  candidateData?: { email: string; firstName: string; lastName: string } | null
 }>()
 
 const emit = defineEmits<{
@@ -104,6 +106,11 @@ const openInviteModal = (jobCode: Product) => {
   if (props.selectable) return
   selectedJobCode.value = jobCode
   inviteModalVisible.value = true
+}
+
+const closeInviteModal = () => {
+  inviteModalVisible.value = false
+  selectedJobCode.value = null
 }
 
 const getRowKey = (jobCode: Product) => {

@@ -189,6 +189,7 @@ const props = defineProps<{
   bookingId: string
   jobcodeId: string
   jobTitle: string
+  candidateData?: { email: string; firstName: string; lastName: string } | null
 }>()
 
 const emit = defineEmits(['close'])
@@ -312,7 +313,14 @@ const sendReminder = async (data: any, opt: 'reminder' | 'resend') => {
 const { handleSubmit, meta, setFieldValue } = useForm({
   validationSchema,
   initialValues: {
-    invites: [{ email: '', firstName: '', lastName: '', template: '' }],
+    invites: [
+      {
+        email: props.candidateData?.email || '',
+        firstName: props.candidateData?.firstName || '',
+        lastName: props.candidateData?.lastName || '',
+        template: '',
+      },
+    ],
   },
 })
 

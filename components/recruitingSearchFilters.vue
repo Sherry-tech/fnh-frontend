@@ -10,7 +10,7 @@
       <div class="grid grid-cols-2 gap-5">
         <BaseSelect
           name="nationality"
-          label="Industry"
+          label="Nationality"
           :placeholder="$t('recruitingSearch.nationalityPlaceholder')"
           optionValue="value"
           showClear

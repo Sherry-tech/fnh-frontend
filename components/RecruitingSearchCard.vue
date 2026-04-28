@@ -81,7 +81,12 @@
           </div>
         </div>
         <div class="text-right">
-          <BaseButton severity="secondary" size="small" label="Invite" @click="emit('handleInvite')" />
+          <BaseButton
+            severity="secondary"
+            size="small"
+            label="Invite"
+            @click="emit('handleInvite', { email: candidateEmail, firstName: candidateDetails?.userFirstName || '', lastName: candidateDetails?.userLastName || '' })"
+          />
         </div>
       </div>
     </div>
@@ -111,7 +116,9 @@ const isProfessional = computed(() => {
   )
 })
 
-const emit = defineEmits(['handleInvite'])
+const emit = defineEmits<{
+  (e: 'handleInvite', data: { email: string; firstName: string; lastName: string }): void
+}>()
 
 const handleLike = (email: string) => {
   totalLikes.value = totalLikes.value++
