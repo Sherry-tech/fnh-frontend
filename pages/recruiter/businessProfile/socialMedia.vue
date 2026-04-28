@@ -1,7 +1,7 @@
 <template>
   <BaseCard class="mb-6">
     <template #content>
-      <h1 class="mb-4 text-center text-3xl text-secondary-500">Your Social Media Pages - Enter URL here</h1>
+      <h1 class="mb-4 text-center text-3xl text-secondary-500">{{ $t('Your Social Media Pages - Enter URL here') }}</h1>
       <form v-auto-animate class="mx-auto grid w-2/3 gap-4" @submit.prevent="saveSocials">
         <div
           v-for="(social, index) in socialsData"

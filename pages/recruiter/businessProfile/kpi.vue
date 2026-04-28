@@ -11,7 +11,7 @@
       >
         <PrimeColumn
           field="kpiName"
-          header="KPI Name"
+          :header="$t('KPI Name')"
           :pt="{ columnTitle: 'font-normal', headerCell: 'bg-white text-secondary-500' }"
         >
           <template #body="{ data }">
@@ -21,7 +21,7 @@
         </PrimeColumn>
         <PrimeColumn
           field="kpiValue"
-          header="KPI Value"
+          :header="$t('KPI Value')"
           body-class="w-48"
           :pt="{ columnTitle: 'font-normal', headerCell: 'bg-white text-secondary-500' }"
         >
@@ -31,7 +31,7 @@
         </PrimeColumn>
         <PrimeColumn
           field="kpiCycle"
-          header="KPI Update cycle"
+          :header="$t('KPI Update cycle')"
           :pt="{ columnTitle: 'font-normal', headerCell: 'bg-white text-secondary-500' }"
         >
           <template #body="{ data }">
@@ -49,7 +49,7 @@
         </PrimeColumn>
         <PrimeColumn
           field="kpiUse"
-          header="KPI Use"
+          :header="$t('KPI Use')"
           body-class="text-center"
           header-class="text-center"
           :pt="{ columnTitle: 'font-normal w-full', headerCell: 'bg-white text-secondary-500' }"
@@ -64,7 +64,7 @@
               v-else
               class="cursor-pointer text-2xl text-secondary-500"
               :class="[data.published ? 'prime-eye' : 'prime-eye-slash']"
-              v-tooltip.top="data.published ? 'Hide this KPI in business profile' : 'show this KPI in business profile'"
+              v-tooltip.top="data.published ? t('Hide this KPI in business profile') : t('show this KPI in business profile')"
               @click="toggleUse(data, !data.published)"
             />
           </template>

@@ -79,11 +79,11 @@
 
     <div class="mt-6 flex justify-end gap-4">
       <BaseButton
-        label="Preview"
+        :label="$t('Preview')"
         severity="secondary"
         @click="navigateTo(`/recruiter/businessProfilePublic/${recruiterInfo?.corporateInfo.companyId}`)"
       />
-      <BaseButton :label="businessProfileInfo?.published ? 'Unpublish' : 'Publish'" @click="handlePublish" />
+      <BaseButton :label="businessProfileInfo?.published ? $t('Unpublish') : $t('Publish')" @click="handlePublish" />
     </div>
   </div>
 </template>
@@ -203,8 +203,8 @@ const uploadSlogan = async () => {
   try {
     await updateProfile({ slogun: slogan.value, published: false })
     showSuccess({
-      title: 'Slogan Saved',
-      message: 'Slogan saved successfully',
+      title: t('Slogan Saved'),
+      message: t('Slogan saved successfully'),
     })
     await getProfile()
   } catch (e) {

@@ -6,13 +6,13 @@
           class="cursor-pointer text-xl text-primary-500"
           :class="[isMajor ? 'ph-star-fill' : 'ph-star']"
           @click="toggleMajor"
-          v-tooltip.top="isMajor ? 'Remove from major contact' : 'Raise to major contact'"
+          v-tooltip.top="isMajor ? t('Remove from major contact') : t('Raise to major contact')"
         />
         <BaseIcon
           class="cursor-pointer text-xl text-primary-500"
           :class="[isVisible ? 'ph-eye' : 'ph-eye-slash']"
           @click="toggleVisible"
-          v-tooltip.top="isVisible ? 'Hide contact in business profile' : 'Show contact in business profile'"
+          v-tooltip.top="isVisible ? t('Hide contact in business profile') : t('Show contact in business profile')"
         />
       </div>
       <div class="mb-4 text-center">
