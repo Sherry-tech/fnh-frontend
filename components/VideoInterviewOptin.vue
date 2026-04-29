@@ -11,11 +11,7 @@
         $t('You are logged in already, Log out of Find & Hire in order to use another email')
       }}</small>
 
-      <BaseCheckbox
-        name="consent"
-        message="I agree to the <a href='https://www.independentespanol.com/servicio/aviso-de-privacidad-b73895.html' target='_blank'>Privacy</a> Terms"
-        class="mt-4"
-      />
+      <BaseCheckbox name="consent" :message="consentMessage" class="mt-4" />
     </div>
 
     <div class="mt-4 flex items-center justify-center gap-6">
@@ -32,6 +28,15 @@ const { jobcodeData } = storeToRefs(useJobcodeStore())
 const { saveOptin } = useJobcodeStore()
 
 const [showOptin, toggleOptin] = useToggle()
+
+const consentMessage = computed(() => {
+  const company = jobcodeData.value?.company?.[0]
+  const privacyUrl =
+    company?.corporateIdentityStyle && company?.companyPrivacy
+      ? company.companyPrivacy
+      : 'https://find-hire.com/privacy-policy'
+  return `I agree to the <a href='${privacyUrl}' target='_blank'>Privacy</a> Terms`
+})
 
 onMounted(() => {
   setValues({
