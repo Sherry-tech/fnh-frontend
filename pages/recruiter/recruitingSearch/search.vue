@@ -135,7 +135,12 @@ const handleInvite = (data: { email: string; firstName: string; lastName: string
 
 const handleTextSearch = async () => {
   params.page = '1'
-  params.textsearch = values.textsearch || null
+  const trimmed = values.textsearch?.trim()
+  if (trimmed) {
+    params.textsearch = trimmed
+  } else {
+    delete params.textsearch
+  }
   fetchingCandidates.value = true
   await RSStore.searchCandidates({ ...params, count: 10, page: 1 })
   fetchingCandidates.value = false

@@ -340,6 +340,14 @@ const isCancelEnabled = (data: InviteListCandidate) => {
   return data.recruiterCancelled || data.candidateCancelled || data.interviewDone
 }
 
+const getAppliedList = async () => {
+  try {
+    await CMStore.getInvitedCandidateList(props.bookingId)
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 watch(
   () => props.visible,
   async newVal => {
@@ -348,6 +356,8 @@ watch(
         loading.value = true
         await getAppliedList()
         loading.value = false
+      } else {
+        getAppliedList()
       }
       intervalKey.value = setInterval(async () => {
         await getAppliedList()
@@ -358,15 +368,8 @@ watch(
       }
     }
   },
+  { immediate: true },
 )
-
-const getAppliedList = async () => {
-  try {
-    await CMStore.getInvitedCandidateList(props.bookingId)
-  } catch (e) {
-    console.error(e)
-  }
-}
 
 const cancelInvite = async (data: InviteListCandidate) => {
   try {
