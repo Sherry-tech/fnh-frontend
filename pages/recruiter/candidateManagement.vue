@@ -234,7 +234,7 @@ const isEvalDue = computed(() => {
   if (appliedCandidates.length === 1) return false
   const evalCandidates = AIEval.value ? Object.keys(AIEval.value).filter(key => key !== 'highest') : []
   if (evalCandidates.length === 0 && appliedCandidates.length >= 2) return true
-  return !evalCandidates.every(candidate => appliedCandidates.includes(candidate))
+  return !appliedCandidates.every(candidate => evalCandidates.includes(candidate))
 })
 
 const questions = computed(() => {
