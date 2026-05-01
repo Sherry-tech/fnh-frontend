@@ -32,20 +32,7 @@
         required
       />
 
-      <BaseCheckbox
-        name="consent"
-        :message="
-          $t('signup.consentLabel', {
-            companyName: companyInfo?.compName || 'Find & Hire',
-            TC: companyInfo
-              ? companyInfo?.companyTermsCondition || 'https://find-hire.com/terms-and-conditions'
-              : 'https://find-hire.com/terms-and-conditions',
-            policy: companyInfo
-              ? companyInfo.companyPrivacy || 'https://find-hire.com/privacy-policy'
-              : 'https://find-hire.com/privacy-policy',
-          })
-        "
-      />
+      <BaseCheckbox name="consent" :message="consentMessage" />
 
       <div class="mt-4 w-full">
         <BaseButton size="small" class="block w-full" type="submit">{{ $t('signup.registerButton') }}</BaseButton>
@@ -61,6 +48,18 @@ const authStore = useAuthStore()
 const { interviewTrackingData, jobcodeData } = storeToRefs(useJobcodeStore())
 const router = useRouter()
 const { companyInfo } = storeToRefs(authStore)
+const { t } = useI18n()
+
+const consentMessage = computed(() => {
+  const jobcodeCompany = jobcodeData.value?.company?.[0]
+  const ciCompany = jobcodeCompany?.corporateIdentityStyle ? jobcodeCompany : undefined
+  const source = ciCompany || companyInfo.value
+  return t('signup.consentLabel', {
+    companyName: source?.compName || 'Find & Hire',
+    TC: source?.companyTermsCondition || 'https://find-hire.com/terms-and-conditions',
+    policy: source?.companyPrivacy || 'https://find-hire.com/privacy-policy',
+  })
+})
 
 const { handleSubmit, setValues } = useForm({
   keepValuesOnUnmount: true,
