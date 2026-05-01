@@ -1,13 +1,15 @@
 <template>
   <div>
-    <BaseSection :title="!$route.query.email ? 'Incoming Overview' : 'Inbox'">
+    <BaseSection :title="!$route.query.email ? $t('Incoming Overview') : $t('Inbox')">
       <template #icons>
         <div class="flex items-center space-x-2">
-          <BaseButton v-if="$route.query.senderEmail" @click="$router.push({ query: {} })"> Back </BaseButton>
-          <BaseButton severity="secondary" @click="$router.push('/recruiter/emails/compose-email')">
-            Compose email
+          <BaseButton v-if="$route.query.senderEmail" @click="$router.push({ query: {} })">
+            {{ $t('Back') }}
           </BaseButton>
-          <BaseButton @click="fetchEmails"> Reload </BaseButton>
+          <BaseButton severity="secondary" @click="$router.push('/recruiter/emails/compose-email')">
+            {{ $t('Compose email') }}
+          </BaseButton>
+          <BaseButton @click="fetchEmails"> {{ $t('Reload') }} </BaseButton>
           <BaseIcon
             class="iconify cursor-pointer text-2xl text-surface-400 prime-info-circle"
             @click="isInfoModalVisible = true"
@@ -24,7 +26,7 @@
           rows="10"
           :columns="tableColumns"
           :table-data="tableData"
-          :emptyMessage="'You have not created any e-mails yet!'"
+          :emptyMessage="$t('You have not created any e-mails yet!')"
         >
           <template #date="{ data }">
             {{ dayjs(data.date).format('YYYY-MM-DD') }}
@@ -76,45 +78,68 @@
     </BaseSection>
 
     <BaseDialog v-model:visible="isConfigError" @hide="isConfigError = false" class="w-1/2">
-      <h1 class="mb-4 text-center text-xl font-semibold">Enable Email</h1>
+      <h1 class="mb-4 text-center text-xl font-semibold">{{ $t('Enable Email') }}</h1>
       <div class="text-center">
         <p class="my-4">
-          Please configure IMAP/SMTP settings under Settings > Company to enable email functionality within Find & Hire.
+          {{
+            $t(
+              'Please configure IMAP/SMTP settings under Settings > Company to enable email functionality within Find & Hire.',
+            )
+          }}
         </p>
       </div>
 
       <div class="text-center">
-        <BaseButton @click="navigateToSettings">OK</BaseButton>
+        <BaseButton @click="navigateToSettings">{{ $t('OK') }}</BaseButton>
       </div>
     </BaseDialog>
 
     <BaseDialog v-model:visible="isInfoModalVisible" @hide="isInfoModalVisible = false">
       <div>
-        <h1 class="mb-4 text-center text-xl font-bold">Status and Progress</h1>
-        <p class="font-bold">This label indicates the current status within the Find & Hire platform.</p>
+        <h1 class="mb-4 text-center text-xl font-bold">{{ $t('Status and Progress') }}</h1>
+        <p class="font-bold">{{ $t('This label indicates the current status within the Find & Hire platform.') }}</p>
         <ul class="list-inside list-disc">
-          <li><span class="font-semibold">User:</span> The person has not yet registered with Find & Hire.</li>
-          <li><span class="font-semibold">CP:</span> The candidate has registered with Find & Hire.</li>
           <li>
-            <span class="font-semibold">CP JA:</span> The candidate is registered with Find & Hire and has applied to a
-            JobAd.
+            <span class="font-semibold">{{ $t('User:') }}</span>
+            {{ $t('The person has not yet registered with Find & Hire.') }}
           </li>
           <li>
-            <span class="font-semibold">CP JC:</span> The candidate is registered with Find & Hire and has applied and
-            submitted a video interview.
+            <span class="font-semibold">{{ $t('CP:') }}</span>
+            {{ $t('The candidate has registered with Find & Hire.') }}
+          </li>
+          <li>
+            <span class="font-semibold">{{ $t('CP JA:') }}</span>
+            {{ $t('The candidate is registered with Find & Hire and has applied to a JobAd.') }}
+          </li>
+          <li>
+            <span class="font-semibold">{{ $t('CP JC:') }}</span>
+            {{ $t('The candidate is registered with Find & Hire and has applied and submitted a video interview.') }}
           </li>
         </ul>
         <p class="mt-4 font-bold">
-          This field indicates the current status of the interview invitation sent to the user
+          {{ $t('This field indicates the current status of the interview invitation sent to the user') }}
         </p>
         <ul class="list-inside list-disc">
-          <li><span class="font-semibold">Email1:</span> Shows when the first invitation was sent to candidate</li>
           <li>
-            <span class="font-semibold">Granted:</span> Indicates the user requested a retry of their interview
-            recording and the recruiter accepted (for jobs allowing manual additional requests)
+            <span class="font-semibold">{{ $t('Email1:') }}</span>
+            {{ $t('Shows when the first invitation was sent to candidate') }}
           </li>
-          <li><span class="font-semibold">Declined:</span> The recruiter rejected the retry request by candidate.</li>
-          <li><span class="font-semibold">Canceled by recruiter:</span> The recruiter withdrew the invitation.</li>
+          <li>
+            <span class="font-semibold">{{ $t('Granted:') }}</span>
+            {{
+              $t(
+                'Indicates the user requested a retry of their interview recording and the recruiter accepted (for jobs allowing manual additional requests)',
+              )
+            }}
+          </li>
+          <li>
+            <span class="font-semibold">{{ $t('Declined:') }}</span>
+            {{ $t('The recruiter rejected the retry request by candidate.') }}
+          </li>
+          <li>
+            <span class="font-semibold">{{ $t('Canceled by recruiter:') }}</span>
+            {{ $t('The recruiter withdrew the invitation.') }}
+          </li>
         </ul>
       </div>
     </BaseDialog>

@@ -20,6 +20,7 @@ import CU from './CU.json'
 import recruitingSearch from './recruitingSearch.json'
 import languageExpertLevel from './languageExpertLevel.json'
 import businessProfile from './businessProfile.json'
+import emails from './emails.json'
 
 export default defineI18nLocale(async () => {
   return {
@@ -46,5 +47,6 @@ export default defineI18nLocale(async () => {
     ...languageList,
     ...languageExpertLevel,
     ...businessProfile,
+    ...emails,
   }
 })
