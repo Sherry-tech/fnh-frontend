@@ -7,7 +7,7 @@
           @click="deleteBenefit(alreadySelected)"
         />
         <img :src="alreadySelected.copyFilePath" class="aspect-square w-14" :alt="alreadySelected.copyBenName" />
-        <p class="text-center text-xl font-medium">{{ alreadySelected.copyBenName }}</p>
+        <p class="text-center text-xl font-medium">{{ $t(alreadySelected.copyBenName) }}</p>
       </div>
       <BaseButton v-else class="h-full w-full" variant="text" @click="toggleModal">
         <BaseIcon class="text-3xl text-primary-500 ph-plus-bold" />
@@ -25,7 +25,7 @@
             @click="selectBenefit(benefit)"
           >
             <img :src="benefit.benLink" class="aspect-square w-10" :alt="benefit.benName" />
-            <p>{{ benefit.benName }}</p>
+            <p>{{ $t(benefit.benName) }}</p>
           </div>
         </div>
         <template #footer>

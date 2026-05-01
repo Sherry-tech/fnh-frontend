@@ -154,7 +154,7 @@ onMounted(async () => {
             <ul class="mt-4">
               <li v-for="benefit in topBenefits" :key="benefit._id.$oid" class="mb-2 flex items-center">
                 <img class="mr-2 aspect-square w-8" :src="benefit.copyFilePath" />
-                {{ benefit.copyBenName }}
+                {{ $t(benefit.copyBenName) }}
               </li>
             </ul>
           </BaseSection>
@@ -193,7 +193,7 @@ onMounted(async () => {
                     class="flex flex-col items-center text-center"
                   >
                     <img class="h-16 w-16 object-contain" :src="benefit.copyFilePath" :alt="benefit.copyBenName" />
-                    <span class="mt-2 text-sm">{{ benefit.copyBenName }}</span>
+                    <span class="mt-2 text-sm">{{ $t(benefit.copyBenName) }}</span>
                   </div>
                 </div>
               </BaseSection>
