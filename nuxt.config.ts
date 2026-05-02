@@ -53,7 +53,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiUrl: process?.env?.API_URL,
-      isProd: process?.env?.API_URL?.includes('metru.de'),
+      isProd: process?.env?.API_URL?.includes('find-hire.de'),
     },
   },
   hooks: {
