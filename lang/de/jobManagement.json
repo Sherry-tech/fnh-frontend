@@ -26,7 +26,7 @@
   "deleteProductSuccess": "Produkt erfolgreich gelöscht",
   "addProductSuccess": "Produkt erfolgreich hinzugefügt",
   "deleteProductText": "Sind Sie sicher, dass Sie dieses Produkt löschen möchten?",
-  "deletecategoryText": "Sind Sie sicher, dass Sie diese Kategorie löschen möchten?",
+  "deletecategoryText": "Möchten Sie diese Kategorie wirklich löschen?",
   "createCategory": "Kategorie erstellen",
   "categoryCreated": "Kategorie erfolgreich erstellt",
   "categoryName": "Kategoriename",
@@ -39,7 +39,7 @@
   "applications": "Bewerbungen",
   "status": "Status",
   "category": {
-    "updateSuccess": "Kategoriename erfolgreich aktualisiert",
+    "updateSuccess": "Der Kategoriename wurde erfolgreich aktualisiert",
     "deleteError": "Kategorie mit Produkten kann nicht gelöscht werden",
     "deleteSuccess": "Kategorie erfolgreich gelöscht"
   },

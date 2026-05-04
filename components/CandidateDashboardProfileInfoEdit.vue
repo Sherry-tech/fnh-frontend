@@ -45,8 +45,8 @@
           name="company"
           class="col-span-6"
           type="text"
-          :label="$t('candidate.dashboard.inputs.companyLabel')"
-          :placeholder="$t('candidate.dashboard.inputs.companyLabel')"
+          :label="$t('candidate.dashboard.inputs.firmLabel')"
+          :placeholder="$t('candidate.dashboard.inputs.firmLabel')"
         />
         <BaseSelect
           name="highestGraduation"

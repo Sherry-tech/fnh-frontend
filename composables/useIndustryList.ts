@@ -100,10 +100,6 @@ export default function useIndustryList() {
         value: 'Human resources',
       },
       {
-        label: t('Other sectors'),
-        value: 'Other sectors',
-      },
-      {
         label: t('Sports and fitness industry'),
         value: 'Sports and fitness industry',
       },
@@ -138,6 +134,10 @@ export default function useIndustryList() {
       {
         label: t('Public service / Civil Service'),
         value: 'Public service / Civil Service',
+      },
+      {
+        label: t('Other sectors'),
+        value: 'Other sectors',
       },
     ]
     return options

@@ -17,7 +17,7 @@
 
             <i
               v-if="!fromRS && isLoggedIn"
-              v-tooltip.top="'View candidate dossier'"
+              v-tooltip.top="$t('View candidate dossier')"
               class="iconify cursor-pointer text-2xl prime-print"
               @click="navigate"
             />

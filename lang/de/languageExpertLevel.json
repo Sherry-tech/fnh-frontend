@@ -1,6 +1,12 @@
 {
-  "Basic Knowledge": "Grundwissen",
+  "Certified A1": "Zertifiziert A1",
+  "Certified A2": "Zertifiziert A2",
+  "Basic Knowledge": "Grundkenntnisse",
+  "Certified B1": "Zertifiziert B1",
+  "Good": "Gut",
+  "Certified B2": "Zertifiziert B2",
   "Fluent": "Fließend",
-  "Mother Tongue": "Muttersprache",
-  "Good": "Gut"
+  "Certified C1": "Zertifiziert C1",
+  "Certified C2": "Zertifiziert C2",
+  "Mother Tongue": "Muttersprache"
 }

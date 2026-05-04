@@ -51,13 +51,13 @@
         >
           <template #value="slotProps">
             <div v-if="slotProps.value">
-              <div>{{ slotProps.value }}</div>
+              <div>{{ $t(slotProps.value) }}</div>
             </div>
-            <span v-else>{{ data.status }}</span>
+            <span v-else>{{ $t(data.status) }}</span>
           </template>
         </PrimeSelect>
         <div v-else :style="{ color: invertColor(rowColors[data.status] || '#ffffff') }">
-          {{ data.status }}
+          {{ $t(data.status) }}
         </div>
       </template>
     </BaseTable>
@@ -169,11 +169,13 @@ const availableFiles = computed(() => {
   else return PFFiles.value
 })
 
-const tableColumns = [
-  { field: 'name', header: 'Documents', template: true },
-  { field: 'options', header: 'Options', template: true },
-  { field: 'status', header: 'Status', template: true },
-]
+const { t } = useI18n()
+
+const tableColumns = computed(() => [
+  { field: 'name', header: t('Documents'), template: true },
+  { field: 'options', header: t('Options'), template: true },
+  { field: 'status', header: t('Status'), template: true },
+])
 
 const rowColors: Record<string, string> = {
   denied: '#d5234b',
@@ -215,20 +217,20 @@ const getRowClass = (item: PFFiles) => {
 const getAvailableOptions = (status: string) => {
   switch (status) {
     case 'not-required':
-      return [{ label: 'missing', value: 'missing' }]
+      return [{ label: t('missing'), value: 'missing' }]
     case 'missing':
       return [
-        { label: 'not-required', value: 'not-required' },
-        { label: 'urgent', value: 'urgent' },
+        { label: t('not-required'), value: 'not-required' },
+        { label: t('urgent'), value: 'urgent' },
       ]
     case 'new':
       return [
-        { label: 'denied', value: 'denied' },
-        { label: 'accepted', value: 'accepted' },
-        { label: 'not-required', value: 'not-required' },
+        { label: t('denied'), value: 'denied' },
+        { label: t('accepted'), value: 'accepted' },
+        { label: t('not-required'), value: 'not-required' },
       ]
     case 'accepted':
-      return [{ label: 'forward', value: 'forward' }]
+      return [{ label: t('forward'), value: 'forward' }]
     default:
       return []
   }

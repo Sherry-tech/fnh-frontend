@@ -1,9 +1,9 @@
 {
   "Student": "Student",
-  "Volunteer": "Volunteer",
+  "Volunteer": "Praktikant",
   "Job starter": "Berufseinsteiger",
-  "Professional": "Im Beruf",
-  "Professional experienced": "Berufserfahrener",
-  "Professional Experienced": "Berufserfahrener",
+  "Professional": "Fachkraft",
+  "Professional experienced": "Fachkraft",
+  "Professional Experienced": "Fachkraft",
   "Expert": "Experte"
 }

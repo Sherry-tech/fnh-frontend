@@ -1,11 +1,11 @@
 {
   "Full Time": "Vollzeit",
   "Part Time": "Teilzeit",
-  "Temporary appointment": "Befristet",
+  "Temporary appointment": "Befristete Anstellung",
   "Internship": "Praktikum",
-  "Permanent employment": "Festanstellung",
-  "Apprenticeship": "Lehre",
+  "Permanent employment": "Unbefristete Anstellung",
+  "Apprenticeship": "Ausbildung",
   "Contract for work": "Werkvertrag",
-  "Freelance": "Freie Mitarbeit",
+  "Freelance": "Freelancer / Freiberufler",
   "Associate": "Gesellschafter"
 }

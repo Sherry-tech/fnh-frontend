@@ -26,7 +26,7 @@
                   <span>{{ data.firstName + ' ' + data.lastName }}</span>
                 </template>
                 <template #time="{ data }">
-                  <span>{{ data.newFlag ? 'NEW' : getElapsedTime(data.updatedDate.$date) }}</span>
+                  <span>{{ data.newFlag ? $t('NEW') : getElapsedTime(data.updatedDate.$date) }}</span>
                 </template>
                 <template #options="{ data }">
                   <BaseIcon class="prime cursor-pointer prime-user" @click="handleClick(data)" />
@@ -49,6 +49,7 @@ import dayjs from 'dayjs'
 import { storeToRefs } from 'pinia'
 import { usePFStore } from '~/stores/PFStore'
 
+const { t } = useI18n()
 const pfStore = usePFStore()
 const { getNewStatusCandidatePF, markSeenPF } = pfStore
 const { pfCandidateActivities } = storeToRefs(pfStore)
@@ -60,27 +61,27 @@ const query = ref('')
 const currPage = ref(1)
 const pageCount = ref(0)
 
-const columns = [
+const columns = computed(() => [
   {
     field: 'name',
-    header: 'Name',
+    header: t('Name'),
     template: true,
   },
   {
     field: 'candidateEmail',
-    header: 'Email',
+    header: t('Email'),
   },
   {
     field: 'time',
-    header: 'Time',
+    header: t('Time'),
     template: true,
   },
   {
     field: 'options',
-    header: 'Options',
+    header: t('Options'),
     template: true,
   },
-]
+])
 
 const getElapsedTime = (docUpdateDate: any) => {
   let date = dayjs(docUpdateDate)

@@ -1,4 +1,10 @@
 {
+  "toasts": {
+    "success": "Erfolg",
+    "error": "Fehler",
+    "warning": "Warnung",
+    "information": "Information"
+  },
   "error": {
     "noData": "Beim Abrufen der Daten ist ein Fehler aufgetreten."
   },

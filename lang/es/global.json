@@ -7,6 +7,12 @@
 		"option5": "250-499 empleados",
 		"option6": "> 500 Empleados"
 	},
+	"toasts": {
+		"success": "Éxito",
+		"error": "Error",
+		"warning": "Advertencia",
+		"information": "Información"
+	},
 	"error": {
 		"noData": "Se ha producido un error al recuperar los datos."
 	},

@@ -80,6 +80,7 @@
       "universityLabel": "University",
       "professionLabel": "Profession",
       "companyLabel": "Company",
+      "firmLabel": "Company",
       "graduationLabel": "Highest Graduation",
       "graduationTypeLabel": "Graduation Type",
       "employmentLabel": "Employment Type",
