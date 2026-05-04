@@ -1,6 +1,8 @@
 {
   "invite": "Kandidaten einladen",
-  "desc": "Verschaffen Sie sich einen Eindruck von Ihren Kandidaten, erstellen Sie Notizen und bewerten Sie sie mit Ihrem Team",
+  "bookingId": "Buchungs-ID",
+  "infoVideo": "Klicken Sie hier für ein Infovideo",
+  "desc": "Verschaffen Sie sich einen Eindruck von Ihren Kandidaten, erstellen Sie Notizen und bewerten Sie sie gemeinsam mit Ihrem Team.",
   "ratings": "Bewertung",
   "addNote": "Notiz hinzufügen",
   "noteAdded": "Notiz erfolgreich hinzugefügt",
@@ -14,7 +16,7 @@
   "statusUpdated": "Status erfolgreich aktualisiert",
   "question": "Frage",
   "fullInterview": "Vollständiges Interview",
-  "noCandidates": "Keine Kandidaten",
+  "noCandidates": "Es liegen noch keine Bewerbungen vor.",
   "selectInfo": "Wählen Sie die Informationen aus, die Sie teilen möchten.",
   "shareProfile": "Möchten Sie das Kandidatenprofil teilen?",
   "linkToShare": "Link zum Teilen",
@@ -93,9 +95,9 @@
   "sortOldest": "Älteste",
   "sortHighestRating": "Höchste Bewertung",
   "sortLowestRating": "Niedrigste Bewertung",
-  "sortStatusNew": "Status-Neu",
-  "sortStatusInReview": "Status-In Bearbeitung",
-  "sortStatusInterview": "Status-Interview",
-  "sortStatusAccepted": "Status-Angenommen",
-  "sortStatusDenied": "Status-Abgelehnt"
+  "sortStatusNew": "Status: Neu",
+  "sortStatusInReview": "Status: In Prüfung",
+  "sortStatusInterview": "Status: Interview",
+  "sortStatusAccepted": "Status: Angenommen",
+  "sortStatusDenied": "Status: Abgelehnt"
 }

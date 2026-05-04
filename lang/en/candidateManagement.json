@@ -1,5 +1,7 @@
 {
   "invite": "Invite Candidates",
+  "bookingId": "Booking ID",
+  "infoVideo": "Click here for an Info Video",
   "desc": "Get an impression of your candidates, create notes and rate them with your team",
   "ratings": "Rating",
   "addNote": "Add Note",

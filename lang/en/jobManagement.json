@@ -107,6 +107,13 @@
     "deleteMessage": "Do you want to delete the picture from the company gallery?"
   },
   "JC": {
+    "generalInformation": "General Information",
+    "interviewSettings": "Interview Settings",
+    "questionsTitle": "Questions",
+    "results": "Results",
+    "cancel": "Cancel",
+    "addQuestion": "Add Question",
+    "noAvailableOptions": "No available options",
     "dropFile": "Drop file here",
     "or": "or",
     "clickToUpload": "click to upload",
