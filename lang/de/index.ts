@@ -23,6 +23,7 @@ import businessProfile from './businessProfile.json'
 import emails from './emails.json'
 import progressFlow from './progressFlow.json'
 import recruiter from './recruiter.json'
+import showroom from './showroom.json'
 
 export default defineI18nLocale(async () => {
   return {
@@ -40,6 +41,7 @@ export default defineI18nLocale(async () => {
     CU,
     jobManagement,
     recruiter,
+    showroom,
     // All lists don't use tokens because we need to match exact string saved in DB for TL.
     ...industryList,
     ...graduationTypes,

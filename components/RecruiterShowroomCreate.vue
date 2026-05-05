@@ -222,7 +222,7 @@ const { showSuccess, showError } = useMetruToast()
 const authStore = useAuthStore()
 const showroomRepo = showroomRepository()
 
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
 
 const showroomId = ref('')
 const showroom = reactive<Partial<ShowroomPayload>>({
@@ -399,12 +399,7 @@ onBeforeMount(async () => {
   }
 })
 
-const formatModalText = (val: string) => {
-  let index = val.search(/[A-Z]/)
-  if (index === -1) return capitalize(val)
-  const str = val.replace(val[index], ` ${val[index]}`).split(' ')
-  return `${capitalize(str[0])} ${capitalize(str[1])}`
-}
+const formatModalText = (val: string) => `showroom.create.labels.${val}`
 
 const onJobCodeChange = (value: string) => {
   filteredCandidateSelections.value = candidateSelections.value.filter(

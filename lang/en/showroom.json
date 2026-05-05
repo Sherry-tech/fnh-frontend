@@ -47,7 +47,23 @@
     "cancel": "Cancel",
     "create": "Create",
     "atLeastOneCandidate": "Please select at least one candidate",
-    "showroomTitleRequired": "Showroom title is required"
+    "showroomTitleRequired": "Showroom title is required",
+    "labels": {
+      "name": "Name",
+      "email": "Email",
+      "phoneNumber": "Phone Number",
+      "videoInterview": "Video Interview",
+      "address": "Address",
+      "graduation": "Graduation",
+      "profileVideo": "Profile Video",
+      "skills": "Skills",
+      "practicalExperiences": "Practical Experiences",
+      "education": "Education",
+      "certificates": "Certificates",
+      "languages": "Languages",
+      "profileImage": "Profile Image",
+      "precire": "AI Evaluation"
+    }
   },
   "detail": {
     "showroomName": "Showroom Name",
