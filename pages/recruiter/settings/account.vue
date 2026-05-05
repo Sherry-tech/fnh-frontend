@@ -2,7 +2,7 @@
   <BaseCard class="mb-6">
     <template #content>
       <div v-auto-animate>
-        <BaseHeading v-if="!isEditing" :text="$t('candidate.settings.account')" />
+        <BaseHeading v-if="!isEditing" :text="$t('recruiter.settings.account')" />
 
         <div>
           <template v-if="isLoading">
@@ -17,7 +17,7 @@
             >
               <span class="font-semibold">{{ item.title }}</span>
               <span>{{ item.value }}</span>
-              <BaseButton class="justify-self-end" @click="item.action">{{ $t('candidate.settings.edit') }}</BaseButton>
+              <BaseButton class="justify-self-end" @click="item.action">{{ $t('recruiter.settings.edit') }}</BaseButton>
             </div>
           </template>
 

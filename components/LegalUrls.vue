@@ -1,56 +1,56 @@
 <template>
-  <BaseSection title="Legal URLs" class="mt-6" border>
+  <BaseSection :title="$t('recruiter.settings.companyInfo.legalUrls')" class="mt-6" border>
     <template v-if="isCI" #icons>
       <BaseIcon class="prime cursor-pointer prime-pencil" @click="isEditing = !isEditing" />
     </template>
     <div v-if="isEditing" class="grid grid-cols-1 gap-x-8 gap-y-10">
       <div>
-        <h3 class="mb-6 text-2xl font-medium text-gray-700">Candidates</h3>
+        <h3 class="mb-6 text-2xl font-medium text-gray-700">{{ $t('recruiter.settings.companyInfo.candidates') }}</h3>
         <ul class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-6">
           <li class="contents">
-            <span class="text-gray-700">Website</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.website') }}</span>
             <BaseInput v-model="form.companyWebsite" name="companyWebsite" type="text" />
           </li>
           <li class="contents">
-            <span class="text-gray-700">Terms and Conditions</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.termsAndConditions') }}</span>
             <BaseInput v-model="form.companyTermsCondition" name="companyTermsCondition" type="text" />
           </li>
           <li class="contents">
-            <span class="text-gray-700">Privacy</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.privacy') }}</span>
             <BaseInput v-model="form.companyPrivacy" name="companyPrivacy" type="text" />
           </li>
           <li class="contents">
-            <span class="text-gray-700">Imprint</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.imprint') }}</span>
             <BaseInput v-model="form.companyImprints" name="companyImprints" type="text" />
           </li>
         </ul>
       </div>
 
       <div>
-        <h3 class="mb-6 text-2xl font-medium text-gray-700">Showroom</h3>
+        <h3 class="mb-6 text-2xl font-medium text-gray-700">{{ $t('recruiter.settings.companyInfo.showroom') }}</h3>
         <ul class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-6">
           <li class="contents">
-            <span class="text-gray-700">Terms and Conditions</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.termsAndConditions') }}</span>
             <BaseInput v-model="form.showRoomBusinessTerms" name="showRoomBusinessTerms" type="text" />
           </li>
           <li class="contents">
-            <span class="text-gray-700">Privacy</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.privacy') }}</span>
             <BaseInput v-model="form.showRoomPrivacyTerms" name="showRoomPrivacyTerms" type="text" />
           </li>
         </ul>
       </div>
       <div class="flex justify-end gap-4">
-        <BaseButton theme="secondary" @click="onCancel"> Cancel </BaseButton>
-        <BaseButton @click="onSave"> Save </BaseButton>
+        <BaseButton theme="secondary" @click="onCancel"> {{ $t('recruiter.settings.companyInfo.cancel') }} </BaseButton>
+        <BaseButton @click="onSave"> {{ $t('recruiter.settings.companyInfo.save') }} </BaseButton>
       </div>
     </div>
     <div v-else class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2">
       <!-- Candidates column -->
       <div>
-        <h3 class="mb-6 text-2xl font-medium text-gray-700">Candidates</h3>
+        <h3 class="mb-6 text-2xl font-medium text-gray-700">{{ $t('recruiter.settings.companyInfo.candidates') }}</h3>
         <ul class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-6">
           <li class="contents">
-            <span class="text-gray-700">Website</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.website') }}</span>
             <a
               class="break-words text-gray-900 underline"
               :href="form.companyWebsite"
@@ -60,7 +60,7 @@
             >
           </li>
           <li class="contents">
-            <span class="text-gray-700">Terms and Conditions</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.termsAndConditions') }}</span>
             <a
               class="break-words text-gray-900 underline"
               :href="form.companyTermsCondition"
@@ -70,7 +70,7 @@
             >
           </li>
           <li class="contents">
-            <span class="text-gray-700">Privacy</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.privacy') }}</span>
             <a
               class="break-words text-gray-900 underline"
               :href="form.companyPrivacy"
@@ -80,7 +80,7 @@
             >
           </li>
           <li class="contents">
-            <span class="text-gray-700">Imprint</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.imprint') }}</span>
             <a
               class="break-words text-gray-900 underline"
               :href="form.companyImprints"
@@ -94,10 +94,10 @@
 
       <!-- Showroom column -->
       <div>
-        <h3 class="mb-6 text-2xl font-medium text-gray-700">Showroom</h3>
+        <h3 class="mb-6 text-2xl font-medium text-gray-700">{{ $t('recruiter.settings.companyInfo.showroom') }}</h3>
         <ul class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-6">
           <li class="contents">
-            <span class="text-gray-700">Terms and Conditions</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.termsAndConditions') }}</span>
             <a
               class="break-words text-gray-900 underline"
               :href="form.showRoomBusinessTerms"
@@ -107,7 +107,7 @@
             >
           </li>
           <li class="contents">
-            <span class="text-gray-700">Privacy</span>
+            <span class="text-gray-700">{{ $t('recruiter.settings.companyInfo.privacy') }}</span>
             <a
               class="break-words text-gray-900 underline"
               :href="form.showRoomPrivacyTerms"

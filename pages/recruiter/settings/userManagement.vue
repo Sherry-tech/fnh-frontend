@@ -1,7 +1,7 @@
 <template>
-  <BaseSection title="User Management" border>
+  <BaseSection :title="$t('recruiter.settings.userManagement')" border>
     <template #icons>
-      <BaseButton label="Invite" icon="pi pi-plus" size="small" @click="showInviteDialog = true" />
+      <BaseButton :label="$t('recruiter.settings.userMgmt.invite')" icon="pi pi-plus" size="small" @click="showInviteDialog = true" />
     </template>
 
     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -29,13 +29,13 @@
             </div>
           </template>
           <template #subtitle>
-            <span class="text-gray-400">{{ rec.recInfo?.[0]?.recruiterRole }}</span>
+            <span class="text-gray-400">{{ rec.recInfo?.[0]?.recruiterRole === 'User' ? $t('recruiter.settings.userMgmt.user') : rec.recInfo?.[0]?.recruiterRole }}</span>
           </template>
         </BaseCard>
       </template>
     </div>
     <template v-if="(pendingList?.length ?? 0) && !loading">
-      <BaseHeading text="Pending Invitations" class="mt-8" />
+      <BaseHeading :text="$t('recruiter.settings.userMgmt.pendingInvitations')" class="mt-8" />
       <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <BaseCard
           v-for="(rec, indx) in pendingList"
@@ -65,17 +65,17 @@
     dismissableMask
     :style="{ width: '80vw', maxHeight: '400px' }"
     :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
-    header="Add your colleagues to the company profile"
+    :header="$t('recruiter.settings.userMgmt.dialogTitle')"
   >
     <div>
       <FieldArray v-slot="{ fields, push, remove }" name="users">
         <div v-for="(field, idx) in fields" :key="field.key" class="mb-4 grid grid-cols-12 items-start gap-4">
-          <BaseInput :name="`users[${idx}].email`" type="email" label="Email" class="col-span-3" />
-          <BaseInput :name="`users[${idx}].firstName`" type="text" label="First Name" class="col-span-2" />
-          <BaseInput :name="`users[${idx}].lastName`" type="text" label="Last Name" class="col-span-2" />
+          <BaseInput :name="`users[${idx}].email`" type="email" :label="$t('recruiter.settings.userMgmt.email')" class="col-span-3" />
+          <BaseInput :name="`users[${idx}].firstName`" type="text" :label="$t('recruiter.settings.userMgmt.firstName')" class="col-span-2" />
+          <BaseInput :name="`users[${idx}].lastName`" type="text" :label="$t('recruiter.settings.userMgmt.lastName')" class="col-span-2" />
           <BaseMultiSelect
             :name="`users[${idx}].recruiterDepartment`"
-            label="Departments"
+            :label="$t('recruiter.settings.userMgmt.departments')"
             :showToggleAll="false"
             option-value="value"
             class="col-span-3"
@@ -93,7 +93,7 @@
           />
         </div>
         <BaseButton
-          label="Add Another"
+          :label="$t('recruiter.settings.userMgmt.addAnother')"
           icon="pi pi-plus"
           size="small"
           @click="push({ email: '', firstName: '', lastName: '', departments: [] })"
@@ -102,8 +102,8 @@
     </div>
     <template #footer>
       <div class="flex justify-end gap-2">
-        <BaseButton label="Cancel" variant="secondary" @click="showInviteDialog = false" />
-        <BaseButton label="Send Invitation" @click="submit" />
+        <BaseButton :label="$t('recruiter.settings.userMgmt.cancel')" variant="secondary" @click="showInviteDialog = false" />
+        <BaseButton :label="$t('recruiter.settings.userMgmt.sendInvitation')" @click="submit" />
       </div>
     </template>
   </BaseDialog>
@@ -129,6 +129,7 @@ const { pendingList, recruiters } = storeToRefs(authStore)
 const { showSuccess } = useMetruToast()
 const { confirm } = useConfirm()
 const { departmentsList } = useDepartments()
+const { t } = useI18n()
 
 const schema = yup.object({
   users: yup.array().of(
@@ -154,7 +155,7 @@ const { handleSubmit, resetForm } = useForm({
 
 const submit = handleSubmit(async values => {
   await authStore.inviteUser({ invite: values.users })
-  showSuccess({ message: 'user invited successfully' })
+  showSuccess({ message: t('recruiter.settings.userMgmt.userInvited') })
   showInviteDialog.value = false
   authStore.getPendingList()
 })
@@ -192,10 +193,10 @@ const removeRecruiter = async (email?: string, pending: boolean = false) => {
   if (!email) return
   try {
     const { rejected } = await confirm({
-      title: 'Remove Recruiter',
-      message: 'Are you sure you want to remove this recruiter?',
-      acceptBtnLabel: 'Ok',
-      rejectBtnLabel: 'Cancel',
+      title: t('recruiter.settings.userMgmt.removeRecruiter'),
+      message: t('recruiter.settings.userMgmt.removeRecruiterConfirm'),
+      acceptBtnLabel: t('recruiter.settings.userMgmt.ok'),
+      rejectBtnLabel: t('recruiter.settings.userMgmt.cancel'),
     })
     if (rejected) {
       return
@@ -203,7 +204,7 @@ const removeRecruiter = async (email?: string, pending: boolean = false) => {
     await authStore.removeUser(email)
     if (!pending) await authStore.getRecList()
     else await authStore.getPendingList()
-    showSuccess({ message: 'Recruiter removed successfully' })
+    showSuccess({ message: t('recruiter.settings.userMgmt.recruiterRemoved') })
     authStore.getRecList()
   } catch (e) {
     console.error('Failed to remove recruiter:', e)

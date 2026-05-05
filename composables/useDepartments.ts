@@ -4,39 +4,39 @@ export const useDepartments = () => {
   const departmentsList = computed(() => {
     const options = [
       {
-        label: t('Human Resources'),
+        label: t('recruiter.settings.userMgmt.departmentsList.humanResources'),
         value: 'Human Resources',
       },
       {
-        label: t('Sales'),
+        label: t('recruiter.settings.userMgmt.departmentsList.sales'),
         value: 'Sales',
       },
       {
-        label: t('Marketing'),
+        label: t('recruiter.settings.userMgmt.departmentsList.marketing'),
         value: 'Marketing',
       },
       {
-        label: t('Engineering'),
+        label: t('recruiter.settings.userMgmt.departmentsList.engineering'),
         value: 'Engineering',
       },
       {
-        label: t('Finance'),
+        label: t('recruiter.settings.userMgmt.departmentsList.finance'),
         value: 'Finance',
       },
       {
-        label: t('IT'),
+        label: t('recruiter.settings.userMgmt.departmentsList.it'),
         value: 'IT',
       },
       {
-        label: t('Customer Support'),
+        label: t('recruiter.settings.userMgmt.departmentsList.customerSupport'),
         value: 'Customer Support',
       },
       {
-        label: t('Legal'),
+        label: t('recruiter.settings.userMgmt.departmentsList.legal'),
         value: 'Legal',
       },
       {
-        label: t('Other'),
+        label: t('recruiter.settings.userMgmt.departmentsList.other'),
         value: 'Other',
       },
     ]

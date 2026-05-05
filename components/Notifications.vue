@@ -5,6 +5,7 @@ import type { SettingsPayload } from '~/ts/types/auth.types'
 const authStore = useAuthStore()
 const { getSettings, updateSettings } = authStore
 const { userEmail } = storeToRefs(authStore)
+const { t } = useI18n()
 
 const isEditing = ref(false)
 const loading = ref(true)
@@ -60,25 +61,31 @@ const settingsList = computed(() => [
   //   value: settings.value.emailMessage ? 'Yes' : 'No',
   // },
   {
-    label: 'For a new application.',
+    label: t('recruiter.settings.notificationsPage.newApplication'),
     model: 'candidateApplication',
-    value: settings.value.candidateApplication ? 'Yes' : 'No',
+    value: settings.value.candidateApplication
+      ? t('recruiter.settings.notificationsPage.yes')
+      : t('recruiter.settings.notificationsPage.no'),
   },
   {
-    label: 'For a new note or rating for a candidate.',
+    label: t('recruiter.settings.notificationsPage.newNoteOrRating'),
     model: 'candidateNotesRating',
-    value: settings.value.candidateNotesRating ? 'Yes' : 'No',
+    value: settings.value.candidateNotesRating
+      ? t('recruiter.settings.notificationsPage.yes')
+      : t('recruiter.settings.notificationsPage.no'),
   },
   {
-    label: 'When Find & Hire changes the business terms / privacy policy / cookie terms etc.',
+    label: t('recruiter.settings.notificationsPage.termsChange'),
     model: 'metruTerms',
-    value: settings.value.metruTerms ? 'Yes' : 'No',
+    value: settings.value.metruTerms
+      ? t('recruiter.settings.notificationsPage.yes')
+      : t('recruiter.settings.notificationsPage.no'),
   },
 ])
 </script>
 
 <template>
-  <BaseSection title="Email Alerts" class="mt-6" border>
+  <BaseSection :title="$t('recruiter.settings.notificationsPage.emailAlerts')" class="mt-6" border>
     <template #icons>
       <BaseIcon class="prime cursor-pointer prime-pencil" @click="toggleEdit" />
     </template>
@@ -103,8 +110,8 @@ const settingsList = computed(() => [
         />
       </div>
       <div class="flex justify-end gap-4 pt-4">
-        <BaseButton theme="secondary" @click="cancelEdit"> Cancel </BaseButton>
-        <BaseButton @click="saveSettings"> Save </BaseButton>
+        <BaseButton theme="secondary" @click="cancelEdit"> {{ $t('recruiter.settings.notificationsPage.cancel') }} </BaseButton>
+        <BaseButton @click="saveSettings"> {{ $t('recruiter.settings.notificationsPage.save') }} </BaseButton>
       </div>
     </div>
   </BaseSection>

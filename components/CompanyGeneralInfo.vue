@@ -1,23 +1,23 @@
 <template>
-  <BaseSection v-if="companyInfo" title="General Information" border>
+  <BaseSection v-if="companyInfo" :title="$t('recruiter.settings.companyInfo.generalInformation')" border>
     <template #icons>
       <BaseIcon v-if="!editMode" class="prime cursor-pointer prime-pencil" @click="toggleEditMode" />
     </template>
     <div v-if="!editMode" class="grid grid-cols-2 gap-4">
-      <div class="font-semibold">Name</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.name') }}</div>
       <div>{{ companyInfo.compName }}</div>
-      <div class="font-semibold">Industry</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.industry') }}</div>
       <div>{{ industryLabel }}</div>
-      <div class="font-semibold">Number of Employees</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.numberOfEmployees') }}</div>
       <div>{{ employeeNumberLabel }}</div>
-      <div class="font-semibold">Phone number</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.phoneNumber') }}</div>
       <div>{{ companyInfo.companyTelephone }}</div>
     </div>
     <form v-else @submit.prevent="onSubmit">
       <div class="grid grid-cols-2 gap-4">
-        <div class="font-semibold">Name</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.name') }}</div>
         <BaseInput name="compName" type="text" v-model="compName" :error="errors.compName" />
-        <div class="font-semibold">Industry</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.industry') }}</div>
         <BaseSelect
           name="compType"
           v-model="compType"
@@ -25,7 +25,7 @@
           option-label="label"
           option-value="value"
         />
-        <div class="font-semibold">Number of Employees</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.numberOfEmployees') }}</div>
         <BaseSelect
           name="numberofEmployees"
           v-model="numberofEmployees"
@@ -33,12 +33,12 @@
           option-label="label"
           option-value="value"
         />
-        <div class="font-semibold">Phone number</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.phoneNumber') }}</div>
         <BaseInput name="companyTelephone" type="text" v-model="companyTelephone" />
       </div>
       <div class="mt-4 flex justify-end gap-4">
-        <BaseButton theme="secondary" @click="onCancel">Cancel</BaseButton>
-        <BaseButton type="submit">Save</BaseButton>
+        <BaseButton theme="secondary" @click="onCancel">{{ $t('recruiter.settings.companyInfo.cancel') }}</BaseButton>
+        <BaseButton type="submit">{{ $t('recruiter.settings.companyInfo.save') }}</BaseButton>
       </div>
     </form>
   </BaseSection>

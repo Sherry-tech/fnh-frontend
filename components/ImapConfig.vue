@@ -1,36 +1,36 @@
 <template>
-  <BaseSection title="IMAP Connection Information" border class="mt-6">
+  <BaseSection :title="$t('recruiter.settings.companyInfo.imapTitle')" border class="mt-6">
     <template #icons>
       <BaseIcon v-if="!editMode" class="prime cursor-pointer prime-pencil" @click="toggleEditMode" />
     </template>
     <div v-if="!editMode" class="grid grid-cols-2 gap-4">
-      <div class="font-semibold">Server</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.server') }}</div>
       <div>{{ imapConfig?.imap_domain }}</div>
-      <div class="font-semibold">Port</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.port') }}</div>
       <div>{{ imapConfig?.imap_port }}</div>
-      <div class="font-semibold">Security</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.security') }}</div>
       <div>SSL/TLS</div>
-      <div class="font-semibold">Username</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.username') }}</div>
       <div>{{ imapConfig?.imap_email }}</div>
-      <div class="font-semibold">Password</div>
+      <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.password') }}</div>
       <div>********</div>
     </div>
     <form v-else @submit.prevent="onSubmit">
       <div class="grid grid-cols-2 gap-4">
-        <div class="font-semibold">Server</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.server') }}</div>
         <BaseInput name="imap_domain" type="text" v-model="imap_domain" />
-        <div class="font-semibold">Port</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.port') }}</div>
         <BaseInput name="imap_port" type="text" v-model="imap_port" />
-        <div class="font-semibold">Security</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.security') }}</div>
         <BaseInput name="imap_security" type="text" readonly />
-        <div class="font-semibold">Username</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.username') }}</div>
         <BaseInput name="imap_email" type="text" v-model="imap_email" />
-        <div class="font-semibold">Password</div>
+        <div class="font-semibold">{{ $t('recruiter.settings.companyInfo.password') }}</div>
         <BaseInput name="imap_password" type="password" v-model="imap_password" />
       </div>
       <div class="mt-4 flex justify-end gap-4">
-        <BaseButton theme="secondary" @click="onCancel">Cancel</BaseButton>
-        <BaseButton type="submit">Save</BaseButton>
+        <BaseButton theme="secondary" @click="onCancel">{{ $t('recruiter.settings.companyInfo.cancel') }}</BaseButton>
+        <BaseButton type="submit">{{ $t('recruiter.settings.companyInfo.save') }}</BaseButton>
       </div>
     </form>
   </BaseSection>

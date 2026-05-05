@@ -1,5 +1,5 @@
 <template>
-  <BaseSection title="Corporate Design" class="mt-6" border>
+  <BaseSection :title="$t('recruiter.settings.companyInfo.corporateDesign')" class="mt-6" border>
     <template v-if="isCI" #icons>
       <BaseIcon class="prime cursor-pointer prime-pencil" @click="isEditing = !isEditing" />
     </template>
@@ -18,11 +18,11 @@
       <div>
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <h4 class="mb-2 font-semibold text-gray-700">Primary color 1</h4>
+            <h4 class="mb-2 font-semibold text-gray-700">{{ $t('recruiter.settings.companyInfo.primaryColor1') }}</h4>
             <BaseColorPicker v-model="form.primaryColor1" :default-color="form.primaryColor1" :disabled="!isEditing" />
           </div>
           <div>
-            <h4 class="mb-2 font-semibold text-gray-700">Secondary color 1</h4>
+            <h4 class="mb-2 font-semibold text-gray-700">{{ $t('recruiter.settings.companyInfo.secondaryColor1') }}</h4>
             <BaseColorPicker
               v-model="form.secondaryColor1"
               :default-color="form.secondaryColor1"
@@ -30,11 +30,11 @@
             />
           </div>
           <div>
-            <h4 class="mb-2 font-semibold text-gray-700">Primary color 2</h4>
+            <h4 class="mb-2 font-semibold text-gray-700">{{ $t('recruiter.settings.companyInfo.primaryColor2') }}</h4>
             <BaseColorPicker v-model="form.primaryColor2" :default-color="form.primaryColor2" :disabled="!isEditing" />
           </div>
           <div>
-            <h4 class="mb-2 font-semibold text-gray-700">Secondary color 2</h4>
+            <h4 class="mb-2 font-semibold text-gray-700">{{ $t('recruiter.settings.companyInfo.secondaryColor2') }}</h4>
             <BaseColorPicker
               v-model="form.secondaryColor2"
               :default-color="form.secondaryColor2"
@@ -48,7 +48,7 @@
     <!-- Font Inputs -->
     <div class="mt-10 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2">
       <div>
-        <h4 class="mb-2 font-semibold text-gray-700">Font URL</h4>
+        <h4 class="mb-2 font-semibold text-gray-700">{{ $t('recruiter.settings.companyInfo.fontUrl') }}</h4>
         <BaseInput v-if="isEditing" v-model="form.fontUrl" name="fontUrl" type="text" />
         <a
           v-else
@@ -60,7 +60,7 @@
         >
       </div>
       <div>
-        <h4 class="mb-2 font-semibold text-gray-700">Font style</h4>
+        <h4 class="mb-2 font-semibold text-gray-700">{{ $t('recruiter.settings.companyInfo.fontStyle') }}</h4>
         <BaseInput v-if="isEditing" v-model="form.fontStyle" name="fontStyle" type="text" />
         <p v-else class="text-gray-700">{{ form.fontStyle }}</p>
       </div>
@@ -68,8 +68,8 @@
 
     <!-- Buttons -->
     <div v-if="isEditing" class="mt-10 flex justify-end gap-4">
-      <BaseButton @click="onCancel"> Cancel </BaseButton>
-      <BaseButton @click="onSave"> Save </BaseButton>
+      <BaseButton @click="onCancel"> {{ $t('recruiter.settings.companyInfo.cancel') }} </BaseButton>
+      <BaseButton @click="onSave"> {{ $t('recruiter.settings.companyInfo.save') }} </BaseButton>
     </div>
   </BaseSection>
 </template>
