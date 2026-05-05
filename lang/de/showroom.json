@@ -1,4 +1,4 @@
-{
+﻿{
   "title": "Showrooms",
   "noShowrooms": "Keine Showrooms gefunden.",
   "table": {
@@ -42,7 +42,7 @@
     "reviewSelection": "Überprüfen Sie Ihre Kandidatenauswahl",
     "linkToShowroom": "Link zum Showroom",
     "shareLink": "Verwenden Sie den untenstehenden Link, um den Showroom zu teilen.",
-    "generateLink": "Klicken Sie auf „Erstellen\", um einen Link zu generieren.",
+    "generateLink": "Klicken Sie auf Erstellen um einen Link zu generieren.",
     "copyUrl": "Showroom-URL kopieren",
     "cancel": "Abbrechen",
     "create": "Erstellen",
@@ -98,7 +98,7 @@
     "sharedCandidates": "hat Kandidaten mit Ihnen geteilt",
     "enterEmailToContinue": "Bitte geben Sie Ihre E-Mail-Adresse ein, um fortzufahren",
     "enterYourEmail": "Ihre E-Mail-Adresse eingeben",
-    "privacyText": "Find & Hire ist dem Schutz und der Achtung Ihrer Privatsphäre verpflichtet. Wir verwenden Ihre personenbezogenen Daten nur zur Verwaltung Ihres Zugangs und zur Unterstützung der abgerufenen Informationen. Indem Sie unten auf „Absenden" klicken, stimmen Sie zu, dass Find & Hire die oben eingegebenen personenbezogenen Daten speichern und verarbeiten darf, um Ihnen die angeforderten Inhalte bereitzustellen. Außerdem stimmen Sie den {0}, der {1} und der {2} von Find & Hire zu.",
+    "privacyText": "Find & Hire ist dem Schutz und der Achtung Ihrer Privatsphäre verpflichtet. Wir verwenden Ihre personenbezogenen Daten nur zur Verwaltung Ihres Zugangs und zur Unterstützung der abgerufenen Informationen. Indem Sie unten auf „Absenden“ klicken, stimmen Sie zu, dass Find & Hire die oben eingegebenen personenbezogenen Daten speichern und verarbeiten darf, um Ihnen die angeforderten Inhalte bereitzustellen. Außerdem stimmen Sie den {0}, der {1} und der {2} von Find & Hire zu.",
     "termsAndConditions": "Allgemeinen Geschäftsbedingungen",
     "privacyPolicy": "Datenschutzerklärung",
     "cookiePolicy": "Cookie-Richtlinie",

@@ -49,7 +49,7 @@ export const useAuthStore = defineStore(
         verification_token.value = loginResponse.verification_token
         userType.value = loginResponse.userType
         userEmail.value = loginCredentials.username
-        chat.init()
+        chat.init({ fromEmail: loginCredentials.username, token: loginResponse.verification_token })
         showSuccess({ message: 'Welcome to Find & Hire' })
         return loginResponse
       } catch (error: unknown) {

@@ -9,22 +9,77 @@ class Chat {
   chatTimer: ReturnType<typeof setTimeout> | null
   autoReconnectInterval: number
   recipients: string[]
+  isDestroyed: boolean
+  messageHandler: ((event: MessageEvent) => void) | null
+  openHandler: (() => void) | null
 
   constructor(host: string) {
     this.host = host
-    this.authStore = localStorage.getItem('authStore') ? JSON.parse(localStorage.getItem('authStore')!) : {}
-    this.fromEmail = this.authStore.userEmail || ''
-    this.token = this.authStore.verification_token || null
+    this.authStore = {}
+    this.fromEmail = ''
+    this.token = null
 
     this.chatTimer = null
     this.autoReconnectInterval = 2000 // ms
+    this.isDestroyed = false
 
-    this.recipients = [this.fromEmail]
+    this.recipients = []
+    this.messageHandler = null
+    this.openHandler = null
     this.init()
   }
 
-  init() {
+  // Register handlers that survive socket replacement (login, reconnect).
+  setHandlers({
+    onMessage,
+    onOpen,
+  }: {
+    onMessage?: (event: MessageEvent) => void
+    onOpen?: () => void
+  }) {
+    if (onMessage !== undefined) this.messageHandler = onMessage
+    if (onOpen !== undefined) this.openHandler = onOpen
+    if (this.ws) {
+      this.ws.onmessage = this.messageHandler
+      // If the socket is already open, fire onOpen immediately.
+      if (this.openHandler && this.isOpen()) this.openHandler()
+    }
+  }
+
+  setCredentials(creds: { fromEmail: string; token: string | null }) {
+    this.fromEmail = creds.fromEmail || ''
+    this.token = creds.token || null
+    this.recipients = this.fromEmail ? [this.fromEmail] : []
+  }
+
+  // Fallback used at app boot only — pinia-persistedstate has already restored
+  // localStorage by the time the websocket plugin runs.
+  refreshCredentialsFromStorage() {
+    const stored = localStorage.getItem('authStore')
+    this.authStore = stored ? JSON.parse(stored) : {}
+    this.setCredentials({
+      fromEmail: this.authStore.userEmail || '',
+      token: this.authStore.verification_token || null,
+    })
+  }
+
+  init(creds?: { fromEmail: string; token: string | null }) {
     return new Promise<void>(resolve => {
+      this.isDestroyed = false
+      // Prefer credentials passed explicitly (e.g. on login) over localStorage,
+      // because pinia-persistedstate writes are async and may lag behind the call.
+      if (creds) {
+        this.setCredentials(creds)
+      } else {
+        this.refreshCredentialsFromStorage()
+      }
+
+      // Close any existing socket so we don't leak handlers
+      if (this.ws) {
+        this.ws.onopen = this.ws.onclose = this.ws.onerror = this.ws.onmessage = null
+        this.ws.close()
+      }
+
       let wsProtocol = 'wss://'
 
       if (window.location.protocol === 'https:') {
@@ -33,6 +88,7 @@ class Chat {
       this.ws = new WebSocket(wsProtocol + this.host)
       this.ws.onopen = () => {
         this.join()
+        if (this.openHandler) this.openHandler()
         resolve()
       }
 
@@ -41,11 +97,14 @@ class Chat {
       }
 
       this.ws.onclose = e => {
-        if (e.code === 1006) {
+        if (e.code === 1006 && !this.isDestroyed) {
           // abnormally closed
           this.reconnectAbnormallyClosedConnection()
         }
       }
+
+      // Re-attach the registered message handler so it survives socket replacement.
+      if (this.messageHandler) this.ws.onmessage = this.messageHandler
     })
   }
 
@@ -85,7 +144,15 @@ class Chat {
   }
 
   destroy() {
-    this.ws?.close()
+    this.isDestroyed = true
+    if (this.chatTimer) {
+      clearTimeout(this.chatTimer)
+      this.chatTimer = null
+    }
+    if (this.ws) {
+      this.ws.onopen = this.ws.onclose = this.ws.onerror = this.ws.onmessage = null
+      this.ws.close()
+    }
     this.ws = null
   }
 

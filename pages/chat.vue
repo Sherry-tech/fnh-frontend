@@ -639,13 +639,13 @@ onMounted(async () => {
     await messageSelectedByEmail(filteredMessages.value[0].userEmail)
   }
 
-  // websocket handlers
-  if (chat.ws) {
-    chat.ws.onopen = () => {
+  // websocket handlers — registered via setHandlers so they survive socket
+  // replacement (re-login, auto-reconnect).
+  chat.setHandlers({
+    onOpen: () => {
       if (toEmail.value && roomMembers.value.length) chat.join(toEmail.value, roomMembers.value)
-    }
-
-    chat.ws.onmessage = async event => {
+    },
+    onMessage: async event => {
       const message = JSON.parse(event.data)
       if (!message?.msg) return
 
@@ -692,7 +692,7 @@ onMounted(async () => {
       if (message.username === (authStore.userEmail || chat.fromEmail)) {
         newChatMessage.value = ''
       }
-    }
-  }
+    },
+  })
 })
 </script>
