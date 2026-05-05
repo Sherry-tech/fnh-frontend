@@ -41,6 +41,7 @@ export type ConfirmOptions = {
   acceptBtnLabel?: string
   rejectBtnLabel?: string
   message?: string
+  messageHtml?: string
   buttons?: { label: string; severity: 'primary' | 'secondary' | 'danger'; responseType: string }[]
 }
 

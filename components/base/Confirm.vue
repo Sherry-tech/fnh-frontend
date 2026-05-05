@@ -14,7 +14,9 @@
         </div>
         <div class="m-6 text-center text-surface-600">
           <h1 class="mb-6 text-4xl font-semibold">{{ options?.title || $t('Are you sure?') }}</h1>
-          <p class="text-xl">{{ options?.message || $t('Please confirm if you want to continue?') }}</p>
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <p v-if="options?.messageHtml" class="text-xl" v-html="options.messageHtml" />
+          <p v-else class="text-xl">{{ options?.message || $t('Please confirm if you want to continue?') }}</p>
         </div>
         <div v-if="options?.acceptOnly" class="flex items-center justify-center gap-6">
           <BaseButton class="min-w-36" :label="options?.acceptBtnLabel || $t('global.buttons.ok')" @click="accept" />

@@ -394,6 +394,7 @@ export const useJobcodeStore = defineStore(
       if (params.opt === 'restart') {
         data.questionTrackRA = []
         data.attemptConsumed = 1
+        data.pendingRA = false
       } else if (params.opt === 'redos') {
         data.attemptConsumed = 0
         if (params.questions) data.questionTrackRA = params.questions as QuestionTrackRA[]
@@ -545,6 +546,8 @@ export const useJobcodeStore = defineStore(
             showContinueDialog(resolve, reject)
           } else {
             if (allAnswersUploaded) showContinueDialog(resolve, reject)
+            // if no request attempts are allowed, show consumed-all dialog instead of request form.
+            else if (restartsLeft.value === 0 && jobcodeData.value?.requestAttemptQty === -2) showNoAttemptsDialog()
             // if 0 restarts, continue is disabled ask for request attempt.
             else if (restartsLeft.value === 0) showRequestRetryDialog()
             // if restarts more then 0 or endless and continue disabled then show restart dialog.
@@ -657,6 +660,16 @@ export const useJobcodeStore = defineStore(
         title: 'Pending',
         message: `Your Attempt request is pending`,
       })
+    }
+    const showNoAttemptsDialog = async () => {
+      await confirm({
+        acceptOnly: true,
+        type: 'info',
+        title: ' ',
+        messageHtml: `You have consumed all the attempts for this opening, please try our <a href="/jobs" class="text-secondary-500 hover:underline">Job-Portal</a> to find other opportunities`,
+        acceptBtnLabel: 'OK',
+      })
+      router.replace('/jobs')
     }
     const showRequestAttemptGrantedDialog = async (
       resolve: (value?: unknown) => void,
