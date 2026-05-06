@@ -448,17 +448,14 @@ export const useJobcodeStore = defineStore(
     const setNumberOfRestarts = () => {
       if (interviewTrackingData.value && jobcodeData.value) {
         const hasEndlessAttempts = jobcodeData.value?.allowAttempts === -1
+        const totalAllowed =
+          jobcodeData.value.allowAttempts +
+          interviewTrackingData.value.forceRestartAmt +
+          interviewTrackingData.value.amtOfRequestAttempt
         if (hasEndlessAttempts) restartsLeft.value = -1 // Endless Restarts
         if (jobcodeData.value.allowAttempts > 0)
-          restartsLeft.value =
-            jobcodeData.value.allowAttempts +
-            interviewTrackingData.value.forceRestartAmt -
-            interviewTrackingData.value.attemptConsumed
-        if (
-          !hasEndlessAttempts &&
-          interviewTrackingData.value.attemptConsumed >
-            jobcodeData.value.allowAttempts + interviewTrackingData.value.forceRestartAmt
-        )
+          restartsLeft.value = totalAllowed - interviewTrackingData.value.attemptConsumed
+        if (!hasEndlessAttempts && interviewTrackingData.value.attemptConsumed > totalAllowed)
           restartsLeft.value = 0
       }
       // console.log(`Restarts left: ${restartsLeft.value}`)
@@ -536,14 +533,15 @@ export const useJobcodeStore = defineStore(
             interviewTrackingData.value.amtOfRequestAttempt +
               interviewTrackingData.value.amtOfAttempt +
               interviewTrackingData.value.forceRestartAmt
-          if (isRaGranted && raNotUsedYet) {
-            // If Request attempt was granted and not used yet then show restart dialog
-            showRequestAttemptGrantedDialog(resolve, reject)
-          } else if (jobcodeData.value?.continueIL && triesLeft) {
+          if (jobcodeData.value?.continueIL && triesLeft) {
             /** if continue is enabled And non uploaded questions have tries left
-             * then show the continue opton.
+             * then show the continue opton (Restart button is included when
+             * restartsLeft > 0 or endless, including grants from auto RA).
              */
             showContinueDialog(resolve, reject)
+          } else if (isRaGranted && raNotUsedYet) {
+            // RA was granted but continue isn't viable — show restart-only dialog
+            showRequestAttemptGrantedDialog(resolve, reject)
           } else {
             if (allAnswersUploaded) showContinueDialog(resolve, reject)
             // if no request attempts are allowed, show consumed-all dialog instead of request form.
