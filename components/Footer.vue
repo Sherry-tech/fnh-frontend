@@ -124,9 +124,12 @@ const footerIconSection = computed(
         header: t('footer.social'),
         hide: !!companyInfo.corporateIdentityStyle,
         links: [
-          { icon: 'fa6-brands-facebook', url: 'https://www.facebook.com/metru.germany/' },
-          { icon: 'fa6-brands-youtube', url: 'https://www.youtube.com/channel/UCYtqSk_QrEoGGE3lggQWlEw' },
-          { icon: 'fa6-brands-x-twitter', url: 'https://twitter.com/metruchannel' },
+          {
+            icon: 'fa6-brands-instagram',
+            url: 'https://www.instagram.com/f_and_h_germany?igsh=YjUyZXYxcWdtemQ5&utm_source=qr',
+          },
+          { icon: 'fa6-brands-facebook', url: 'https://www.facebook.com/profile.php?id=61589512405812' },
+          { icon: 'fa6-brands-linkedin', url: 'https://www.linkedin.com/company/find-and-hire-people/' },
         ],
       },
       {
