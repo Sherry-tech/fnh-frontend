@@ -543,9 +543,15 @@ export const useJobcodeStore = defineStore(
             // RA was granted but continue isn't viable — show restart-only dialog
             showRequestAttemptGrantedDialog(resolve, reject)
           } else {
+            const wasRequestDeclined = (interviewTrackingData.value.declineCount ?? 0) > 0
             if (allAnswersUploaded) showContinueDialog(resolve, reject)
             // if no request attempts are allowed, show consumed-all dialog instead of request form.
             else if (restartsLeft.value === 0 && jobcodeData.value?.requestAttemptQty === -2) showNoAttemptsDialog()
+            // if a previous request was declined by the recruiter, the candidate cannot ask again.
+            else if (restartsLeft.value === 0 && wasRequestDeclined) {
+              showRequestDeclinedDialog()
+              reject()
+            }
             // if 0 restarts, continue is disabled ask for request attempt.
             else if (restartsLeft.value === 0) showRequestRetryDialog()
             // if restarts more then 0 or endless and continue disabled then show restart dialog.
@@ -580,6 +586,12 @@ export const useJobcodeStore = defineStore(
     }
 
     const showRequestRetryDialog = async () => {
+      // Defense-in-depth: a previously declined request blocks the retry option,
+      // so callers that bypass checkForRestartsOrContinue still cannot reach the form.
+      if ((interviewTrackingData.value?.declineCount ?? 0) > 0) {
+        await showRequestDeclinedDialog()
+        return
+      }
       const response = await confirm({
         type: 'info',
         title: 'Request Retry',
@@ -658,6 +670,16 @@ export const useJobcodeStore = defineStore(
         title: 'Pending',
         message: `Your Attempt request is pending`,
       })
+    }
+    const showRequestDeclinedDialog = async () => {
+      await confirm({
+        acceptOnly: true,
+        type: 'info',
+        title: ' ',
+        messageHtml: `Your request for additional attempts was declined by the recruiter, please try our <a href="/jobs" class="text-secondary-500 hover:underline">Job-Portal</a> to find other opportunities`,
+        acceptBtnLabel: 'OK',
+      })
+      router.replace('/jobs')
     }
     const showNoAttemptsDialog = async () => {
       await confirm({
