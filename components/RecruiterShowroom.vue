@@ -20,7 +20,12 @@
           <div class="flex items-center justify-center gap-2">
             <BaseIcon class="prime cursor-pointer prime-pencil" @click="navigateToSREdit(data)" />
             <BaseIcon class="prime cursor-pointer prime-copy" @click="copyShowroomURL(data)" />
-            <i class="pi pi-users cursor-pointer" @click="navigateToView(data)" style="font-size: 1rem" />
+            <i
+              v-if="!data.requestedByClient"
+              class="pi pi-users cursor-pointer"
+              @click="navigateToView(data)"
+              style="font-size: 1rem"
+            />
             <BaseIcon class="prime cursor-pointer prime-trash" @click="deleteShowroom(data)" />
           </div>
         </template>

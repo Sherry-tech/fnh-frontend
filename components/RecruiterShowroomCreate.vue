@@ -18,7 +18,7 @@
         <div class="mt-5">
           <div class="my-8 flex items-center justify-between border-b border-primary-500 pb-2">
             <h3 class="text-xl">{{ $t('showroom.create.accessInformation') }}</h3>
-            <div class="flex">
+            <div v-if="!isRequestedSR" class="flex">
               <p class="mr-3">{{ $t('showroom.create.publicShowroom') }}</p>
               <BaseToggleSwitch v-model="showroom.linkTypePublic" />
             </div>
@@ -287,6 +287,8 @@ const title = computed(() => {
   return !route.query.id ? t('showroom.create.title') : t('showroom.update.title')
 })
 
+const isRequestedSR = computed(() => !!selectedSR.value?.requestedByClient)
+
 watch(selectedJobCode, newValue => {
   onJobCodeChange(newValue)
 })
@@ -347,7 +349,7 @@ onBeforeMount(async () => {
     showroom.targetLastName = targetLastName
     showroom.targetCompanyName = targetCompanyName
     showroom.targetEmail = targetEmail
-    showroom.linkTypePublic = linkTypePublic
+    showroom.linkTypePublic = selectedSR.value?.requestedByClient ? false : linkTypePublic
     shareCandInfo.name = name
     shareCandInfo.email = email
     shareCandInfo.phoneNumber = phoneNumber
