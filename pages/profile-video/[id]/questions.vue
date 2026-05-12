@@ -399,6 +399,22 @@ const saveRecording = async (questionNo: number, arrIndex: number): Promise<File
   })
 }
 
+watch(
+  () => currentQuestion.value?.question_no,
+  async questionNo => {
+    if (!questionNo) return
+    await nextTick()
+    const el = questionVideo.value
+    if (!el) return
+    try {
+      el.load()
+      await el.play()
+    } catch (e) {
+      console.warn('Question video autoplay blocked', e)
+    }
+  },
+)
+
 onMounted(() => {
   initiateRecordingProcess()
 })
