@@ -56,6 +56,7 @@ const props = defineProps<{
   visible: boolean
   selectable?: boolean
   candidateData?: { email: string; firstName: string; lastName: string } | null
+  jobCodesOverride?: Product[]
 }>()
 
 const emit = defineEmits<{
@@ -90,7 +91,7 @@ watch(
     if (newValue) {
       try {
         loading.value = true
-        jobCodes.value = (await emailStore.getActiveJC()) || []
+        jobCodes.value = props.jobCodesOverride ? [...props.jobCodesOverride] : (await emailStore.getActiveJC()) || []
         selectedJobCode.value = null
         selectedKey.value = null
       } finally {

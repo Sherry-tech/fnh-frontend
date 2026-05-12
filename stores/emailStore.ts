@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { emailRepository } from '~/repository/email'
+import { candidateManagementRepository } from '~/repository/candidateManagement'
 import type { EmailListResponse, EmailResponse } from '~/ts/types/email.types'
 import useJobManagementStore from './jobManagementStore'
 import type { Product } from '~/ts/types/jobManagement.types'
+import type { InviteListCandidate } from '~/ts/types/candidateManagement.types'
 
 export const useEmailStore = defineStore('email', () => {
   const emails = ref<EmailListResponse>([])
@@ -13,6 +15,7 @@ export const useEmailStore = defineStore('email', () => {
   // cached list of active job codes (JCs)
   const activeJC = ref<Product[]>([])
   const repository = emailRepository()
+  const CMRepo = candidateManagementRepository()
   const JMRepo = useJobManagementStore()
 
   const getEmailList = async () => {
@@ -70,6 +73,29 @@ export const useEmailStore = defineStore('email', () => {
   // backwards compatibility (older components call getActiveJC)
   const getActiveJC = () => getActiveJCs()
 
+  // Returns active JCs the given email has NOT yet completed a Video Interview for.
+  // Used by the email-client AI reply flow to skip JC selection when the candidate
+  // has already done VI(s) for this company.
+  const getJCsNotInterviewed = async (senderEmail: string): Promise<Product[]> => {
+    const active = await getActiveJCs()
+    if (!active?.length || !senderEmail) return active || []
+    const checks = await Promise.all(
+      active.map(async jc => {
+        try {
+          const res = await CMRepo.getInvitedCandidateList(String(jc.bookingId))
+          const candidateList = res?.data?.[0]?.candidateList ?? []
+          const found = candidateList.find(
+            (c: InviteListCandidate) => (c.candidateEmail || '').toLowerCase() === senderEmail.toLowerCase(),
+          )
+          return found?.interviewDone ? null : jc
+        } catch {
+          return jc
+        }
+      }),
+    )
+    return checks.filter((jc): jc is Product => jc !== null)
+  }
+
   const deleteEmail = async (data: { name: string; message_id: string }) => {
     try {
       await repository.deleteEmail(data)
@@ -107,6 +133,7 @@ export const useEmailStore = defineStore('email', () => {
     sendEmail,
     getActiveJCs,
     getActiveJC,
+    getJCsNotInterviewed,
     getAIReply,
     aiReply,
     subjectText,

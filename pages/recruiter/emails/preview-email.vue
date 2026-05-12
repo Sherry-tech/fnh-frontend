@@ -41,7 +41,12 @@
       <BaseTextArea v-model="emailBody" name="emailBody" :rows="10" readonly />
     </div>
     <div v-else class="py-8 text-center text-gray-500">Could not load email.</div>
-    <JCInvite v-model:visible="showJCInvite" :selectable="isSelectJC" @ok="setSelectedJC" />
+    <JCInvite
+      v-model:visible="showJCInvite"
+      :selectable="isSelectJC"
+      :job-codes-override="filteredJCs"
+      @ok="setSelectedJC"
+    />
   </div>
 </template>
 
@@ -74,6 +79,7 @@ const selectedJobCode = ref<Product | null>(null)
 const loading = ref(true)
 const isSelectJC = ref(false)
 const senderEmail = ref('')
+const filteredJCs = ref<Product[]>([])
 
 const email = computed(() => emailStore.email)
 
@@ -123,6 +129,14 @@ const getReply = async (data?: Product) => {
     }
     loading.value = true
     await emailStore.getAIReply(payload)
+    if (data) {
+      const jobcodeId = data.JobCode?.[0]?._id?.$oid
+      if (jobcodeId) {
+        const apiUrl = useRuntimeConfig().public.apiUrl
+        const viLink = `${apiUrl}/video-interview/${jobcodeId}`
+        emailStore.aiReply = `${emailStore.aiReply || ''}\n\n${viLink}`
+      }
+    }
     loading.value = false
     navigateTo({ path: '/recruiter/emails/compose-email', query: { email: senderEmail.value, reply: 'true' } })
   } catch (e) {
@@ -131,9 +145,15 @@ const getReply = async (data?: Product) => {
 }
 
 const handleBoltInvite = async () => {
-  // fetch active job codes; if any exist, open JCInvite in selectable mode
-  const active = await emailStore.getActiveJCs()
-  if (active?.length) {
+  // Only show JC selection for JCs the sender hasn't done a VI for.
+  // If they've completed VIs for every active JC, skip the modal.
+  loading.value = true
+  try {
+    filteredJCs.value = await emailStore.getJCsNotInterviewed(senderEmail.value)
+  } finally {
+    loading.value = false
+  }
+  if (filteredJCs.value.length) {
     isSelectJC.value = true
     showJCInvite.value = true
   } else {
