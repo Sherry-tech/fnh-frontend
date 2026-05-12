@@ -19,7 +19,7 @@ export default defineNuxtRouteMiddleware(to => {
 
   // Handle private routes
   if (isLoggedIn) {
-    if (to.path.includes('/chat')) {
+    if (to.path.includes('/inbox')) {
       isCandidate ? setPageLayout('candidate-layout') : setPageLayout('recruiter-layout')
     }
     if (to.path.includes('/signup')) {

@@ -69,7 +69,7 @@ const sidebarProps = ref([
   },
   {
     label: 'Inbox',
-    route: '/chat',
+    route: '/inbox',
     icon: 'prime-comments',
   },
   {

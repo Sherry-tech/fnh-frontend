@@ -50,7 +50,7 @@ const sidebarProps = computed(() => {
     },
     {
       label: t('candidate.sidebar.inbox'),
-      route: '/chat',
+      route: '/inbox',
       icon: 'prime-comments',
     },
     {
