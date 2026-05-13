@@ -17,6 +17,10 @@ export const useGenAIStore = defineStore(
 
     /** input/state */
     const jobTitle = ref<string>('')
+    const experience = ref<string>('')
+    const qualification = ref<string>('')
+    const employmentType = ref<string>('')
+    const skills = ref<string[]>([])
 
     /** results */
     const jobDescription = ref<string>('')
@@ -47,16 +51,20 @@ export const useGenAIStore = defineStore(
 
     const getJobDescription = async () => {
       const job_title = jobTitle.value.trim()
-      console.log('job_title: ', job_title)
       if (!job_title) return
 
       isLoadingJobDescription.value = true
 
       try {
-        const res = await genAIRepo.getJobDes({ job_title })
+        const res = await genAIRepo.getJobDes({
+          job_title,
+          experience: experience.value || undefined,
+          qualification: qualification.value || undefined,
+          employment_type: employmentType.value || undefined,
+          skills: skills.value.length ? skills.value : undefined,
+        })
 
         const des = formatJobDescription(res.data)
-        console.log('des: ', des)
         jobDescription.value = des
         return jobDescription
       } catch (error) {
@@ -101,6 +109,20 @@ export const useGenAIStore = defineStore(
       jobDescription.value = description
     }
 
+    const updateJobDetails = (details: {
+      jobTitle?: string
+      experience?: string
+      qualification?: string
+      employmentType?: string
+      skills?: string[]
+    }) => {
+      if (details.jobTitle !== undefined) jobTitle.value = details.jobTitle
+      if (details.experience !== undefined) experience.value = details.experience
+      if (details.qualification !== undefined) qualification.value = details.qualification
+      if (details.employmentType !== undefined) employmentType.value = details.employmentType
+      if (details.skills !== undefined) skills.value = details.skills
+    }
+
     const updateJobQuestion = (index: number, question: string) => {
       if (index < 0 || index >= jobQuestions.value.length) return
       jobQuestions.value[index] = { ...jobQuestions.value[index], question }
@@ -137,6 +159,10 @@ export const useGenAIStore = defineStore(
 
     const resetStore = () => {
       jobTitle.value = ''
+      experience.value = ''
+      qualification.value = ''
+      employmentType.value = ''
+      skills.value = []
       jobDescription.value = ''
       jobQuestions.value = []
     }
@@ -144,10 +170,15 @@ export const useGenAIStore = defineStore(
     return {
       // state
       jobTitle,
+      experience,
+      qualification,
+      employmentType,
+      skills,
       jobDescription,
       jobQuestions,
       updateJobTitle,
       updateJobDescription,
+      updateJobDetails,
       updateJobQuestion,
       addCustomJobQuestion,
       deleteJobQuestion,

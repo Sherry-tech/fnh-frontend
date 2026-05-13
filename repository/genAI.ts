@@ -1,5 +1,11 @@
 export const genAIRepository = ({ $apiV3 } = useNuxtApp()) => ({
-  getJobDes(data: { job_title: string }) {
+  getJobDes(data: {
+    job_title: string
+    experience?: string
+    qualification?: string
+    employment_type?: string
+    skills?: string[]
+  }) {
     return $apiV3<{
       job_description?: string
       'Job Description'?: string

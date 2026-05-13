@@ -25,6 +25,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
   const list = ref<Partial<CandidateDetailsResponse> & Record<string, any>[]>([])
   const sortedList = ref<Partial<CandidateDetailsResponse> & Record<string, any>[]>([])
   const sortOption = ref<string>('latest')
+  const aiScoreMap = ref<Record<string, number>>({})
   const inviteList = ref<InviteList[]>([])
   const [isLoading, setLoading] = useToggle()
   const { showWarning } = useMetruToast()
@@ -548,8 +549,14 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     sortList(sortOption.value)
   }
 
+  const setAiScoreMap = (map: Record<string, number>) => {
+    aiScoreMap.value = map || {}
+    if (sortOption.value === 'aiRanking') sortList('aiRanking')
+  }
+
   // Add a method to sort the list based on sortOption
   const sortList = (option: string = 'latest') => {
+    sortOption.value = option
     let sorted = [...list.value]
     switch (option) {
       case 'latest':
@@ -563,6 +570,18 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
         break
       case 'lowestRatings':
         sorted.sort((a, b) => (a.rating || 0) - (b.rating || 0))
+        break
+      case 'aiRanking':
+        sorted.sort((a, b) => {
+          const scoreA = aiScoreMap.value[a.userEmail]
+          const scoreB = aiScoreMap.value[b.userEmail]
+          const hasA = typeof scoreA === 'number' && Number.isFinite(scoreA)
+          const hasB = typeof scoreB === 'number' && Number.isFinite(scoreB)
+          if (hasA && hasB) return scoreB - scoreA
+          if (hasA) return -1
+          if (hasB) return 1
+          return 0
+        })
         break
       case 'new': // Status-New (status_id: 0)
         sorted = sorted.filter(item => item.appliedListItem?.canStatus === 0)
@@ -614,5 +633,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     setStatus,
     getCompanyCandidates,
     companyCandidates,
+    aiScoreMap,
+    setAiScoreMap,
   }
 })

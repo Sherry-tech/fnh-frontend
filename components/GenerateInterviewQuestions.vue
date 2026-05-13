@@ -22,7 +22,7 @@
                 >
                   <div class="flex h-8 w-8 items-center justify-center font-semibold">1</div>
                 </div>
-                <div class="mt-6 font-semibold" :class="step === 1 ? 'text-white' : 'text-white/80'">Job Title</div>
+                <div class="mt-6 font-semibold" :class="step === 1 ? 'text-white' : 'text-white/80'">Job Details</div>
               </div>
             </BaseStep>
 
@@ -63,15 +63,12 @@
           <div class="p-6">
             <BaseStepPanel :value="1">
               <div v-if="step === 1">
-                <h3 class="text-3xl font-semibold text-surface-900">What's the job title?</h3>
-                <p class="mt-3 text-xl text-surface-500">Enter the position title you're hiring for</p>
+                <h3 class="text-3xl font-semibold text-surface-900">Tell us about the role</h3>
+                <p class="mt-3 text-xl text-surface-500">
+                  Provide the key details so we can craft a tailored job description
+                </p>
 
-                <div class="mt-8">
-                  <!-- <div class="mb-2 text-lg font-semibold text-surface-800">
-                    Job Title <span class="text-red-500">*</span>
-                  </div>
-                  <div class="h-14 w-full rounded-lg border border-surface-200 bg-surface-0" />
-                  <p class="mt-2 text-sm text-surface-500">Be specific to get more relevant questions</p> -->
+                <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
                   <BaseInput
                     name="jobTitle"
                     type="text"
@@ -79,11 +76,50 @@
                     placeholder="e.g. Software Engineer, Marketing Manager"
                     required
                   />
+                  <BaseSelect
+                    name="experience"
+                    :options="experienceOptions"
+                    option-label="label"
+                    option-value="value"
+                    label="Experience"
+                    placeholder="Select experience level"
+                    required
+                  />
+                  <BaseInput
+                    name="qualification"
+                    type="text"
+                    label="Qualification"
+                    placeholder="e.g. Bachelor's in Computer Science"
+                    required
+                  />
+                  <BaseSelect
+                    name="employmentType"
+                    :options="employmentTypes"
+                    option-label="label"
+                    option-value="value"
+                    label="Employment Type"
+                    placeholder="Select employment type"
+                    required
+                  />
+                  <div class="md:col-span-2">
+                    <BaseInput
+                      name="skills"
+                      type="text"
+                      label="Skills"
+                      placeholder="e.g. JavaScript, Vue.js, TypeScript (comma separated)"
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div class="pt-6">
                   <div class="flex justify-end">
-                    <BaseButton severity="secondary" :disabled="!values.jobTitle" @click="saveTitle">
+                    <BaseButton
+                      severity="secondary"
+                      :disabled="!isStepOneValid"
+                      :loading="isLoadingJobDescription"
+                      @click="saveDetails"
+                    >
                       Next step
                       <BaseIcon class="ml-2 inline-block text-lg ph-caret-right" />
                     </BaseButton>
@@ -112,31 +148,87 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
+import type { SelectValue } from '~/ts/types/general.types'
+
 const genAIStore = useGenAIStore()
-const { jobTitle } = storeToRefs(genAIStore)
+const { jobTitle, experience, qualification, employmentType, skills, isLoadingJobDescription } = storeToRefs(genAIStore)
 const visible = ref(false)
 const step = ref<number>(1)
-const { values, setFieldValue } = useForm({
+
+const { employmentTypes } = useEmploymentTypes()
+
+const experienceOptions: SelectValue[] = [
+  { label: 'Entry level (0-1 years)', value: 'Entry level (0-1 years)' },
+  { label: 'Junior (1-3 years)', value: 'Junior (1-3 years)' },
+  { label: 'Mid level (3-5 years)', value: 'Mid level (3-5 years)' },
+  { label: 'Senior (5-10 years)', value: 'Senior (5-10 years)' },
+  { label: 'Lead / Expert (10+ years)', value: 'Lead / Expert (10+ years)' },
+]
+
+const { values, setFieldValue, validate } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
-      jobTitle: yup.string().required('Job title is required'),
+      jobTitle: yup.string().trim().required('Job title is required'),
+      experience: yup.string().trim().required('Experience is required'),
+      qualification: yup.string().trim().required('Qualification is required'),
+      employmentType: yup.string().trim().required('Employment type is required'),
+      skills: yup.string().trim().required('Skills are required'),
     }),
   ),
+  initialValues: {
+    jobTitle: jobTitle.value || '',
+    experience: experience.value || '',
+    qualification: qualification.value || '',
+    employmentType: employmentType.value || '',
+    skills: skills.value.join(', '),
+  },
 })
 
 const emit = defineEmits<{
   navigate: []
 }>()
 
+const isStepOneValid = computed(
+  () =>
+    !!values.jobTitle?.trim() &&
+    !!values.experience?.trim() &&
+    !!values.qualification?.trim() &&
+    !!values.employmentType?.trim() &&
+    !!values.skills?.trim(),
+)
+
+const parseSkills = (raw: string) =>
+  (raw ?? '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+
+const hydrateForm = () => {
+  setFieldValue('jobTitle', jobTitle.value || '')
+  setFieldValue('experience', experience.value || '')
+  setFieldValue('qualification', qualification.value || '')
+  setFieldValue('employmentType', employmentType.value || '')
+  setFieldValue('skills', skills.value.join(', '))
+}
+
 watch(step, newStep => {
   if (newStep === 1) {
-    setFieldValue('jobTitle', jobTitle.value || '')
+    hydrateForm()
     genAIStore.updateJobDescription('')
   }
 })
 
-const saveTitle = () => {
-  genAIStore.updateJobTitle(values.jobTitle!)
+const saveDetails = async () => {
+  const result = await validate()
+  if (!result.valid) return
+
+  genAIStore.updateJobDetails({
+    jobTitle: values.jobTitle!.trim(),
+    experience: values.experience!.trim(),
+    qualification: values.qualification!.trim(),
+    employmentType: values.employmentType!.trim(),
+    skills: parseSkills(values.skills!),
+  })
   nextStep()
 }
 
@@ -151,6 +243,7 @@ const previousStep = () => {
 const show = () => {
   visible.value = true
   step.value = 1
+  hydrateForm()
 }
 
 const close = () => {

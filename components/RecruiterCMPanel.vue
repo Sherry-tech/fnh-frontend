@@ -90,8 +90,8 @@
 
   <!-- AI Evaluation (render only when evalData is provided) -->
   <div
-    v-if="evalData && !notesMode"
-    class="relative float-right mx-6 my-4 w-3/4 max-w-[1200px] rounded-2xl border border-indigo-200 bg-indigo-50/50 p-6 pt-12"
+    v-if="evalData && !notesMode && !hideEvalBlock"
+    class="relative float-right mx-6 my-4 w-3/4 max-w-[1200px] rounded-2xl border border-secondary-200 bg-secondary-50/60 p-6 pt-12"
   >
     <!-- Match badge (based on overall score) -->
     <div
@@ -219,6 +219,7 @@ const props = defineProps<{
   jobadId: string
   evalData?: CandidateEvaluation
   selectedQuestion: number
+  hideEvalBlock?: boolean
 }>()
 
 const candidate = computed(() => props.candidateDetails)

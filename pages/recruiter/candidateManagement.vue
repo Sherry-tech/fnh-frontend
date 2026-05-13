@@ -55,6 +55,7 @@
             name="sort"
             optionValue="value"
             optionLabel="label"
+            optionDisabled="disabled"
             :options="sortOptions"
             :default-value="sortOptions[0].value"
           />
@@ -65,16 +66,16 @@
       <!-- AI Top Recommendation -->
       <div
         v-if="AIEval?.highest"
-        class="mb-4 overflow-hidden rounded-2xl border-2 border-green-400 bg-gradient-to-b from-green-100 to-white"
+        class="mb-4 overflow-hidden rounded-2xl border-2 border-secondary-300 bg-gradient-to-b from-secondary-50 to-white"
       >
         <div class="flex items-start gap-4 p-5">
-          <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-green-400">
+          <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-secondary-500">
             <BaseIcon class="text-3xl text-white prime-trophy" />
           </div>
           <div class="flex-1">
             <div class="flex flex-wrap items-center gap-3">
-              <div class="text-2xl font-semibold text-green-400">AI Top Recommendation</div>
-              <div class="rounded-full bg-green-500 px-3 py-1 text-sm font-semibold text-white">BEST MATCH</div>
+              <div class="text-2xl font-semibold text-secondary-600">AI Top Recommendation</div>
+              <div class="rounded-full bg-primary-500 px-3 py-1 text-sm font-semibold text-white">BEST MATCH</div>
             </div>
             <div class="mt-1 text-surface-500">Based on skills, experience, and job requirements analysis</div>
           </div>
@@ -88,25 +89,40 @@
             <div class="mt-6 flex flex-wrap gap-10">
               <div>
                 <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Relevance</div>
-                <div class="text-2xl font-semibold text-green-400">{{ AIEval.highest.scores.relevance }}%</div>
+                <div class="text-2xl font-semibold text-secondary-600">{{ AIEval.highest.scores.relevance }}%</div>
               </div>
               <div>
                 <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Experience</div>
-                <div class="text-2xl font-semibold text-green-400">{{ AIEval.highest.scores.experience }}%</div>
+                <div class="text-2xl font-semibold text-secondary-600">{{ AIEval.highest.scores.experience }}%</div>
               </div>
               <div>
                 <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Skills</div>
-                <div class="text-2xl font-semibold text-green-400">{{ AIEval.highest.scores.skills_match }}%</div>
+                <div class="text-2xl font-semibold text-secondary-600">{{ AIEval.highest.scores.skills_match }}%</div>
               </div>
             </div>
           </div>
 
           <div class="flex w-full items-center justify-end md:w-auto">
-            <div class="rounded-2xl bg-gradient-to-b from-green-300 to-green-600 p-5 text-center text-white">
+            <div class="rounded-2xl bg-gradient-to-b from-secondary-400 to-secondary-600 p-5 text-center text-white">
               <div class="text-3xl font-bold leading-none">{{ AIEval.highest.scores.overall }}%</div>
               <div class="mt-1 text-sm uppercase tracking-wider">Overall Score</div>
             </div>
           </div>
+        </div>
+
+        <!-- Embedded candidate panel for the top match -->
+        <div v-if="topMatchCandidate" class="border-t-2 border-secondary-200 bg-white/80">
+          <RecruiterCMPanel
+            :key="topMatchCandidate._id.$oid"
+            :candidateDetails="{ ...topMatchCandidate }"
+            :eval-data="(AIEval as any)[topMatchCandidate.userEmail] || undefined"
+            :selectedQuestion="selectedQuestion.value.questionNumber"
+            :booking-id="`${query.bookingId as string}`"
+            :company-id="`${query.companyId as string}`"
+            :jobcode-id="`${query.jobcodeId as string}`"
+            :jobad-id="`${query.jobadId as string}`"
+            hide-eval-block
+          />
         </div>
       </div>
 
@@ -116,8 +132,8 @@
       </div>
 
       <RecruiterCMPanel
-        v-if="sortedList.length"
-        v-for="(item, indx) in sortedList"
+        v-if="visibleCandidates.length"
+        v-for="item in visibleCandidates"
         :key="item._id.$oid"
         :candidateDetails="{ ...item }"
         :eval-data="(AIEval && (AIEval as any)[item.userEmail]) || undefined"
@@ -127,7 +143,9 @@
         :jobcode-id="`${query.jobcodeId as string}`"
         :jobad-id="`${query.jobadId as string}`"
       />
-      <div v-else class="mt-4 text-center font-bold">{{ $t('candidateManagement.noCandidates') }}</div>
+      <div v-else-if="!sortedList.length" class="mt-4 text-center font-bold">
+        {{ $t('candidateManagement.noCandidates') }}
+      </div>
     </BaseSection>
     <RecruiterCMInvite
       :visible="inviteCandidate"
@@ -158,17 +176,18 @@ const selectedQuestion = ref<(typeof questions.value)[0]>({
 const route = useRoute()
 const loading = ref<boolean>(false)
 const query = route.query
-const sortOptions = [
+const sortOptions = computed(() => [
   { label: t('candidateManagement.sortRecent'), value: 'latest' },
   { label: t('candidateManagement.sortOldest'), value: 'oldest' },
   { label: t('candidateManagement.sortHighestRating'), value: 'highestRatings' },
   { label: t('candidateManagement.sortLowestRating'), value: 'lowestRatings' },
+  { label: t('candidateManagement.sortAIRanking'), value: 'aiRanking', disabled: !hasAIEvaluation.value },
   { label: t('candidateManagement.sortStatusNew'), value: 'new' },
   { label: t('candidateManagement.sortStatusInReview'), value: 'inReview' },
   { label: t('candidateManagement.sortStatusInterview'), value: 'interview' },
   { label: t('candidateManagement.sortStatusAccepted'), value: 'accepted' },
   { label: t('candidateManagement.sortStatusDenied'), value: 'denied' },
-]
+])
 
 const handleSort = (val: string) => {
   candidateManagementStore.sortList(val)
@@ -228,6 +247,44 @@ const AIEval = computed(() => {
     return undefined
   }
 })
+
+const hasAIEvaluation = computed(() => {
+  if (!AIEval.value) return false
+  return Object.keys(AIEval.value).some(key => key !== 'highest')
+})
+
+const topMatchEmail = computed(() => AIEval.value?.highest?.candidate_email || '')
+
+const topMatchCandidate = computed(() =>
+  topMatchEmail.value ? sortedList.value.find(item => item.userEmail === topMatchEmail.value) : undefined,
+)
+
+const visibleCandidates = computed(() =>
+  topMatchCandidate.value ? sortedList.value.filter(item => item.userEmail !== topMatchEmail.value) : sortedList.value,
+)
+
+const rawEvaluations = computed(
+  () => jobcodeDataByBookingId.value?.[0]?.OpenApiEvaluation?.[0]?.candidate_evalution,
+)
+
+watch(
+  rawEvaluations,
+  newEvals => {
+    if (!newEvals?.length) {
+      candidateManagementStore.setAiScoreMap({})
+      return
+    }
+    const map: Record<string, number> = {}
+    newEvals.forEach(evalItem => {
+      const score = evalItem?.scores?.overall
+      if (typeof score === 'number' && Number.isFinite(score)) {
+        map[evalItem.candidate_email] = score
+      }
+    })
+    candidateManagementStore.setAiScoreMap(map)
+  },
+  { immediate: true },
+)
 
 const isEvalDue = computed(() => {
   const appliedCandidates = sortedList.value.map(candidate => candidate.userEmail)
