@@ -25,10 +25,7 @@
       />
       <BaseTextarea name="message" :label="$t('Message')" :placeholder="$t('Message to the Recruiter')" required />
 
-      <BaseCheckbox 
-        name="consent"
-        message="Do you agree to our <a href='/terms-and-conditions' target='_blank'>business</a> & <a href='/privacy-policy' target='_blank'>privacy</a> terms."
-        class="mt-4"/>
+      <BaseCheckbox name="consent" :message="consentMessage" class="mt-4" />
 
       <!-- <div :class="`agreement ${!checkBox && isCheckBoxTouched ? 'text-red' : ''}`">
         <el-checkbox class="mr-1" v-model="checkBox" @change="touchCheckBox" />
@@ -57,6 +54,14 @@ const { userEmail, isLoggedIn } = storeToRefs(useAuthStore())
 const { candidateInfo } = storeToRefs(useCandidateStore())
 const { jobcodeData, showRequestAttemptDialog, interviewTrackingData } = storeToRefs(useJobcodeStore())
 const { requestAttempt, toggleRequestAttemptDialog } = useJobcodeStore()
+
+const consentMessage = computed(() => {
+  const company = jobcodeData.value?.company?.[0]
+  const isCI = company?.corporateIdentityStyle
+  const termsUrl = isCI && company?.companyTermsCondition ? company.companyTermsCondition : 'https://find-hire.com/terms-and-conditions'
+  const privacyUrl = isCI && company?.companyPrivacy ? company.companyPrivacy : 'https://find-hire.com/privacy-policy'
+  return `Do you agree to our <a href='${termsUrl}' target='_blank'>business</a> & <a href='${privacyUrl}' target='_blank'>privacy</a> terms.`
+})
 
 // onMounted(() => {
 //   setValues({
