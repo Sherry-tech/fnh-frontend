@@ -65,15 +65,11 @@ const handleCancel = () => {
 const send = async () => {
   try {
     loading.value = true
-    const payload = {
-      to: email.value,
-      subject: subject.value,
-      body: body.value,
-    }
-    if (files.value.length) {
-      payload.attachments = files.value
-    }
-    const formData = objectToFormData(payload)
+    const formData = new FormData()
+    formData.append('to', email.value)
+    formData.append('subject', subject.value)
+    formData.append('body', body.value)
+    files.value.forEach(file => formData.append('attachments', file))
 
     await emailStore.sendEmail(formData)
     showSuccess({
