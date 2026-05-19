@@ -50,13 +50,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useEmailStore } from '~/stores/emailStore'
+import { candidateManagementRepository } from '~/repository/candidateManagement'
 import type { Product } from '~/ts/types/jobManagement.types'
+import type { InviteListCandidate } from '~/ts/types/candidateManagement.types'
 
 const props = defineProps<{
   visible: boolean
   selectable?: boolean
   candidateData?: { email: string; firstName: string; lastName: string } | null
   jobCodesOverride?: Product[]
+  senderEmail?: string
 }>()
 
 const emit = defineEmits<{
@@ -65,6 +68,7 @@ const emit = defineEmits<{
 }>()
 
 const emailStore = useEmailStore()
+const CMRepo = candidateManagementRepository()
 const inviteModalVisible = ref(false)
 const jobCodes = ref<Product[]>([])
 const selectedJobCode = ref<Product | null>(null)
@@ -85,13 +89,36 @@ const tableColumns = computed(() => {
   ]
 })
 
+const filterAlreadyApplied = async (codes: Product[]): Promise<Product[]> => {
+  const email = (props.senderEmail || '').toLowerCase()
+  if (!email || !codes.length) return codes
+  const results = await Promise.all(
+    codes.map(async jc => {
+      try {
+        const res = await CMRepo.getInvitedCandidateList(String(jc.bookingId))
+        const candidateList: InviteListCandidate[] = res?.data?.[0]?.candidateList ?? []
+        const alreadyApplied = candidateList.some(
+          c => (c.candidateEmail || '').toLowerCase() === email,
+        )
+        return alreadyApplied ? null : jc
+      } catch {
+        return jc
+      }
+    }),
+  )
+  return results.filter((jc): jc is Product => jc !== null)
+}
+
 watch(
   () => props.visible,
   async newValue => {
     if (newValue) {
       try {
         loading.value = true
-        jobCodes.value = props.jobCodesOverride ? [...props.jobCodesOverride] : (await emailStore.getActiveJC()) || []
+        const baseCodes = props.jobCodesOverride
+          ? [...props.jobCodesOverride]
+          : (await emailStore.getActiveJC()) || []
+        jobCodes.value = await filterAlreadyApplied(baseCodes)
         selectedJobCode.value = null
         selectedKey.value = null
       } finally {

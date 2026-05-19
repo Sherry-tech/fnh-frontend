@@ -46,14 +46,17 @@
           </template>
           <template #Invite="{ data }">
             <BaseButton severity="secondary" size="small" label="Invite" @click="handleInvite(data)" />
-            <JCInvite :visible="openedInviteId === data.message_id" @update:visible="openedInviteId = null" />
+            <JCInvite
+              :visible="openedInviteId === data.message_id"
+              :sender-email="data.sender"
+              @update:visible="openedInviteId = null"
+            />
           </template>
           <template #Progress="{ data }">
             {{ getProgress(data) }}
           </template>
           <template #Options="{ data }">
             <div class="flex items-center justify-end space-x-2">
-              <BaseIcon v-if="data.status?.includes('CP')" title="Open CP" class="prime cursor-pointer prime-user" />
               <BaseIcon
                 v-if="!$route.query.senderEmail"
                 class="prime cursor-pointer prime-arrow-right"
