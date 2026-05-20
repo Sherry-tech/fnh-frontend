@@ -25,7 +25,7 @@
     "resetPasswordQuestion": "Du hast dein Passwort vergessen?",
     "forgorPasswordLinkText": "Hier klicken",
     "mailNotification": "Bei einer neuen Nachricht in meinem Find & Hire Postfach.",
-    "TCNotification": "Wenn Find & Hire die Geschäftsbedingungen / Datenschutzbestimmungen / Cookie-Bedingungen usw. ändert.",
+    "TCNotification": "Wenn {company} die Geschäftsbedingungen / Datenschutzbestimmungen / Cookie-Bedingungen usw. ändert.",
     "emailAlerts": "E-Mail Benachrichtigungen"
   },
   "dashboard": {

@@ -4,13 +4,13 @@
       <BaseHeading :text="$t('candidate.settings.emailAlerts')">
         <BaseButton @click="isEditing = true">{{ $t('candidate.settings.edit') }}</BaseButton>
       </BaseHeading>
-      <div class="my-8 grid grid-cols-1 items-center sm:grid-cols-2">
+      <div v-if="!isCI" class="my-8 grid grid-cols-1 items-center sm:grid-cols-2">
         <span>{{ $t('candidate.settings.mailNotification') }}</span>
         <BaseToggleSwitch v-model="mailBoxNotification" class="justify-self-end" :disabled="!isEditing" />
       </div>
 
-      <div class="mb-8 grid grid-cols-1 items-center sm:grid-cols-2">
-        <span>{{ $t('candidate.settings.TCNotification') }}</span>
+      <div class="mb-8 mt-8 grid grid-cols-1 items-center sm:grid-cols-2">
+        <span>{{ $t('candidate.settings.TCNotification', { company: companyName }) }}</span>
         <BaseToggleSwitch v-model="policyChangeNotification" class="justify-self-end" :disabled="!isEditing" />
       </div>
 
@@ -29,7 +29,13 @@ const mailBoxNotification = ref<boolean>(false)
 const policyChangeNotification = ref<boolean>(false)
 const isEditing = ref<boolean>(false)
 const auth = useAuthStore()
+const candidateStore = useCandidateStore()
+const { isCI, candidateDetails } = storeToRefs(candidateStore)
 const isPolicyUpdating = ref<boolean>(false)
+
+const companyName = computed(() =>
+  isCI.value ? candidateDetails.value?.corporateInfo?.[0]?.compName || 'Find & Hire' : 'Find & Hire',
+)
 
 onMounted(async () => {
   await getUpdatedSettings()
