@@ -10,10 +10,9 @@ export const genAIRepository = ({ $apiV3 } = useNuxtApp()) => ({
     industry: string
   }) {
     return $apiV3<{
-      job_description?: string
-      'Job Description'?: string
-      Responsibilities?: string[]
-      Requirements?: string[]
+      jobDescription?: string
+      responsibilities?: string[]
+      requirements?: string[]
     }>({
       method: 'POST',
       url: 'ai/jobcode/job-description',

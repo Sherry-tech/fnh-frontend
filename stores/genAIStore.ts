@@ -34,11 +34,9 @@ export const useGenAIStore = defineStore(
     const isLoadingJobQuestions = ref(false)
 
     const formatJobDescription = (data: Awaited<ReturnType<typeof genAIRepo.getJobDes>>['data']) => {
-      if (data.job_description) return data.job_description
-
-      const description = data['Job Description']?.trim()
-      const responsibilities = data.Responsibilities ?? []
-      const requirements = data.Requirements ?? []
+      const description = data.jobDescription?.trim()
+      const responsibilities = data.responsibilities ?? []
+      const requirements = data.requirements ?? []
       const sections: string[] = []
 
       if (description) sections.push(description)
