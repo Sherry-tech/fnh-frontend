@@ -77,19 +77,12 @@
                     required
                   />
                   <BaseSelect
-                    name="experience"
-                    :options="experienceOptions"
+                    name="position"
+                    :options="positionOptions"
                     option-label="label"
                     option-value="value"
-                    label="Experience"
-                    placeholder="Select experience level"
-                    required
-                  />
-                  <BaseInput
-                    name="qualification"
-                    type="text"
-                    label="Qualification"
-                    placeholder="e.g. Bachelor's in Computer Science"
+                    label="Position"
+                    placeholder="Select position level"
                     required
                   />
                   <BaseSelect
@@ -101,15 +94,55 @@
                     placeholder="Select employment type"
                     required
                   />
-                  <div class="md:col-span-2">
-                    <BaseInput
-                      name="skills"
-                      type="text"
-                      label="Skills"
-                      placeholder="e.g. JavaScript, Vue.js, TypeScript (comma separated)"
-                      required
-                    />
-                  </div>
+                  <BaseSelect
+                    name="location"
+                    :options="countriesList"
+                    option-label="label"
+                    option-value="value"
+                    label="Location"
+                    placeholder="Select location"
+                    filter
+                    required
+                  />
+                  <BaseSelect
+                    name="graduation"
+                    :options="graduationTypes"
+                    option-label="label"
+                    option-value="value"
+                    label="Graduation"
+                    placeholder="Select graduation"
+                    filter
+                    required
+                  />
+                  <BaseSelect
+                    name="fieldOfActivity"
+                    :options="fieldsOfActivity"
+                    option-label="label"
+                    option-value="value"
+                    label="Field of Activity"
+                    placeholder="Select field of activity"
+                    filter
+                    required
+                  />
+                  <BaseSelect
+                    name="careerStage"
+                    :options="careerStages"
+                    option-label="label"
+                    option-value="value"
+                    label="Career Stage"
+                    placeholder="Select career stage"
+                    required
+                  />
+                  <BaseSelect
+                    name="industry"
+                    :options="industryList"
+                    option-label="label"
+                    option-value="value"
+                    label="Industry"
+                    placeholder="Select industry"
+                    filter
+                    required
+                  />
                 </div>
 
                 <div class="pt-6">
@@ -151,36 +184,57 @@ import * as yup from 'yup'
 import type { SelectValue } from '~/ts/types/general.types'
 
 const genAIStore = useGenAIStore()
-const { jobTitle, experience, qualification, employmentType, skills, isLoadingJobDescription } = storeToRefs(genAIStore)
+const {
+  jobTitle,
+  position,
+  employmentType,
+  location,
+  graduation,
+  fieldOfActivity,
+  careerStage,
+  industry,
+  isLoadingJobDescription,
+} = storeToRefs(genAIStore)
 const visible = ref(false)
 const step = ref<number>(1)
 
 const { employmentTypes } = useEmploymentTypes()
+const { countriesList } = useCountriesList()
+const { graduationTypes } = useGraduationTypes()
+const { fieldsOfActivity } = useFieldsOfActivity()
+const { careerStages } = useCareerStage()
+const { industryList } = useIndustryList()
 
-const experienceOptions: SelectValue[] = [
-  { label: 'Entry level (0-1 years)', value: 'Entry level (0-1 years)' },
-  { label: 'Junior (1-3 years)', value: 'Junior (1-3 years)' },
-  { label: 'Mid level (3-5 years)', value: 'Mid level (3-5 years)' },
-  { label: 'Senior (5-10 years)', value: 'Senior (5-10 years)' },
-  { label: 'Lead / Expert (10+ years)', value: 'Lead / Expert (10+ years)' },
+const positionOptions: SelectValue[] = [
+  { label: 'Entry level (0-1 years)', value: 'Entry level' },
+  { label: 'Junior (1-3 years)', value: 'Junior' },
+  { label: 'Mid level (3-5 years)', value: 'Mid level' },
+  { label: 'Senior (5-10 years)', value: 'Senior' },
+  { label: 'Lead / Expert (10+ years)', value: 'Lead' },
 ]
 
 const { values, setFieldValue, validate } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
       jobTitle: yup.string().trim().required('Job title is required'),
-      experience: yup.string().trim().required('Experience is required'),
-      qualification: yup.string().trim().required('Qualification is required'),
+      position: yup.string().trim().required('Position is required'),
       employmentType: yup.string().trim().required('Employment type is required'),
-      skills: yup.string().trim().required('Skills are required'),
+      location: yup.string().trim().required('Location is required'),
+      graduation: yup.string().trim().required('Graduation is required'),
+      fieldOfActivity: yup.string().trim().required('Field of activity is required'),
+      careerStage: yup.string().trim().required('Career stage is required'),
+      industry: yup.string().trim().required('Industry is required'),
     }),
   ),
   initialValues: {
     jobTitle: jobTitle.value || '',
-    experience: experience.value || '',
-    qualification: qualification.value || '',
+    position: position.value || '',
     employmentType: employmentType.value || '',
-    skills: skills.value.join(', '),
+    location: location.value || '',
+    graduation: graduation.value || '',
+    fieldOfActivity: fieldOfActivity.value || '',
+    careerStage: careerStage.value || '',
+    industry: industry.value || '',
   },
 })
 
@@ -191,24 +245,24 @@ const emit = defineEmits<{
 const isStepOneValid = computed(
   () =>
     !!values.jobTitle?.trim() &&
-    !!values.experience?.trim() &&
-    !!values.qualification?.trim() &&
+    !!values.position?.trim() &&
     !!values.employmentType?.trim() &&
-    !!values.skills?.trim(),
+    !!values.location?.trim() &&
+    !!values.graduation?.trim() &&
+    !!values.fieldOfActivity?.trim() &&
+    !!values.careerStage?.trim() &&
+    !!values.industry?.trim(),
 )
-
-const parseSkills = (raw: string) =>
-  (raw ?? '')
-    .split(',')
-    .map(s => s.trim())
-    .filter(Boolean)
 
 const hydrateForm = () => {
   setFieldValue('jobTitle', jobTitle.value || '')
-  setFieldValue('experience', experience.value || '')
-  setFieldValue('qualification', qualification.value || '')
+  setFieldValue('position', position.value || '')
   setFieldValue('employmentType', employmentType.value || '')
-  setFieldValue('skills', skills.value.join(', '))
+  setFieldValue('location', location.value || '')
+  setFieldValue('graduation', graduation.value || '')
+  setFieldValue('fieldOfActivity', fieldOfActivity.value || '')
+  setFieldValue('careerStage', careerStage.value || '')
+  setFieldValue('industry', industry.value || '')
 }
 
 watch(step, newStep => {
@@ -224,10 +278,13 @@ const saveDetails = async () => {
 
   genAIStore.updateJobDetails({
     jobTitle: values.jobTitle!.trim(),
-    experience: values.experience!.trim(),
-    qualification: values.qualification!.trim(),
+    position: values.position!.trim(),
     employmentType: values.employmentType!.trim(),
-    skills: parseSkills(values.skills!),
+    location: values.location!.trim(),
+    graduation: values.graduation!.trim(),
+    fieldOfActivity: values.fieldOfActivity!.trim(),
+    careerStage: values.careerStage!.trim(),
+    industry: values.industry!.trim(),
   })
   nextStep()
 }

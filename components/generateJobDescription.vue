@@ -15,20 +15,32 @@
           <p class="mt-1 text-surface-800">{{ genAIStore.jobTitle || '-' }}</p>
         </div>
         <div>
-          <p class="font-semibold text-secondary-700">Experience</p>
-          <p class="mt-1 text-surface-800">{{ genAIStore.experience || '-' }}</p>
-        </div>
-        <div>
-          <p class="font-semibold text-secondary-700">Qualification</p>
-          <p class="mt-1 text-surface-800">{{ genAIStore.qualification || '-' }}</p>
+          <p class="font-semibold text-secondary-700">Position</p>
+          <p class="mt-1 text-surface-800">{{ genAIStore.position || '-' }}</p>
         </div>
         <div>
           <p class="font-semibold text-secondary-700">Employment Type</p>
           <p class="mt-1 text-surface-800">{{ genAIStore.employmentType || '-' }}</p>
         </div>
-        <div class="md:col-span-2">
-          <p class="font-semibold text-secondary-700">Skills</p>
-          <p class="mt-1 text-surface-800">{{ skillsLabel || '-' }}</p>
+        <div>
+          <p class="font-semibold text-secondary-700">Location</p>
+          <p class="mt-1 text-surface-800">{{ genAIStore.location || '-' }}</p>
+        </div>
+        <div>
+          <p class="font-semibold text-secondary-700">Graduation</p>
+          <p class="mt-1 text-surface-800">{{ genAIStore.graduation || '-' }}</p>
+        </div>
+        <div>
+          <p class="font-semibold text-secondary-700">Field of Activity</p>
+          <p class="mt-1 text-surface-800">{{ genAIStore.fieldOfActivity || '-' }}</p>
+        </div>
+        <div>
+          <p class="font-semibold text-secondary-700">Career Stage</p>
+          <p class="mt-1 text-surface-800">{{ genAIStore.careerStage || '-' }}</p>
+        </div>
+        <div>
+          <p class="font-semibold text-secondary-700">Industry</p>
+          <p class="mt-1 text-surface-800">{{ genAIStore.industry || '-' }}</p>
         </div>
       </div>
     </div>
@@ -93,10 +105,8 @@ const emit = defineEmits<{
 }>()
 
 const genAIStore = useGenAIStore()
-const { jobDescription, isLoadingJobDescription, isLoadingJobQuestions, skills } = storeToRefs(genAIStore)
+const { jobDescription, isLoadingJobDescription, isLoadingJobQuestions } = storeToRefs(genAIStore)
 const maxChars = 2000
-
-const skillsLabel = computed(() => skills.value.join(', '))
 
 const { values, setFieldValue } = useForm({
   initialValues: {

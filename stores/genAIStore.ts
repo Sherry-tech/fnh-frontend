@@ -17,10 +17,13 @@ export const useGenAIStore = defineStore(
 
     /** input/state */
     const jobTitle = ref<string>('')
-    const experience = ref<string>('')
-    const qualification = ref<string>('')
+    const position = ref<string>('')
     const employmentType = ref<string>('')
-    const skills = ref<string[]>([])
+    const location = ref<string>('')
+    const graduation = ref<string>('')
+    const fieldOfActivity = ref<string>('')
+    const careerStage = ref<string>('')
+    const industry = ref<string>('')
 
     /** results */
     const jobDescription = ref<string>('')
@@ -58,10 +61,13 @@ export const useGenAIStore = defineStore(
       try {
         const res = await genAIRepo.getJobDes({
           job_title,
-          experience: experience.value || undefined,
-          qualification: qualification.value || undefined,
-          employment_type: employmentType.value || undefined,
-          skills: skills.value.length ? skills.value : undefined,
+          position: position.value,
+          employment_type: employmentType.value,
+          location: location.value,
+          graduation: graduation.value,
+          field_of_activity: fieldOfActivity.value,
+          career_stage: careerStage.value,
+          industry: industry.value,
         })
 
         const des = formatJobDescription(res.data)
@@ -111,16 +117,22 @@ export const useGenAIStore = defineStore(
 
     const updateJobDetails = (details: {
       jobTitle?: string
-      experience?: string
-      qualification?: string
+      position?: string
       employmentType?: string
-      skills?: string[]
+      location?: string
+      graduation?: string
+      fieldOfActivity?: string
+      careerStage?: string
+      industry?: string
     }) => {
       if (details.jobTitle !== undefined) jobTitle.value = details.jobTitle
-      if (details.experience !== undefined) experience.value = details.experience
-      if (details.qualification !== undefined) qualification.value = details.qualification
+      if (details.position !== undefined) position.value = details.position
       if (details.employmentType !== undefined) employmentType.value = details.employmentType
-      if (details.skills !== undefined) skills.value = details.skills
+      if (details.location !== undefined) location.value = details.location
+      if (details.graduation !== undefined) graduation.value = details.graduation
+      if (details.fieldOfActivity !== undefined) fieldOfActivity.value = details.fieldOfActivity
+      if (details.careerStage !== undefined) careerStage.value = details.careerStage
+      if (details.industry !== undefined) industry.value = details.industry
     }
 
     const updateJobQuestion = (index: number, question: string) => {
@@ -159,10 +171,13 @@ export const useGenAIStore = defineStore(
 
     const resetStore = () => {
       jobTitle.value = ''
-      experience.value = ''
-      qualification.value = ''
+      position.value = ''
       employmentType.value = ''
-      skills.value = []
+      location.value = ''
+      graduation.value = ''
+      fieldOfActivity.value = ''
+      careerStage.value = ''
+      industry.value = ''
       jobDescription.value = ''
       jobQuestions.value = []
     }
@@ -170,10 +185,13 @@ export const useGenAIStore = defineStore(
     return {
       // state
       jobTitle,
-      experience,
-      qualification,
+      position,
       employmentType,
-      skills,
+      location,
+      graduation,
+      fieldOfActivity,
+      careerStage,
+      industry,
       jobDescription,
       jobQuestions,
       updateJobTitle,
