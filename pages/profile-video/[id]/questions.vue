@@ -288,6 +288,7 @@ const startRecording = () => {
 const [savingQuestion, toggleSavingQuestion] = useToggle()
 
 const saveQuestion = async () => {
+  await primeQuestionVideo()
   toggleSavingQuestion(true)
   stopAllRunningTimers()
   if (!currentQuestion.value) return
@@ -361,6 +362,7 @@ const nextQuestion = async () => {
 }
 
 const repeatQuestion = async () => {
+  await primeQuestionVideo()
   stopAllRunningTimers()
   recorder.value?.stopRecording()
   questionVideo.value?.load()
@@ -370,6 +372,7 @@ const repeatQuestion = async () => {
 }
 
 const stopRecordingSession = async () => {
+  await primeQuestionVideo()
   stopAllRunningTimers()
   redoCountdown.start()
   if (currentQuestion.value?.numberOfRedo === 0) {
@@ -399,6 +402,23 @@ const saveRecording = async (questionNo: number, arrIndex: number): Promise<File
   })
 }
 
+// Mobile browsers (esp. iOS WebKit / Chrome iOS) block programmatic play() when
+// the user-gesture chain is broken by an async upload between questions. Calling
+// a muted play() inside a live click handler "unlocks" the <video> element for
+// the rest of the session so the post-upload watcher below can play with sound.
+const primeQuestionVideo = async () => {
+  const el = questionVideo.value
+  if (!el) return
+  try {
+    el.muted = true
+    await el.play()
+    el.pause()
+    el.muted = false
+  } catch {
+    // ignore — element may not be ready yet; the watcher will retry
+  }
+}
+
 watch(
   () => currentQuestion.value?.question_no,
   async questionNo => {
@@ -407,10 +427,16 @@ watch(
     const el = questionVideo.value
     if (!el) return
     try {
-      el.load()
       await el.play()
-    } catch (e) {
-      console.warn('Question video autoplay blocked', e)
+    } catch (e: any) {
+      console.warn('Question video play failed', {
+        name: e?.name,
+        message: e?.message,
+        readyState: el.readyState,
+        paused: el.paused,
+        muted: el.muted,
+        currentSrc: el.currentSrc,
+      })
     }
   },
 )
