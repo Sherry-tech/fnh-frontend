@@ -352,19 +352,20 @@ watch(
   () => props.visible,
   async newVal => {
     if (newVal) {
-      if (!inviteList.value.length) {
-        loading.value = true
-        await getAppliedList()
-        loading.value = false
-      } else {
-        getAppliedList()
-      }
+      // inviteList is a store-level ref shared across all bookingIds. Reset it
+      // on every open so a previous JC's rows can't leak into the current JC's
+      // dialog while the new fetch is in flight.
+      inviteList.value = []
+      loading.value = true
+      await getAppliedList()
+      loading.value = false
       intervalKey.value = setInterval(async () => {
         await getAppliedList()
       }, 10000)
     } else {
       if (intervalKey.value) {
         clearInterval(intervalKey.value)
+        intervalKey.value = undefined
       }
     }
   },

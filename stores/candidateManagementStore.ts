@@ -365,8 +365,8 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     try {
       const response = await candidateManagement.getInvitedCandidateList(bookingId, noAuth)
 
-      const list = mapStatusAndInviteDate(response.data)
-      inviteList.value = list
+      const list = mapStatusAndInviteDate(response.data ?? [])
+      inviteList.value = list ?? []
       return response.data
     } catch (e) {
       if (isAxiosError(e)) {
@@ -392,6 +392,10 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
 
   const mapStatusAndInviteDate = (list: InviteList[]) => {
     try {
+      // No-data responses can be `[]` or `[{ candidateList: [] }]`. Without this
+      // guard, `list[0].candidateList.forEach` throws, the error is swallowed,
+      // and `inviteList` retains the previous JC's data.
+      if (!list?.[0]?.candidateList?.length) return list ?? []
       list[0].candidateList.forEach(invite => {
         // 1. Determine Status
         for (const key in statusOptions) {
