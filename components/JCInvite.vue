@@ -58,7 +58,7 @@ const props = defineProps<{
   visible: boolean
   selectable?: boolean
   candidateData?: { email: string; firstName: string; lastName: string } | null
-  jobCodesOverride?: Product[]
+  jobCodesOverride?: Product[] | null
   senderEmail?: string
 }>()
 
@@ -89,18 +89,19 @@ const tableColumns = computed(() => {
   ]
 })
 
-const filterAlreadyApplied = async (codes: Product[]): Promise<Product[]> => {
-  const email = (props.senderEmail || '').toLowerCase()
-  if (!email || !codes.length) return codes
+// Filter out JCs the sender has already completed a Video Interview for.
+// Per spec: only `interviewDone === true` excludes the JC — a pending invite
+// (sent but not yet completed) should still be selectable.
+const filterCompletedVI = async (codes: Product[]): Promise<Product[]> => {
+  const target = extractEmail(props.senderEmail)
+  if (!target || !codes.length) return codes
   const results = await Promise.all(
     codes.map(async jc => {
       try {
         const res = await CMRepo.getInvitedCandidateList(String(jc.bookingId))
         const candidateList: InviteListCandidate[] = res?.data?.[0]?.candidateList ?? []
-        const alreadyApplied = candidateList.some(
-          c => (c.candidateEmail || '').toLowerCase() === email,
-        )
-        return alreadyApplied ? null : jc
+        const found = candidateList.find(c => extractEmail(c.candidateEmail) === target)
+        return found?.interviewDone ? null : jc
       } catch {
         return jc
       }
@@ -115,10 +116,14 @@ watch(
     if (newValue) {
       try {
         loading.value = true
-        const baseCodes = props.jobCodesOverride
-          ? [...props.jobCodesOverride]
+        // An override of `null`/`undefined` means "fetch active JCs"; an explicit
+        // array (even empty) means "use exactly this list" — the caller has
+        // already done its own filtering.
+        const overrideProvided = Array.isArray(props.jobCodesOverride)
+        const baseCodes = overrideProvided
+          ? [...(props.jobCodesOverride as Product[])]
           : (await emailStore.getActiveJC()) || []
-        jobCodes.value = await filterAlreadyApplied(baseCodes)
+        jobCodes.value = overrideProvided ? baseCodes : await filterCompletedVI(baseCodes)
         selectedJobCode.value = null
         selectedKey.value = null
       } finally {

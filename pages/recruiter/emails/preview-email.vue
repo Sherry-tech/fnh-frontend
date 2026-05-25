@@ -23,7 +23,7 @@
           <BaseIcon
             v-tooltip.top="'Invite'"
             class="prime cursor-pointer prime-user-plus"
-            @click="showJCInvite = true"
+            @click="handleInviteClick"
           />
           <BaseIcon v-tooltip.top="'Print'" class="prime cursor-pointer prime-print" @click="handlePrint" />
           <BaseIcon v-tooltip.top="'Delete'" class="prime cursor-pointer prime-trash" @click="deleteEmail" />
@@ -45,6 +45,7 @@
       v-model:visible="showJCInvite"
       :selectable="isSelectJC"
       :job-codes-override="filteredJCs"
+      :sender-email="senderEmail"
       @ok="setSelectedJC"
     />
   </div>
@@ -79,7 +80,10 @@ const selectedJobCode = ref<Product | null>(null)
 const loading = ref(true)
 const isSelectJC = ref(false)
 const senderEmail = ref('')
-const filteredJCs = ref<Product[]>([])
+// `null` means "let JCInvite fetch & filter active JCs internally" (used by the
+// plain Invite button). An array (possibly empty) means "use exactly this list",
+// produced by the Reply-with-AI flow which pre-filters in selectable mode.
+const filteredJCs = ref<Product[] | null>(null)
 
 const email = computed(() => emailStore.email)
 
@@ -108,8 +112,19 @@ onMounted(async () => {
 })
 
 watch(showJCInvite, newVal => {
-  if (!newVal) isSelectJC.value = false
+  if (!newVal) {
+    isSelectJC.value = false
+    filteredJCs.value = null
+  }
 })
+
+const handleInviteClick = () => {
+  // Plain Invite flow: let JCInvite fetch active JCs and filter out the ones
+  // this sender has already completed a VI for.
+  filteredJCs.value = null
+  isSelectJC.value = false
+  showJCInvite.value = true
+}
 
 watch(selectedJobCode, async newVal => {
   if (newVal) {
@@ -153,7 +168,7 @@ const handleBoltInvite = async () => {
   } finally {
     loading.value = false
   }
-  if (filteredJCs.value.length) {
+  if (filteredJCs.value && filteredJCs.value.length) {
     isSelectJC.value = true
     showJCInvite.value = true
   } else {

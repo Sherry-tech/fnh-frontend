@@ -78,14 +78,15 @@ export const useEmailStore = defineStore('email', () => {
   // has already done VI(s) for this company.
   const getJCsNotInterviewed = async (senderEmail: string): Promise<Product[]> => {
     const active = await getActiveJCs()
-    if (!active?.length || !senderEmail) return active || []
+    const target = extractEmail(senderEmail)
+    if (!active?.length || !target) return active || []
     const checks = await Promise.all(
       active.map(async jc => {
         try {
           const res = await CMRepo.getInvitedCandidateList(String(jc.bookingId))
           const candidateList = res?.data?.[0]?.candidateList ?? []
           const found = candidateList.find(
-            (c: InviteListCandidate) => (c.candidateEmail || '').toLowerCase() === senderEmail.toLowerCase(),
+            (c: InviteListCandidate) => extractEmail(c.candidateEmail) === target,
           )
           return found?.interviewDone ? null : jc
         } catch {
