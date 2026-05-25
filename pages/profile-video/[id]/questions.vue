@@ -85,6 +85,24 @@
             <p class="text-8xl text-white">{{ answerCountdownTime }}</p>
             <p class="text-2xl text-white">{{ $t('Take a deep breath...') }}</p>
           </div>
+
+          <button
+            v-if="
+              needsManualPlay &&
+              currentQuestion?.video_path &&
+              !recorder?.isRecording &&
+              !redoCountdown.isRunning.value &&
+              !answerCountdown.isRunning.value
+            "
+            type="button"
+            class="absolute top-0 z-30 flex h-full w-full flex-col items-center justify-center gap-4 bg-black/60 text-white"
+            @click="playQuestionVideo"
+          >
+            <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white/20">
+              <div class="ml-1 h-0 w-0 border-y-[14px] border-l-[20px] border-y-transparent border-l-white" />
+            </div>
+            <p class="text-lg font-semibold">{{ $t('Tap to play question') }}</p>
+          </button>
         </div>
 
         <div class="absolute bottom-0 z-10 w-full">
@@ -227,6 +245,20 @@ const redoCountdown = createInterval(() => {
   }
 }, OneSecondInterval)
 
+const needsManualPlay = ref(false)
+
+const playQuestionVideo = async () => {
+  const el = questionVideo.value
+  if (!el) return
+  try {
+    await el.play()
+    needsManualPlay.value = false
+    if (!questionTimer.isRunning.value) questionTimer.start()
+  } catch (e) {
+    console.warn('Manual question video play failed', e)
+  }
+}
+
 const enableStopRecording = ref(false)
 const answerTime = ref(ANSWERTIME)
 const answerTimer = createInterval(() => {
@@ -275,7 +307,10 @@ const startQuestion = async () => {
   const { vidDuration, video_path, questionViewTime, questionAnswerTime } = currentQuestion.value
   questionTime.value = video_path ? vidDuration : questionViewTime // If video question then use video duration else use the viewTime.
   answerTime.value = questionAnswerTime
-  questionTimer.start()
+  // For text-only questions there's nothing to play — start the timer immediately.
+  // For video questions, the watcher starts the timer once playback actually begins,
+  // so the timer doesn't drain while the user is staring at a frozen frame.
+  if (!video_path) questionTimer.start()
   recorder.value?.startStream()
 }
 
@@ -288,7 +323,6 @@ const startRecording = () => {
 const [savingQuestion, toggleSavingQuestion] = useToggle()
 
 const saveQuestion = async () => {
-  await primeQuestionVideo()
   toggleSavingQuestion(true)
   stopAllRunningTimers()
   if (!currentQuestion.value) return
@@ -362,7 +396,6 @@ const nextQuestion = async () => {
 }
 
 const repeatQuestion = async () => {
-  await primeQuestionVideo()
   stopAllRunningTimers()
   recorder.value?.stopRecording()
   questionVideo.value?.load()
@@ -372,7 +405,6 @@ const repeatQuestion = async () => {
 }
 
 const stopRecordingSession = async () => {
-  await primeQuestionVideo()
   stopAllRunningTimers()
   redoCountdown.start()
   if (currentQuestion.value?.numberOfRedo === 0) {
@@ -402,23 +434,10 @@ const saveRecording = async (questionNo: number, arrIndex: number): Promise<File
   })
 }
 
-// Mobile browsers (esp. iOS WebKit / Chrome iOS) block programmatic play() when
-// the user-gesture chain is broken by an async upload between questions. Calling
-// a muted play() inside a live click handler "unlocks" the <video> element for
-// the rest of the session so the post-upload watcher below can play with sound.
-const primeQuestionVideo = async () => {
-  const el = questionVideo.value
-  if (!el) return
-  try {
-    el.muted = true
-    await el.play()
-    el.pause()
-    el.muted = false
-  } catch {
-    // ignore — element may not be ready yet; the watcher will retry
-  }
-}
-
+// On iOS WebKit (incl. Chrome iOS), programmatic play() between questions is
+// blocked by the autoplay policy because the user-gesture chain is broken by
+// the answer upload. When that happens we surface a tap-to-play overlay so the
+// user's tap becomes the gesture that unblocks playback.
 watch(
   () => currentQuestion.value?.question_no,
   async questionNo => {
@@ -426,17 +445,29 @@ watch(
     await nextTick()
     const el = questionVideo.value
     if (!el) return
+    // Pick up the new :src and wait until the element has enough data to start —
+    // otherwise play() can resolve while the frame stays frozen on a half-loaded
+    // buffer.
+    el.load()
+    await new Promise<void>(resolve => {
+      if (el.readyState >= 2) return resolve()
+      const done = () => {
+        el.removeEventListener('loadeddata', done)
+        resolve()
+      }
+      el.addEventListener('loadeddata', done, { once: true })
+      setTimeout(done, 3000)
+    })
     try {
       await el.play()
+      needsManualPlay.value = false
+      if (!questionTimer.isRunning.value) questionTimer.start()
     } catch (e: any) {
-      console.warn('Question video play failed', {
-        name: e?.name,
-        message: e?.message,
-        readyState: el.readyState,
-        paused: el.paused,
-        muted: el.muted,
-        currentSrc: el.currentSrc,
-      })
+      if (e?.name === 'NotAllowedError') {
+        needsManualPlay.value = true
+      } else {
+        console.warn('Question video play failed', e)
+      }
     }
   },
 )
