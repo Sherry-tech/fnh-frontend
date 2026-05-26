@@ -26,6 +26,7 @@
     "forgorPasswordLinkText": "Hier klicken",
     "mailNotification": "Bei einer neuen Nachricht in meinem Find & Hire Postfach.",
     "TCNotification": "Wenn {company} die Geschäftsbedingungen / Datenschutzbestimmungen / Cookie-Bedingungen usw. ändert.",
+    "termsAlwaysTrue": "{company} Bedingungen müssen immer aktiviert sein",
     "emailAlerts": "E-Mail Benachrichtigungen"
   },
   "dashboard": {

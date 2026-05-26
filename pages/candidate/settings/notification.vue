@@ -32,9 +32,15 @@ const auth = useAuthStore()
 const candidateStore = useCandidateStore()
 const { isCI, candidateDetails } = storeToRefs(candidateStore)
 const isPolicyUpdating = ref<boolean>(false)
+const { t } = useI18n()
+const { showWarning } = useMetruToast()
 
 const companyName = computed(() =>
   isCI.value ? candidateDetails.value?.corporateInfo?.[0]?.compName || 'Find & Hire' : 'Find & Hire',
+)
+
+const warningCompanyName = computed(() =>
+  isCI.value ? candidateDetails.value?.corporateInfo?.[0]?.compName || 'F&H' : 'F&H',
 )
 
 onMounted(async () => {
@@ -54,6 +60,11 @@ const getUpdatedSettings = async () => {
 }
 
 const handleNotificationSave = async () => {
+  if (!policyChangeNotification.value) {
+    showWarning({ message: t('candidate.settings.termsAlwaysTrue', { company: warningCompanyName.value }) })
+    policyChangeNotification.value = true
+    return
+  }
   try {
     isPolicyUpdating.value = true
     await auth.updateSettings({

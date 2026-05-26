@@ -7,9 +7,9 @@ export default defineNuxtRouteMiddleware(to => {
   if (isPublicRoute(to)) return
 
   if (!isLoggedIn) {
-    // Redirect bare /signup to /signup/login
-    if (to.path === '/signup') {
-      return navigateTo('/signup/login')
+    // Redirect bare /signup or /<companyName>/signup to .../signup/login, preserving query
+    if (to.path.endsWith('/signup')) {
+      return navigateTo({ path: `${to.path}/login`, query: to.query })
     }
     // For any route that is not related to signup redirect to login page for logged out user
     if (!to.path.includes('/signup')) {

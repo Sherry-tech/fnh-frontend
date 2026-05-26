@@ -26,6 +26,7 @@
     "forgorPasswordLinkText": "Click here",
     "mailNotification": "For a new message in my Find & Hire mailbox.",
     "TCNotification": "When {company} changes the business terms / privacy policy / cookie terms etc.",
+    "termsAlwaysTrue": "{company} terms has to be always true",
     "emailAlerts": "Email alerts"
   },
   "dashboard": {
