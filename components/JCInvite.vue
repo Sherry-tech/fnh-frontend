@@ -50,9 +50,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useEmailStore } from '~/stores/emailStore'
-import { candidateManagementRepository } from '~/repository/candidateManagement'
 import type { Product } from '~/ts/types/jobManagement.types'
-import type { InviteListCandidate } from '~/ts/types/candidateManagement.types'
 
 const props = defineProps<{
   visible: boolean
@@ -68,7 +66,6 @@ const emit = defineEmits<{
 }>()
 
 const emailStore = useEmailStore()
-const CMRepo = candidateManagementRepository()
 const inviteModalVisible = ref(false)
 const jobCodes = ref<Product[]>([])
 const selectedJobCode = ref<Product | null>(null)
@@ -89,41 +86,27 @@ const tableColumns = computed(() => {
   ]
 })
 
-// Filter out JCs the sender has already completed a Video Interview for.
-// Per spec: only `interviewDone === true` excludes the JC — a pending invite
-// (sent but not yet completed) should still be selectable.
-const filterCompletedVI = async (codes: Product[]): Promise<Product[]> => {
-  const target = extractEmail(props.senderEmail)
-  if (!target || !codes.length) return codes
-  const results = await Promise.all(
-    codes.map(async jc => {
-      try {
-        const res = await CMRepo.getInvitedCandidateList(String(jc.bookingId))
-        const candidateList: InviteListCandidate[] = res?.data?.[0]?.candidateList ?? []
-        const found = candidateList.find(c => extractEmail(c.candidateEmail) === target)
-        return found?.interviewDone ? null : jc
-      } catch {
-        return jc
-      }
-    }),
-  )
-  return results.filter((jc): jc is Product => jc !== null)
-}
-
 watch(
   () => props.visible,
   async newValue => {
     if (newValue) {
       try {
         loading.value = true
-        // An override of `null`/`undefined` means "fetch active JCs"; an explicit
-        // array (even empty) means "use exactly this list" — the caller has
-        // already done its own filtering.
+        // Resolution order:
+        //   1. Explicit `jobCodesOverride` array (even empty) — caller has already
+        //      done its own filtering, trust it as-is.
+        //   2. `senderEmail` provided — delegate to emailStore.getJCsNotInterviewed
+        //      which excludes JCs the candidate has already completed VI for
+        //      (checks both the recruiter-invited list AND the self-applied list).
+        //   3. Neither — show all active JCs (e.g. recruitingSearch invite flow).
         const overrideProvided = Array.isArray(props.jobCodesOverride)
-        const baseCodes = overrideProvided
-          ? [...(props.jobCodesOverride as Product[])]
-          : (await emailStore.getActiveJC()) || []
-        jobCodes.value = overrideProvided ? baseCodes : await filterCompletedVI(baseCodes)
+        if (overrideProvided) {
+          jobCodes.value = [...(props.jobCodesOverride as Product[])]
+        } else if (props.senderEmail) {
+          jobCodes.value = await emailStore.getJCsNotInterviewed(props.senderEmail)
+        } else {
+          jobCodes.value = (await emailStore.getActiveJC()) || []
+        }
         selectedJobCode.value = null
         selectedKey.value = null
       } finally {

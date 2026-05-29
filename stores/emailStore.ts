@@ -4,8 +4,9 @@ import { emailRepository } from '~/repository/email'
 import { candidateManagementRepository } from '~/repository/candidateManagement'
 import type { EmailListResponse, EmailResponse } from '~/ts/types/email.types'
 import useJobManagementStore from './jobManagementStore'
+import { useRecruiterStore } from './recruiterStore'
 import type { Product } from '~/ts/types/jobManagement.types'
-import type { InviteListCandidate } from '~/ts/types/candidateManagement.types'
+import type { AppliedListItem, InviteListCandidate } from '~/ts/types/candidateManagement.types'
 
 export const useEmailStore = defineStore('email', () => {
   const emails = ref<EmailListResponse>([])
@@ -17,6 +18,7 @@ export const useEmailStore = defineStore('email', () => {
   const repository = emailRepository()
   const CMRepo = candidateManagementRepository()
   const JMRepo = useJobManagementStore()
+  const recruiterStore = useRecruiterStore()
 
   const getEmailList = async () => {
     try {
@@ -74,24 +76,38 @@ export const useEmailStore = defineStore('email', () => {
   const getActiveJC = () => getActiveJCs()
 
   // Returns active JCs the given email has NOT yet completed a Video Interview for.
-  // Used by the email-client AI reply flow to skip JC selection when the candidate
-  // has already done VI(s) for this company.
+  // A JC is excluded when EITHER:
+  //   - the candidate appears in the recruiter's invited list with `interviewDone: true`
+  //     (recruiter invited them and they completed it), OR
+  //   - the candidate appears in the applied list (they self-applied via the public
+  //     job-interview link, which entails completing the VI — this is what backs
+  //     the Candidate Management page).
   const getJCsNotInterviewed = async (senderEmail: string): Promise<Product[]> => {
     const active = await getActiveJCs()
     const target = extractEmail(senderEmail)
     if (!active?.length || !target) return active || []
+    const companyId = recruiterStore.recruiterInfo?.corporateInfo?.companyId || ''
     const checks = await Promise.all(
       active.map(async jc => {
-        try {
-          const res = await CMRepo.getInvitedCandidateList(String(jc.bookingId))
-          const candidateList = res?.data?.[0]?.candidateList ?? []
-          const found = candidateList.find(
-            (c: InviteListCandidate) => extractEmail(c.candidateEmail) === target,
-          )
-          return found?.interviewDone ? null : jc
-        } catch {
-          return jc
-        }
+        const bookingId = String(jc.bookingId)
+        const [invitedRes, appliedRes] = await Promise.all([
+          CMRepo.getInvitedCandidateList(bookingId).catch(() => null),
+          companyId
+            ? CMRepo.getAppliedList(bookingId, companyId).catch(() => null)
+            : Promise.resolve(null),
+        ])
+
+        const invitedList: InviteListCandidate[] = invitedRes?.data?.[0]?.candidateList ?? []
+        const invitedDone = invitedList.some(
+          c => extractEmail(c.candidateEmail) === target && c.interviewDone === true,
+        )
+        if (invitedDone) return null
+
+        const appliedList: AppliedListItem[] = appliedRes?.data ?? []
+        const applied = appliedList.some(
+          item => extractEmail(item?.candidate?.[0]?.email) === target,
+        )
+        return applied ? null : jc
       }),
     )
     return checks.filter((jc): jc is Product => jc !== null)
