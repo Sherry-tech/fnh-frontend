@@ -111,9 +111,11 @@ export const useJobcodeStore = defineStore(
       await getJobcodeById({ id: jobcodeId, uniqueId })
       // this.detectDocumentResize()
       await checkBrowserCompatibility()
-      await checkRecruiter()
-      await checkDisabledInterview()
-      await checkExpiredInterview()
+      // Each guard redirects the candidate away on failure; bail out before the
+      // onboarding redirect below would otherwise override that navigation.
+      if (await checkRecruiter()) return toggleInitiating(false)
+      if (await checkDisabledInterview(uniqueId)) return toggleInitiating(false)
+      if (await checkExpiredInterview()) return toggleInitiating(false)
       setNumberOfRestarts()
 
       await router.replace({
@@ -141,21 +143,31 @@ export const useJobcodeStore = defineStore(
           acceptOnly: true,
         })
         if (response.accepted) router.push('/')
+        return true
       }
+      return false
     }
 
-    const checkDisabledInterview = async () => {
-      if (!inviteInfo.value) return
-      const invitedData = { ...inviteInfo.value, ...inviteInfo.value.candidateList }
-      if (invitedData.recruiterCancelled || invitedData.candidateCancelled) {
+    const checkDisabledInterview = async (uniqueId?: string) => {
+      const candidateList = inviteInfo.value?.candidateList
+      if (!candidateList) return false
+      // `candidateList` comes back as an array of invitees; pick the one matching
+      // this interview link. (Fall back to the object form for safety.)
+      const candidate = Array.isArray(candidateList)
+        ? candidateList.find(c => c.uniqueId === uniqueId)
+        : candidateList
+      if (!candidate) return false
+      if (candidate.recruiterCancelled || candidate.candidateCancelled) {
         const response = await confirm({
           type: 'info',
           title: 'Interview Disabled',
-          message: `This job interview was cancelled by ${invitedData.recruiterCancelled ? t('recruiter') : t('candidate')}`,
+          message: `This job interview was cancelled by ${candidate.recruiterCancelled ? t('recruiter') : t('candidate')}`,
           acceptOnly: true,
         })
         if (response.accepted) router.push('/')
+        return true
       }
+      return false
     }
 
     const getJobCodeByBookingId = async (bookingId: string) => {
@@ -337,7 +349,9 @@ export const useJobcodeStore = defineStore(
           acceptOnly: true,
         })
         if (response.accepted) router.push('/')
+        return true
       }
+      return false
     }
 
     const saveOptin = async (params: JobcodeOptinParams) => {
