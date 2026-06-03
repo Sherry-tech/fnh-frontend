@@ -18,15 +18,16 @@
       >
         <template #options="{ data, index }">
           <div class="flex items-center justify-center gap-2">
-            <BaseIcon class="prime cursor-pointer prime-pencil" @click="navigateToSREdit(data)" />
-            <BaseIcon class="prime cursor-pointer prime-copy" @click="copyShowroomURL(data)" />
+            <BaseIcon v-tooltip.top="'Edit'" class="prime cursor-pointer prime-pencil" @click="navigateToSREdit(data)" />
+            <BaseIcon v-tooltip.top="'Copy link'" class="prime cursor-pointer prime-copy" @click="copyShowroomURL(data)" />
             <i
               v-if="!data.requestedByClient"
+              v-tooltip.top="'View'"
               class="pi pi-users cursor-pointer"
               @click="navigateToView(data)"
               style="font-size: 1rem"
             />
-            <BaseIcon class="prime cursor-pointer prime-trash" @click="deleteShowroom(data)" />
+            <BaseIcon v-tooltip.top="'Delete'" class="prime cursor-pointer prime-trash" @click="deleteShowroom(data)" />
           </div>
         </template>
       </BaseTable>

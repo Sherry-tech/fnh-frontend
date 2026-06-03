@@ -36,6 +36,7 @@
             />
             <i
               class="pi pi-pencil cursor-pointer"
+              v-tooltip.top="t('global.general.edit')"
               @click="data.productType !== 'jobcode' ? navigateToEdit(data) : ''"
               style="font-size: 1rem"
             />
@@ -43,10 +44,16 @@
               v-if="data.JobCode.length"
               class="pi pi-download cursor-pointer"
               style="font-size: 1rem"
+              v-tooltip.top="'Download QR Code'"
               @click="openJobCodeDialog(data)"
             />
-            <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
-            <i class="pi pi-trash" style="font-size: 1rem" @click="deleteProduct(data)" />
+            <i
+              class="pi pi-users cursor-pointer"
+              v-tooltip.top="'Open candidate Management'"
+              @click="navigateToCM(data)"
+              style="font-size: 1rem"
+            />
+            <i class="pi pi-trash" style="font-size: 1rem" v-tooltip.top="t('global.general.delete')" @click="deleteProduct(data)" />
           </div>
         </template>
       </BaseTable>

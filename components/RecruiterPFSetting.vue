@@ -16,11 +16,12 @@
               <span v-else>{{ doc.pfTitle }}</span>
             </div>
             <div class="flex items-center space-x-2">
-              <BaseIcon v-if="doc.edit" class="prime cursor-pointer prime-save" @click="update(doc)" />
-              <BaseIcon v-else class="prime cursor-pointer prime-pencil" @click="toggleEdit(doc)" />
-              <BaseIcon class="prime cursor-pointer prime-trash" @click="remove(doc)" />
-              <BaseIcon class="prime cursor-pointer prime-arrow-up" v-if="index !== 0" @click="moveUp(index)" />
+              <BaseIcon v-if="doc.edit" v-tooltip.top="'Save'" class="prime cursor-pointer prime-save" @click="update(doc)" />
+              <BaseIcon v-else v-tooltip.top="'Edit'" class="prime cursor-pointer prime-pencil" @click="toggleEdit(doc)" />
+              <BaseIcon v-tooltip.top="'Delete'" class="prime cursor-pointer prime-trash" @click="remove(doc)" />
+              <BaseIcon v-tooltip.top="'Move up'" class="prime cursor-pointer prime-arrow-up" v-if="index !== 0" @click="moveUp(index)" />
               <BaseIcon
+                v-tooltip.top="'Move down'"
                 class="prime cursor-pointer prime-arrow-down"
                 v-if="index !== pfList.length - 1"
                 @click="moveDown(index)"

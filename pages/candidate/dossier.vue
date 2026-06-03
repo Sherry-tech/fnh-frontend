@@ -14,6 +14,7 @@
       <!-- PRINT BUTTON -->
       <BaseButton
         rounded
+        v-tooltip.left="'Print'"
         icon="iconify prime-print text-2xl"
         class="fixed bottom-4 right-4 p-7 shadow-sm sm:fixed sm:bottom-4 md:fixed md:top-4 lg:absolute lg:top-4 print:hidden"
         @click="print"

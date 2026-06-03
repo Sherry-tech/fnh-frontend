@@ -43,6 +43,7 @@
           <BaseButton
             severity="secondary"
             class="leading-none"
+            v-tooltip.top="'Copy your Close-up link'"
             :disabled="!isCUContentAvailable || !isPurchased"
             @click="handleCopy"
             >{{ $t('CU.copyLink') }}</BaseButton
@@ -51,6 +52,7 @@
             :loading="downloading"
             :disabled="isDownloadDisabled"
             class="leading-none"
+            v-tooltip.top="'Download your Close-up as PDF'"
             :label="$t('CU.downloadPDF')"
             @click="downloadPDF"
           />
@@ -69,13 +71,18 @@
         />
 
         <div class="flex flex-col gap-3">
-          <BaseButton severity="secondary" class="leading-none" :disabled="!isCUContentAvailable || !isPurchased">{{
-            $t('CU.copyLink')
-          }}</BaseButton>
+          <BaseButton
+            severity="secondary"
+            class="leading-none"
+            v-tooltip.top="'Copy your Close-up link'"
+            :disabled="!isCUContentAvailable || !isPurchased"
+            >{{ $t('CU.copyLink') }}</BaseButton
+          >
           <BaseButton
             :loading="downloading"
             :disabled="isDownloadDisabled"
             class="leading-none"
+            v-tooltip.top="'Download your Close-up as PDF'"
             :label="$t('CU.downloadPDF')"
             @click="downloadPDF"
           />

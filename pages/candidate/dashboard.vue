@@ -3,11 +3,15 @@
     <CandidateDashboardProfile :isEditable="true" :candidate-details="candidateDetails">
       <template #actions="{ toggleVisible, edit }">
         <div class="absolute right-0">
-          <BaseIcon class="mr-2 cursor-pointer text-2xl prime-share-alt" @click="toggleVisible(true)" />
+          <BaseIcon
+            v-tooltip.top="'Share'"
+            class="mr-2 cursor-pointer text-2xl prime-share-alt"
+            @click="toggleVisible(true)"
+          />
           <NuxtLink external target="_blank" to="/candidate/dossier">
-            <i name="" class="iconify mr-2 cursor-pointer text-2xl prime-print" />
+            <i v-tooltip.top="'View dossier'" name="" class="iconify mr-2 cursor-pointer text-2xl prime-print" />
           </NuxtLink>
-          <BaseIcon class="cursor-pointer text-2xl prime-pencil" @click="edit" />
+          <BaseIcon v-tooltip.top="'Edit'" class="cursor-pointer text-2xl prime-pencil" @click="edit" />
         </div>
       </template>
     </CandidateDashboardProfile>
