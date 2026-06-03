@@ -18,7 +18,7 @@
               !answerCountdown.isRunning.value
             "
             ref="questionVideo"
-            class="h-full rounded-xl bg-primary-500 object-cover"
+            class="question-video h-full rounded-xl bg-primary-500 object-cover"
             :src="
               currentQuestion
                 ? currentQuestion.video_path

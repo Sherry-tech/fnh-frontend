@@ -348,9 +348,21 @@ const getAppliedList = async () => {
   }
 }
 
+// Stop the polling timer. Idempotent — safe to call from the watch, on close,
+// and on unmount.
+const stopPolling = () => {
+  if (intervalKey.value) {
+    clearInterval(intervalKey.value)
+    intervalKey.value = undefined
+  }
+}
+
 watch(
   () => props.visible,
   async newVal => {
+    // Always tear down any existing poller first so we can never end up with
+    // more than one timer writing to the shared `inviteList` ref.
+    stopPolling()
     if (newVal) {
       // inviteList is a store-level ref shared across all bookingIds. Reset it
       // on every open so a previous JC's rows can't leak into the current JC's
@@ -362,15 +374,17 @@ watch(
       intervalKey.value = setInterval(async () => {
         await getAppliedList()
       }, 10000)
-    } else {
-      if (intervalKey.value) {
-        clearInterval(intervalKey.value)
-        intervalKey.value = undefined
-      }
     }
   },
   { immediate: true },
 )
+
+// When the dialog is mounted via `v-if` (e.g. from JCInvite), closing it unmounts
+// the component without the visibility watcher firing its cleanup branch — clear
+// the timer here so the poller can't leak and keep overwriting `inviteList`.
+onBeforeUnmount(() => {
+  stopPolling()
+})
 
 const cancelInvite = async (data: InviteListCandidate) => {
   try {

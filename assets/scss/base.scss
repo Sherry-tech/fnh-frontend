@@ -32,6 +32,20 @@ html {
   scroll-behavior: smooth;
 }
 
+// iOS/WebKit renders its own centered play button on inline <video> elements
+// that haven't started playing — even without `controls`. On the question screens
+// that would sit on top of (and behind) our custom "Tap to play question" overlay,
+// showing two play buttons. Suppress the native one so only our overlay is visible.
+.question-video {
+  &::-webkit-media-controls,
+  &::-webkit-media-controls-start-playback-button,
+  &::-webkit-media-controls-play-button,
+  &::-webkit-media-controls-panel {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+}
+
 .page-enter-active,
 .page-leave-active {
   transition: all 0.4s;

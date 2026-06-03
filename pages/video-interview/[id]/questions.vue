@@ -20,7 +20,7 @@
                   !answerCountdown.isRunning.value
                 "
                 ref="questionVideo"
-                class="h-full min-h-96 w-full rounded-xl bg-primary-500 object-cover"
+                class="question-video h-full min-h-96 w-full rounded-xl bg-primary-500 object-cover"
                 :src="
                   currentQuestion
                     ? currentQuestion.video_path
