@@ -91,7 +91,9 @@ export const useJobcodeStore = defineStore(
         const response = await jobcode.getJobcodeById(params)
         jobcodeResponse.value = response.data
         jobcodeData.value = response.data[0] as Jobcode
-        inviteInfo.value = response.data[1] as InviteInfo
+        // The 2nd element wraps the invite under an `inviteInfo` key; unwrap it so
+        // `inviteInfo.value.candidateList` (incl. the cancellation flags) is populated.
+        inviteInfo.value = (response.data[1] as { inviteInfo?: InviteInfo } | undefined)?.inviteInfo
         return jobcodeData
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
@@ -114,7 +116,7 @@ export const useJobcodeStore = defineStore(
       // Each guard redirects the candidate away on failure; bail out before the
       // onboarding redirect below would otherwise override that navigation.
       if (await checkRecruiter()) return toggleInitiating(false)
-      if (await checkDisabledInterview(uniqueId)) return toggleInitiating(false)
+      if (await checkDisabledInterview()) return toggleInitiating(false)
       if (await checkExpiredInterview()) return toggleInitiating(false)
       setNumberOfRestarts()
 
@@ -148,16 +150,9 @@ export const useJobcodeStore = defineStore(
       return false
     }
 
-    const checkDisabledInterview = async (uniqueId?: string) => {
-      const candidateList = inviteInfo.value?.candidateList
-      if (!candidateList) return false
-      // `candidateList` comes back as an array of invitees; pick the one matching
-      // this interview link. (Fall back to the object form for safety.)
-      const candidate = Array.isArray(candidateList)
-        ? candidateList.find(c => c.uniqueId === uniqueId)
-        : candidateList
-      if (!candidate) return false
-      if (candidate.recruiterCancelled || candidate.candidateCancelled) {
+    const checkDisabledInterview = async () => {
+      const candidate = inviteInfo.value?.candidateList
+      if (candidate?.recruiterCancelled || candidate?.candidateCancelled) {
         const response = await confirm({
           type: 'info',
           title: 'Interview Disabled',

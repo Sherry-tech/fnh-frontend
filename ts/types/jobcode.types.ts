@@ -260,7 +260,7 @@ export type WebexRooms = {
 
 export type InviteInfo = {
   updatedAt?: CreatedAt
-  candidateList?: CandidateList[]
+  candidateList?: CandidateList
   jobCodeId?: string
   createdAt?: CreatedAt
   _id?: ID
