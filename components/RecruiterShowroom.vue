@@ -21,6 +21,7 @@
             <BaseIcon v-tooltip.top="'Edit'" class="prime cursor-pointer prime-pencil" @click="navigateToSREdit(data)" />
             <BaseIcon v-tooltip.top="'Copy link'" class="prime cursor-pointer prime-copy" @click="copyShowroomURL(data)" />
             <i
+              v-if="data.showroom_title"
               v-tooltip.top="'View'"
               class="pi pi-users cursor-pointer"
               @click="navigateToView(data)"
