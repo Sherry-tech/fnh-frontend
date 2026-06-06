@@ -181,7 +181,6 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { SelectValue } from '~/ts/types/general.types'
 
 const genAIStore = useGenAIStore()
 const {
@@ -204,14 +203,7 @@ const { graduationTypes } = useGraduationTypes()
 const { fieldsOfActivity } = useFieldsOfActivity()
 const { careerStages } = useCareerStage()
 const { industryList } = useIndustryList()
-
-const positionOptions: SelectValue[] = [
-  { label: 'Entry level (0-1 years)', value: 'Entry level' },
-  { label: 'Junior (1-3 years)', value: 'Junior' },
-  { label: 'Mid level (3-5 years)', value: 'Mid level' },
-  { label: 'Senior (5-10 years)', value: 'Senior' },
-  { label: 'Lead / Expert (10+ years)', value: 'Lead' },
-]
+const { positionLevels: positionOptions } = usePositionLevels()
 
 const { values, setFieldValue, validate } = useForm({
   validationSchema: toTypedSchema(

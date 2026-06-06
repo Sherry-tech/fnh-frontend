@@ -35,12 +35,12 @@
             required
             option-value="value"
           />
-          <BaseInput
-            type="text"
+          <BaseSelect
             :label="t('jobManagement.JAInfo.position')"
             name="position"
-            :placeholder="t('jobManagement.JAInfo.positionPlaceholder')"
+            :options="positionLevels"
             required
+            option-value="value"
           />
           <BaseMultiSelect
             :label="t('jobManagement.JAInfo.industry')"
@@ -203,10 +203,21 @@ const { t } = useI18n({
   useScope: 'local',
 })
 const { graduationTypes: graduations } = useGraduationTypes()
+const { positionLevels } = usePositionLevels()
 const { careerStages } = useCareerStage()
 const { industryList: industries } = useIndustryList()
 const { showError } = useMetruToast()
-const { jobDescription, jobTitle } = useGenAIStore()
+const {
+  jobDescription,
+  jobTitle,
+  position: aiPosition,
+  employmentType: aiEmploymentType,
+  location: aiLocation,
+  graduation: aiGraduation,
+  fieldOfActivity: aiFieldOfActivity,
+  careerStage: aiCareerStage,
+  industry: aiIndustry,
+} = useGenAIStore()
 const { employmentTypes } = useEmploymentTypes()
 const { updateGeneralInformation, createGeneralInformation, getJobAdById } = useJobStore()
 const { fieldsOfActivity } = useFieldsOfActivity()
@@ -392,8 +403,22 @@ onMounted(() => {
     // descriptions.taskDescription = jobDetail.taskDescription
     descriptions.employeeBenefits = jobDetail.employeeBenefits
     updateWordCounts()
-  } else if (jobTitle) {
-    setValues({ jobTitle })
+  } else {
+    // New JA created via the AI wizard: pre-fill the General Information form with the
+    // details the recruiter already entered to generate the description — mirroring how the
+    // responsibilities/qualifications are filled from the AI description below.
+    // The wizard and this form share the same option composables, so the stored `value`s map
+    // directly; the two multi-selects just need the single value wrapped in an array.
+    setValues({
+      ...(jobTitle && { jobTitle }),
+      ...(aiPosition && { position: aiPosition }),
+      ...(aiEmploymentType && { employmentType: aiEmploymentType }),
+      ...(aiLocation && { jobLocation: aiLocation }),
+      ...(aiGraduation && { graduationType: aiGraduation }),
+      ...(aiCareerStage && { careerStage: aiCareerStage }),
+      ...(aiFieldOfActivity && { fieldOfActivity: [aiFieldOfActivity] }),
+      ...(aiIndustry && { businessType: [aiIndustry] }),
+    })
   }
 
   if (jobDescription) {
