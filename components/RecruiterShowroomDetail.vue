@@ -259,9 +259,16 @@
         />
         <p class="mt-4 text-sm text-gray-500">
           <i18n-t keypath="showroom.detail.privacyText">
-            <a :href="termsAndConditions" class="underline">{{ t('showroom.detail.termsAndConditions') }}</a>
-            <a :href="privacyPolicy" class="underline">{{ t('showroom.detail.privacyPolicy') }}</a>
-            <a :href="privacyPolicy" class="underline">{{ t('showroom.detail.cookiePolicy') }}</a>
+            <template #companyName>{{ recInfo?.companyName || 'Find & Hire' }}</template>
+            <template #termsLink>
+              <a :href="termsAndConditions" class="underline">{{ t('showroom.detail.termsAndConditions') }}</a>
+            </template>
+            <template #privacyLink>
+              <a :href="privacyPolicy" class="underline">{{ t('showroom.detail.privacyPolicy') }}</a>
+            </template>
+            <template #cookieLink>
+              <a :href="privacyPolicy" class="underline">{{ t('showroom.detail.cookiePolicy') }}</a>
+            </template>
           </i18n-t>
         </p>
         <div class="mt-6 flex justify-end">
