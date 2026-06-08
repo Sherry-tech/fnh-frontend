@@ -126,7 +126,7 @@ const authStore = useAuthStore()
 const loading = ref(false)
 // const pendingList = ref<InviteList[]>([])
 const { pendingList, recruiters } = storeToRefs(authStore)
-const { showSuccess } = useMetruToast()
+const { showSuccess, showWarning } = useMetruToast()
 const { confirm } = useConfirm()
 const { departmentsList } = useDepartments()
 const { t } = useI18n()
@@ -134,7 +134,19 @@ const { t } = useI18n()
 const schema = yup.object({
   users: yup.array().of(
     yup.object({
-      email: yup.string().email('Invalid email').required('Email is required'),
+      email: yup
+        .string()
+        .email('Invalid email')
+        .required('Email is required')
+        .test('unique-email', t('recruiter.settings.userMgmt.duplicateEmail'), function (value) {
+          if (!value) return true
+          // `this.from` walks parent objects innermost-first; the last entry is the
+          // root form values, so `.users` is the full array of rows being edited.
+          const allUsers = (this.from?.at(-1)?.value?.users ?? []) as { email?: string }[]
+          const normalized = value.trim().toLowerCase()
+          const occurrences = allUsers.filter(u => (u?.email ?? '').trim().toLowerCase() === normalized).length
+          return occurrences <= 1
+        }),
       firstName: yup.string().min(2).max(30).required('First name is required'),
       lastName: yup.string().min(2).max(30).required('Last name is required'),
       recruiterDepartment: yup
@@ -154,6 +166,23 @@ const { handleSubmit, resetForm } = useForm({
 })
 
 const submit = handleSubmit(async values => {
+  // Block emails that already belong to a recruiter or a pending invitation so the
+  // same person can't be added twice (the duplicate-card bug, DEV-4159).
+  const existingEmails = new Set<string>()
+  recruiters.value?.forEach(rec => {
+    const email = rec.recInfo?.[0]?.recruiterEmail
+    if (email) existingEmails.add(email.trim().toLowerCase())
+  })
+  pendingList.value?.forEach(rec => {
+    if (rec.emailId) existingEmails.add(rec.emailId.trim().toLowerCase())
+  })
+
+  const conflict = values.users.find(user => existingEmails.has((user.email ?? '').trim().toLowerCase()))
+  if (conflict) {
+    showWarning({ message: t('recruiter.settings.userMgmt.emailAlreadyInvited', { email: conflict.email }) })
+    return
+  }
+
   await authStore.inviteUser({ invite: values.users })
   showSuccess({ message: t('recruiter.settings.userMgmt.userInvited') })
   showInviteDialog.value = false

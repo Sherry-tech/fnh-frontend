@@ -42,6 +42,8 @@
       "ok": "Ok",
       "userInvited": "user invited successfully",
       "recruiterRemoved": "Recruiter removed successfully",
+      "duplicateEmail": "This email has already been entered",
+      "emailAlreadyInvited": "{email} is already a user or has a pending invitation",
       "departmentsList": {
         "humanResources": "Human Resources",
         "sales": "Sales",
