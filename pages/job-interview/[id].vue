@@ -50,7 +50,7 @@
         <div v-if="isMobile()" v-auto-animate class="mt-4 text-center">
           <p class="text-xl font-bold text-primary-500">{{ $t('How do you want to start the video interview?') }}</p>
           <div class="mt-4 flex justify-center gap-4">
-            <BaseButton @click="$router.push(`/video-interview/${jobcodeId}/${uniqueId}`)">
+            <BaseButton @click="startInterview">
               {{ $t('Continue on Browser') }}
             </BaseButton>
             <BaseButton severity="secondary" @click="toggleAppText">
