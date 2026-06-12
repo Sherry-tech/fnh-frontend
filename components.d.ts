@@ -28,6 +28,7 @@ declare module 'vue' {
     PrimeIconField: typeof import('primevue/iconfield')['default']
     PrimeImage: typeof import('primevue/image')['default']
     PrimeInputIcon: typeof import('primevue/inputicon')['default']
+    PrimeInputNumber: typeof import('primevue/inputnumber')['default']
     PrimeInputText: typeof import('primevue/inputtext')['default']
     PrimeMenu: typeof import('primevue/menu')['default']
     PrimeMultiSelect: typeof import('primevue/multiselect')['default']

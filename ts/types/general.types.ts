@@ -18,7 +18,7 @@ export type ID = {
 
 export type GenericObject = Record<string, any>
 
-export type UserType = 'Candidate' | 'Recruiter' | ''
+export type UserType = 'Candidate' | 'Recruiter' | 'User' | ''
 
 export type DefaultLanguage = 'en' | 'de' | 'es'
 

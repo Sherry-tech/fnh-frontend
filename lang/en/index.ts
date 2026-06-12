@@ -24,6 +24,7 @@ import languageExpertLevel from './languageExpertLevel.json'
 import businessProfile from './businessProfile.json'
 import emails from './emails.json'
 import progressFlow from './progressFlow.json'
+import admin from './admin.json'
 
 export default defineI18nLocale(async () => {
   return {
@@ -42,6 +43,7 @@ export default defineI18nLocale(async () => {
     candidateManagement,
     CU,
     recruiter,
+    admin,
     // All lists don't use tokens because we need to match exact string saved in DB for TL.
     ...industryList,
     ...graduationTypes,

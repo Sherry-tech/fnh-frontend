@@ -38,7 +38,6 @@ export default {
   computed: {
     ...mapGetters('products', ['products']),
     ...mapGetters('recruiterSettingsModule', ['recrInfo']),
-    ...mapGetters('adminPanelModule', ['companyInfo']),
     isPurchased() {
       const info = this.recrInfo
       return {

@@ -40,6 +40,8 @@ export const useAuthStore = defineStore(
     const userData = ref<RegistrationReponse | undefined>()
     const isCandidate = computed(() => userType.value === 'Candidate')
     const isRecruiter = computed(() => userType.value === 'Recruiter')
+    // Admin accounts come back from the login API with userType 'User'
+    const isAdmin = computed(() => userType.value === 'User')
 
     const login = async (loginCredentials: LoginCredentials) => {
       try {
@@ -335,6 +337,7 @@ export const useAuthStore = defineStore(
       updateName,
       isCandidate,
       isRecruiter,
+      isAdmin,
       getSettings,
       userEmail,
       userData,

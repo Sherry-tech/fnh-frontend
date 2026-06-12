@@ -1,7 +1,7 @@
 import { isPublicRoute } from './isPublicRoute'
 
 export default defineNuxtRouteMiddleware(to => {
-  const { isLoggedIn, isCandidate, isRecruiter } = useAuthStore()
+  const { isLoggedIn, isCandidate, isRecruiter, isAdmin } = useAuthStore()
 
   // Handle public and auth routes.
   if (isPublicRoute(to)) return
@@ -40,8 +40,8 @@ export default defineNuxtRouteMiddleware(to => {
     if (to.path === '/' && isRecruiter) {
       return navigateTo('/recruiter')
     }
-    // if (to.path === '/' && isAdmin) {
-    //   return navigateTo('/admin')
-    // }
+    if (to.path === '/' && isAdmin) {
+      return navigateTo('/admin')
+    }
   }
 })
