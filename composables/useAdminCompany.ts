@@ -35,9 +35,15 @@ export const useAdminCompany = () => {
     })
 
     products.value = res.map((r: any, index: number) => {
-      const isJobAd = r.mainProduct === 'Job Advertisement'
-      const publishedDate = isJobAd ? r.JobAd[0].publishDate.$date : r.JobCode[0].publishDate.$date
+      // Don't trust mainProduct to decide which sub-array carries the data:
+      // a CI company's "JobAd +" product has mainProduct "Job Advertisement"
+      // yet an empty JobAd array (applicants are tracked via the JobCode /
+      // video-interview). Pick whichever array is actually populated.
+      const jobAd = r.JobAd?.length ? r.JobAd[0] : null
+      const jobCode = r.JobCode?.length ? r.JobCode[0] : null
+      const source = jobAd ?? jobCode
       const runtime = r.runTime
+      const publishedDate = source?.publishDate?.$date
       return {
         sr: index + 1,
         bookingId: r.bookingId,
@@ -45,9 +51,9 @@ export const useAdminCompany = () => {
         productType: r.mainProduct,
         runtime,
         isActive: r.isActive ? 'Active' : 'Inactive',
-        leftRuntime: getRemainingRuntime(publishedDate, runtime),
-        views: isJobAd ? r.JobAd[0].jobAdViewCount : r.JobCode[0].qr_count,
-        applicants: isJobAd ? r.JobAd[0].candidate_count : r.JobCode[0].candidate_count,
+        leftRuntime: publishedDate ? getRemainingRuntime(publishedDate, runtime) : undefined,
+        views: jobAd ? jobAd.jobAdViewCount : (jobCode?.qr_count ?? 0),
+        applicants: jobAd ? jobAd.candidate_count : (jobCode?.candidate_count ?? 0),
       }
     })
     return products.value
