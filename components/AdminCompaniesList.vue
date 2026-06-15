@@ -18,6 +18,9 @@
       :columns="columns"
       :emptyMessage="$t('admin.noCompaniesFound')"
       :rowClass="() => 'cursor-pointer'"
+      paginator
+      :rows="10"
+      :recordLabel="$t('admin.companies')"
       @row-click="rowClicked"
     >
       <template #activated="{ data }">

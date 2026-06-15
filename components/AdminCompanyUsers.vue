@@ -5,7 +5,16 @@
     <div v-if="loading" class="flex justify-center py-10">
       <BaseProgressSpinner />
     </div>
-    <BaseTable v-else class="mt-4" :tableData="users" :columns="columns" :emptyMessage="$t('admin.noUsersFound')" />
+    <BaseTable
+      v-else
+      class="mt-4"
+      :tableData="users"
+      :columns="columns"
+      :emptyMessage="$t('admin.noUsersFound')"
+      paginator
+      :rows="10"
+      :recordLabel="$t('admin.users')"
+    />
   </div>
 </template>
 

@@ -63,5 +63,11 @@
 	"company": {
 		"compIntro": "Introducción de la empresa",
 		"jobDescription": "Descripción del trabajo"
+	},
+	"pagination": {
+		"showing": "Mostrando {first}–{last} de {total}",
+		"recordsPerPage": "Registros por página",
+		"previousPage": "Página anterior",
+		"nextPage": "Página siguiente"
 	}
 }

@@ -30,6 +30,9 @@
       :tableData="filteredUsers"
       :columns="userColumns"
       :emptyMessage="$t('admin.noUsersFound')"
+      paginator
+      :rows="10"
+      :recordLabel="$t('admin.users')"
     >
       <template #accountActivation="{ data }">
         <BaseButton
@@ -58,6 +61,9 @@
       :tableData="filteredCloseupCandidates"
       :columns="closeupColumns"
       :emptyMessage="$t('admin.noUsersFound')"
+      paginator
+      :rows="10"
+      :recordLabel="$t('admin.candidates')"
     >
       <template #status="{ data }">
         <span>{{ data.upgradeReq ? $t('admin.upgradeRequested') : '' }}</span>
@@ -252,13 +258,14 @@ const getRecruiters = async () => {
   allUsers.value = [...allUsers.value.filter(u => u.userType !== 'Recruiter'), ...recruiters]
 }
 
-onBeforeMount(async () => {
+onBeforeMount(() => {
   loading.value = true
-  try {
-    await Promise.all([getRecruiters(), getCandidates()])
-  } finally {
-    loading.value = false
-  }
+  // Render incrementally: drop the spinner as soon as the first list responds
+  // instead of blocking on the slower call. Both fetches update `allUsers` and the
+  // tab counts reactively, so whichever arrives second streams in on its own.
+  const reveal = () => (loading.value = false)
+  getRecruiters().catch(() => {}).finally(reveal)
+  getCandidates().catch(() => {}).finally(reveal)
 })
 
 const toggleActivatedItem = (email: string, state: boolean, key: 'activated' | 'isAccountActivated') => {

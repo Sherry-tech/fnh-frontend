@@ -1,5 +1,12 @@
 <template>
-  <BaseTable :tableData="products" :columns="columns" :emptyMessage="$t('admin.noProductsFound')" />
+  <BaseTable
+    :tableData="products"
+    :columns="columns"
+    :emptyMessage="$t('admin.noProductsFound')"
+    paginator
+    :rows="10"
+    :recordLabel="$t('admin.products')"
+  />
 </template>
 
 <script setup lang="ts">

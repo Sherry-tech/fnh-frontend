@@ -1,5 +1,12 @@
 <template>
-  <BaseTable :tableData="vouchers" :columns="columns" :emptyMessage="$t('admin.noVouchersFound')">
+  <BaseTable
+    :tableData="vouchers"
+    :columns="columns"
+    :emptyMessage="$t('admin.noVouchersFound')"
+    paginator
+    :rows="10"
+    :recordLabel="$t('admin.vouchers')"
+  >
     <template #action="{ data }">
       <BaseButton size="small" severity="danger" @click="removeVoucher(data.name)">
         {{ $t('admin.delete') }}

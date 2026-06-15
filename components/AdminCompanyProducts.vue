@@ -12,6 +12,9 @@
         :tableData="products"
         :columns="columns"
         :emptyMessage="$t('admin.noProductsFound')"
+        paginator
+        :rows="10"
+        :recordLabel="$t('admin.products')"
       >
         <template #transcription="{ data }">
           <BaseButton size="small" :disabled="data.applicants === 0" @click="openTranscription(data)">
