@@ -10,7 +10,7 @@ import type {
   AdminVoucherResponse,
   CreateVoucherPayload,
 } from '~/ts/types/admin.types'
-import type { CreateProductPayload } from '~/ts/types/booking.types'
+import type { Category, CreateProductPayload } from '~/ts/types/booking.types'
 
 export const useAdminStore = defineStore('adminStore', () => {
   const adminRepo = adminRepository()
@@ -172,6 +172,25 @@ export const useAdminStore = defineStore('adminStore', () => {
     }
   }
 
+  // CI companies organise products into categories (shared booking API, v1).
+  const getCategoryList = async (companyId: string): Promise<Category[] | undefined> => {
+    try {
+      const response = await bookingRepo.getCategoryList(companyId)
+      return response.data as Category[]
+    } catch (e) {
+      handleError(e)
+    }
+  }
+
+  const createCategory = async (payload: { categoryName: string; companyId: string }) => {
+    try {
+      const response = await bookingRepo.createCategory(payload)
+      return response.data
+    } catch (e) {
+      handleError(e)
+    }
+  }
+
   const bookCandidateDossier = async (payload: AdminBookProductPayload) => {
     try {
       const response = await adminRepo.bookCandidateDossier(payload)
@@ -268,6 +287,8 @@ export const useAdminStore = defineStore('adminStore', () => {
     deleteApplicant,
     getAppliedListByProduct,
     createProduct,
+    getCategoryList,
+    createCategory,
     bookCandidateDossier,
     createVoucher,
     deleteVoucher,

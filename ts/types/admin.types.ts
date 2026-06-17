@@ -160,6 +160,8 @@ export type AdminBookProductPayload = {
   jobReelTag: boolean
   isConnectedProduct: boolean
   dossierValidityDays?: number
+  // CI companies group products by category; only sent for CI bookings (not dossier).
+  categoryNo?: number
 }
 
 export type ActivateFeaturesPayload = {

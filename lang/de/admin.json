@@ -145,5 +145,12 @@
   "includeDossier": "Inklusive Kandidatendossier",
   "applicantsCount": "{count} Bewerber",
   "dossierBooked": "Kandidatendossier erfolgreich gebucht!",
-  "productBooked": "{product} erfolgreich gebucht!"
+  "productBooked": "{product} erfolgreich gebucht!",
+  "category": "Kategorie",
+  "selectCategory": "Kategorie auswählen",
+  "categoryName": "Kategoriename",
+  "addCategory": "Hinzufügen",
+  "categoryCreated": "Kategorie erfolgreich erstellt!",
+  "noCategoriesHint": "Dieses CI-Unternehmen hat noch keine Kategorien. Erstellen Sie unten eine, um ein Produkt darin zu buchen.",
+  "createCategoryHint": "Oder eine neue Kategorie erstellen"
 }

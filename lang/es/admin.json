@@ -145,5 +145,12 @@
   "includeDossier": "Incluye dossier del candidato",
   "applicantsCount": "{count} solicitantes",
   "dossierBooked": "¡Dossier del candidato reservado con éxito!",
-  "productBooked": "¡{product} reservado con éxito!"
+  "productBooked": "¡{product} reservado con éxito!",
+  "category": "Categoría",
+  "selectCategory": "Selecciona una categoría",
+  "categoryName": "Nombre de la categoría",
+  "addCategory": "Añadir",
+  "categoryCreated": "¡Categoría creada con éxito!",
+  "noCategoriesHint": "Esta empresa CI aún no tiene categorías. Crea una a continuación para reservar un producto en ella.",
+  "createCategoryHint": "O crea una nueva categoría"
 }

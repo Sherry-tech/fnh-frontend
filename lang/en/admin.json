@@ -145,5 +145,12 @@
   "includeDossier": "Include Candidate Dossier",
   "applicantsCount": "{count} Applicants",
   "dossierBooked": "Candidate Dossier booked successfully!",
-  "productBooked": "{product} booked successfully!"
+  "productBooked": "{product} booked successfully!",
+  "category": "Category",
+  "selectCategory": "Select a category",
+  "categoryName": "Category name",
+  "addCategory": "Add",
+  "categoryCreated": "Category created successfully!",
+  "noCategoriesHint": "This CI company has no categories yet. Create one below to book a product into it.",
+  "createCategoryHint": "Or create a new category"
 }

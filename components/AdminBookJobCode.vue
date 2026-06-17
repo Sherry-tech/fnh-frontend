@@ -17,7 +17,21 @@
           @update:model-value="onProductChange"
         />
       </div>
-      <div />
+      <div v-if="isCI && !isDossier">
+        <p class="mb-2 font-semibold text-surface-700">
+          {{ $t('admin.category') }}<span class="ml-1 text-primary-500">*</span>
+        </p>
+        <PrimeSelect
+          v-model="selectedCategoryNo"
+          :options="categories"
+          optionLabel="categoryName"
+          optionValue="categoryNo"
+          :placeholder="$t('admin.selectCategory')"
+          :loading="categoriesLoading"
+          class="w-full shadow-none"
+        />
+      </div>
+      <div v-else />
 
       <div v-if="!isDossier">
         <p class="mb-2 font-semibold text-surface-700">{{ $t('admin.quantity') }}</p>
@@ -44,6 +58,27 @@
         <PrimeInputNumber v-model="selectedProduct.runTime" :min="1" class="w-full" inputClass="shadow-none" />
       </div>
 
+      <div v-if="isCI && !isDossier" class="sm:col-span-3">
+        <p class="mb-2 text-sm text-surface-600">
+          {{ categories.length ? $t('admin.createCategoryHint') : $t('admin.noCategoriesHint') }}
+        </p>
+        <div class="flex gap-2">
+          <PrimeInputText
+            v-model="newCategoryName"
+            :placeholder="$t('admin.categoryName')"
+            class="flex-1 shadow-none"
+          />
+          <BaseButton
+            outlined
+            :loading="creatingCategory"
+            :disabled="!newCategoryName.trim()"
+            @click="addCategory"
+          >
+            {{ $t('admin.addCategory') }}
+          </BaseButton>
+        </div>
+      </div>
+
       <div class="sm:col-span-3">
         <p class="mb-2">{{ $t('admin.productIncludes') }}</p>
         <ul class="list-inside list-disc text-sm text-surface-600">
@@ -65,6 +100,7 @@
 
 <script setup lang="ts">
 import type { AdminBookProductPayload } from '~/ts/types/admin.types'
+import type { Category } from '~/ts/types/booking.types'
 
 /**
  * Jobcode = Jobcode
@@ -82,9 +118,19 @@ const adminStore = useAdminStore()
 const route = useRoute()
 const { showSuccess } = useMetruToast()
 const { t } = useI18n()
+const { companyInfo } = storeToRefs(adminStore)
 
 const companyId = computed(() => String(route.params.companyId))
 const saving = ref(false)
+
+// CI companies group products into categories — a category must be chosen so the
+// product is visible to the partner. Non-CI companies use a flat list (unchanged).
+const isCI = computed(() => Boolean(companyInfo.value?.corporateIdentityStyle))
+const categories = ref<Category[]>([])
+const selectedCategoryNo = ref<number | null>(null)
+const categoriesLoading = ref(false)
+const newCategoryName = ref('')
+const creatingCategory = ref(false)
 
 const applicantsArray = [
   { name: t('admin.applicantsCount', { count: 50 }), value: 50 },
@@ -177,12 +223,50 @@ const features = computed(() => productFeatures[selectedProduct.productName] || 
 const isValid = computed(() => {
   if (!selectedProduct.runTime || selectedProduct.runTime < 1) return false
   if (!isDossier.value && (!selectedProduct.quantity || !selectedProduct.applicantLimit)) return false
+  // CI bookings (except dossier, which is company-wide) must target a category.
+  if (isCI.value && !isDossier.value && selectedCategoryNo.value == null) return false
   return true
 })
 
 const onProductChange = (name: string) => {
   Object.assign(selectedProduct, products[name])
 }
+
+const loadCategories = async () => {
+  categoriesLoading.value = true
+  try {
+    categories.value = (await adminStore.getCategoryList(companyId.value)) ?? []
+  } finally {
+    categoriesLoading.value = false
+  }
+}
+
+const addCategory = async () => {
+  const name = newCategoryName.value.trim()
+  if (!name) return
+  creatingCategory.value = true
+  try {
+    const created = await adminStore.createCategory({ categoryName: name, companyId: companyId.value })
+    newCategoryName.value = ''
+    showSuccess({ message: t('admin.categoryCreated') })
+    await loadCategories()
+    // Auto-select the category just created so the admin can book straight away.
+    const newCategoryNo = created?.[0]?.categoryNo
+    if (newCategoryNo != null) selectedCategoryNo.value = newCategoryNo
+  } finally {
+    creatingCategory.value = false
+  }
+}
+
+// companyInfo is loaded by AdminCompanyHeader before this modal opens; the watcher
+// (immediate) covers both "already loaded" and "loaded slightly later" timing.
+watch(
+  isCI,
+  ci => {
+    if (ci) loadCategories()
+  },
+  { immediate: true },
+)
 
 const createProduct = async () => {
   saving.value = true
@@ -196,6 +280,9 @@ const createProduct = async () => {
         emit('closePopup')
       }
     } else {
+      // CI products must carry the chosen categoryNo so the partner sees them
+      // grouped under that category (categorySerial is assigned by the backend).
+      if (isCI.value && selectedCategoryNo.value != null) payload.categoryNo = selectedCategoryNo.value
       const response = await adminStore.createProduct(payload)
       if (response && typeof response[0]?.bookingId !== 'undefined') {
         showSuccess({ message: t('admin.productBooked', { product: payload.productName }) })
