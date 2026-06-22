@@ -4,10 +4,9 @@
       <div ref="clipEl" class="cv-templates-clip">
         <iframe
           ref="frameEl"
-          src="https://www.find-hire.com/cv"
           class="cv-templates-frame"
           title="CV Templates"
-          loading="lazy"
+          scrolling="no"
         />
       </div>
     </template>
@@ -15,76 +14,77 @@
 </template>
 
 <script setup lang="ts">
-// We embed the public marketing CV page (find-hire.com/cv) and show only its
-// "Professional resume templates" section and everything below it — hiding the
-// cross-origin page's own navbar + hero banner at the top.
+// We embed the public marketing CV page (find-hire.com/cv) and want to show only
+// its "Professional resume templates" section and everything below it, hiding the
+// page's own navbar + hero banner at the top.
 //
-// Key idea (and why the previous version looked broken on smaller screens): we
-// render the iframe at the REAL container width instead of a fixed 1920px design
-// width that was then scaled down. Rendering at the real width lets the embedded
-// page use its OWN responsive breakpoints (desktop / tablet / mobile), so text
-// and layout stay legible on every device. We then clip the hero off the top
-// with an overflow-hidden wrapper + a negative margin and size the wrapper to the
-// rest of the document, so there's no dead scroll space below.
+// The page is a cross-origin Webflow site, so we can't read its layout or edit its
+// DOM. A fixed-pixel crop of the hero is unreliable: the hero's rendered height
+// shifts with the iframe's own height and resolves differently across browsers.
+// So instead of guessing the hero height, we let the browser compute it for us:
 //
-// `top` is the navbar+hero height to clip; `height` is the full document height
-// (the iframe is sized to it so there's no dead scroll below). Both differ per
-// Webflow breakpoint, hence the table. Values were measured against the live page
-// with all hero assets loaded — i.e. how it renders in a real browser. NOTE: a
-// headless browser under-renders the embedded hero (its images don't load, so it
-// collapses to ~half height); don't "verify"/re-measure these headlessly or
-// you'll get values that clip too little in real browsers. Re-measure in a real
-// browser if the marketing page layout changes.
-//   container width   hero-top   document-height
-//   ≥ 1440             1105           7918
-//   ≥ 992              1045           7206   (Webflow desktop)
-//   ≥ 768              1298          11560   (Webflow tablet,           ≤ 991)
-//   ≥ 481               965          18520   (Webflow mobile landscape, ≤ 767)
-//   ≤ 480            1012–1074    18606–19233 (Webflow mobile portrait — grows as it narrows)
+//   1. Point the iframe at the first template card's anchor (#<id>). On load the
+//      browser scrolls past the hero to that card — robust to the hero's height.
+//   2. Size the iframe to the templates-region height T (".section-33" heading ->
+//      page end). Because the document is taller than the iframe by exactly the
+//      hero height, the browser CLAMPS that fragment scroll at the hero, landing
+//      the heading at the top. The hero height cancels out of the math entirely.
+//
+// T is stable per Webflow breakpoint — the templates grid is max-width-capped so it
+// doesn't scale within a band — and contains no vh units, so we hardcode it per band
+// keyed off the real container width. Each value is the measured templates height
+// minus ~70px, so the heading lands flush at the top (inside .section-33's own
+// padding) rather than leaving a sliver of hero above it.
+//
+// Re-measure T (= document height minus the ".section-33" offset, with hero images
+// loaded) if the marketing page changes; update ANCHOR if the grid is rebuilt in
+// Webflow (a stale id just means the hero stops being hidden, not a hard break).
 
-type Metric = { top: number; height: number }
+const ANCHOR = 'w-node-af1f0e5e-37d4-a329-7e33-587f8f3fcbc8-073cb9d9'
+const SRC = `https://www.find-hire.com/cv#${ANCHOR}`
 
-// The portrait band grows as the viewport narrows, so interpolate between samples.
-const PORTRAIT: ReadonlyArray<[width: number, top: number, height: number]> = [
-  [480, 1012, 18606],
-  [414, 1013, 19119],
-  [375, 1032, 19158],
-  [320, 1074, 19233],
+// portrait band grows as the viewport narrows, so interpolate between samples
+const PORTRAIT: ReadonlyArray<[width: number, height: number]> = [
+  [479, 18100],
+  [414, 18100],
+  [375, 18120],
+  [320, 18150],
 ]
 
-const metricsFor = (w: number): Metric => {
-  if (w >= 1440) return { top: 1105, height: 7918 }
-  if (w >= 992) return { top: 1045, height: 7206 }
-  if (w >= 768) return { top: 1298, height: 11560 }
-  if (w >= 481) return { top: 965, height: 18520 }
-
-  // clamp to the ends of the sampled portrait range, else interpolate
+const templatesHeight = (w: number): number => {
+  if (w >= 1440) return 6810 // wide desktop
+  if (w >= 992) return 6270 // desktop
+  if (w >= 768) return 10210 // Webflow tablet (≤991)
+  if (w >= 480) return 17530 // Webflow mobile landscape (≤767)
+  // Webflow mobile portrait (≤479)
   const first = PORTRAIT[0]
   const last = PORTRAIT[PORTRAIT.length - 1]
-  if (w >= first[0]) return { top: first[1], height: first[2] }
-  if (w <= last[0]) return { top: last[1], height: last[2] }
+  if (w >= first[0]) return first[1]
+  if (w <= last[0]) return last[1]
   for (let i = 0; i < PORTRAIT.length - 1; i++) {
-    const [w1, t1, h1] = PORTRAIT[i]
-    const [w2, t2, h2] = PORTRAIT[i + 1]
-    if (w <= w1 && w >= w2) {
-      const f = (w - w2) / (w1 - w2)
-      return { top: t2 + (t1 - t2) * f, height: h2 + (h1 - h2) * f }
-    }
+    const [w1, h1] = PORTRAIT[i]
+    const [w2, h2] = PORTRAIT[i + 1]
+    if (w <= w1 && w >= w2) return h2 + (h1 - h2) * ((w - w2) / (w1 - w2))
   }
-  return { top: first[1], height: first[2] }
+  return first[1]
 }
 
 const clipEl = ref<HTMLElement | null>(null)
 const frameEl = ref<HTMLIFrameElement | null>(null)
+let currentHeight = 0
 
 const apply = () => {
   const clip = clipEl.value
   const frame = frameEl.value
-  if (!clip || !frame) return
-  const { top, height } = metricsFor(clip.clientWidth)
-  frame.style.height = `${height}px`
-  frame.style.marginTop = `${-top}px`
-  clip.style.height = `${height - top}px`
+  if (!clip || !frame || clip.clientWidth === 0) return
+  const h = Math.round(templatesHeight(clip.clientWidth))
+  if (h === currentHeight) return
+  currentHeight = h
+  // size first, then (re)load — the browser clamps the fragment scroll to the
+  // iframe's height at load time, so the height must be set before src is assigned.
+  frame.style.height = `${h}px`
+  clip.style.height = `${h}px`
+  frame.src = SRC
 }
 
 let observer: ResizeObserver | null = null
@@ -105,9 +105,9 @@ onBeforeUnmount(() => {
 .cv-templates-clip {
   position: relative;
   width: 100%;
-  /* fallback height (desktop visible region) until the script measures the real
-     container width in onMounted — avoids a zero-height flash on first paint */
-  aspect-ratio: 1060 / 6161;
+  /* desktop fallback so the box isn't zero-height before the script measures the
+     real container width in onMounted */
+  aspect-ratio: 1010 / 6151;
   overflow: hidden;
 }
 
