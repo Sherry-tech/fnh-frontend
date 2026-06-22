@@ -58,27 +58,6 @@
         <PrimeInputNumber v-model="selectedProduct.runTime" :min="1" class="w-full" inputClass="shadow-none" />
       </div>
 
-      <div v-if="isCI && !isDossier" class="sm:col-span-3">
-        <p class="mb-2 text-sm text-surface-600">
-          {{ categories.length ? $t('admin.createCategoryHint') : $t('admin.noCategoriesHint') }}
-        </p>
-        <div class="flex gap-2">
-          <PrimeInputText
-            v-model="newCategoryName"
-            :placeholder="$t('admin.categoryName')"
-            class="flex-1 shadow-none"
-          />
-          <BaseButton
-            outlined
-            :loading="creatingCategory"
-            :disabled="!newCategoryName.trim()"
-            @click="addCategory"
-          >
-            {{ $t('admin.addCategory') }}
-          </BaseButton>
-        </div>
-      </div>
-
       <div class="sm:col-span-3">
         <p class="mb-2">{{ $t('admin.productIncludes') }}</p>
         <ul class="list-inside list-disc text-sm text-surface-600">
@@ -129,8 +108,6 @@ const isCI = computed(() => Boolean(companyInfo.value?.corporateIdentityStyle))
 const categories = ref<Category[]>([])
 const selectedCategoryNo = ref<number | null>(null)
 const categoriesLoading = ref(false)
-const newCategoryName = ref('')
-const creatingCategory = ref(false)
 
 const applicantsArray = [
   { name: t('admin.applicantsCount', { count: 50 }), value: 50 },
@@ -238,23 +215,6 @@ const loadCategories = async () => {
     categories.value = (await adminStore.getCategoryList(companyId.value)) ?? []
   } finally {
     categoriesLoading.value = false
-  }
-}
-
-const addCategory = async () => {
-  const name = newCategoryName.value.trim()
-  if (!name) return
-  creatingCategory.value = true
-  try {
-    const created = await adminStore.createCategory({ categoryName: name, companyId: companyId.value })
-    newCategoryName.value = ''
-    showSuccess({ message: t('admin.categoryCreated') })
-    await loadCategories()
-    // Auto-select the category just created so the admin can book straight away.
-    const newCategoryNo = created?.[0]?.categoryNo
-    if (newCategoryNo != null) selectedCategoryNo.value = newCategoryNo
-  } finally {
-    creatingCategory.value = false
   }
 }
 

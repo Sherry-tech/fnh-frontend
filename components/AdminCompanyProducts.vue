@@ -41,6 +41,7 @@ import type { AdminApplicantRow, AdminProductRow } from '~/ts/types/admin.types'
 
 const adminStore = useAdminStore()
 const { users, products, companyId, getUsersByCompanyId, getProductsByCompanyId } = useAdminCompany()
+const { companyInfo } = storeToRefs(adminStore)
 const { t } = useI18n()
 
 const loading = ref(false)
@@ -48,14 +49,18 @@ const showApplicantsPage = ref(false)
 const candidates = ref<AdminApplicantRow[]>([])
 const bookingId = ref<string | null>(null)
 
+// CI companies don't use the runtime / left-runtime concept — their products run
+// indefinitely, so those columns just show meaningless 0 / negative values. Hide them.
+const isCI = computed(() => Boolean(companyInfo.value?.corporateIdentityStyle))
+
 const columns = computed(() => [
   { field: 'sr', header: t('admin.nr') },
   { field: 'bookingId', header: t('admin.bookingId') },
   { field: 'bookingDate', header: t('admin.date') },
   { field: 'productType', header: t('admin.productType'), sortable: true },
-  { field: 'runtime', header: t('admin.runtime') },
+  ...(isCI.value ? [] : [{ field: 'runtime', header: t('admin.runtime') }]),
   { field: 'isActive', header: t('admin.status'), sortable: true },
-  { field: 'leftRuntime', header: t('admin.leftRuntime') },
+  ...(isCI.value ? [] : [{ field: 'leftRuntime', header: t('admin.leftRuntime') }]),
   { field: 'views', header: t('admin.views') },
   { field: 'applicants', header: t('admin.applicants') },
   { field: 'transcription', header: t('admin.transcription'), template: true },
