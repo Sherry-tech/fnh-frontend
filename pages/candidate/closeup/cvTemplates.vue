@@ -45,17 +45,17 @@ const SRC = `https://www.find-hire.com/cv#${ANCHOR}`
 
 // portrait band grows as the viewport narrows, so interpolate between samples
 const PORTRAIT: ReadonlyArray<[width: number, height: number]> = [
-  [479, 18100],
-  [414, 18100],
-  [375, 18120],
-  [320, 18150],
+  [479, 18280],
+  [414, 18290],
+  [375, 18300],
+  [320, 18330],
 ]
 
 const templatesHeight = (w: number): number => {
-  if (w >= 1440) return 6810 // wide desktop
-  if (w >= 992) return 6270 // desktop
+  if (w >= 1440) return 6800 // wide desktop
+  if (w >= 992) return 6160 // desktop
   if (w >= 768) return 10210 // Webflow tablet (≤991)
-  if (w >= 480) return 17530 // Webflow mobile landscape (≤767)
+  if (w >= 480) return 17520 // Webflow mobile landscape (≤767)
   // Webflow mobile portrait (≤479)
   const first = PORTRAIT[0]
   const last = PORTRAIT[PORTRAIT.length - 1]
