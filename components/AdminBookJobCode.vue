@@ -53,7 +53,8 @@
           class="w-full shadow-none"
         />
       </div>
-      <div>
+      <!-- Runtime is not required for CI company product bookings (dossier still uses it as validity days). -->
+      <div v-if="!isCI || isDossier">
         <p class="mb-2 font-semibold text-surface-700">{{ $t('admin.runtime') }}</p>
         <PrimeInputNumber v-model="selectedProduct.runTime" :min="1" class="w-full" inputClass="shadow-none" />
       </div>
@@ -198,7 +199,8 @@ const isDossier = computed(() => selectedProduct.productName === 'Candidate Doss
 const features = computed(() => productFeatures[selectedProduct.productName] || {})
 
 const isValid = computed(() => {
-  if (!selectedProduct.runTime || selectedProduct.runTime < 1) return false
+  // Runtime is required for non-CI bookings and for the (company-wide) dossier; CI product bookings skip it.
+  if ((!isCI.value || isDossier.value) && (!selectedProduct.runTime || selectedProduct.runTime < 1)) return false
   if (!isDossier.value && (!selectedProduct.quantity || !selectedProduct.applicantLimit)) return false
   // CI bookings (except dossier, which is company-wide) must target a category.
   if (isCI.value && !isDossier.value && selectedCategoryNo.value == null) return false
