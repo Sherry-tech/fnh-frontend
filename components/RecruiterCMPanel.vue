@@ -1,7 +1,7 @@
 <template>
   <CandidateDashboardProfileInfo :isEditable="true" :candidateDetails="candidate" :selected-question="selectedQuestion">
     <template #nameLink>
-      <div @click="handleNavigateToCandidateProfile" class="mb-2 cursor-pointer text-left text-3xl hover:underline">
+      <div @click="handleNavigateToCandidateProfile" class="mb-2 cursor-pointer text-left text-2xl hover:underline xl:text-3xl">
         {{ candidate?.userFirstName }} {{ candidate?.userLastName }}
       </div>
     </template>
@@ -9,7 +9,7 @@
       <BaseRating :key="candidate.rating" :value="candidate.rating" :stars="5" readonly />
     </template>
     <template #actions>
-      <div class="absolute right-9 flex items-center">
+      <div class="mb-2 flex items-center justify-end md:absolute md:right-9 md:mb-0">
         <BaseIcon
           v-tooltip.top="'Share'"
           class="cursor-pointer text-xl prime-share-alt xl:text-2xl"

@@ -19,7 +19,7 @@
             </div>
           </template>
           <template v-for="item in footerIconSection" :key="item.header">
-            <div class="col-span-4 text-center md:mt-10">
+            <div class="col-span-4 text-center md:col-span-12 md:mt-10">
               <div v-if="!item.hide">
                 <h6 class="mb-3 text-lg font-medium">
                   {{ item.header }}
@@ -116,11 +116,6 @@ const footerIconSection = computed(
   () =>
     [
       {
-        header: t('footer.jobvideo'),
-        hide: !!companyInfo.corporateIdentityStyle,
-        links: [{ icon: 'fa6-brands-apple', url: 'https://itunes.apple.com/de/app/metru-recruit/id1435189095?mt=8' }],
-      },
-      {
         header: t('footer.social'),
         hide: !!companyInfo.corporateIdentityStyle,
         links: [
@@ -130,13 +125,6 @@ const footerIconSection = computed(
           },
           { icon: 'fa6-brands-facebook', url: 'https://www.facebook.com/profile.php?id=61589512405812' },
           { icon: 'fa6-brands-linkedin', url: 'https://www.linkedin.com/company/find-and-hire-people/' },
-        ],
-      },
-      {
-        header: t('footer.metru'),
-        hide: !!companyInfo.corporateIdentityStyle,
-        links: [
-          { icon: 'fa6-brands-apple', url: 'https://itunes.apple.com/ml/app/jobcode/id1271477183?mt=8&ign-mpt=uo%3D4' },
         ],
       },
     ] as { header: string; hide?: boolean; links: { icon: string; url: string }[] }[],
