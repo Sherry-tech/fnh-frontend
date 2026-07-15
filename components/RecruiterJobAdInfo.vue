@@ -399,8 +399,8 @@ onMounted(() => {
       jobLocation: jobDetail.jobLocation,
     })
     descriptions.presentYourCompany = jobDetail.presentYourCompany
-    // descriptions.requiredQualification = jobDetail.requiredQualification
-    // descriptions.taskDescription = jobDetail.taskDescription
+    descriptions.requiredQualification = jobDetail.requiredQualification
+    descriptions.taskDescription = jobDetail.taskDescription
     descriptions.employeeBenefits = jobDetail.employeeBenefits
     updateWordCounts()
   } else {
@@ -421,7 +421,10 @@ onMounted(() => {
     })
   }
 
-  if (jobDescription) {
+  // Only parse the transient AI description for a brand-new JA (no saved jobAdDetail yet).
+  // For an existing JA the saved responsibilities/qualifications are loaded above and must
+  // not be clobbered by re-parsing stale wizard text still held in genAIStore.
+  if (!jobDetail && jobDescription) {
     const parsedDetails = parseJobContent(jobDescription)
     console.log('parsedDetails: ', parsedDetails)
     if (Object.keys(parsedDetails || {}).length > 0) {
