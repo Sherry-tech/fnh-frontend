@@ -14,14 +14,8 @@ export default class MediaRecorderAPI {
   }
 
   static getSupportedMimeType(): string {
-    // iOS/Safari can only decode H.264 (avc1) video — request it explicitly:
-    // bare 'video/mp4' lets Chromium pick VP9/Opus, which iPhones cannot play.
     const types = [
-      'video/mp4;codecs=avc1.42E01E,mp4a.40.2', // H.264 + AAC (Safari)
-      'video/mp4;codecs=avc1.42E01E,opus',      // H.264 + Opus (Chromium >= 126)
-      'video/mp4;codecs=avc1',
       'video/mp4',
-      'video/webm;codecs=h264,opus',            // H.264 in WebM (older Chromium)
       'video/webm;codecs=vp9,opus',
       'video/webm;codecs=vp8,opus',
       'video/webm',
