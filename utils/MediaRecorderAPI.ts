@@ -9,7 +9,14 @@ export default class MediaRecorderAPI {
   constructor(stream: MediaStream, options?: MediaRecorderOptions) {
     this.stream = stream;
     this.mimeType = MediaRecorderAPI.getSupportedMimeType();
-    this.options = options || { mimeType: this.mimeType };
+    // Bitrates are capped so a 90s answer stays uploadable on slow mobile links
+    // (browser defaults are ~2.5 Mbps video). These are hints — browsers clamp them.
+    this.options = {
+      mimeType: this.mimeType,
+      videoBitsPerSecond: 1_500_000,
+      audioBitsPerSecond: 128_000,
+      ...options,
+    };
     this.initiate();
   }
 

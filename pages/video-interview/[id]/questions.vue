@@ -401,71 +401,80 @@ const [savingQuestion, toggleSavingQuestion] = useToggle()
 const saveQuestion = async () => {
   toggleSavingQuestion(true)
   stopAllRunningTimers()
-  if (!currentQuestion.value) return
   try {
+    if (!currentQuestion.value) return
     const recordedFile = await saveRecording(currentQuestion.value.question_no, currentQuestion.value.arrIndex)
-    if (jobcodeData.value?.uploadIL) await uploadAnswerVideo(currentQuestion.value.question_no, recordedFile)
-    else nextQuestion()
-    toggleSavingQuestion(false)
+    if (jobcodeData.value?.uploadIL) {
+      const uploaded = await uploadAnswerVideo(currentQuestion.value.question_no, recordedFile)
+      // Cancel puts the user back on the redo screen so they can retry or redo.
+      if (!uploaded) redoCountdown.start()
+    } else {
+      nextQuestion()
+    }
   } catch (e) {
     console.log(e)
+  } finally {
+    toggleSavingQuestion(false)
   }
 }
 
 const [answerUploading, toggleAnswerUploading] = useToggle()
 
-const axiosCancelTokenSource = axios.CancelToken.source()
-
-const uploadAnswerVideo = async (questionNo: number, videoFile: File) => {
+// Resolves true when the answer is uploaded, false when the user gave up via Cancel.
+const uploadAnswerVideo = async (questionNo: number, videoFile: File): Promise<boolean> => {
   if (!jobcodeData.value?.uploadIL) {
     toggleAnswerUploading(false)
     nextQuestion()
-    return
+    return true
   }
   toggleAnswerUploading(true)
 
-  if (!interviewTrackingData.value || !questions.value) return
-
-  const uploadUrl = interviewTrackingData.value.questionTrackRA.find(
-    question => question.questionNo === questionNo,
-  )?.uploadLink
-
   try {
-    await axios({
-      method: 'PUT',
-      url: uploadUrl,
-      data: videoFile,
-      headers: {
-        'Content-Type': videoFile.type || 'video/mp4',
-      },
-      cancelToken: axiosCancelTokenSource.token,
-      onUploadProgress: function (progressEvent: AxiosProgressEvent) {
-        if (!progressEvent.total) return
-        answerVideoUploadProgress.value = Math.round((progressEvent.loaded * 100) / progressEvent.total)
-      },
-    })
-    if (currentQuestionIndex.value === questions.value.length - 1)
+    for (;;) {
+      // Re-resolve the link on every attempt so a track update that arrived meanwhile is picked up.
+      const uploadUrl = interviewTrackingData.value?.questionTrackRA.find(
+        question => question.questionNo === questionNo,
+      )?.uploadLink
+      try {
+        await uploadWithRetry(
+          {
+            method: 'PUT',
+            url: uploadUrl,
+            data: videoFile,
+            headers: {
+              'Content-Type': videoFile.type || 'video/mp4',
+            },
+          },
+          { onProgress: percent => (answerVideoUploadProgress.value = percent) },
+        )
+        break
+      } catch (e) {
+        console.error(e)
+
+        const response = await confirm({
+          type: 'warning',
+          title: 'Upload Failed',
+          message: 'Your upload failed. Please check your internet connection and try again.',
+          acceptBtnLabel: 'Re-Upload',
+          rejectBtnLabel: 'Cancel',
+        })
+
+        if (!response.accepted) return false
+      }
+    }
+
+    if (currentQuestionIndex.value === (questions.value?.length ?? 0) - 1)
       await saveInterviewTrackData({
         opt: 'redos',
         questions: [{ questionNo: questionNo, uploaded: true }],
         interviewState: 'D',
       })
     nextQuestion()
-  } catch (e) {
-    console.error(e)
-
-    const response = await confirm({
-      type: 'warning',
-      title: 'Upload Failed',
-      message: 'Your upload failed. Please check your internet connection and try again.',
-      acceptBtnLabel: 'Re-Upload',
-      rejectBtnLabel: 'Cancel',
-    })
-
-    if (response.accepted) {
-      await uploadAnswerVideo(questionNo, videoFile)
-    }
-    throw new Error('Upload failed!')
+    return true
+  } finally {
+    // Whatever path exits, never strand the "Uploading your previous answer" overlay.
+    toggleAnswerUploading(false)
+    answerVideoUploadProgress.value = 0
   }
 }
 
@@ -493,12 +502,12 @@ const stopRecordingSession = async () => {
   stopAllRunningTimers()
   redoCountdown.start()
   if (currentQuestion.value?.numberOfRedo === 0) {
-    if (!savingQuestion) saveQuestion()
+    if (!savingQuestion.value) saveQuestion()
   }
 }
 
 const saveRecording = async (questionNo: number, arrIndex: number): Promise<File> => {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     recorder.value?.stopRecording().then(async () => {
       const blob = await recorder.value?.getBlob()
       const mimeType = recorder.value?.getMimeType() || 'video/mp4'
@@ -516,12 +525,23 @@ const saveRecording = async (questionNo: number, arrIndex: number): Promise<File
           })
         }
         resolve(recordedFile)
+      } else {
+        reject(new Error('No recording data available'))
       }
     })
   })
 }
 
+// Keep the phone screen awake while recording/uploading — screen-lock suspends the
+// page and silently kills an in-flight upload.
+const { request: requestWakeLock, release: releaseWakeLock } = useWakeLock()
+
 onMounted(() => {
+  requestWakeLock('screen').catch(() => {})
   initiateRecordingProcess()
+})
+
+onUnmounted(() => {
+  releaseWakeLock()
 })
 </script>

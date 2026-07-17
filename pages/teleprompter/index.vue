@@ -147,7 +147,6 @@
 </template>
 
 <script setup lang="ts">
-import axios, { type AxiosProgressEvent } from 'axios'
 import MediaRecorder from '~/components/MediaRecorder.vue'
 import type { Closeup } from '~/ts/types/closeup.types'
 
@@ -295,23 +294,31 @@ const saveQuestion = async () => {
     })
 
     // Upload not required at the moment for profile videos.
-    await uploadAnswerVideo(formData)
-    await getDetails()
-    router.push('/candidate/closeup/teleprompter')
-    toggleSavingQuestion(false)
+    const uploaded = await uploadAnswerVideo(formData)
+    if (uploaded) {
+      await getDetails()
+      router.push('/candidate/closeup/teleprompter')
+    } else {
+      // Cancel returns to the "Are you satisfied with your take?" screen.
+      redoCountdown.start()
+    }
   } catch (e) {
     console.log(e)
+  } finally {
+    toggleSavingQuestion(false)
   }
 }
 
 const saveRecording = async (fileName: string): Promise<File> => {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     recorder.value?.stopRecording().then(async () => {
       const blob = await recorder.value?.getBlob()
       fileName += '.mp4'
       if (blob) {
         const recordedFile = new File([blob], fileName, { type: 'video/mp4' })
         resolve(recordedFile)
+      } else {
+        reject(new Error('No recording data available'))
       }
     })
   })
@@ -320,40 +327,47 @@ const saveRecording = async (fileName: string): Promise<File> => {
 const [answerUploading, toggleAnswerUploading] = useToggle()
 const answerVideoUploadProgress = ref(0)
 
-const axiosCancelTokenSource = axios.CancelToken.source()
-
-const uploadAnswerVideo = async (data: FormData) => {
+// Resolves true when the video is uploaded, false when the user gave up via Cancel.
+const uploadAnswerVideo = async (data: FormData): Promise<boolean> => {
   toggleAnswerUploading(true)
 
   try {
-    await $apiV2({
-      method: 'POST',
-      url: '/closeup/candidate/upload',
-      data: data,
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-      cancelToken: axiosCancelTokenSource.token,
-      onUploadProgress: function (progressEvent: AxiosProgressEvent) {
-        if (!progressEvent.total) return
-        answerVideoUploadProgress.value = Math.round((progressEvent.loaded * 100) / progressEvent.total)
-      },
-    })
-  } catch (e) {
-    console.error(e)
+    for (;;) {
+      try {
+        await uploadWithRetry(
+          {
+            method: 'POST',
+            url: '/closeup/candidate/upload',
+            data: data,
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          },
+          {
+            client: $apiV2,
+            onProgress: percent => (answerVideoUploadProgress.value = percent),
+          },
+        )
+        break
+      } catch (e) {
+        console.error(e)
 
-    const response = await confirm({
-      type: 'warning',
-      title: 'Upload Failed',
-      message: 'Your upload failed. Please check your internet connection and try again.',
-      acceptBtnLabel: 'Re-Upload',
-      rejectBtnLabel: 'Cancel',
-    })
+        const response = await confirm({
+          type: 'warning',
+          title: 'Upload Failed',
+          message: 'Your upload failed. Please check your internet connection and try again.',
+          acceptBtnLabel: 'Re-Upload',
+          rejectBtnLabel: 'Cancel',
+        })
 
-    if (response.accepted) {
-      await uploadAnswerVideo(data)
+        if (!response.accepted) return false
+      }
     }
-    throw new Error('Upload failed!')
+    return true
+  } finally {
+    // Whatever path exits, never strand the uploading overlay.
+    toggleAnswerUploading(false)
+    answerVideoUploadProgress.value = 0
   }
 }
 
@@ -363,10 +377,19 @@ const cancel = () => {
   router.push('/candidate/closeup/teleprompter')
 }
 
+// Keep the phone screen awake while recording/uploading — screen-lock suspends the
+// page and silently kills an in-flight upload.
+const { request: requestWakeLock, release: releaseWakeLock } = useWakeLock()
+
 onMounted(() => {
+  requestWakeLock('screen').catch(() => {})
   recorder.value?.startStream()
   updateTeleprompterFontSize()
   updateTeleprompterSpeed()
+})
+
+onUnmounted(() => {
+  releaseWakeLock()
 })
 </script>
 

@@ -417,7 +417,10 @@ export const useJobcodeStore = defineStore(
         }
         if (params.callback) params.callback()
       } catch (e) {
+        // A failed track save means upload links / redo state may be stale — tell the user
+        // instead of failing silently and letting a later upload fail mysteriously.
         console.error(e)
+        showWarning({ message: 'Could not save your interview progress. Please check your internet connection.' })
       }
     }
 

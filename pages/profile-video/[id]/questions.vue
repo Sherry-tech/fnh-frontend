@@ -169,7 +169,6 @@
 </template>
 
 <script setup lang="ts">
-import axios, { type AxiosProgressEvent } from 'axios'
 import MediaRecorder from '~/components/MediaRecorder.vue'
 import type { Question, QuestionTrackRA } from '~/ts/types/jobcode.types'
 const recorder = ref<InstanceType<typeof MediaRecorder>>()
@@ -325,57 +324,63 @@ const [savingQuestion, toggleSavingQuestion] = useToggle()
 const saveQuestion = async () => {
   toggleSavingQuestion(true)
   stopAllRunningTimers()
-  if (!currentQuestion.value) return
   try {
+    if (!currentQuestion.value) return
     const recordedFile = await saveRecording(currentQuestion.value.question_no, currentQuestion.value.arrIndex)
-    await uploadAnswerVideo(currentQuestion.value.question_no, recordedFile)
-    toggleSavingQuestion(false)
+    const uploaded = await uploadAnswerVideo(currentQuestion.value.question_no, recordedFile)
+    // Cancel puts the user back on the redo screen so they can retry or redo.
+    if (!uploaded) redoCountdown.start()
   } catch (e) {
     console.log(e)
+  } finally {
+    toggleSavingQuestion(false)
   }
 }
 
 const [answerUploading, toggleAnswerUploading] = useToggle()
 
-const axiosCancelTokenSource = axios.CancelToken.source()
-
-const uploadAnswerVideo = async (questionNo: number, videoFile: File) => {
+// Resolves true when the answer is uploaded, false when the user gave up via Cancel.
+const uploadAnswerVideo = async (questionNo: number, videoFile: File): Promise<boolean> => {
   toggleAnswerUploading(true)
 
-  if (!questions.value) return
-
-  const uploadUrl = await uploadProfileVideoAnswer({ questionNo })
-
   try {
-    await axios({
-      method: 'PUT',
-      url: uploadUrl,
-      data: videoFile,
-      headers: {
-        'Content-Type': 'video/mp4',
-      },
-      cancelToken: axiosCancelTokenSource.token,
-      onUploadProgress: function (progressEvent: AxiosProgressEvent) {
-        if (!progressEvent.total) return
-        answerVideoUploadProgress.value = Math.round((progressEvent.loaded * 100) / progressEvent.total)
-      },
-    })
-    nextQuestion()
-  } catch (e) {
-    console.error(e)
+    for (;;) {
+      try {
+        // A fresh upload link is issued for every attempt.
+        const uploadUrl = await uploadProfileVideoAnswer({ questionNo })
+        await uploadWithRetry(
+          {
+            method: 'PUT',
+            url: uploadUrl,
+            data: videoFile,
+            headers: {
+              'Content-Type': 'video/mp4',
+            },
+          },
+          { onProgress: percent => (answerVideoUploadProgress.value = percent) },
+        )
+        break
+      } catch (e) {
+        console.error(e)
 
-    const response = await confirm({
-      type: 'warning',
-      title: 'Upload Failed',
-      message: 'Your upload failed. Please check your internet connection and try again.',
-      acceptBtnLabel: 'Re-Upload',
-      rejectBtnLabel: 'Cancel',
-    })
+        const response = await confirm({
+          type: 'warning',
+          title: 'Upload Failed',
+          message: 'Your upload failed. Please check your internet connection and try again.',
+          acceptBtnLabel: 'Re-Upload',
+          rejectBtnLabel: 'Cancel',
+        })
 
-    if (response.accepted) {
-      await uploadAnswerVideo(questionNo, videoFile)
+        if (!response.accepted) return false
+      }
     }
-    throw new Error('Upload failed!')
+
+    await nextQuestion()
+    return true
+  } finally {
+    // Whatever path exits, never strand the "Uploading your previous answer" overlay.
+    toggleAnswerUploading(false)
+    answerVideoUploadProgress.value = 0
   }
 }
 
@@ -408,12 +413,12 @@ const stopRecordingSession = async () => {
   stopAllRunningTimers()
   redoCountdown.start()
   if (currentQuestion.value?.numberOfRedo === 0) {
-    if (!savingQuestion) saveQuestion()
+    if (!savingQuestion.value) saveQuestion()
   }
 }
 
 const saveRecording = async (questionNo: number, arrIndex: number): Promise<File> => {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     recorder.value?.stopRecording().then(async () => {
       const blob = await recorder.value?.getBlob()
       const fileName = `answer-${questionNo}.mp4`
@@ -429,6 +434,8 @@ const saveRecording = async (questionNo: number, arrIndex: number): Promise<File
           })
         }
         resolve(recordedFile)
+      } else {
+        reject(new Error('No recording data available'))
       }
     })
   })
@@ -472,7 +479,16 @@ watch(
   },
 )
 
+// Keep the phone screen awake while recording/uploading — screen-lock suspends the
+// page and silently kills an in-flight upload.
+const { request: requestWakeLock, release: releaseWakeLock } = useWakeLock()
+
 onMounted(() => {
+  requestWakeLock('screen').catch(() => {})
   initiateRecordingProcess()
+})
+
+onUnmounted(() => {
+  releaseWakeLock()
 })
 </script>
