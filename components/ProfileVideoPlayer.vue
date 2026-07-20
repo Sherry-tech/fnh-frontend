@@ -10,7 +10,7 @@
     <video
       v-if="src"
       ref="videoRef"
-      class="h-full w-full object-contain"
+      class="hide-start-playback h-full w-full object-contain"
       :src="src"
       :poster="poster"
       preload="metadata"

@@ -15,7 +15,7 @@
         @click="router.push('/jobs')"
         class="pi pi-arrow-left mb-4 cursor-pointer text-lg text-secondary-500"
       />
-      <div class="grid grid-cols-5 grid-rows-1 gap-x-8">
+      <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-5 sm:grid-rows-1 sm:gap-x-8">
         <div class="col-span-1 p-2 text-center">
           <BaseImage width="100%" class="mb-2" :src="company?.companyLogo || noLogo" preview />
           <NuxtLink
@@ -40,7 +40,7 @@
           <BaseImage v-for="n in 4" :src="jobAdDetail?.previewImages[n - 1] || defaultImg" preview />
         </div>
 
-        <div v-if="jobAdDetail" class="col-span-3 max-h-[280px] overflow-hidden">
+        <div v-if="jobAdDetail" class="max-h-[280px] overflow-hidden sm:col-span-3">
           <JobSearchMedia :job="jobAdDetail" />
         </div>
       </div>
@@ -52,15 +52,15 @@
   <BaseCard v-if="jobAdDetail" class="mt-6">
     <template #content>
       <BaseHeading text="General Information" />
-      <div :class="[isJobcode(jobAdDetail) ? 'flex flex-nowrap gap-4' : '']">
+      <div :class="[isJobcode(jobAdDetail) ? 'flex flex-col gap-4 sm:flex-row sm:flex-nowrap' : '']">
         <div class="flex flex-col items-center justify-center gap-2 bg-slate-100 p-3" v-if="isJobcode(jobAdDetail)">
           <BaseImage :src="jobAdDetail.Jobcode[0].qr_code" width="100" height="100" alt="qr-code" preview />
           <p class="text-center text-sm font-semibold">
             Scan the job code with the Find & Hire app and start that Job Interview.
           </p>
         </div>
-        <div class="grid grid-cols-4 gap-3">
-          <div v-for="info in generalInfo">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div v-for="info in generalInfo" :key="info.name" class="min-w-0 break-words">
             <p class="text-lg font-semibold">{{ info.name }}</p>
             <p>{{ info.details }}</p>
           </div>

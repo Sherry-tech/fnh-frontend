@@ -1,7 +1,11 @@
 import axios, { isAxiosError, type AxiosInstance, type AxiosRequestConfig } from 'axios'
 
 export type UploadWithRetryOptions = {
-  /** Reports progress 0-100; resets to 0 at the start of every attempt. */
+  /**
+   * Reports progress 0-100. The value is monotonic: retries restart the transfer but the
+   * reported percent never goes backwards, it creeps forward between attempts (capped
+   * below 100) and jumps to 100 when the upload actually completes.
+   */
   onProgress?: (percent: number) => void
   /** Axios instance to send the request with (defaults to the global axios). */
   client?: AxiosInstance
@@ -69,15 +73,37 @@ const uploadWithStallGuard = async (
  * - when the device is known offline, or the error cannot heal on its own (4xx),
  *   it fails fast so the caller can show its recovery UI instead of burning retries.
  */
+// While waiting between retries the bar creeps up to here so the user sees movement;
+// the remaining distance to 100 is only covered by a real completed upload.
+const FAKE_PROGRESS_CAP = 95
+
 export const uploadWithRetry = async (config: AxiosRequestConfig, options: UploadWithRetryOptions = {}) => {
   const { onProgress, client = axios, maxAttempts = 8, stallMs = 30_000 } = options
   if (!config.url) throw new Error('Upload URL is missing')
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await uploadWithStallGuard(config, client, stallMs, onProgress)
-    } catch (e) {
-      if (attempt >= maxAttempts || !isRetryableUploadError(e) || isExplicitlyOffline()) throw e
-      await sleep(RETRY_BACKOFF_MS[attempt - 1] ?? 4_000)
+
+  let displayed = 0
+  const report = (percent: number) => {
+    if (percent > displayed) {
+      displayed = percent
+      onProgress?.(displayed)
     }
+  }
+  // Ticks +1/s toward the cap so the bar keeps moving through connection setup, stalls
+  // and retry waits; real transfer progress overtakes it whenever bytes actually flow.
+  const creep = setInterval(() => report(Math.min(FAKE_PROGRESS_CAP, displayed + 1)), 1_000)
+
+  try {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await uploadWithStallGuard(config, client, stallMs, report)
+        report(100)
+        return response
+      } catch (e) {
+        if (attempt >= maxAttempts || !isRetryableUploadError(e) || isExplicitlyOffline()) throw e
+        await sleep(RETRY_BACKOFF_MS[attempt - 1] ?? 4_000)
+      }
+    }
+  } finally {
+    clearInterval(creep)
   }
 }

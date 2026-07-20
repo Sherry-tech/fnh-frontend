@@ -9,7 +9,7 @@
 
     <div class="h-full" v-if="videoUrl">
       <video
-        class="h-full w-full object-cover"
+        class="hide-start-playback h-full w-full object-cover"
         :class="[displayAsIs ? 'object-contain' : '']"
         :src="videoUrl"
         :poster="posterImage"

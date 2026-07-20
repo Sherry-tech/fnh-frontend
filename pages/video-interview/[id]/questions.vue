@@ -20,7 +20,8 @@
                   !answerCountdown.isRunning.value
                 "
                 ref="questionVideo"
-                class="question-video h-full min-h-96 w-full rounded-xl bg-primary-500 object-cover"
+                class="question-video h-full min-h-96 w-full rounded-xl bg-primary-500"
+                :class="currentQuestion?.video_path ? 'object-cover' : 'object-contain'"
                 :src="
                   currentQuestion
                     ? currentQuestion.video_path
@@ -79,6 +80,24 @@
                 <p class="text-8xl text-white">{{ answerCountdownTime }}</p>
                 <p class="absolute bottom-4 text-2xl text-white">{{ $t('Take a deep breath...') }}</p>
               </div>
+
+              <button
+                v-if="
+                  needsManualPlay &&
+                  (currentQuestion?.video_path || currentQuestion?.question_text_path) &&
+                  !recorder?.isRecording &&
+                  !redoCountdown.isRunning.value &&
+                  !answerCountdown.isRunning.value
+                "
+                type="button"
+                class="absolute top-0 z-30 flex h-full w-full flex-col items-center justify-center gap-4 rounded-xl bg-black/60 text-white"
+                @click="playQuestionVideo"
+              >
+                <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white/20">
+                  <div class="ml-1 h-0 w-0 border-y-[14px] border-l-[20px] border-y-transparent border-l-white" />
+                </div>
+                <p class="text-lg font-semibold">{{ $t('Tap to play question') }}</p>
+              </button>
             </div>
 
             <div class="relative col-span-12 p-10 lg:col-span-5">
@@ -242,6 +261,56 @@ const answerTimer = createInterval(() => {
     stopRecordingSession()
   }
 }, OneSecondInterval)
+
+const needsManualPlay = ref(false)
+
+const playQuestionVideo = async () => {
+  const el = questionVideo.value
+  if (!el) return
+  try {
+    await el.play()
+    needsManualPlay.value = false
+  } catch (e) {
+    console.warn('Manual question video play failed', e)
+  }
+}
+
+// On iOS WebKit (incl. Chrome iOS), autoplay of the question video is blocked when
+// the user-gesture chain is broken (answer upload between questions, Low Power Mode).
+// The native start-playback button is suppressed via the .question-video CSS, so we
+// surface a tap-to-play overlay — the user's tap becomes the gesture that unblocks
+// playback. Timers are untouched here: startQuestion already runs them.
+watch(
+  () => currentQuestion.value?.question_no,
+  async questionNo => {
+    if (!questionNo) return
+    await nextTick()
+    const el = questionVideo.value
+    if (!el) return
+    // Pick up the new :src and wait until the element has enough data to start —
+    // otherwise play() can resolve while the frame stays frozen on a half-loaded buffer.
+    el.load()
+    await new Promise<void>(resolve => {
+      if (el.readyState >= 2) return resolve()
+      const done = () => {
+        el.removeEventListener('loadeddata', done)
+        resolve()
+      }
+      el.addEventListener('loadeddata', done, { once: true })
+      setTimeout(done, 3000)
+    })
+    try {
+      await el.play()
+      needsManualPlay.value = false
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'NotAllowedError') {
+        needsManualPlay.value = true
+      } else {
+        console.warn('Question video play failed', e)
+      }
+    }
+  },
+)
 
 const initiateRecordingProcess = async () => {
   if (!interviewQuestions.value) return

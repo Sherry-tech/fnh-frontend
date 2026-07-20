@@ -46,6 +46,17 @@ html {
   }
 }
 
+// Same iOS glyph problem for the players that draw their own play overlay but
+// still switch to native controls after the first play (BaseVideoPlayer,
+// CustomVideoPlayer, ProfileVideoPlayer): hide only the native start-playback
+// button so the real control bar keeps working once playback has begun.
+.hide-start-playback {
+  &::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+}
+
 .page-enter-active,
 .page-leave-active {
   transition: all 0.4s;

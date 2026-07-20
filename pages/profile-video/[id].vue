@@ -7,7 +7,7 @@
       <BaseCard
         class="h-full rounded-none sm:mx-6 sm:rounded-lg"
         pt:header="relative"
-        pt:body="p-0 h-full min-h-[600px] aspect-[9/16] mx-auto bg-surface-50 rounded-none sm:rounded-lg overflow-y-auto scrollBar"
+        pt:body="p-0 h-full min-h-[600px] aspect-[9/16] max-w-full mx-auto bg-surface-50 rounded-none sm:rounded-lg overflow-y-auto scrollBar"
         pt:content="p-0 h-full"
       >
         <template #header>
