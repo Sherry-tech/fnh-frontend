@@ -11,19 +11,9 @@
         {{ $t(`You made it`) }}
       </p>
 
-      <BaseButton v-if="!isFinishing" @click="startFinish">
+      <BaseButton :loading="isFinishing" :disabled="isFinishing" @click="startFinish">
         {{ $t('Finish') }}
       </BaseButton>
-
-      <div v-else class="w-full max-w-sm">
-        <div class="h-3 w-full overflow-hidden rounded-full bg-secondary-100">
-          <div
-            class="h-full rounded-full bg-secondary-500 transition-[width] duration-300 ease-out"
-            :style="{ width: `${progress}%` }"
-          />
-        </div>
-        <p class="mt-3 text-sm font-medium text-secondary-500">{{ progress }}%</p>
-      </div>
     </div>
     <img
       class="absolute bottom-0 left-0 z-20 w-72"
@@ -47,15 +37,12 @@
 const router = useRouter()
 
 const { videosRecorded } = storeToRefs(useProfileVideoStore())
-const { updateProfileVideoTrimming } = useProfileVideoStore()
+const { updateProfileVideoTrimming, markProfileVideoProcessing } = useProfileVideoStore()
 // On "Finish": post-production (merging the trimmed answers into the profile
-// video) runs server-side. For the profile-video flow we intentionally hold
-// this loader for a fixed duration — it always runs the full 2 min 30 sec
-// before redirecting, giving merging time to complete rather than cutting out
-// early. The bar climbs linearly across that fixed window.
-const FINISH_DURATION = 150_000 // fixed 2 min 30 sec loader, then redirect
+// video) runs server-side and takes a couple of minutes. We don't hold the user
+// here for it — we only wait for the merge to be *requested*, then send them to
+// their profile, where the video shows a "processing" state until it's ready.
 const isFinishing = ref(false)
-const progress = ref(0)
 let cancelled = false
 
 // Submit the trim instructions as soon as this screen appears (gives the
@@ -63,32 +50,20 @@ let cancelled = false
 // promise so "Finish" can wait for post-production to actually be requested.
 const trimmingSubmission = ref<Promise<unknown>>()
 
-const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
-
 const startFinish = async () => {
   if (isFinishing.value) return
   isFinishing.value = true
 
-  const start = performance.now()
-  // Fill the bar linearly across the fixed duration; reserve 100% for the end.
-  const { pause: stopBar } = useIntervalFn(() => {
-    const elapsed = performance.now() - start
-    progress.value = Math.min(99, Math.round((elapsed / FINISH_DURATION) * 100))
-  }, 200)
-
-  // Make sure post-production was actually requested before we wait it out
-  // (the toast for a failed submission is surfaced by the store).
+  // The toast for a failed submission is surfaced by the store.
   await trimmingSubmission.value
 
-  // Hold the loader for the full fixed duration regardless of merge status.
-  while (!cancelled && performance.now() - start < FINISH_DURATION) {
-    await wait(500)
-  }
-
-  stopBar()
+  // The user may have aborted the flow while the request was in flight — don't
+  // yank them elsewhere or flag a video that isn't being produced.
   if (cancelled) return
-  progress.value = 100
-  await wait(400) // let the bar visibly reach 100% before navigating
+
+  // Hand the wait over to the profile, which shows a "processing" state on the
+  // video for the expected post-production duration.
+  markProfileVideoProcessing()
   router.replace({ name: 'candidate-dashboard' })
 }
 

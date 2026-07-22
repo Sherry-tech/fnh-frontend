@@ -56,6 +56,25 @@ export const useProfileVideoStore = defineStore(
     const videosRecorded = ref<RecordedVideo[]>([])
     const [showRequestAttemptDialog, toggleRequestAttemptDialog] = useToggle()
 
+    // Post-production (merging the trimmed answers into the profile video) runs
+    // on the backend after the candidate hits "Finish". Rather than holding them
+    // on a loader we record when the expected wait is over, so the profile can
+    // show a "processing" state meanwhile. Persisted so it survives the redirect
+    // out of the interview flow.
+    // NOTE: the duration is hardcoded on purpose — the backend's `mergeStatus`
+    // only reports "processing" on staging, never on production, so it can't be
+    // used to detect completion.
+    const PROFILE_VIDEO_PROCESSING_WINDOW = 150_000 // 2 min 30 sec
+    const profileVideoProcessingUntil = ref(0)
+
+    const markProfileVideoProcessing = () => {
+      profileVideoProcessingUntil.value = Date.now() + PROFILE_VIDEO_PROCESSING_WINDOW
+    }
+
+    const clearProfileVideoProcessing = () => {
+      profileVideoProcessingUntil.value = 0
+    }
+
     const getJobcodeById = async (params: JobcodeRequestParams) => {
       try {
         const response = await jobcode.getJobcodeById(params)
@@ -183,7 +202,10 @@ export const useProfileVideoStore = defineStore(
       showRequestAttemptDialog,
       videosRecorded,
       compatibleBrowserList,
+      profileVideoProcessingUntil,
 
+      markProfileVideoProcessing,
+      clearProfileVideoProcessing,
       getJobcodeById,
       initiateInterview,
       setQuestionInfo,

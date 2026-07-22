@@ -5,6 +5,7 @@
       v-else
       :isEditable="isEditable"
       :candidateDetails="candidateDetails"
+      :isVideoProcessing="isVideoProcessing"
       @edit="toggleEdit"
     >
       <template #actions="{ toggleVisible, edit }">
@@ -23,6 +24,7 @@ defineProps<{
   isEditable: boolean
   candidateDetails?: CandidateDetailsResponse
   internalRef?: string
+  isVideoProcessing?: boolean
 }>()
 const isEditing = ref(false)
 const toggleEdit = () => {

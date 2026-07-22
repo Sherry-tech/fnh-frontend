@@ -2,6 +2,20 @@
   <BaseSection>
     <div class="flex flex-col gap-6 lg:flex-row">
       <BaseSkeleton v-if="!candidateDetails" class="mx-auto min-h-72 min-w-72 max-w-72" />
+      <!-- Post-production runs on the backend; keep the spot warm instead of
+           blocking the user, the finished video swaps in on its own. -->
+      <div
+        v-else-if="isVideoProcessing"
+        class="mx-auto flex aspect-square w-full max-w-72 flex-col items-center justify-center gap-3 rounded-lg border border-surface-200 bg-surface-50 px-4 text-center"
+      >
+        <BaseProgressSpinner style="width: 2.5rem; height: 2.5rem" strokeWidth="4" />
+        <p class="text-sm font-semibold text-surface-700">
+          {{ $t('Your profile video is being processed') }}
+        </p>
+        <p class="text-xs text-surface-500">
+          {{ $t('It will appear here automatically. You can keep using the platform in the meantime.') }}
+        </p>
+      </div>
       <ProfileVideoPlayer
         v-else
         :poster="candidateDetails?.cProfilePic"
@@ -142,6 +156,7 @@ const props = defineProps<{
   isEditable: boolean
   candidateDetails?: Partial<CandidateDetailsResponse> & Record<string, any>
   selectedQuestion?: number
+  isVideoProcessing?: boolean
 }>()
 
 const isProfessional = computed(() => {

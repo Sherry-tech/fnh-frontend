@@ -1,6 +1,10 @@
 <template>
   <div class="grid gap-6">
-    <CandidateDashboardProfile :isEditable="true" :candidate-details="candidateDetails">
+    <CandidateDashboardProfile
+      :isEditable="true"
+      :candidate-details="candidateDetails"
+      :isVideoProcessing="isProcessing"
+    >
       <template #actions="{ toggleVisible, edit }">
         <div class="absolute right-0">
           <BaseIcon
@@ -30,6 +34,9 @@
 
 <script setup lang="ts">
 const { candidateDetails } = storeToRefs(useCandidateStore())
+// Shows the "processing" state on the profile video (and polls for the finished
+// one) after the candidate wraps up the profile-video flow.
+const { isProcessing } = useProfileVideoProcessing()
 const isPFEnabled = computed(() => {
   if (candidateDetails.value?.corporateInfo && candidateDetails.value?.corporateInfo[0])
     return candidateDetails.value?.corporateInfo[0].progressFlowEnabled
