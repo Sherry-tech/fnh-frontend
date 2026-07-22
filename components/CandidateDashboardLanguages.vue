@@ -48,10 +48,14 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
-import type { CandidateLang } from '~/ts/types/candidate.types'
+import type { AddLanguagePayload, CandidateLang } from '~/ts/types/candidate.types'
 
-const { addLanguage, getDetails, getDetailsById, candidateDetailsById } = useCandidateStore()
-const { isRecruiter } = useAuthStore()
+const { addLanguage, getDetails, getDetailsById } = useCandidateStore()
+// storeToRefs is required here: destructuring these off the store snapshots their
+// value at setup time (candidateDetailsById is still undefined then), which drops
+// candidateEmail from the payload and makes the API reject recruiter edits with 403.
+const { candidateDetailsById } = storeToRefs(useCandidateStore())
+const { isRecruiter } = storeToRefs(useAuthStore())
 const route = useRoute('candidate-profile-id')
 const { recruiterInfo } = storeToRefs(useRecruiterStore())
 // const { candidateDetails } = storeToRefs(useCandidateStore())
@@ -90,15 +94,15 @@ const { handleSubmit, resetForm } = useForm({
 
 const addNewLanguage = handleSubmit(async values => {
   try {
-    const payload: any = {
+    const payload: AddLanguagePayload = {
       languageName: values.language.value,
       expertLevel: values.languageExpertLevel.label,
       expertLevelScore: values.languageExpertLevel.value,
     }
-    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+    if (isRecruiter.value) payload.candidateEmail = candidateDetailsById.value?.userEmail
     toggleLoading(true)
     await addLanguage(payload)
-    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    if (isRecruiter.value) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
     else await getDetails({ disableLoader: true })
     resetForm()
     toggleLoading(false)

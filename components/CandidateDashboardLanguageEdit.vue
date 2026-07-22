@@ -37,14 +37,18 @@
 <script setup lang="ts">
 import * as yup from 'yup'
 
-import type { CandidateLang } from '~/ts/types/candidate.types'
+import type { AddLanguagePayload, CandidateLang } from '~/ts/types/candidate.types'
 import type { SelectValue } from '~/ts/types/general.types'
-const { deleteLanguage, updateLanguage, getDetails, getDetailsById, candidateDetailsById } = useCandidateStore()
+const { deleteLanguage, updateLanguage, getDetails, getDetailsById } = useCandidateStore()
+// storeToRefs is required here: destructuring these off the store snapshots their
+// value at setup time (candidateDetailsById is still undefined then), which drops
+// candidateEmail from the payload and makes the API reject recruiter edits with 403.
+const { candidateDetailsById } = storeToRefs(useCandidateStore())
 const { languageExpertLevel } = useLanguageList()
 const { t } = useI18n()
 const editLang = ref<boolean>(false)
 const { confirm } = useConfirm()
-const { isRecruiter } = useAuthStore()
+const { isRecruiter } = storeToRefs(useAuthStore())
 const route = useRoute('candidate-profile-id')
 const { recruiterInfo } = storeToRefs(useRecruiterStore())
 
@@ -78,15 +82,15 @@ const save = handleSubmit(async values => {
       message: t('candidate.dashboard.langauages.confirmLangSaveMsg'),
     })
     if (confirmResponse.rejected) return
-    const payload: any = {
+    const payload: AddLanguagePayload = {
       id: props.lang._id.$oid,
       languageName: props.lang.languageName,
       expertLevel: values.languageExpertLevel.label,
       expertLevelScore: values.languageExpertLevel.value,
     }
-    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+    if (isRecruiter.value) payload.candidateEmail = candidateDetailsById.value?.userEmail
     await updateLanguage(payload)
-    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    if (isRecruiter.value) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
     else await getDetails({ disableLoader: true })
     editLang.value = false
   } catch (e) {
@@ -100,12 +104,12 @@ const removeLanguage = async (id: string) => {
     message: t('candidate.dashboard.langauages.confirmLangDeleteMsg'),
   })
   if (confirmResponse.rejected) return
-  const payload: any = {
+  const payload: { id: string; candidateEmail?: string } = {
     id: id,
   }
-  if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+  if (isRecruiter.value) payload.candidateEmail = candidateDetailsById.value?.userEmail
   await deleteLanguage(payload)
-  if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+  if (isRecruiter.value) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
   else await getDetails({ disableLoader: true })
 }
 </script>

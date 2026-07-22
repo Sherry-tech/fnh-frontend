@@ -272,6 +272,7 @@ export type AddLanguagePayload = {
   languageName: string
   expertLevel: string
   expertLevelScore: number
+  candidateEmail?: string
 }
 
 export type AddLanguageResponse = {

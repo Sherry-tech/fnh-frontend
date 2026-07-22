@@ -43,7 +43,8 @@
       "confirmPicDeleteMsg": "Möchtest Du Dein Profilbild wirklich löschen?"
     },
     "skills": {
-      "title": "Fähigkeiten"
+      "title": "Fähigkeiten",
+      "duplicateSkill": "Diese Fähigkeit wurde bereits hinzugefügt."
     },
     "experience": {
       "title": "Praktische Erfahrung",

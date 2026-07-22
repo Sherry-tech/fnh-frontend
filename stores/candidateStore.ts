@@ -174,7 +174,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showWarning({ message: 'Please select carrer stage first.' })
+          showWarning({ message })
           throw e
         }
       }
@@ -187,7 +187,7 @@ export const useCandidateStore = defineStore(
         if (isAxiosError(e)) {
           const message = e?.response?.data
           console.error(message)
-          showWarning({ message: 'Please select carrer stage first.' })
+          showWarning({ message })
           throw e
         }
       }

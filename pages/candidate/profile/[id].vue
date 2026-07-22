@@ -109,14 +109,22 @@ const toggleRefrence = () => {
   showRefrenceModal.value = true
 }
 
+// Must mirror what POST /v1/profile/candidate/update/byrecruiter enforces, otherwise
+// the UI offers an edit the API then rejects with 403 ("Profile does not Exist or not
+// belongs to CI company or recruiter editing not enabled"). Note the companyId compare
+// is deliberately guarded: with `==` two undefined ids matched each other and wrongly
+// marked a non-CI candidate editable.
 const isEditable = computed(() => {
-  if (
+  const recruiterCompanyId = recruiterInfo.value?.corporateInfo.companyId
+  return (
     isRecruiter.value &&
     isCI.value &&
-    candidateDetails.value?.companyId == recruiterInfo.value?.corporateInfo.companyId
+    // only hide on an explicit false — the flag is typed on corporateInfo but if the
+    // info endpoint ever omits it we must not blank out editing for everyone
+    recruiterInfo.value?.corporateInfo.candidateEdit !== false &&
+    !!recruiterCompanyId &&
+    candidateDetails.value?.companyId === recruiterCompanyId
   )
-    return true
-  else return false
 })
 
 const showProfile = computed(() => {

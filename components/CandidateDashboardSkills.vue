@@ -33,17 +33,24 @@
 </template>
 
 <script setup lang="ts">
-import type { CandidateSkill } from '~/ts/types/candidate.types'
+import type { AddSkillPayload, CandidateSkill } from '~/ts/types/candidate.types'
 
-const { addSkill, deleteSkill, getDetails, candidateDetailsById, getDetailsById } = useCandidateStore()
-const { isRecruiter } = useAuthStore()
+const { addSkill, deleteSkill, getDetails, getDetailsById } = useCandidateStore()
+// storeToRefs is required here: destructuring these off the store snapshots their
+// value at setup time (candidateDetailsById is still undefined then), which drops
+// candidateEmail from the payload and makes the API reject recruiter edits with 403.
+const { candidateDetailsById } = storeToRefs(useCandidateStore())
+const { isRecruiter } = storeToRefs(useAuthStore())
 const route = useRoute('candidate-profile-id')
 const { recruiterInfo } = storeToRefs(useRecruiterStore())
 
-defineProps<{
+const props = defineProps<{
   isEditable: boolean
   candidateSkills?: CandidateSkill[]
 }>()
+
+const { t } = useI18n()
+const { showWarning } = useMetruToast()
 
 const isEditing = ref(false)
 const toggleEdit = () => {
@@ -56,10 +63,22 @@ const { handleSubmit, resetForm } = useForm<{ skill: string }>()
 
 const addNewSkill = handleSubmit(async values => {
   try {
-    const payload: any = { skillLabel: values.skill }
-    if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+    const skillLabel = values.skill?.trim()
+    if (!skillLabel) return
+
+    // skills are compared case-insensitively so "rt" and "RT" can't both exist
+    const isDuplicate = props.candidateSkills?.some(
+      skill => skill.skillLabel.trim().toLowerCase() === skillLabel.toLowerCase(),
+    )
+    if (isDuplicate) {
+      showWarning({ message: t('candidate.dashboard.skills.duplicateSkill') })
+      return
+    }
+
+    const payload: AddSkillPayload = { skillLabel }
+    if (isRecruiter.value) payload.candidateEmail = candidateDetailsById.value?.userEmail
     await addSkill(payload)
-    if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+    if (isRecruiter.value) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
     else await getDetails({ disableLoader: true })
     resetForm()
     newSkill.value = ''
@@ -69,11 +88,10 @@ const addNewSkill = handleSubmit(async values => {
 })
 
 const removeSkill = async (id: string) => {
-  console.log('isRecruiter: ', isRecruiter)
-  const payload: any = { skillId: id }
-  if (isRecruiter) payload.candidateEmail = candidateDetailsById?.userEmail
+  const payload: { skillId: string; candidateEmail?: string } = { skillId: id }
+  if (isRecruiter.value) payload.candidateEmail = candidateDetailsById.value?.userEmail
   await deleteSkill(payload)
-  if (isRecruiter) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
+  if (isRecruiter.value) await getDetailsById(route.params.id, recruiterInfo.value?.corporateInfo.progressFlowEnabled)
   else await getDetails({ disableLoader: true })
 }
 </script>

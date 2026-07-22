@@ -46,7 +46,8 @@
       "confirmProfileVideoDeleteMsg": "Are you sure you want to delete this Profile video?"
     },
     "skills": {
-      "title": "Skills"
+      "title": "Skills",
+      "duplicateSkill": "This skill has already been added."
     },
     "experience": {
       "title": "Practical Experience",

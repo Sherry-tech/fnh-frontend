@@ -12,7 +12,6 @@
       <div class="w-full">
         <div class="relative">
           <div class="absolute right-0">
-            <BaseIcon class="mr-2 cursor-pointer text-2xl ph-chats-circle-fill" />
             <BaseIcon
               class="cursor-pointer text-2xl"
               v-tooltip.top="!liked ? 'like' : 'dislike'"
