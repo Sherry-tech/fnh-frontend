@@ -48,16 +48,12 @@ const router = useRouter()
 
 const { videosRecorded } = storeToRefs(useProfileVideoStore())
 const { updateProfileVideoTrimming } = useProfileVideoStore()
-const { getDetails } = useCandidateStore()
-
 // On "Finish": post-production (merging the trimmed answers into the profile
-// video) runs server-side, so we can't know up front how long it takes. Poll
-// the candidate details until merging is finished (`mergeStatus === 'done'`,
-// with `cProfileVideo` populated), filling a progress bar meanwhile, then
-// redirect so the dashboard actually shows the finished video.
-const POLL_INTERVAL = 4_000 // how often to re-check readiness
-const EXPECTED_WAIT = 40_000 // shapes the bar's perceived speed
-const MAX_WAIT = 180_000 // stop waiting after 3 min and redirect anyway
+// video) runs server-side. For the profile-video flow we intentionally hold
+// this loader for a fixed duration — it always runs the full 2 min 30 sec
+// before redirecting, giving merging time to complete rather than cutting out
+// early. The bar climbs linearly across that fixed window.
+const FINISH_DURATION = 150_000 // fixed 2 min 30 sec loader, then redirect
 const isFinishing = ref(false)
 const progress = ref(0)
 let cancelled = false
@@ -69,34 +65,24 @@ const trimmingSubmission = ref<Promise<unknown>>()
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
-const isVideoReady = async () => {
-  try {
-    const data = await getDetails({ disableLoader: true })
-    return data?.mergeStatus === 'done' && !!data?.cProfileVideo
-  } catch {
-    return false
-  }
-}
-
 const startFinish = async () => {
   if (isFinishing.value) return
   isFinishing.value = true
 
   const start = performance.now()
-  // Ease the bar toward 95% based on elapsed time; reserve 100% for "ready".
+  // Fill the bar linearly across the fixed duration; reserve 100% for the end.
   const { pause: stopBar } = useIntervalFn(() => {
     const elapsed = performance.now() - start
-    progress.value = Math.min(95, Math.round((1 - Math.exp(-elapsed / EXPECTED_WAIT)) * 100))
+    progress.value = Math.min(99, Math.round((elapsed / FINISH_DURATION) * 100))
   }, 200)
 
-  // Make sure post-production was actually requested before we start polling for
-  // its result (the toast for a failed submission is surfaced by the store).
+  // Make sure post-production was actually requested before we wait it out
+  // (the toast for a failed submission is surfaced by the store).
   await trimmingSubmission.value
 
-  // Poll until the video is ready or we hit the max wait.
-  while (!cancelled && performance.now() - start < MAX_WAIT) {
-    if (await isVideoReady()) break
-    await wait(POLL_INTERVAL)
+  // Hold the loader for the full fixed duration regardless of merge status.
+  while (!cancelled && performance.now() - start < FINISH_DURATION) {
+    await wait(500)
   }
 
   stopBar()
