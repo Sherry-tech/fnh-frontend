@@ -20,10 +20,8 @@
         v-else
         :poster="candidateDetails?.cProfilePic"
         :src="
-          selectedQuestion !== undefined
-            ? selectedQuestion === 0
-              ? candidateDetails?.cProfileVideo
-              : candidateDetails?.answers[selectedQuestion].videoFile
+          selectedQuestion
+            ? candidateDetails?.answers?.[selectedQuestion]?.videoFile
             : candidateDetails?.cProfileVideo
         "
         class="mx-auto aspect-square max-w-72"
