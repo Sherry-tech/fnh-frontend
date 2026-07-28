@@ -50,10 +50,23 @@ const router = useRouter()
 const { companyInfo } = storeToRefs(authStore)
 const { t } = useI18n()
 
-const consentMessage = computed(() => {
+// Registration only accepts a CI-enabled company: passing the id of a company whose
+// corporateIdentityStyle is off makes the backend reject the whole request with
+// "Company Id is not corporate identity enabled", so the guard is required, not cosmetic.
+const ciCompany = computed(() => {
   const jobcodeCompany = jobcodeData.value?.company?.[0]
-  const ciCompany = jobcodeCompany?.corporateIdentityStyle ? jobcodeCompany : undefined
-  const source = ciCompany || companyInfo.value
+  return jobcodeCompany?.corporateIdentityStyle ? jobcodeCompany : undefined
+})
+
+// `companyProfile.companyId` is the hex string of the company's `_id`, which is the form
+// registration expects. Fall back to the jobcode's own companyId in case the joined
+// company document ever comes back without the denormalised field.
+const ciCompanyId = computed(() =>
+  ciCompany.value ? ciCompany.value.companyId || jobcodeData.value?.companyId?.$oid : undefined,
+)
+
+const consentMessage = computed(() => {
+  const source = ciCompany.value || companyInfo.value
   return t('signup.consentLabel', {
     companyName: source?.compName || 'Find & Hire',
     TC: source?.companyTermsCondition || 'https://find-hire.com/terms-and-conditions',
@@ -87,6 +100,10 @@ const register = handleSubmit(async values => {
       email: values.email,
       password: values.password,
       userType: 'Candidate',
+      // Binds the account to the tenant so the backend flags it as a CI candidate. This is
+      // set once at registration and can never be changed afterwards, so omitting it here
+      // permanently leaves candidates who signed up through a CI interview as regular ones.
+      companyId: ciCompanyId.value,
     })
     await authStore.login({
       username: values.email,

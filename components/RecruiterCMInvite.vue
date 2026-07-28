@@ -364,6 +364,21 @@ watch(
     // more than one timer writing to the shared `inviteList` ref.
     stopPolling()
     if (newVal) {
+      // BaseDialog unmounts its slot content on close, which unregisters the
+      // vee-validate fields and empties the `invites` field array. Re-seed a
+      // default row on open so the input fields always reappear (otherwise only
+      // "Add Another" shows until the user clicks it).
+      if (!fields.value.length) {
+        push({
+          // Mirror `initialValues` + the `route.query.email` watchEffect below —
+          // the email input is readonly whenever that query param is set, so the
+          // re-seeded row must carry it or it would render readonly-and-empty.
+          email: (typeof route.query.email === 'string' && route.query.email) || props.candidateData?.email || '',
+          firstName: props.candidateData?.firstName || '',
+          lastName: props.candidateData?.lastName || '',
+          template: '',
+        })
+      }
       // inviteList is a store-level ref shared across all bookingIds. Reset it
       // on every open so a previous JC's rows can't leak into the current JC's
       // dialog while the new fetch is in flight.
