@@ -163,6 +163,13 @@ export type UpdateCandidateProfilePayload = {
   candidateNationality?: string
   candidateDOB?: string
   closeUpConnected?: boolean
+  /**
+   * CI candidates only. Consent flag on the candidate document that every recruiter-edit
+   * endpoint gates on (`"recruiterEdit" == true`); defaults to false server-side and is
+   * only writable through the candidate's own POST /v1/profile/candidate/update.
+   * Set centrally in `candidateStore.updateProfile` — do not pass it per call site.
+   */
+  recruiterEdit?: boolean
 }
 
 export type AddSkillResponse = {

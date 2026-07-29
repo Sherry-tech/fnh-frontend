@@ -122,6 +122,10 @@ const isEditable = computed(() => {
     // only hide on an explicit false — the flag is typed on corporateInfo but if the
     // info endpoint ever omits it we must not blank out editing for everyone
     recruiterInfo.value?.corporateInfo.candidateEdit !== false &&
+    // per-candidate consent. The company-level `candidateEdit` flag above only says the
+    // feature is bought; this one is the "recruiter editing not enabled" arm of the API's
+    // 403 and is what actually differs per candidate, so it must be checked too.
+    candidateDetails.value?.recruiterEdit === true &&
     !!recruiterCompanyId &&
     candidateDetails.value?.companyId === recruiterCompanyId
   )

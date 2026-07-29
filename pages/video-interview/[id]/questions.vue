@@ -212,7 +212,11 @@ const stopAllRunningTimers = () => {
   questionTime.value = QUESTIONTIME
   answerCountdownTime.value = ANSWERCOUNTDOWNTIME
   redoCountdownTime.value = REDOCOUNTDOWNTIME
-  answerTime.value = ANSWERTIME
+  // Reset to the recruiter-configured answer time for this question, not the constant —
+  // startRecording() calls this right before answerTimer.start(), so a hardcoded reset here
+  // would override the value startQuestion() read from the jobcode and every recording would
+  // count down from ANSWERTIME instead.
+  answerTime.value = currentQuestion.value?.questionAnswerTime ?? ANSWERTIME
   // console.log(questionTime.value)
 }
 
@@ -255,7 +259,10 @@ const answerTime = ref(ANSWERTIME)
 const answerTimer = createInterval(() => {
   answerTime.value--
   if (!currentQuestion.value) return
-  if (answerTime.value === currentQuestion.value.questionAnswerTime - ENABLE_STOP_RECORDING)
+  // `<=` not `===`: a strict equality only ever matches one exact tick value, so any drift
+  // between answerTime's starting value and questionAnswerTime left the button disabled for
+  // the whole recording. The flag is only cleared in startQuestion(), so latching it on is safe.
+  if (answerTime.value <= currentQuestion.value.questionAnswerTime - ENABLE_STOP_RECORDING)
     enableStopRecording.value = true
   if (answerTime.value < 1) {
     stopRecordingSession()

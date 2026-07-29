@@ -169,7 +169,13 @@ export const useCandidateStore = defineStore(
 
     const updateProfile = async (payload: UpdateCandidateProfilePayload) => {
       try {
-        await candidateRepo.updateProfile(payload)
+        // CI candidates implicitly grant their tenant's recruiters edit rights (same rule as
+        // v1's `createProfileData`, candidate-box.component.vue:995). The flag defaults to false
+        // server-side and this endpoint is its only writer, so without this every recruiter edit
+        // 403s with "…or recruiter editing not enabled". Applied here rather than at the four
+        // updateProfile call sites so no future one can forget it.
+        const isCICandidate = candidateDetails.value?.corporateIdentityCandidate
+        await candidateRepo.updateProfile(isCICandidate ? { ...payload, recruiterEdit: true } : payload)
       } catch (e) {
         if (isAxiosError(e)) {
           const message = e?.response?.data
