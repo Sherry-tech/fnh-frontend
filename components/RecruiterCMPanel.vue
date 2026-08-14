@@ -91,45 +91,44 @@
   <!-- AI Evaluation (render only when evalData is provided) -->
   <div
     v-if="evalData && !notesMode && !hideEvalBlock"
-    class="relative float-right mx-6 my-4 w-3/4 max-w-[1200px] rounded-2xl border border-secondary-200 bg-secondary-50/60 p-6 pt-12"
+    class="relative mx-auto my-4 w-3/4 max-w-[1200px] rounded-2xl border-2 border-secondary-300 bg-gradient-to-b from-secondary-50 to-white p-6 pt-12"
   >
     <!-- Match badge (based on overall score) -->
     <div
       v-if="matchLabel"
-      class="absolute -top-6 left-1/2 z-10 -translate-x-1/2 select-none rounded-full px-5 py-3 text-center text-xl font-extrabold uppercase tracking-wide text-white shadow-lg"
-      :class="matchBadgeBg"
+      class="absolute -top-6 left-1/2 z-10 -translate-x-1/2 select-none rounded-full bg-secondary-600 px-5 py-3 text-center text-xl font-extrabold uppercase tracking-wide text-white shadow-lg"
     >
       {{ matchLabel }}
     </div>
 
-    <div class="mb-6 text-2xl font-semibold text-green-500">✨ AI Evaluation</div>
+    <div class="mb-6 text-2xl font-semibold text-secondary-600">AI Evaluation</div>
 
     <div class="flex flex-wrap gap-7">
       <div>
         <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Relevance</div>
-        <div class="text-2xl font-semibold" :class="scoreTextColor">
+        <div class="text-2xl font-semibold text-secondary-600">
           {{ formatPercent(evalData?.scores?.relevance) }}
         </div>
       </div>
       <div>
         <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Experience</div>
-        <div class="text-2xl font-semibold" :class="scoreTextColor">
+        <div class="text-2xl font-semibold text-secondary-600">
           {{ formatPercent(evalData?.scores?.experience) }}
         </div>
       </div>
       <div>
         <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Skills match</div>
-        <div class="text-2xl font-semibold" :class="scoreTextColor">
+        <div class="text-2xl font-semibold text-secondary-600">
           {{ formatPercent(evalData?.scores?.skills_match) }}
         </div>
       </div>
       <div>
         <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Overall score</div>
-        <div class="text-2xl font-semibold" :class="scoreTextColor">{{ formatPercent(evalData?.scores?.overall) }}</div>
+        <div class="text-2xl font-semibold text-secondary-600">{{ formatPercent(evalData?.scores?.overall) }}</div>
       </div>
     </div>
 
-    <p v-if="evalData?.summary" class="mt-6 leading-relaxed text-surface-700">
+    <p v-if="evalData?.summary" class="mt-6 leading-relaxed text-surface-500">
       {{ evalData.summary }}
     </p>
   </div>
@@ -270,32 +269,6 @@ const matchLabel = computed(() => {
   if (matchTier.value === 'good') return 'GOOD MATCH'
   if (matchTier.value === 'potential') return 'POTENTIAL'
   return ''
-})
-
-const matchBadgeBg = computed(() => {
-  switch (matchTier.value) {
-    case 'best':
-      return 'bg-gradient-to-r from-emerald-500 to-emerald-600'
-    case 'good':
-      return 'bg-gradient-to-r from-blue-500 to-blue-600'
-    case 'potential':
-      return 'bg-gradient-to-r from-amber-500 to-orange-500'
-    default:
-      return 'bg-surface-400'
-  }
-})
-
-const scoreTextColor = computed(() => {
-  switch (matchTier.value) {
-    case 'best':
-      return 'text-green-500'
-    case 'good':
-      return 'text-blue-600'
-    case 'potential':
-      return 'text-orange-600'
-    default:
-      return 'text-surface-600'
-  }
 })
 
 const statusColors = {

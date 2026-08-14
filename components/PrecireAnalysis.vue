@@ -52,7 +52,12 @@ const getBarColor = (precireValueTitle: string, precireValue: number) => {
     return obj.precireResult.toLocaleLowerCase() == precireValueTitle
   })?.optimalValue
   const val = Math.round(precireValue / 10)
-  if (!aspireValue) return '#B9BCC0'
+  // No optimal value for this category/trait — fall back to colouring by the candidate result itself
+  if (!aspireValue) {
+    if (val >= 7) return '#35A49D'
+    if (val >= 4) return '#FABC60'
+    return '#EF4136'
+  }
   if (Math.abs(val - aspireValue) <= 1) {
     return '#35A49D'
   }
