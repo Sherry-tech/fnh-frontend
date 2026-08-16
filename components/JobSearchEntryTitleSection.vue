@@ -1,7 +1,7 @@
 <template>
   <div class="ml-2 cursor-pointer hover:text-secondary-500" @click="navToJobAdPage">
     <!-- Job title -->
-    <h1 class="custom-line-height mb-1 line-clamp-2 max-h-[36px] overflow-hidden font-bold lg:text-lg">
+    <h1 class="custom-line-height mb-1 line-clamp-2 h-[36px] overflow-hidden font-bold lg:text-lg">
       {{ job.jobTitle }}
     </h1>
     <!-- Company name and job published time -->

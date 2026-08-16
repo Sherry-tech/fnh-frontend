@@ -4,10 +4,16 @@
     :key="index"
     class="group overflow-hidden rounded-lg border-gray-200 bg-white md:flex md:flex-row-reverse md:border-none md:p-4 lg:overflow-hidden"
   >
-    <div class="border-b md:max-w-[280px] md:rounded-lg md:border-none xl:flex xl:w-[480px] xl:max-w-none">
-      <JobSearchMedia :job="job" />
+    <!-- Fixed box so every card's media reads the same size regardless of the
+         thumbnail's own aspect ratio or how tall the text column happens to be -->
+    <div
+      class="aspect-video w-full shrink-0 self-start overflow-hidden border-b md:w-[280px] md:rounded-lg md:border-none xl:w-[380px]"
+    >
+      <JobSearchMedia :job="job" cover />
     </div>
-    <div class="w-full p-4 md:mr-4 md:border-r-4 md:border-r-gray-100 md:p-0">
+    <div
+      class="w-full min-w-0 p-4 md:mr-4 md:flex md:flex-col md:justify-between md:border-r-4 md:border-r-gray-100 md:p-0"
+    >
       <!-- ENTRY HEADER -->
       <div class="relative grid grid-cols-[auto_1fr_auto] items-start gap-2 pb-4">
         <BaseImage

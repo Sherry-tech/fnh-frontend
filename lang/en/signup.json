@@ -3,6 +3,7 @@
   "loginButton": "Login",
   "newAccountButton": "New Account",
   "forgotPasswordButton": "Forgot password",
+  "recruiterButton": "Recruiter",
   "emailInputLabel": "Email",
   "emailInputPlaceholder": "Enter E-mail",
   "passwordInputLabel": "Password",

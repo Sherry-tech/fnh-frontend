@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen w-screen bg-surface-100">
-    <Navbar />
+    <Navbar public />
     <slot />
     <Footer />
   </div>

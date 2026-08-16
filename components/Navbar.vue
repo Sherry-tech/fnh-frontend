@@ -1,6 +1,14 @@
 <template>
-  <nav class="bg-secondary-500">
-    <div class="grid grid-cols-3 items-center rounded-none bg-secondary-500 px-6 py-2 text-red-400 2xl:container">
+  <nav :class="showPublicBar ? 'border-b border-surface-200 bg-white' : 'bg-secondary-500'">
+    <!-- Logged out (public pages): white bar carrying the login form, like v1 -->
+    <div v-if="showPublicBar" class="flex items-center justify-between gap-4 px-6 py-2 2xl:container">
+      <NuxtLink to="/jobs" class="min-w-0">
+        <img :src="companyLogo" alt="metru-logo" class="inline-block h-10 md:h-12 lg:h-16" />
+      </NuxtLink>
+      <NavbarLoginForm />
+    </div>
+
+    <div v-else class="grid grid-cols-3 items-center rounded-none bg-secondary-500 px-6 py-2 text-red-400 2xl:container">
       <div class="block lg:col-span-1 lg:hidden">
         <BaseIcon class="text-3xl text-white prime-bars hover:cursor-pointer" @click="toggleSidebar" />
       </div>
@@ -35,12 +43,17 @@
 </template>
 
 <script setup lang="ts">
+// Only the public shell (layouts/default.vue) may show the white login bar, so
+// logging out of a role layout keeps the teal bar until the route changes
+// instead of flashing a login form into the candidate/recruiter chrome.
+// Not named `props`: the PrimeMenu #item slot below already binds a `props`
+const { public: isPublicShell = false } = defineProps<{ public?: boolean }>()
+
 const authStore = useAuthStore()
 const candidateStore = useCandidateStore()
 const { candidateInfo, candidateDetails, isCI: isCICan } = storeToRefs(candidateStore)
-const { isRecruiter, isCandidate } = storeToRefs(authStore)
+const { isRecruiter, isCandidate, isLoggedIn } = storeToRefs(authStore)
 const router = useRouter()
-const { isLoggedIn } = authStore
 const { recruiterInfo, isCI } = storeToRefs(useRecruiterStore())
 const { companyInfo } = storeToRefs(useAuthStore())
 
@@ -56,7 +69,11 @@ const toggle = (event: Event) => {
   menu.value.toggle(event)
 }
 
+const showPublicBar = computed(() => isPublicShell && !isLoggedIn.value)
+
 const companyLogo = computed(() => {
+  // The public bar is white, so the light logo would be invisible on it
+  if (showPublicBar.value) return '/logos/find-hire-logo-dark.svg'
   if (isCandidate.value) {
     return isCICan.value
       ? candidateDetails.value?.corporateInfo && candidateDetails.value?.corporateInfo[0].companyLogo
