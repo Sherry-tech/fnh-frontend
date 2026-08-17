@@ -29,9 +29,9 @@
         />
         <!-- <img src="/candidateManagement/ai-2.png" class="max-w-[25px]" /> -->
         <BaseIcon
-          v-tooltip.top="'Analysis'"
-          class="cursor-pointer text-xl prime-chart-bar xl:text-2xl"
-          :class="[hidePrecire ? 'bg-slate-400' : '', { 'bg-secondary-500': precireMode }]"
+          v-tooltip.top="hidePrecire ? 'Analysis is only available for Jobcode products' : 'Analysis'"
+          class="text-xl prime-chart-bar xl:text-2xl"
+          :class="[hidePrecire ? 'cursor-default bg-slate-400' : 'cursor-pointer', { 'bg-secondary-500': precireMode }]"
           @click="!hidePrecire ? (precireMode = !precireMode) : null"
         />
         <BaseIcon
@@ -91,7 +91,7 @@
   <!-- AI Evaluation (render only when evalData is provided) -->
   <div
     v-if="evalData && !notesMode && !hideEvalBlock"
-    class="relative mx-auto my-4 w-3/4 max-w-[1200px] rounded-2xl border-2 border-secondary-300 bg-gradient-to-b from-secondary-50 to-white p-6 pt-12"
+    class="relative mx-6 my-4 rounded-2xl border-2 border-secondary-300 bg-gradient-to-b from-secondary-50 to-white p-6 pt-12"
   >
     <!-- Match badge (based on overall score) -->
     <div
@@ -103,7 +103,8 @@
 
     <div class="mb-6 text-2xl font-semibold text-secondary-600">AI Evaluation</div>
 
-    <div class="flex flex-wrap gap-7">
+    <!-- Spread the four scores across the full width instead of clustering them left -->
+    <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
       <div>
         <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Relevance</div>
         <div class="text-2xl font-semibold text-secondary-600">
@@ -138,7 +139,10 @@
       <span>Show full data</span>
       <BaseToggleSwitch v-model="showFullPrecireData" />
     </div>
-    <PrecireAnalysis :chart-data="precireData" :category="computedFieldOfActivity || ''" />
+    <!-- Candidates with no analysis record get the sample set (see fullPrecireData) -->
+    <div class="px-6 pb-4">
+      <PrecireAnalysis :chart-data="precireData" :category="computedFieldOfActivity || ''" full-width />
+    </div>
   </template>
 
   <template v-if="notesMode">
@@ -245,7 +249,7 @@ const showPopover = ref(false)
 const recruiterStore = useRecruiterStore()
 const { t } = useI18n()
 const { confirm } = useConfirm()
-const { isJCPro, aiAnalysisFieldOfActivity } = storeToRefs(useJobcodeStore())
+const { aiAnalysisFieldOfActivity } = storeToRefs(useJobcodeStore())
 const { recruiterInfo, isCI } = storeToRefs(recruiterStore)
 const candidateManagementStore = useCandidateManagementStore()
 const { candidateStatuses } = storeToRefs(candidateManagementStore)
@@ -331,10 +335,14 @@ const handleDelete = async () => {
   candidateManagementStore.removeApplicant(candidate.value.userEmail!)
 }
 
+const dummyPrecire = useDummyPrecire()
+
 const fullPrecireData = computed(() => {
-  return props.candidateDetails.precireData.length && props.candidateDetails.precireData[0].precireResult
-    ? props.candidateDetails.precireData[0].precireResult
-    : []
+  const result = props.candidateDetails.precireData?.[0]?.precireResult ?? []
+  // No analysis on record — resolve the sample set here rather than letting
+  // PrecireAnalysis do it, so the slice below still trims it to 5 traits and
+  // "Show full data" keeps toggling between the summary and the full chart.
+  return result.length ? result : dummyPrecire
 })
 
 const precireData = computed(() => {
@@ -344,8 +352,11 @@ const precireData = computed(() => {
   return fullPrecireData.value.slice(0, 5)
 })
 
+// Available on every Jobcode booking (Pro and standard). JobAd bookings have no
+// video interview, so there is nothing to analyse.
 const hidePrecire = computed(() => {
-  return !isJCPro.value
+  const id = props.jobcodeId
+  return !id || id === 'null' || id === 'undefined'
 })
 
 const computedFieldOfActivity = computed(() => {

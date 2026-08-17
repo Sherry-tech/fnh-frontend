@@ -17,6 +17,12 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // Opt-in: let the chart fill its section instead of the 800px reading width
+  // the closeup/PDF pages rely on.
+  fullWidth: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const optimalValuesData = usePrecireOptimalValues()
@@ -96,6 +102,9 @@ const chartDataProcessed = computed(() => {
 
 const chartOptions = computed(() => {
   return {
+    // Full width would otherwise scale the height with the 2:1 default ratio and
+    // push the chart off screen — pin it to the wrapper's height instead.
+    maintainAspectRatio: !props.fullWidth,
     scales: {
       y: {
         beginAtZero: true,
@@ -203,9 +212,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[800px] rounded-lg border border-gray-300 p-4">
-    <div class="relative">
-      <BaseChart type="bar" :data="chartDataProcessed" :options="chartOptions" />
+  <div class="mx-auto w-full rounded-lg border border-gray-300 p-4" :class="fullWidth ? 'max-w-none' : 'max-w-[800px]'">
+    <div class="relative" :class="{ 'h-[320px] md:h-[400px] xl:h-[440px]': fullWidth }">
+      <BaseChart
+        type="bar"
+        :data="chartDataProcessed"
+        :options="chartOptions"
+        :class="{ 'h-full w-full': fullWidth }"
+      />
       <slot name="wrapper" v-if="$slots.wrapper" />
     </div>
     <div v-if="hoveredLabel" class="mt-4 text-center">
