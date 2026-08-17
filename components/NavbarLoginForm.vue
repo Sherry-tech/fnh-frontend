@@ -16,7 +16,7 @@
       outlined
       class="!min-w-0 hidden px-4 sm:inline-flex"
       :label="$t('signup.recruiterButton')"
-      @click="router.push('/signup/newAccount')"
+      @click="router.push(recruiterSignupRoute)"
     />
   </div>
 
@@ -41,7 +41,7 @@
       outlined
       class="!min-w-0 px-6 xl:!min-w-36"
       :label="$t('signup.recruiterButton')"
-      @click="router.push('/signup/newAccount')"
+      @click="router.push(recruiterSignupRoute)"
     />
   </form>
 </template>
@@ -52,6 +52,10 @@ import * as yup from 'yup'
 const auth = useAuthStore()
 const router = useRouter()
 const queryParams = useQueryParams()
+
+// This CTA says "Recruiter", so the signup form has to open with Recruiter
+// pre-selected instead of the Candidate default.
+const recruiterSignupRoute = '/signup/newAccount?userType=Recruiter'
 
 const { handleSubmit } = useForm({
   validationSchema: toTypedSchema(

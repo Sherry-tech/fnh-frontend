@@ -1,7 +1,10 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
   <div id="JSCon">
-    <div v-if="pageState === 'loading'" class="mx-auto my-9 max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
+    <div
+      v-if="pageState === 'loading'"
+      class="mx-auto my-9 w-full max-w-[420px] px-4 md:max-w-none md:px-0 xl:max-w-[1080px]"
+    >
       <Loading />
       <Loading />
       <Loading />
@@ -27,19 +30,26 @@
         <PrimeTabPanel value="0" class="rounded-lg">
           <div class="mx-auto grid gap-6">
             <!-- <BaseButton severity="secondary" label="filters" badge="2" /> -->
-            <div class="flex flex-nowrap items-center justify-center gap-6 rounded-lg bg-white p-6">
+            <div
+              class="flex flex-wrap items-center justify-center gap-4 rounded-lg bg-white p-4 md:flex-nowrap md:gap-6 md:p-6"
+            >
               <BaseInput
-                class="flex-1"
+                class="w-full md:flex-1"
                 placeholder="Enter job title, position or company"
                 name="textSearch"
                 type="text"
               />
-              <BaseButton class="" label="Search" severity="secondary" @click="handleTextSearch" />
+              <BaseButton
+                class="!min-w-0 flex-1 px-6 md:!min-w-36 md:flex-none"
+                label="Search"
+                severity="secondary"
+                @click="handleTextSearch"
+              />
               <BaseButton
                 label="Filters"
                 severity="secondary"
                 icon="pi pi-filter text-base"
-                class="shadow-none"
+                class="!min-w-0 flex-1 px-6 shadow-none md:!min-w-36 md:flex-none"
                 :badge="`${filtersCount}`"
                 @click="() => toggleFilters(!showFilters)"
                 :outlined="filtersCount === 0"
@@ -113,21 +123,31 @@
         </PrimeTabPanel>
       </PrimeTabPanels>
     </PrimeTabs>
-    <div v-else-if="pageState === 'ready'" class="mx-auto my-9 max-w-[420px] md:w-full md:max-w-none xl:max-w-[1080px]">
+    <div
+      v-else-if="pageState === 'ready'"
+      class="mx-auto my-9 w-full max-w-[420px] px-4 md:max-w-none md:px-0 xl:max-w-[1080px]"
+    >
       <!-- <BaseButton severity="secondary" label="filters" badge="2" /> -->
-      <div class="flex flex-nowrap items-center justify-center">
+      <!-- Wraps below `md`: the input plus two min-width buttons cannot share one
+           row on a phone without pushing the page into horizontal overflow. -->
+      <div class="mb-4 flex flex-wrap items-center justify-center gap-4 md:flex-nowrap">
         <BaseInput
-          class="mb-4 mr-4 flex-1"
+          class="w-full md:flex-1"
           placeholder="Enter job title, position or company"
           name="textSearch"
           type="text"
         />
-        <BaseButton class="mb-4 mr-4" label="Search" severity="secondary" @click="handleTextSearch" />
+        <BaseButton
+          class="!min-w-0 flex-1 px-6 md:!min-w-36 md:flex-none"
+          label="Search"
+          severity="secondary"
+          @click="handleTextSearch"
+        />
         <BaseButton
           label="Filters"
           severity="secondary"
           icon="pi pi-filter text-base"
-          class="mb-4"
+          class="!min-w-0 flex-1 px-6 md:!min-w-36 md:flex-none"
           :badge="`${filtersCount}`"
           @click="() => toggleFilters(!showFilters)"
           :outlined="filtersCount === 0"

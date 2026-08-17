@@ -111,6 +111,14 @@ const userTypes = ref([
   { label: 'Candidate', value: 'Candidate' },
 ])
 
+// Entry points that already know the role (e.g. the navbar's "Recruiter" button)
+// pass `?userType=` so the dropdown opens on that role instead of the Candidate
+// default.
+const route = useRoute()
+const defaultUserType =
+  userTypes.value.find(type => type.value.toLowerCase() === String(route.query.userType || '').toLowerCase()) ||
+  userTypes.value[1]
+
 const validateIfRecruiter = () =>
   yup
     .string()
@@ -133,7 +141,7 @@ const { values, handleSubmit } = useForm({
           label: yup.string(),
           value: yup.string(),
         })
-        .default(userTypes.value[1])
+        .default(defaultUserType)
         .required(),
       firstname: yup.string().min(2).max(30).alpha_spaces().required(),
       lastname: yup.string().min(2).max(30).alpha_spaces().required(),

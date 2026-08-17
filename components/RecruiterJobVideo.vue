@@ -2,12 +2,14 @@
   <div>
     <RecruiterJobAdGallery :images="images" :selectedImages="selectedImages" @selectImage="selectImage" />
     <BaseSection title="JobAD Thumbnail" class="mb-4" border>
-      <div class="flex items-center gap-8">
-        <div class="h-48 w-72">
+      <!-- Stacks below `sm`: the fixed 288px preview next to the button column
+           does not fit a phone-width column. -->
+      <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
+        <div class="h-48 w-full max-w-72 sm:w-72">
           <BaseSkeleton width="250px" height="160px" v-if="thumbnailLoading" />
           <BaseImage v-else :src="thumbnail || '/images/hiring-jobvideo.png'" pt:image="h-full w-full object-cover" />
         </div>
-        <div>
+        <div class="w-full sm:w-auto">
           <p class="text-sm text-gray-500">Upload picture .png or .jpg max. 2 MB</p>
           <div class="mt-4 flex flex-col gap-4">
             <BaseButton v-if="!thumbnail" @click="open">Add</BaseButton>
@@ -27,7 +29,7 @@
         </div>
       </div>
 
-      <div v-else class="grid grid-cols-2 gap-8 overflow-y-scroll">
+      <div v-else class="grid grid-cols-1 gap-8 overflow-y-auto md:grid-cols-2">
         <div v-if="selectedVideo" class="flex flex-col gap-4">
           <BaseVideoPlayer :poster-image="videoPlaceholder" :videoUrl="selectedVideo" showPlayIcon />
         </div>
@@ -107,8 +109,8 @@
         </div>
       </div>
     </BaseSection>
-    <div class="mt-8 flex justify-between">
-      <div class="flex gap-2">
+    <div class="mt-8 flex flex-wrap justify-between gap-4">
+      <div class="flex flex-wrap gap-2">
         <BaseButton @click="emit('previous')">Previous</BaseButton>
         <BaseButton @click="save">Save</BaseButton>
       </div>

@@ -9,7 +9,9 @@
         :lastName="candidateInfo?.lastName"
         :profilePic="candidateDetails?.cProfilePic"
       />
-      <section class="min-h-screen w-screen overflow-x-auto">
+      <!-- `w-full min-w-0`, not `w-screen`: 100vw inside the `px-6` row overflowed
+           the viewport, so every page scrolled sideways on phones. -->
+      <section class="min-h-screen w-full min-w-0 overflow-x-auto">
         <NuxtPage />
       </section>
     </div>
