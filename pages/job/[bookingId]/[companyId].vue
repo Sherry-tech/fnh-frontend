@@ -1,5 +1,7 @@
 <template>
-  <div :class="[!isLoggedIn ? 'my-9' : '']" class="mx-auto px-4 lg:px-0">
+  <!-- Same measure as the job search, so the ad does not sprawl across a wide
+       monitor once it is laid out as two columns. -->
+  <div :class="[!isLoggedIn ? 'my-9' : '']" class="mx-auto w-full px-4 xl:max-w-[1200px]">
     <JobAdDetail :bookingId="route.params.bookingId" :companyId="route.params.companyId" />
   </div>
 </template>
