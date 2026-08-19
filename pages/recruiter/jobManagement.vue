@@ -2,7 +2,7 @@
   <div v-if="recruiterInfo">
     <RecruiterJobManagement v-if="!isCI" @openConfigureDialog="openConfigureDialog" />
     <RecruiterJobManagementCI v-else @openConfigureDialog="openConfigureDialog" />
-    <GenerateInterviewQuestions ref="genQuestions" @navigate="navigateToJobEdit" />
+    <GenerateInterviewQuestions ref="genQuestions" @navigate="navigateToJobEdit" @saved="refreshJobList" />
     <BaseDialog v-model:visible="visible" pt:header="p-2">
       <div class="my-4 flex flex-col items-center">
         <div class="flex h-20 w-20 items-center justify-center rounded-full bg-secondary-100">
@@ -27,25 +27,41 @@
 
 <script setup lang="ts">
 import GenerateInterviewQuestions from '~/components/GenerateInterviewQuestions.vue'
+// Default export, so it is not auto-imported like the other stores.
+import useJobManagementStore from '~/stores/jobManagementStore'
+import type { Product } from '~/ts/types/jobManagement.types'
 
 const { recruiterInfo, isCI } = storeToRefs(useRecruiterStore())
+const { getInactiveList } = useJobManagementStore()
 const genQuestions = ref<InstanceType<typeof GenerateInterviewQuestions> | null>(null)
 const visible = ref(false)
-const jobData = ref<any>(null)
+const jobData = ref<Product | null>(null)
 
-const openConfigureDialog = (data: any) => {
+const openConfigureDialog = (data: Product) => {
   visible.value = true
   jobData.value = data
 }
 
+/**
+ * The wizard creates the jobcode itself now, so the list it was opened from is out of date — it
+ * would still offer "Create" (and re-prompt for AI assistance) for a booking that already has one.
+ */
+const refreshJobList = async () => {
+  try {
+    await getInactiveList()
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 const openGenQuestions = () => {
   visible.value = false
-  console.log('genQuestions: ', genQuestions.value)
-  genQuestions.value?.show()
+  genQuestions.value?.show(jobData.value)
 }
 
 const navigateToJobEdit = async () => {
   const data = jobData.value
+  if (!data) return
   await navigateTo({
     path: '/recruiter/jobEdit',
     query: {

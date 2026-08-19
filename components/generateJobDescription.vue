@@ -85,12 +85,12 @@
       <BaseButton
         class="font-semibold"
         severity="secondary"
-        :disabled="!description.trim() || isLoadingJobQuestions || isLoadingJobDescription"
+        :disabled="!description.trim() || isLoadingJobQuestions || isLoadingJobDescription || isSaving"
         @click="genQues"
       >
         <BaseIcon class="prime text-lg prime-bolt" />
         Generate questions
-        <i v-if="isLoadingJobQuestions" class="pi pi-spin pi-spinner-dotted text-lg" />
+        <i v-if="isLoadingJobQuestions || isSaving" class="pi pi-spin pi-spinner-dotted text-lg" />
       </BaseButton>
     </div>
   </section>
@@ -98,14 +98,21 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
+import type { Product } from '~/ts/types/jobManagement.types'
+
+const props = defineProps<{
+  jobData?: Product | null
+}>()
 
 const emit = defineEmits<{
   prev: []
   next: []
+  saved: []
 }>()
 
 const genAIStore = useGenAIStore()
 const { jobDescription, isLoadingJobDescription, isLoadingJobQuestions } = storeToRefs(genAIStore)
+const { isSaving, saveJobcode } = useAIJobcodeSave(() => props.jobData)
 const maxChars = 2000
 
 const { values, setFieldValue } = useForm({
@@ -153,6 +160,9 @@ const genQues = async () => {
   try {
     genAIStore.updateJobDescription(description.value)
     await genAIStore.getJobInterviewQuestions(description.value)
+    // Persist as soon as the questions exist, so leaving the wizard on step 3 still keeps them.
+    // A failed save is not worth blocking on here — step 3's Continue saves again.
+    if (await saveJobcode()) emit('saved')
     emit('next')
   } catch (e) {
     console.error(e)

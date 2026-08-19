@@ -163,13 +163,23 @@
 
             <BaseStepPanel :value="2">
               <div v-if="step === 2">
-                <GenerateJobDescription @prev="previousStep" @next="nextStep" />
+                <GenerateJobDescription
+                  :job-data="jobData"
+                  @prev="previousStep"
+                  @next="nextStep"
+                  @saved="hasSaved = true"
+                />
               </div>
             </BaseStepPanel>
 
             <BaseStepPanel :value="3">
               <div v-if="step === 3">
-                <GeneratedQuestions @prev="previousStep" @navigate="emit('navigate')" />
+                <GeneratedQuestions
+                  :job-data="jobData"
+                  @prev="previousStep"
+                  @saved="hasSaved = true"
+                  @navigate="emit('navigate')"
+                />
               </div>
             </BaseStepPanel>
           </div>
@@ -181,6 +191,7 @@
 
 <script setup lang="ts">
 import * as yup from 'yup'
+import type { Product } from '~/ts/types/jobManagement.types'
 
 const genAIStore = useGenAIStore()
 const {
@@ -196,6 +207,8 @@ const {
 } = storeToRefs(genAIStore)
 const visible = ref(false)
 const step = ref<number>(1)
+const jobData = ref<Product | null>(null)
+const hasSaved = ref(false)
 
 const { employmentTypes } = useEmploymentTypes()
 const { countriesList } = useCountriesList()
@@ -232,7 +245,16 @@ const { values, setFieldValue, validate } = useForm({
 
 const emit = defineEmits<{
   navigate: []
+  saved: []
 }>()
+
+// The wizard now creates the jobcode itself, so the job list behind it is stale once it closes —
+// covers every close path (the X, backdrop, escape), not just `closeDialog`.
+watch(visible, isVisible => {
+  if (isVisible || !hasSaved.value) return
+  hasSaved.value = false
+  emit('saved')
+})
 
 const isStepOneValid = computed(
   () =>
@@ -289,7 +311,9 @@ const previousStep = () => {
   if (step.value > 1) step.value -= 1
 }
 
-const show = () => {
+const show = (data?: Product | null) => {
+  jobData.value = data ?? null
+  hasSaved.value = false
   visible.value = true
   step.value = 1
   hydrateForm()

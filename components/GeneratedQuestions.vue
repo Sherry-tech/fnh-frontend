@@ -69,16 +69,25 @@
         <BaseIcon class="ph-caret-left" />
         Back
       </BaseButton>
-      <BaseButton class="font-semibold" severity="secondary" @click="emit('navigate')"> Continue </BaseButton>
+      <BaseButton class="font-semibold" severity="secondary" :loading="isSaving" @click="saveAndContinue">
+        Continue
+      </BaseButton>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
+import type { Product } from '~/ts/types/jobManagement.types'
+
+const props = defineProps<{
+  jobData?: Product | null
+}>()
 
 const genAIStore = useGenAIStore()
 const { jobTitle, jobDescription, jobQuestions, isLoadingJobQuestions } = storeToRefs(genAIStore)
+const { isSaving, canSave, hasQuestions, saveJobcode } = useAIJobcodeSave(() => props.jobData)
+const { showError } = useMetruToast()
 
 const truncate = (text: string, max = 240) => {
   const s = (text ?? '').trim()
@@ -89,6 +98,7 @@ const truncate = (text: string, max = 240) => {
 const emit = defineEmits<{
   prev: []
   navigate: []
+  saved: []
 }>()
 
 const MAX_QUESTIONS = 10
@@ -112,6 +122,28 @@ const deleteQuestion = (index: number) => {
 const addCustomQuestion = () => {
   if (!canAddCustomQuestion.value) return
   genAIStore.addCustomJobQuestion('')
+}
+
+/**
+ * Step 2 already saved these questions, so this re-save is what carries over any edits, reorders
+ * or deletions made here before the jobcode editor takes over.
+ */
+const saveAndContinue = async () => {
+  if (!canSave.value) {
+    emit('navigate')
+    return
+  }
+
+  if (!hasQuestions.value) {
+    showError({ message: 'Please add at least one question to continue' })
+    return
+  }
+
+  // Stay put on failure so the recruiter can retry rather than land on a stale editor.
+  if (!(await saveJobcode())) return
+
+  emit('saved')
+  emit('navigate')
 }
 
 const regenerateQuestions = async () => {

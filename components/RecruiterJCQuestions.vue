@@ -18,12 +18,15 @@
         @delete="deleteQuestion"
       />
     </div>
-    <div v-if="jobCodeQuestions.length < 10" class="flex justify-end">
-      <BaseButton theme="secondary" @click="addQuestion">
+    <div class="flex justify-end gap-x-2">
+      <BaseButton v-if="jobCodeQuestions.length < 10" theme="secondary" @click="addQuestion">
         <template #icon>
           <BaseIcon name="pi pi-plus" />
         </template>
         {{ t('jobManagement.JC.addQuestion') }}
+      </BaseButton>
+      <BaseButton severity="secondary" @click="emit('save')">
+        {{ t('jobManagement.JC.save') }}
       </BaseButton>
     </div>
   </div>
@@ -41,7 +44,8 @@ const jobcodeStore = useJobcodeStore()
 const genAIStore = useGenAIStore()
 const { jobQuestions } = storeToRefs(genAIStore)
 const { jobCodeQuestions } = storeToRefs(jobcodeStore)
-const emit = defineEmits(['validateQuestions'])
+// `save` is handled by RecruiterJobCode, which owns the full-jobcode validation the write needs.
+const emit = defineEmits(['validateQuestions', 'save'])
 const route = useRoute()
 const companyId = computed(() => String(route.query.companyId || ''))
 const bookingId = computed(() => String(route.query.bookingId || ''))

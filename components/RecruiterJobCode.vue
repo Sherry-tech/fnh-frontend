@@ -34,6 +34,7 @@
                 @validateQuestions="getQuestionValidation"
                 @validateInfo="getInfoValidation"
                 @validateField="getFieldValidation"
+                @save="saveWithoutLeaving"
               />
             </div>
           </BaseAccordionContent>
@@ -70,25 +71,17 @@ const props = defineProps<{
 }>()
 
 const route = useRoute('recruiter-jobEdit')
-const { recruiterInfo } = useRecruiterStore()
 const router = useRouter()
 const companyId = computed(() => String(route.query.companyId || ''))
 const bookingId = computed(() => String(route.query.bookingId || ''))
 const jobAd = computed(() => route.query.mainProduct === 'Job Advertisement')
-const { updateJC, createJC, getJobCodeByBookingId } = useJobcodeStore()
-const { isJCPro } = storeToRefs(useJobcodeStore())
+// The payload is assembled in the store now, so this only needs what the buttons themselves read.
+const { getJobCodeByBookingId, upsertJobcode } = useJobcodeStore()
+const { isJCPro, jobcodeDataByBookingId, jobCodeQuestions } = storeToRefs(useJobcodeStore())
 const { showSuccess, showError } = useMetruToast()
-const {
-  jobcodeDataByBookingId,
-  jobCodeQuestions,
-  transcriptionLanguage,
-  mergeType,
-  jobcodeGeneralInfo,
-  jobcodeSettings,
-  aiAnalysisFieldOfActivity,
-} = storeToRefs(useJobcodeStore())
 const { confirm } = useConfirm()
 const loading = ref<boolean>(false)
+const isSaving = ref<boolean>(false)
 const jobcodeDetail = computed(() =>
   jobcodeDataByBookingId.value.length ? jobcodeDataByBookingId.value[0] : undefined,
 )
@@ -111,38 +104,59 @@ let _validateQuestions: Function
 let infoValidation: Function
 let _validateField: Function
 
+/** Shared by every write path so Preview, Save and the questions panel cannot drift apart. */
+const validateJC = async () => {
+  const info = await infoValidation()
+  const validateQues = await _validateQuestions()
+  if (_validateField) {
+    const field = await _validateField()
+    if (!field.valid) {
+      showError({ message: 'Please correct errors' })
+      return false
+    }
+  }
+  if (!info.valid || !validateQues) {
+    showError({ message: 'Please correct errors' })
+    return false
+  }
+  if (isJCPro.value || route.query.precire === 'true') {
+    if (jobCodeQuestions.value.length < 7) {
+      showError({ message: 'Minimum 7 questions are required to generate an accurate AI analysis.' })
+      return false
+    }
+  }
+  return true
+}
+
 const handlePreview = async () => {
   try {
     if (props.disabled) {
       emit('next')
       return
     }
-    const info = await infoValidation()
-    const validateQues = await _validateQuestions()
-    if (_validateField) {
-      console.log('check', _validateField)
-      const field = await _validateField()
-      console.log('field: ', field)
-      if (!field.valid) {
-        showError({ message: 'Please correct errors' })
-        return
-      }
-    }
-    if (!info.valid || !validateQues) {
-      showError({ message: 'Please correct errors' })
-      return
-    }
-    if (isJCPro.value || route.query.precire === 'true') {
-      if (jobCodeQuestions.value.length < 7) {
-        showError({ message: 'Please add atleast 7 questions to proceed' })
-        return
-      }
-    }
+    if (!(await validateJC())) return
     await upsertJC()
-    getJobCodeByBookingId(bookingId.value)
     emit('next')
   } catch (e) {
     console.error(e)
+  }
+}
+
+/**
+ * Same write as Save, but keeps the recruiter on the editor — lets them persist question edits
+ * without being forced through the preview step first.
+ */
+const saveWithoutLeaving = async () => {
+  if (props.disabled || isSaving.value) return
+  try {
+    isSaving.value = true
+    if (!(await validateJC())) return
+    await upsertJC()
+    showSuccess({ message: 'Jobcode saved successfully' })
+  } catch (e) {
+    console.error(e)
+  } finally {
+    isSaving.value = false
   }
 }
 
@@ -166,25 +180,7 @@ const saveJC = async () => {
       navigateTo('/recruiter/jobManagement')
       return
     }
-    const info = await infoValidation()
-    const validateQues = await _validateQuestions()
-    if (_validateField) {
-      const field = await _validateField()
-      if (!field.valid) {
-        showError({ message: 'Please correct errors' })
-        return
-      }
-    }
-    if (!info.valid || !validateQues) {
-      showError({ message: 'Please correct errors' })
-      return
-    }
-    if (isJCPro.value || route.query.precire === 'true') {
-      if (jobCodeQuestions.value.length < 7) {
-        showError({ message: 'Please add atleast 7 questions to proceed' })
-        return
-      }
-    }
+    if (!(await validateJC())) return
     await upsertJC()
     showSuccess({ message: 'Jobcode saved successfully' })
     navigateTo('/recruiter/jobManagement')
@@ -193,37 +189,7 @@ const saveJC = async () => {
   }
 }
 
-const upsertJC = async () => {
-  console.log('upsertJC called')
-  const JC = jobcodeDataByBookingId.value[0]
-  const payload: any = {
-    jobcode_title: jobcodeGeneralInfo.value.jobcodeTitle,
-    questions: jobCodeQuestions.value,
-    aiFieldOfActivity: aiAnalysisFieldOfActivity.value,
-    selectedLanguage: transcriptionLanguage.value,
-    mergingOption: mergeType.value,
-    onBoardingTitle: jobcodeGeneralInfo.value.onboardingTitle,
-    onBoardingDescription: jobcodeGeneralInfo.value.description,
-    companyId: companyId.value,
-    bookingId: bookingId.value,
-    jobCodeDepartment: jobcodeSettings.value.departments,
-    createdBy: recruiterInfo?.email,
-    allowAttempts: jobcodeSettings.value.attempts,
-    precirePriority: ['positive', 'reliable', 'supportive'],
-    completeIL: true,
-    continueIL: jobcodeSettings.value.continueInterview,
-    uploadIL: jobcodeSettings.value.upload,
-    requestAttemptManual: jobcodeSettings.value.requestAttemptManual,
-    requestAttemptQty: jobcodeSettings.value.additionalRequest,
-    webexRooms: [{}],
-  }
-  if (JC?._id?.$oid) {
-    ;(payload.id = jobcodeDataByBookingId.value![0]._id.$oid), await updateJC(payload)
-  } else {
-    await createJC(payload)
-    await getJobCodeByBookingId(route.query.bookingId as string)
-  }
-}
+const upsertJC = () => upsertJobcode({ bookingId: bookingId.value, companyId: companyId.value })
 
 const items = [
   {

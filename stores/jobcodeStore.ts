@@ -309,6 +309,142 @@ export const useJobcodeStore = defineStore(
       }
     }
 
+    /**
+     * Persists the AI wizard result (title + generated questions) as a jobcode. The wizard calls
+     * this as soon as the questions are generated and again when they are accepted, so a recruiter
+     * who abandons the wizard — or the jobcode editor it hands off to, which only writes on
+     * Preview/Save — is not pushed back through the whole "configure with AI" flow next time.
+     * Payload mirrors `upsertJC` in `components/RecruiterJobCode.vue`.
+     */
+    const saveAIGeneratedJobcode = async (params: {
+      bookingId: string
+      companyId: string
+      jobcodeTitle: string
+      questions: { question: string }[]
+    }) => {
+      const { recruiterInfo } = useRecruiterStore()
+      const existing = await getJobCodeByBookingId(params.bookingId)
+      const JC = existing?.[0]
+      const isUpdate = Boolean(JC?._id?.$oid)
+
+      // `getJobCodeByBookingId` only refreshes the onboarding text and interview settings when a
+      // jobcode already exists for the booking, so a brand new one has to fall back to the blank
+      // defaults instead of whatever a previously edited jobcode left in the persisted store.
+      const settings = isUpdate
+        ? jobcodeSettings
+        : {
+            attempts: null,
+            additionalRequest: null,
+            continueInterview: true,
+            upload: true,
+            requestAttemptManual: false,
+            departments: [],
+          }
+
+      const payload: GenericObject = {
+        jobcode_title: params.jobcodeTitle,
+        questions: params.questions
+          .filter(q => q.question?.trim())
+          .map((q, index) => ({
+            question_no: index + 1,
+            question_text: q.question.trim(),
+            questionViewTime: 30,
+            questionAnswerTime: 90,
+            numberOfRedo: 2,
+            video_path: '',
+            bookingId: params.bookingId,
+            delete: false,
+          })),
+        aiFieldOfActivity: aiAnalysisFieldOfActivity.value || '',
+        selectedLanguage: transcriptionLanguage.value || 'de-DE',
+        mergingOption: mergeType.value || 'merge-text',
+        onBoardingTitle: isUpdate ? jobcodeGeneralInfo.onboardingTitle : '',
+        onBoardingDescription: isUpdate ? jobcodeGeneralInfo.description : '',
+        companyId: params.companyId,
+        bookingId: params.bookingId,
+        jobCodeDepartment: settings.departments,
+        createdBy: recruiterInfo?.email,
+        allowAttempts: settings.attempts,
+        precirePriority: ['positive', 'reliable', 'supportive'],
+        completeIL: true,
+        continueIL: settings.continueInterview,
+        uploadIL: settings.upload,
+        requestAttemptManual: settings.requestAttemptManual,
+        requestAttemptQty: settings.additionalRequest,
+        webexRooms: [{}],
+      }
+
+      if (isUpdate) {
+        // `jobcode/update` never drops questions — the editor removes them through a dedicated
+        // endpoint (see `components/RecruiterJCQuestion.vue:118`) — so an earlier save that stored
+        // more questions than this one has to be trimmed explicitly, highest number first.
+        const surplus = (JC!.questions ?? [])
+          .filter(q => q._id?.$oid && q.question_no > payload.questions.length)
+          .sort((a, b) => b.question_no - a.question_no)
+
+        for (const question of surplus) {
+          await deleteJCQuestion({
+            companyId: params.companyId,
+            bookingId: params.bookingId,
+            quesId: question._id!.$oid,
+            quesNo: question.question_no,
+          })
+        }
+
+        payload.id = JC!._id.$oid
+        await updateJC(payload)
+      } else {
+        await createJC(payload)
+      }
+
+      return getJobCodeByBookingId(params.bookingId)
+    }
+
+    /**
+     * Writes whatever the jobcode editor currently holds in store state. Create vs update is
+     * decided by whether a jobcode already exists for the booking, so one call serves the editor's
+     * Preview, its Save, and the inline save on the questions panel.
+     *
+     * Always re-reads afterwards: a freshly created jobcode's questions only get their `_id.$oid`
+     * from the server, and `RecruiterJCQuestion.handleDelete` needs that id to actually delete a
+     * question instead of silently leaving it behind.
+     */
+    const upsertJobcode = async (params: { bookingId: string; companyId: string }) => {
+      const { recruiterInfo } = useRecruiterStore()
+      const JC = jobcodeDataByBookingId.value[0]
+
+      const payload: GenericObject = {
+        jobcode_title: jobcodeGeneralInfo.jobcodeTitle,
+        questions: jobCodeQuestions.value,
+        aiFieldOfActivity: aiAnalysisFieldOfActivity.value,
+        selectedLanguage: transcriptionLanguage.value,
+        mergingOption: mergeType.value,
+        onBoardingTitle: jobcodeGeneralInfo.onboardingTitle,
+        onBoardingDescription: jobcodeGeneralInfo.description,
+        companyId: params.companyId,
+        bookingId: params.bookingId,
+        jobCodeDepartment: jobcodeSettings.departments,
+        createdBy: recruiterInfo?.email,
+        allowAttempts: jobcodeSettings.attempts,
+        precirePriority: ['positive', 'reliable', 'supportive'],
+        completeIL: true,
+        continueIL: jobcodeSettings.continueInterview,
+        uploadIL: jobcodeSettings.upload,
+        requestAttemptManual: jobcodeSettings.requestAttemptManual,
+        requestAttemptQty: jobcodeSettings.additionalRequest,
+        webexRooms: [{}],
+      }
+
+      if (JC?._id?.$oid) {
+        payload.id = JC._id.$oid
+        await updateJC(payload)
+      } else {
+        await createJC(payload)
+      }
+
+      return getJobCodeByBookingId(params.bookingId)
+    }
+
     const removeQuestionVideo = async (payload: GenericObject) => {
       try {
         await jobcode.removeQuestionVideo(payload)
@@ -738,6 +874,8 @@ export const useJobcodeStore = defineStore(
       continueIL,
       uploadVideo,
       createJC,
+      saveAIGeneratedJobcode,
+      upsertJobcode,
       isJCPro,
       jobcodeGeneralInfo,
       jobcodeSettings,
