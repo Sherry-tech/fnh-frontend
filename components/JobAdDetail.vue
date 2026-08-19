@@ -276,15 +276,18 @@ const hasContent = (html?: string) =>
     .replace(/&nbsp;/g, ' ')
     .trim()
 
+// Ads created through the AI wizard are stored as plain text with `- ` bullets, so the
+// body has to be turned into markup before Quill collapses its newlines into one run-on
+// paragraph — see `ensureRichText`.
 const contentSections = computed(() =>
   [
     {
       title: companyName.value ? `About ${companyName.value}` : 'About the company',
-      body: jobAdDetail.value?.presentYourCompany ?? '',
+      body: ensureRichText(jobAdDetail.value?.presentYourCompany),
     },
-    { title: 'Tasks', body: jobAdDetail.value?.taskDescription ?? '' },
-    { title: 'Qualification', body: jobAdDetail.value?.requiredQualification ?? '' },
-    { title: 'Benefits', body: jobAdDetail.value?.employeeBenefits ?? '' },
+    { title: 'Tasks', body: ensureRichText(jobAdDetail.value?.taskDescription) },
+    { title: 'Qualification', body: ensureRichText(jobAdDetail.value?.requiredQualification) },
+    { title: 'Benefits', body: ensureRichText(jobAdDetail.value?.employeeBenefits) },
   ].filter(section => hasContent(section.body)),
 )
 
@@ -330,5 +333,9 @@ onMounted(async () => {
 :deep(.ql-editor) {
   padding: 0;
   line-height: 1.6;
+}
+/* Preflight zeroes block margins, so give the paragraphs and lists their air back. */
+:deep(.ql-editor > * + *) {
+  margin-top: 0.5rem;
 }
 </style>

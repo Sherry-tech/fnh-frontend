@@ -23,7 +23,7 @@
         <template #icon>
           <BaseIcon name="pi pi-plus" />
         </template>
-        Add Question
+        {{ t('jobManagement.JC.addQuestion') }}
       </BaseButton>
     </div>
   </div>
@@ -34,6 +34,8 @@ import { onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useJobcodeStore } from '~/stores/jobcodeStore'
 import RecruiterJCQuestion from '~/components/RecruiterJCQuestion.vue'
+
+const { t } = useI18n()
 
 const jobcodeStore = useJobcodeStore()
 const genAIStore = useGenAIStore()

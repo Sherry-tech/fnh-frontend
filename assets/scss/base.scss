@@ -74,3 +74,15 @@ html {
 // .bg-primary-gradient {
 //   @apply bg-gradient-to-r from-primary-500 from-30% to-white to-30%;
 // }
+
+// PrimeVue ships Quill 1's list CSS, which numbers every <li> sitting inside an <ol>.
+// Quill 2 renders *all* lists as <ol> and marks the kind on the item instead, so bullet
+// points come out numbered "1. 2. 3.". Give those items their bullet back and keep them
+// out of the ordered counter.
+.ql-editor li[data-list='bullet'] {
+  counter-increment: none;
+
+  &::before {
+    content: '\2022';
+  }
+}

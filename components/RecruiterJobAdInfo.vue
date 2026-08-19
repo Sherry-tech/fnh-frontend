@@ -398,10 +398,12 @@ onMounted(() => {
       fieldOfActivity: jobDetail.fieldOfActivity,
       jobLocation: jobDetail.jobLocation,
     })
-    descriptions.presentYourCompany = jobDetail.presentYourCompany
-    descriptions.requiredQualification = jobDetail.requiredQualification
-    descriptions.taskDescription = jobDetail.taskDescription
-    descriptions.employeeBenefits = jobDetail.employeeBenefits
+    // Ads created through the AI wizard were saved as plain text with `- ` bullets; give
+    // Quill real markup or it collapses them into one run-on paragraph on first edit.
+    descriptions.presentYourCompany = ensureRichText(jobDetail.presentYourCompany)
+    descriptions.requiredQualification = ensureRichText(jobDetail.requiredQualification)
+    descriptions.taskDescription = ensureRichText(jobDetail.taskDescription)
+    descriptions.employeeBenefits = ensureRichText(jobDetail.employeeBenefits)
     updateWordCounts()
   } else {
     // New JA created via the AI wizard: pre-fill the General Information form with the
@@ -428,8 +430,8 @@ onMounted(() => {
     const parsedDetails = parseJobContent(jobDescription)
     console.log('parsedDetails: ', parsedDetails)
     if (Object.keys(parsedDetails || {}).length > 0) {
-      descriptions.taskDescription = parsedDetails?.responsibilities || ''
-      descriptions.requiredQualification = parsedDetails?.requirements || ''
+      descriptions.taskDescription = ensureRichText(parsedDetails?.responsibilities)
+      descriptions.requiredQualification = ensureRichText(parsedDetails?.requirements)
       updateWordCounts(true)
     }
   }
