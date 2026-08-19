@@ -2,11 +2,12 @@
   <Loading v-if="loading && !disabled" />
   <div v-else>
     <div class="relative">
-      <BaseAccordion multiple>
+      <BaseAccordion v-model:value="openSections" multiple>
         <BaseAccordionPanel
-          pt:root:class="mb-4"
           v-for="(item, indx) in items"
+          :id="`jc-section-${indx}`"
           :key="indx.toString()"
+          pt:root:class="mb-4"
           :value="indx.toString()"
         >
           <BaseAccordionHeader
@@ -104,23 +105,55 @@ let _validateQuestions: Function
 let infoValidation: Function
 let _validateField: Function
 
+/** Indices into `items` — the accordion panel values are these, stringified. */
+const SECTION = {
+  generalInformation: 0,
+  interviewSettings: 1,
+  questions: 2,
+  results: 3,
+} as const
+
+const openSections = ref<string[]>([])
+
+/**
+ * Expands the accordion panels holding the invalid fields (keeping whatever the recruiter already
+ * had open) and scrolls to the topmost one, so a validation error is never hidden behind a
+ * collapsed section.
+ */
+const revealSections = async (sections: number[]) => {
+  if (!sections.length) return
+  const values = sections.map(String)
+  openSections.value = [...new Set([...openSections.value, ...values])]
+  await nextTick()
+  document.getElementById(`jc-section-${Math.min(...sections)}`)?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start',
+  })
+}
+
 /** Shared by every write path so Preview, Save and the questions panel cannot drift apart. */
 const validateJC = async () => {
   const info = await infoValidation()
   const validateQues = await _validateQuestions()
-  if (_validateField) {
-    const field = await _validateField()
-    if (!field.valid) {
-      showError({ message: 'Please correct errors' })
-      return false
-    }
-  }
-  if (!info.valid || !validateQues) {
-    showError({ message: 'Please correct errors' })
+  const fieldValid = _validateField ? (await _validateField()).valid : true
+
+  // Collect every failing section instead of bailing on the first one, otherwise the recruiter
+  // fixes one error only to be told about the next.
+  const invalidSections: number[] = []
+  if (!info.valid) invalidSections.push(SECTION.generalInformation)
+  if (!validateQues) invalidSections.push(SECTION.questions)
+  if (!fieldValid) invalidSections.push(SECTION.results)
+
+  if (invalidSections.length) {
+    await revealSections(invalidSections)
+    showError({
+      message: `Please correct errors in: ${invalidSections.map(i => items[i].title).join(', ')}`,
+    })
     return false
   }
   if (isJCPro.value || route.query.precire === 'true') {
     if (jobCodeQuestions.value.length < 7) {
+      await revealSections([SECTION.questions])
       showError({ message: 'Minimum 7 questions are required to generate an accurate AI analysis.' })
       return false
     }
