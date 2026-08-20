@@ -9,7 +9,7 @@
           @click="emit('move', index, index - 1)"
         />
         <BaseIcon
-          v-if="quesNo !== totalQuestions"
+          v-if="index !== totalQuestions - 1"
           class="prime cursor-pointer prime-arrow-down"
           @click="emit('move', index, index + 1)"
         />

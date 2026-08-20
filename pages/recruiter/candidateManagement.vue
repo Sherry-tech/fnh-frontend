@@ -296,10 +296,16 @@ const isEvalDue = computed(() => {
 
 const questions = computed(() => {
   if (jobcodeDataByBookingId.value && jobcodeDataByBookingId.value[0]) {
-    const _questions = jobcodeDataByBookingId.value[0].questions
-    const options = _questions.map(question => {
+    // `question_no` is a stable identifier, not a position. Deleting a question leaves a permanent
+    // gap (`deleteQuestion` in components/RecruiterJCQuestions.vue only splices the array) and
+    // `addQuestion` hands out max+1, so a 7-question jobcode can legitimately hold
+    // [1, 2, 3, 4, 5, 7, 8]. The jobcode editor and the candidate-facing interview both label by
+    // position, so label by position here as well — and keep `question_no` as the value, because
+    // that is the key the recorded answer videos are filed under.
+    const _questions = [...jobcodeDataByBookingId.value[0].questions].sort((a, b) => a.question_no - b.question_no)
+    const options = _questions.map((question, index) => {
       return {
-        label: `${t('candidateManagement.question')} ${question.question_no}`,
+        label: `${t('candidateManagement.question')} ${index + 1}`,
         value: {
           text: question.question_text,
           questionNumber: question.question_no,
