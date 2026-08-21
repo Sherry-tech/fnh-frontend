@@ -3,9 +3,7 @@
     <div class="flex w-full items-center justify-between rounded-none bg-white px-6 py-2 shadow-md 2xl:container">
       <div class="flex items-center gap-4">
         <BaseImage :src="companyInfo?.companyLogo" class="w-16" />
-        <h3>
-          {{ companyInfo?.companyName }}
-        </h3>
+        <h3>{{ companyInfo?.companyName }}{{ companyInfo && jobTitle ? `- ${jobTitle}` : '' }}</h3>
         <BaseIcon class="cursor-pointer prime-info-circle" @click="isInfoModalVisible = true" />
       </div>
       <div @click="toggle">
@@ -25,7 +23,7 @@
       </PrimePopover>
     </div>
     <BaseDialog
-      :visible="isModalVisible"
+      :visible="isModalVisible && !hasError"
       modal
       pt:title="text-left text-secondary-500"
       :style="{ width: '50vw' }"
@@ -52,8 +50,14 @@
         </div>
       </form>
     </BaseDialog>
-    <Loading v-for="i in 3" v-if="isLoading" />
+    <template v-if="isLoading">
+      <Loading v-for="i in 3" :key="i" />
+    </template>
     <div v-auto-animate class="mt-16 grid gap-6">
+      <BaseSection v-if="hasError" class="text-center">
+        <h3 class="text-2xl font-bold">{{ $t('candidateManagement.sharedLinkExpired') }}</h3>
+      </BaseSection>
+
       <template v-if="selectedIndex < 0">
         <CommonCandidateProfileCard
           v-for="(candidate, index) in candidates"
@@ -69,14 +73,41 @@
           :candidate-details="candidates[selectedIndex]"
           @hide-detail="handleHideDetail"
         />
-        <CandidateDashboardSkills :isEditable="false" :candidate-skills="candidates[selectedIndex]?.canSkill" />
-        <CandidateDashboardExperience
+        <!-- A share only carries the sections the recruiter ticked; the rest come
+             back absent, and these components render a loading skeleton for
+             `undefined`. Render each one only when it actually has rows. -->
+        <CandidateDashboardSkills
+          v-if="selected?.canSkill?.length"
           :isEditable="false"
-          :candidate-experience="candidates[selectedIndex]?.canPracExp"
+          :candidate-skills="selected.canSkill"
         />
-        <CandidateDashboardEducation :isEditable="false" :candidate-education="candidates[selectedIndex]?.canEdu" />
-        <CandidateDashboardLanguages :isEditable="false" :candidate-languages="candidates[selectedIndex]?.canLang" />
-        <CandidateDashboardCertificates :isEditable="false" :candidate-docs="candidates[selectedIndex]?.canDocs" />
+        <CandidateDashboardExperience
+          v-if="selected?.canPracExp?.length"
+          :isEditable="false"
+          :candidate-experience="selected.canPracExp"
+        />
+        <CandidateDashboardEducation
+          v-if="selected?.canEdu?.length"
+          :isEditable="false"
+          :candidate-education="selected.canEdu"
+        />
+        <CandidateDashboardLanguages
+          v-if="selected?.canLang?.length"
+          :isEditable="false"
+          :candidate-languages="selected.canLang"
+        />
+        <CandidateDashboardCertificates
+          v-if="selected?.canDocs?.length"
+          :isEditable="false"
+          :candidate-docs="selected.canDocs"
+        />
+        <BaseSection v-if="selectedPrecire.length">
+          <div class="mb-4 flex items-center justify-end gap-3">
+            <span class="text-surface-500">{{ $t('candidateManagement.showFullData') }}</span>
+            <BaseToggleSwitch v-model="showFullPrecire" />
+          </div>
+          <PrecireAnalysis :chart-data="precireChartData" category="" full-width />
+        </BaseSection>
       </template>
     </div>
   </div>
@@ -154,26 +185,98 @@ const toggle = (event: any) => {
   op.value.toggle(event)
 }
 
-const email = atob(route.query.e as string).split(';')[0]
+// `e` is base64 of "<targetEmail>;<jobTitle>" — v1 reads both halves.
+const [email = '', linkJobTitle = ''] = (() => {
+  try {
+    return atob(route.query.e as string).split(';')
+  } catch {
+    return [] as string[]
+  }
+})()
 const bookingId = route.query.bookingId as string
 
-getSharedCandidates(email, bookingId)
+const hasError = ref(false)
 
-const companyInfo = computed(() => {
-  if (!sharedCandidatesList.value) return null
-  const data = Object.values(sharedCandidatesList.value)
-  return data[data.length - 2] as CompanyInfo
-})
+// v1 bounces an authenticated user off the shared link (it pushed recruiters to
+// /job-management) — the overview is meant to be read signed out, and a logged-in
+// session would otherwise sit on top of someone else's shared candidates.
+const { isLoggedIn, isCandidate, isRecruiter, isAdmin } = useAuthStore()
+if (isLoggedIn) {
+  navigateTo(isRecruiter ? '/recruiter' : isCandidate ? '/candidate' : isAdmin ? '/admin' : '/')
+} else if (!email || !bookingId) {
+  hasError.value = true
+} else {
+  getSharedCandidates(email, bookingId).catch(() => {
+    hasError.value = true
+  })
+}
 
-const candidates = computed(() => {
-  if (!sharedCandidatesList.value) return []
-  const candidateList = Object.values(sharedCandidatesList.value)
-  return candidateList.filter(
-    (candidate): candidate is SharedCandidateDetail => typeof candidate === 'object' && 'candidateEmail' in candidate,
-  )
-})
+// The endpoint builds its document as: candidates at keys 0..N-1, then
+// `generatedLinkInfo`, then the recruiter/company block appended last
+// (RecCandidateLink.swift, AppliedCandidateListByBookingNew). Object.values()
+// orders integer-like keys first, so the tail is always [companyInfo, linkInfo]
+// and everything before it is a candidate — which is exactly how v1 reads it.
+const entries = computed(() =>
+  sharedCandidatesList.value ? Object.values(sharedCandidatesList.value).filter(Boolean) : [],
+)
+
+const companyInfo = computed(() => (entries.value[entries.value.length - 2] as CompanyInfo) ?? null)
+
+const linkInfo = computed(() => entries.value[entries.value.length - 1] as { jobCodeTitle?: string } | undefined)
+
+const jobTitle = computed(() => linkInfo.value?.jobCodeTitle || linkJobTitle)
+
+const candidates = computed(() =>
+  entries.value.slice(0, -2).map((entry, index) => {
+    const item = entry as SharedCandidateDetail
+    const person = item.candidate?.[0] ?? ({} as NonNullable<SharedCandidateDetail['candidate']>[number])
+    // v1's two guards, kept verbatim in intent: unnamed candidates fall back to
+    // "Candidate <n>", and a missing/empty canInfo row becomes a blank one so
+    // the template can index into it safely.
+    const canInfoRow = person.canInfo?.[0]
+    return {
+      ...item,
+      candidate: [
+        {
+          ...person,
+          firstName: person.firstName || 'Candidate',
+          lastName: person.firstName && person.lastName ? person.lastName : String(index + 1),
+          canInfo: [canInfoRow && !Array.isArray(canInfoRow) ? canInfoRow : {}],
+        },
+      ],
+    } as SharedCandidateDetail
+  }),
+)
 
 const selectedIndex = ref<number>(-1)
+
+// v1 opens straight into the detail view when the link holds a single candidate.
+watch(
+  candidates,
+  list => {
+    if (list.length === 1 && selectedIndex.value < 0) selectedIndex.value = 0
+  },
+  { immediate: true },
+)
+
+const selected = computed(() => (selectedIndex.value < 0 ? undefined : candidates.value[selectedIndex.value]))
+
+const selectedPrecire = computed(() => {
+  if (selectedIndex.value < 0) return []
+  const precire = candidates.value[selectedIndex.value]?.PrecireData as Array<{ precireResult?: unknown[] }> | undefined
+  return (precire?.[0]?.precireResult ?? []) as never[]
+})
+
+const showFullPrecire = ref(false)
+
+// v1's analytics chart drops the trailing 20 traits for its compact view
+// (analytics.component.vue: `d[0].data.slice(0, d[0].data.length - 20)`),
+// leaving the 9 headline traits, and offers a toggle for the full set.
+const precireChartData = computed(() => {
+  const all = selectedPrecire.value
+  if (showFullPrecire.value || all.length <= 20) return all
+  return all.slice(0, all.length - 20)
+})
 
 const handleShowDetail = (index: number) => {
   selectedIndex.value = index

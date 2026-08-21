@@ -88,10 +88,15 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
       setLoading(true)
       const response = await candidateManagement.getSharedCandidates(email, bookingId)
       sharedCandidatesList.value = response.data
-      setLoading(false)
       return sharedCandidatesList
     } catch (error) {
       console.error(error)
+      // v1 surfaced a dead/expired link to the recipient; rethrow so the page can.
+      sharedCandidatesList.value = undefined
+      throw error
+    } finally {
+      // Was only reset on the happy path, so a failed lookup pinned the skeletons on.
+      setLoading(false)
     }
   }
 

@@ -100,5 +100,7 @@
   "sortStatusInReview": "Status: In Prüfung",
   "sortStatusInterview": "Status: Interview",
   "sortStatusAccepted": "Status: Angenommen",
-  "sortStatusDenied": "Status: Abgelehnt"
+  "sortStatusDenied": "Status: Abgelehnt",
+  "sharedLinkExpired": "Link ist abgelaufen",
+  "showFullData": "Alle Daten anzeigen"
 }

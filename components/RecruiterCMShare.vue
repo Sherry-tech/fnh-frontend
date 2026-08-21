@@ -21,7 +21,7 @@
       <label class="mb-2 block">{{ $t('candidateManagement.selectCandidates') }}</label>
       <div
         v-for="(candidate, index) in list"
-        :key="candidate.id"
+        :key="candidate.userEmail"
         class="mb-4 flex items-center justify-start rounded border p-2"
       >
         <img :src="candidate.cProfilePic || '/user/default-pic.png'" class="mr-4 h-16 w-16 rounded" />
@@ -32,10 +32,10 @@
         <div class="flex items-center justify-end">
           <PrimeCheckbox
             class="!w-fit"
-            :value="candidate._id.$oid"
-            :inputId="candidate._id.$oid"
-            v-model="selectedCandidateIds"
-            name="candidateId"
+            :value="candidate.userEmail"
+            :inputId="candidate.userEmail"
+            v-model="selectedCandidateEmails"
+            name="candidateEmail"
             message=""
           />
         </div>
@@ -49,9 +49,9 @@
         <BaseToggleSwitch @value-change="toggleCandidateInfo" />
       </div>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div v-for="(value, key) in candidateInfo">
-          <PrimeCheckbox :value="key" v-model="allowedInfo" :name="key" />
-          <label class="ml-3" :for="key">{{ key }}</label>
+        <div v-for="(label, key) in candidateInfo" :key="key">
+          <PrimeCheckbox :value="key" v-model="allowedInfo" :inputId="key" :name="key" />
+          <label class="ml-3" :for="key">{{ label }}</label>
         </div>
       </div>
       <div class="mb-4 mt-7 flex items-center justify-start gap-2">
@@ -59,9 +59,9 @@
         <BaseToggleSwitch @value-change="toggleCandidateProfile" />
       </div>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div v-for="(value, key) in candidateProfile">
-          <PrimeCheckbox :value="key" v-model="allowedProfile" :name="key" />
-          <label class="ml-3" :for="key">{{ key }}</label>
+        <div v-for="(label, key) in candidateProfile" :key="key">
+          <PrimeCheckbox :value="key" v-model="allowedProfile" :inputId="key" :name="key" />
+          <label class="ml-3" :for="key">{{ label }}</label>
         </div>
       </div>
     </div>
@@ -102,7 +102,10 @@ const step = ref(1)
 const email = ref('')
 const emailTouched = ref(false)
 const CMRepo = candidateManagementRepository()
-const selectedCandidateIds = ref<string[]>([])
+// Must hold candidate EMAILS, not ids: the backend resolves a share with
+// `$in` on VideoAnswer.candidateEmail, so anything else silently matches
+// nothing and the recipient opens a link with no candidates on it.
+const selectedCandidateEmails = ref<string[]>([])
 const allowedInfo = ref<string[]>([])
 const allowedProfile = ref<string[]>([])
 const link = ref<string>()
@@ -110,24 +113,29 @@ const { showInfo, showSuccess } = useMetruToast()
 const { t } = useI18n()
 const { query } = useRoute()
 
+// Keys are the exact flag names the backend reads (RecCandidateLink.swift,
+// AppliedCandidateListByBookingNew); values are the labels shown in the dialog.
+// Anything else silently resolves to `false` server-side and the field is
+// stripped from the shared view — which is how "Name" instead of "name" turned
+// every shared candidate into "Candidate 1".
 const candidateInfo = {
-  Name: true,
-  Email: true,
-  'Phone number': true,
-  'Video interview': true,
-  Address: true,
-  Graduation: true,
+  name: 'Name',
+  email: 'Email',
+  phoneNumber: 'Phone number',
+  videoInterview: 'Video interview',
+  address: 'Address',
+  graduation: 'Graduation',
 }
 
 const candidateProfile = {
-  'Profile video': true,
-  Skills: true,
-  'Practical experiences': true,
-  Education: true,
-  Certificates: true,
-  Languages: true,
-  'Profile image': true,
-  Precire: true,
+  profileVideo: 'Profile video',
+  skills: 'Skills',
+  practicalExperiences: 'Practical experiences',
+  education: 'Education',
+  certificates: 'Certificates',
+  languages: 'Languages',
+  profileImage: 'Profile image',
+  precire: 'Precire',
 }
 
 const toggleCandidateInfo = (val: boolean) => {
@@ -175,31 +183,21 @@ const generateLink = async () => {
 
     link.value = _link
 
-    const infoKeys = allowedInfo.value.map(key => {
-      if (key.includes(' ')) {
-        const [k1, k2] = key.split(' ')
+    // v1 posts the full set with explicit true/false rather than only the
+    // checked ones, so a re-share can also turn a permission back off.
+    const flags = Object.fromEntries([
+      ...Object.keys(candidateInfo).map(key => [key, allowedInfo.value.includes(key)]),
+      ...Object.keys(candidateProfile).map(key => [key, allowedProfile.value.includes(key)]),
+    ])
 
-        return [k1.toLowerCase() + k2[0].toUpperCase() + k2.slice(1), true]
-      } else return [key, true]
-    })
-
-    const profileKeys = allowedProfile.value.map(key => {
-      if (key.includes(' ')) {
-        const [k1, k2] = key.split(' ')
-
-        return [k1.toLowerCase() + k2[0].toUpperCase() + k2.slice(1), true]
-      } else return [key, true]
-    })
-
-    let data = {
+    const data = {
       targetEmail: email.value,
       validityInDays: 60,
       bookingId: query.bookingId,
       companyId: query.companyId,
       genreatedLink: _link,
-      candidateEmailList: selectedCandidateIds.value,
-      ...Object.fromEntries(profileKeys),
-      ...Object.fromEntries(infoKeys),
+      candidateEmailList: selectedCandidateEmails.value,
+      ...flags,
     }
 
     step.value = 4
@@ -225,12 +223,8 @@ const isEmailValid = computed(() => {
 
 const canContinue = computed(() => {
   if (step.value === 1) return isEmailValid.value
-  if (step.value === 2) return selectedCandidateIds.value.length > 0
-  if (step.value === 3)
-    return (
-      Object.values(allowedInfo.value).some(value => !!value) &&
-      Object.values(allowedProfile.value).some(value => !!value)
-    )
+  if (step.value === 2) return selectedCandidateEmails.value.length > 0
+  if (step.value === 3) return allowedInfo.value.length > 0 && allowedProfile.value.length > 0
   if (step.value === 4) return true
   return false
 })
