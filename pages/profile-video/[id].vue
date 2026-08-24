@@ -30,11 +30,15 @@
               />
             </div>
           </div>
-          <NuxtPage v-if="!initiating" />
+          <NuxtPage v-if="!initiating && !showBrowserCompatPopup" />
         </template>
       </BaseCard>
     </div>
-    <VideoInterviewBrowserCompatibility ref="browserCompatPopup" :compatibleBrowserList="compatibleBrowserList" />
+    <VideoInterviewBrowserCompatibility
+      v-model:visible="showBrowserCompatPopup"
+      :compatibleBrowserList="compatibleBrowserList"
+      :isOutdated="isBrowserOutdated"
+    />
   </div>
 </template>
 
@@ -46,7 +50,8 @@ definePageMeta({
 })
 
 const { initiateInterview } = useProfileVideoStore()
-const { initiating, compatibleBrowserList } = storeToRefs(useProfileVideoStore())
+const { initiating, compatibleBrowserList, showBrowserCompatPopup, isBrowserOutdated } =
+  storeToRefs(useProfileVideoStore())
 const route = useRoute()
 const router = useRouter()
 const { confirm } = useConfirm()

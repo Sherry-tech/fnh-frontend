@@ -17,8 +17,6 @@ import type {
   TrimmingInformationPayload,
 } from '~/ts/types/jobcode.types'
 
-import type VideoInterviewBrowserCompatibility from '~/components/VideoInterviewBrowserCompatibility.vue'
-
 export const useJobcodeStore = defineStore(
   'jobcodeStore',
   () => {
@@ -35,7 +33,8 @@ export const useJobcodeStore = defineStore(
       onboardingTitle: '',
     })
     const compatibleBrowserList = ref<CompatibleBrowserList | undefined>()
-    const browserCompatPopup = ref<InstanceType<typeof VideoInterviewBrowserCompatibility>>()
+    const showBrowserCompatPopup = ref<boolean>(false)
+    const isBrowserOutdated = ref<boolean>(false)
     const onboardingVideo = ref<string>('')
     const jobcodeResponse = ref<JobcodeResponse>()
     const jobCodeQuestions = ref<InterviewQuestion[]>([])
@@ -110,9 +109,12 @@ export const useJobcodeStore = defineStore(
       const jobcodeId = currentRoute.params.id
       const uniqueId = currentRoute.query.uniqueId as string
 
+      // The browser gate runs before anything else: an unsupported browser can't
+      // record the interview, so there is no point loading it.
+      if (!checkBrowserCompatibility()) return toggleInitiating(false)
+
       await getJobcodeById({ id: jobcodeId, uniqueId })
       // this.detectDocumentResize()
-      await checkBrowserCompatibility()
       // Each guard redirects the candidate away on failure; bail out before the
       // onboarding redirect below would otherwise override that navigation.
       if (await checkRecruiter()) return toggleInitiating(false)
@@ -128,12 +130,12 @@ export const useJobcodeStore = defineStore(
       toggleInitiating(false)
     }
 
-    const checkBrowserCompatibility = async () => {
-      const browser = await isBrowserCompatible()
+    const checkBrowserCompatibility = () => {
+      const browser = isBrowserCompatible()
       compatibleBrowserList.value = browser.compatibleBrowserList
-      if (!browser.isCompatible) {
-        browserCompatPopup.value?.toggleShow()
-      }
+      isBrowserOutdated.value = browser.isOutdated
+      showBrowserCompatPopup.value = !browser.isCompatible
+      return browser.isCompatible
     }
 
     const checkRecruiter = async () => {
@@ -891,6 +893,8 @@ export const useJobcodeStore = defineStore(
       aiAnalysisFieldOfActivity,
       removeVideo,
       compatibleBrowserList,
+      showBrowserCompatPopup,
+      isBrowserOutdated,
       jobCodeQuestions,
       getJobCodeByBookingId,
       getJobcodeById,

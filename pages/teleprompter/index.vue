@@ -142,6 +142,11 @@
           alt="Right"
         />
       </div>
+      <VideoInterviewBrowserCompatibility
+        v-model:visible="showBrowserCompatPopup"
+        :compatibleBrowserList="compatibleBrowserList"
+        :isOutdated="isBrowserOutdated"
+      />
     </template>
   </BaseCard>
 </template>
@@ -149,6 +154,7 @@
 <script setup lang="ts">
 import MediaRecorder from '~/components/MediaRecorder.vue'
 import type { Closeup } from '~/ts/types/closeup.types'
+import type { CompatibleBrowserList } from '~/ts/types/general.types'
 
 definePageMeta({
   layout: 'candidate-layout',
@@ -179,6 +185,12 @@ const isNotCoverLetter = computed(() => {
 })
 
 const recorder = ref<InstanceType<typeof MediaRecorder>>()
+
+// Same browser gate as the video interview: the recorder can't run on an
+// unsupported browser (Safari on iOS above all), so it is blocked behind a modal.
+const compatibleBrowserList = ref<CompatibleBrowserList | undefined>()
+const isBrowserOutdated = ref<boolean>(false)
+const showBrowserCompatPopup = ref<boolean>(false)
 const teleprompterSpeed = ref(60)
 const teleprompterFontSize = ref(route.query.script === 'Cover letter' ? 50 : 40)
 
@@ -382,6 +394,12 @@ const cancel = () => {
 const { request: requestWakeLock, release: releaseWakeLock } = useWakeLock()
 
 onMounted(() => {
+  const browser = isBrowserCompatible()
+  compatibleBrowserList.value = browser.compatibleBrowserList
+  isBrowserOutdated.value = browser.isOutdated
+  showBrowserCompatPopup.value = !browser.isCompatible
+  if (!browser.isCompatible) return
+
   requestWakeLock('screen').catch(() => {})
   recorder.value?.startStream()
   updateTeleprompterFontSize()

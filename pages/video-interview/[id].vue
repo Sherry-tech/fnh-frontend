@@ -14,10 +14,14 @@
           @click="handleAbort"
         />
       </div>
-      <NuxtPage v-if="!initiating" />
+      <NuxtPage v-if="!initiating && !showBrowserCompatPopup" />
       <!-- <div class="dummy"/> -->
     </div>
-    <VideoInterviewBrowserCompatibility ref="browserCompatPopup" :compatibleBrowserList="compatibleBrowserList" />
+    <VideoInterviewBrowserCompatibility
+      v-model:visible="showBrowserCompatPopup"
+      :compatibleBrowserList="compatibleBrowserList"
+      :isOutdated="isBrowserOutdated"
+    />
     <VideoInterviewRequestAttempt ref="requestAttempDialog" />
     <VideoInterviewAbortModal ref="abortModal" />
   </div>
@@ -32,7 +36,8 @@ definePageMeta({
 })
 
 const { initiateInterview } = useJobcodeStore()
-const { initiating, jobcodeData, compatibleBrowserList } = storeToRefs(useJobcodeStore())
+const { initiating, jobcodeData, compatibleBrowserList, showBrowserCompatPopup, isBrowserOutdated } =
+  storeToRefs(useJobcodeStore())
 const route = useRoute()
 const abortModal = ref<InstanceType<typeof VideoInterviewAbortModal>>()
 

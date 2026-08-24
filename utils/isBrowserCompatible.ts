@@ -88,48 +88,59 @@ export const isBrowserCompatible = () => {
         supportedVersion: 70,
       },
     ],
+    // Safari is intentionally absent here: on iOS it is the one browser the
+    // interview recorder cannot run in, so it gets gated behind the modal.
+    // supportedVersion is 0 across the board because on iOS the engine ships
+    // with the OS, not the browser — Opera for iOS reports OPT/5.4, which the
+    // desktop floor of 70 would read as "outdated". iOS gates on brand only.
     iOS: [
       {
         name: 'Chrome',
         downloadLink: 'https://www.google.com/chrome/',
         img: '/images/browsers/chrome.png',
-        supportedVersion: 80,
+        supportedVersion: 0,
       },
       {
         name: 'Firefox',
         downloadLink: 'https://www.mozilla.org/en-US/firefox/new/',
         img: '/images/browsers/firefox.png',
-        supportedVersion: 78,
+        supportedVersion: 0,
       },
       {
         name: 'Opera',
         downloadLink: 'https://www.opera.com/',
         img: '/images/browsers/opera.png',
-        supportedVersion: 70,
+        supportedVersion: 0,
       },
     ],
   }
 
-  const os = detectPlatform() as keyof typeof allowedBrowsersList
+  const os = detectPlatform()
+  const { name, version } = detectBrowser()
 
-  const userAgent = navigator.userAgent
-  const browser = userAgent.split(' ')[0].split('/')[1] // Extract browser name
-  const browserVersion = parseInt(userAgent.match(/^\d+/)?.[0] ?? '0', 10) // Extract major version
+  // An unknown platform falls back to the desktop list instead of blowing up on
+  // an undefined lookup — it is the same set every desktop OS allows.
+  const selectedList = allowedBrowsersList[os as keyof Platforms] ?? allowedBrowsersList.Windows
 
-  // gathers all browsers based on OS
-  const selectedList = allowedBrowsersList[os]
+  // Never block a client we merely failed to parse: the native app browses with
+  // a CFNetwork/Darwin user agent that carries neither a platform nor a browser
+  // token, and it has to keep working.
+  const isUnrecognised = os === 'Unknown' || !name
 
   // Check if chromium edge
+  const userAgent = navigator.userAgent
   const isChromiumEdge = userAgent.split('Edge').length === 1 && userAgent.split('Edg').length > 1
 
-  const isBrowserCompatible = selectedList.some(item => item.name === browser) || isChromiumEdge
+  const isSupported = selectedList.some(item => item.name === name) || isChromiumEdge
 
-  const isBrowserOutdated =
-    selectedList.some(item => item.name === browser && item.supportedVersion > browserVersion) ||
-    (isChromiumEdge && browserVersion < 80)
+  const isOutdated =
+    selectedList.some(item => item.name === name && item.supportedVersion > version) ||
+    (isChromiumEdge && version < 80)
 
   return {
-    isCompatible: !isBrowserOutdated || isBrowserCompatible || selectedList,
-    compatibleBrowserList: selectedList
+    isCompatible: isUnrecognised || (isSupported && !isOutdated),
+    // Supported but too old — the modal asks for an update instead of a switch.
+    isOutdated: !isUnrecognised && isSupported && isOutdated,
+    compatibleBrowserList: selectedList,
   }
 }

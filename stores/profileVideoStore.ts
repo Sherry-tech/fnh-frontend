@@ -13,8 +13,6 @@ import type {
   TrimmingInformationPayload,
 } from '~/ts/types/jobcode.types'
 
-import type VideoInterviewBrowserCompatibility from '~/components/VideoInterviewBrowserCompatibility.vue'
-
 export const useProfileVideoStore = defineStore(
   'profileVideoStore',
   () => {
@@ -26,7 +24,8 @@ export const useProfileVideoStore = defineStore(
     // const { t } = useI18n()
 
     const compatibleBrowserList = ref<CompatibleBrowserList | undefined>()
-    const browserCompatPopup = ref<InstanceType<typeof VideoInterviewBrowserCompatibility>>()
+    const showBrowserCompatPopup = ref<boolean>(false)
+    const isBrowserOutdated = ref<boolean>(false)
 
     const jobcodeResponse = ref<JobcodeResponse>()
     const jobcodeData = ref<Jobcode>()
@@ -97,9 +96,12 @@ export const useProfileVideoStore = defineStore(
       const jobcodeId = currentRoute.params.id
       const uniqueId = currentRoute.query.uniqueId as string
 
+      // The browser gate runs before anything else: an unsupported browser can't
+      // record the video, so there is no point loading it.
+      if (!checkBrowserCompatibility()) return toggleInitiating(false)
+
       await getJobcodeById({ id: jobcodeId, uniqueId })
       // this.detectDocumentResize()
-      await checkBrowserCompatibility()
       await setQuestionInfo()
       videosRecorded.value = []
 
@@ -111,12 +113,12 @@ export const useProfileVideoStore = defineStore(
       toggleInitiating(false)
     }
 
-    const checkBrowserCompatibility = async () => {
-      const browser = await isBrowserCompatible()
+    const checkBrowserCompatibility = () => {
+      const browser = isBrowserCompatible()
       compatibleBrowserList.value = browser.compatibleBrowserList
-      if (!browser.isCompatible) {
-        browserCompatPopup.value?.toggleShow()
-      }
+      isBrowserOutdated.value = browser.isOutdated
+      showBrowserCompatPopup.value = !browser.isCompatible
+      return browser.isCompatible
     }
     
     const setQuestionInfo = async () => {
@@ -202,6 +204,8 @@ export const useProfileVideoStore = defineStore(
       showRequestAttemptDialog,
       videosRecorded,
       compatibleBrowserList,
+      showBrowserCompatPopup,
+      isBrowserOutdated,
       profileVideoProcessingUntil,
 
       markProfileVideoProcessing,
