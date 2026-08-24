@@ -38,6 +38,23 @@
   "views": "Aufrufe",
   "applications": "Bewerbungen",
   "status": "Status",
+  "clone": {
+    "tooltip": "Jobcode klonen",
+    "title": "Jobcode klonen",
+    "intro": "Erstelle einen neuen Jobcode aus \"{title}\". Allgemeine Informationen, Interview-Einstellungen, Fragen und Ergebnis-Einstellungen werden übernommen.",
+    "newTitle": "Titel des neuen Jobcodes",
+    "newTitlePlaceholder": "Titel eingeben",
+    "copyOf": "{title} (Kopie)",
+    "target": "Zu verwendendes Produkt",
+    "targetPlaceholder": "Produkt auswählen",
+    "targetHint": "Der Klon wird auf diesem Produkt erstellt und bleibt unveröffentlicht, bis du ihn veröffentlichst.",
+    "noTarget": "Du hast kein ungenutztes Produkt vom Typ \"{product}\" mehr, auf dem der Klon erstellt werden kann. Ein Klon benötigt ein Produkt desselben Typs, auf dem noch keine Stellenanzeige und kein Jobcode liegt.",
+    "noTargetContact": "Für deinen Account ist die Buchung nicht freigeschaltet — bitte kontaktiere uns, um ein Produkt vom Typ \"{product}\" hinzuzufügen.",
+    "notCopied": "Aufgenommene Fragevideos, das Onboarding-Video, der QR-Code und alle Kandidatendaten werden nicht kopiert.",
+    "submit": "Klonen",
+    "success": "Jobcode mit {count} Fragen geklont. Du findest ihn unter Inaktive Produkte.",
+    "sourceNotFound": "Der zu klonende Jobcode konnte nicht geladen werden."
+  },
   "category": {
     "updateSuccess": "Der Kategoriename wurde erfolgreich aktualisiert",
     "deleteError": "Kategorie mit Produkten kann nicht gelöscht werden",

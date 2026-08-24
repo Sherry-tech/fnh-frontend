@@ -447,6 +447,82 @@ export const useJobcodeStore = defineStore(
       return getJobCodeByBookingId(params.bookingId)
     }
 
+    /**
+     * Copies an existing jobcode onto a second, unused booking.
+     *
+     * A jobcode is 1:1 with a booking — `jobcode/create` rejects a bookingId that already carries
+     * one — so a clone can never happen in place; the caller has to supply a target booking that
+     * has no jobcode yet.
+     *
+     * Reads the source through the repository rather than `getJobCodeByBookingId` on purpose: that
+     * action doubles as the editor's loader and would overwrite `jobcodeGeneralInfo` /
+     * `jobcodeSettings` / `jobCodeQuestions` (all persisted) with the source jobcode, corrupting
+     * whatever the recruiter last had open. It also downloads every question video just to measure
+     * its duration, which a clone has no use for.
+     *
+     * Question videos and the onboarding video are deliberately **not** carried over: the create
+     * endpoint drops `video_path`, and pointing two bookings at the same S3 object would make
+     * `jobcode/removevideo` on either one delete the other's video.
+     */
+    const cloneJobcode = async (params: {
+      sourceBookingId: number | string
+      targetBookingId: number | string
+      companyId: string
+      jobcodeTitle?: string
+    }) => {
+      const { recruiterInfo } = useRecruiterStore()
+      const response = await jobcode.getJobcodeByBookngId(String(params.sourceBookingId))
+      const source = response.data?.[0]
+
+      if (!source) {
+        const message = t('jobManagement.clone.sourceNotFound')
+        showWarning({ message })
+        throw new Error(message)
+      }
+
+      const questions = (source.questions ?? [])
+        .filter(question => !question.delete && (question.question_text ?? '').trim())
+        .sort((a, b) => a.question_no - b.question_no)
+        .map((question, index) => ({
+          question_no: index + 1,
+          question_text: question.question_text.trim(),
+          questionViewTime: question.questionViewTime ?? 30,
+          questionAnswerTime: question.questionAnswerTime ?? 90,
+          numberOfRedo: question.numberOfRedo ?? 2,
+          video_path: '',
+          bookingId: params.targetBookingId,
+          delete: false,
+        }))
+
+      const payload: GenericObject = {
+        jobcode_title: params.jobcodeTitle?.trim() || source.jobcode_title,
+        questions,
+        aiFieldOfActivity: source.aiFieldOfActivity || '',
+        selectedLanguage: source.selectedLanguage || 'de-DE',
+        mergingOption: source.mergingOption || 'merge-text',
+        onBoardingTitle: source.onBoardingTitle || '',
+        onBoardingDescription: source.onBoardingDescription || '',
+        companyId: params.companyId,
+        bookingId: params.targetBookingId,
+        jobCodeDepartment: source.jobCodeDepartment ?? [],
+        createdBy: recruiterInfo?.email,
+        precirePriority: source.precirePriority?.length
+          ? source.precirePriority
+          : ['positive', 'reliable', 'supportive'],
+        completeIL: source.completeIL ?? true,
+        continueIL: source.continueIL ?? true,
+        uploadIL: source.uploadIL ?? true,
+        allowAttempts: source.allowAttempts,
+        requestAttemptManual: source.requestAttemptManual ?? false,
+        requestAttemptQty: source.requestAttemptQty ?? 0,
+        webexRooms: [{}],
+      }
+
+      await createJC(payload)
+
+      return { bookingId: params.targetBookingId, questionCount: questions.length }
+    }
+
     const removeQuestionVideo = async (payload: GenericObject) => {
       try {
         await jobcode.removeQuestionVideo(payload)
@@ -605,8 +681,7 @@ export const useJobcodeStore = defineStore(
         if (hasEndlessAttempts) restartsLeft.value = -1 // Endless Restarts
         if (jobcodeData.value.allowAttempts > 0)
           restartsLeft.value = totalAllowed - interviewTrackingData.value.attemptConsumed
-        if (!hasEndlessAttempts && interviewTrackingData.value.attemptConsumed > totalAllowed)
-          restartsLeft.value = 0
+        if (!hasEndlessAttempts && interviewTrackingData.value.attemptConsumed > totalAllowed) restartsLeft.value = 0
       }
       // console.log(`Restarts left: ${restartsLeft.value}`)
     }
@@ -878,6 +953,7 @@ export const useJobcodeStore = defineStore(
       createJC,
       saveAIGeneratedJobcode,
       upsertJobcode,
+      cloneJobcode,
       isJCPro,
       jobcodeGeneralInfo,
       jobcodeSettings,

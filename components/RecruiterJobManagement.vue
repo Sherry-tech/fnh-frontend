@@ -64,6 +64,13 @@
               />
               <i
                 v-if="data.JobCode.length"
+                class="pi pi-copy cursor-pointer"
+                style="font-size: 1rem"
+                v-tooltip.top="$t('jobManagement.clone.tooltip')"
+                @click="openCloneDialog(data)"
+              />
+              <i
+                v-if="data.JobCode.length"
                 class="pi pi-download cursor-pointer"
                 style="font-size: 1rem"
                 v-tooltip.top="'Download QR Code'"
@@ -144,6 +151,16 @@
     :company-id="recruiterInfo!.corporateInfo.companyId"
   />
 
+  <RecruiterJMCloneJobcode
+    :visible="showCloneDialog"
+    :source="cloneSource"
+    :can-book-product="!!purchasedProducts.length"
+    :company-id="recruiterInfo!.corporateInfo.companyId"
+    @close="showCloneDialog = false"
+    @book-product="isModalVisible = true"
+    @cloned="handleCloned"
+  />
+
   <BaseDialog
     v-model:visible="showJobCodeDialog"
     pt:title="text-left"
@@ -196,6 +213,7 @@
 <script setup lang="ts">
 import useJobManagementStore from '~/stores/jobManagementStore'
 import type { Jobcode } from '~/ts/types/jobcode.types'
+import type { Product } from '~/ts/types/jobManagement.types'
 import * as yup from 'yup'
 
 const { $dayjs } = useNuxtApp()
@@ -209,6 +227,8 @@ const { showInfo, showSuccess } = useMetruToast()
 const { t, locale } = useI18n()
 const isModalVisible = ref<boolean>(false)
 const showJobCodeDialog = ref(false)
+const showCloneDialog = ref(false)
+const cloneSource = ref<Product | null>(null)
 const loading = ref<boolean>(false)
 const sendingMail = ref<boolean>(false)
 const showDownload = ref<boolean>(false)
@@ -300,6 +320,25 @@ const navigateToCM = async (data: any) => {
       jobTitle: jobcodeId ? data.JobCode[0].jobcode_title : jobadId ? data.JobAd[0].jobTitle : '',
     },
   })
+}
+
+function openCloneDialog(data: Product) {
+  cloneSource.value = data
+  showCloneDialog.value = true
+}
+
+/**
+ * The clone lands on an unpublished booking, so only the inactive list changes — the source stays
+ * active and untouched. Deliberately not refreshing the active list too: `mappedActiveList` pushes
+ * timed-out products into `expiredList` as a side effect, so every recompute would duplicate rows
+ * in the Expired table.
+ */
+const handleCloned = async () => {
+  try {
+    await getInactiveList()
+  } catch (e) {
+    console.error(e)
+  }
 }
 
 // Show dialog and set data when download icon is clicked

@@ -42,6 +42,23 @@
   "views": "Views",
   "applications": "Applications",
   "status": "Status",
+  "clone": {
+    "tooltip": "Clone jobcode",
+    "title": "Clone jobcode",
+    "intro": "Create a new jobcode from \"{title}\". Its general information, interview settings, questions and result settings are copied.",
+    "newTitle": "Title of the new jobcode",
+    "newTitlePlaceholder": "Enter a title",
+    "copyOf": "{title} (Copy)",
+    "target": "Product to use",
+    "targetPlaceholder": "Select a product",
+    "targetHint": "The clone is created on this product and stays unpublished until you publish it.",
+    "noTarget": "You have no unused \"{product}\" product left to create the clone on. A clone needs a product of the same type that has no job ad and no jobcode on it yet.",
+    "noTargetContact": "Booking is not enabled for your account — please contact us to add a \"{product}\" product.",
+    "notCopied": "Recorded question videos, the onboarding video, the QR code and all candidate data are not copied.",
+    "submit": "Clone",
+    "success": "Jobcode cloned with {count} questions. You can find it under Inactive Products.",
+    "sourceNotFound": "The jobcode to clone could not be loaded."
+  },
   "category": {
     "updateSuccess": "Category name updated successfully",
     "deleteError": "Cannot delete category with products",
