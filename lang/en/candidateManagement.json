@@ -102,5 +102,16 @@
   "sortStatusAccepted": "Status-Accepted",
   "sortStatusDenied": "Status-Denied",
   "sharedLinkExpired": "Link has expired",
-  "showFullData": "Show full data"
+  "showFullData": "Show full data",
+  "aiEvaluate": "AI Evaluate",
+  "aiEvaluation": "AI Evaluation",
+  "aiTopRecommendation": "AI Top Recommendation",
+  "aiTopRecommendationDesc": "Based on skills, experience, and job requirements analysis",
+  "relevance": "Relevance",
+  "experience": "Experience",
+  "skillsMatch": "Skills match",
+  "overallScore": "Overall score",
+  "matchBest": "Best match",
+  "matchGood": "Good match",
+  "matchPotential": "Potential"
 }

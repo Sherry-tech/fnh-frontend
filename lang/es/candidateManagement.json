@@ -1,0 +1,14 @@
+{
+  "skills": "Habilidades",
+  "aiEvaluate": "Evaluar con IA",
+  "aiEvaluation": "Evaluación de IA",
+  "aiTopRecommendation": "Recomendación principal de IA",
+  "aiTopRecommendationDesc": "Basado en el análisis de habilidades, experiencia y requisitos del puesto",
+  "relevance": "Relevancia",
+  "experience": "Experiencia",
+  "skillsMatch": "Coincidencia de habilidades",
+  "overallScore": "Puntuación global",
+  "matchBest": "Mejor coincidencia",
+  "matchGood": "Buena coincidencia",
+  "matchPotential": "Potencial"
+}

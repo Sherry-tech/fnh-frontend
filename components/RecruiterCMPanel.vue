@@ -101,36 +101,44 @@
       {{ matchLabel }}
     </div>
 
-    <div class="mb-6 text-2xl font-semibold text-secondary-600">AI Evaluation</div>
+    <div class="mb-6 text-2xl font-semibold text-secondary-600">{{ $t('candidateManagement.aiEvaluation') }}</div>
 
     <!-- Spread the four scores across the full width instead of clustering them left -->
     <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Relevance</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">
+          {{ $t('candidateManagement.relevance') }}
+        </div>
         <div class="text-2xl font-semibold text-secondary-600">
           {{ formatPercent(evalData?.scores?.relevance) }}
         </div>
       </div>
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Experience</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">
+          {{ $t('candidateManagement.experience') }}
+        </div>
         <div class="text-2xl font-semibold text-secondary-600">
           {{ formatPercent(evalData?.scores?.experience) }}
         </div>
       </div>
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Skills match</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">
+          {{ $t('candidateManagement.skillsMatch') }}
+        </div>
         <div class="text-2xl font-semibold text-secondary-600">
           {{ formatPercent(evalData?.scores?.skills_match) }}
         </div>
       </div>
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Overall score</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">
+          {{ $t('candidateManagement.overallScore') }}
+        </div>
         <div class="text-2xl font-semibold text-secondary-600">{{ formatPercent(evalData?.scores?.overall) }}</div>
       </div>
     </div>
 
-    <p v-if="evalData?.summary" class="mt-6 leading-relaxed text-surface-500">
-      {{ evalData.summary }}
+    <p v-if="translatedSummary" class="mt-6 leading-relaxed text-surface-500">
+      {{ translatedSummary }}
     </p>
   </div>
 
@@ -269,11 +277,15 @@ const matchTier = computed<MatchTier>(() => {
 })
 
 const matchLabel = computed(() => {
-  if (matchTier.value === 'best') return 'BEST MATCH'
-  if (matchTier.value === 'good') return 'GOOD MATCH'
-  if (matchTier.value === 'potential') return 'POTENTIAL'
+  if (matchTier.value === 'best') return t('candidateManagement.matchBest')
+  if (matchTier.value === 'good') return t('candidateManagement.matchGood')
+  if (matchTier.value === 'potential') return t('candidateManagement.matchPotential')
   return ''
 })
+
+// The summary is AI-generated English stored on the jobcode — machine translate
+// it for de/es instead of leaving an English paragraph in a localized page.
+const translatedSummary = useTranslatedText(() => props.evalData?.summary)
 
 const statusColors = {
   New: 'bg-primary-500',

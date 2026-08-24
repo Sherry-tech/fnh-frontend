@@ -54,6 +54,10 @@ export default defineNuxtConfig({
     public: {
       apiUrl: process?.env?.API_URL,
       isProd: process?.env?.API_URL?.includes('find-hire.de'),
+      // Optional. Set it to run AI-summary translation through the billed
+      // Google Cloud Translation API; without it `utils/googleTranslate.ts`
+      // falls back to the keyless endpoint.
+      googleTranslateApiKey: process?.env?.GOOGLE_TRANSLATE_API_KEY,
     },
   },
   hooks: {

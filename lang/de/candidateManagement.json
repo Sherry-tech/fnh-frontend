@@ -102,5 +102,16 @@
   "sortStatusAccepted": "Status: Angenommen",
   "sortStatusDenied": "Status: Abgelehnt",
   "sharedLinkExpired": "Link ist abgelaufen",
-  "showFullData": "Alle Daten anzeigen"
+  "showFullData": "Alle Daten anzeigen",
+  "aiEvaluate": "KI-Bewertung starten",
+  "aiEvaluation": "KI-Bewertung",
+  "aiTopRecommendation": "KI-Top-Empfehlung",
+  "aiTopRecommendationDesc": "Basierend auf der Analyse von Fähigkeiten, Erfahrung und Stellenanforderungen",
+  "relevance": "Relevanz",
+  "experience": "Erfahrung",
+  "skillsMatch": "Skill-Match",
+  "overallScore": "Gesamtwertung",
+  "matchBest": "Beste Übereinstimmung",
+  "matchGood": "Gute Übereinstimmung",
+  "matchPotential": "Potenzial"
 }

@@ -17,7 +17,7 @@
             :disabled="!isEvalDue"
           >
             <BaseIcon class="prime text-lg prime-bolt" />
-            AI Evaluate
+            {{ $t('candidateManagement.aiEvaluate') }}
           </BaseButton>
           <div class="flex cursor-pointer items-center gap-2" @click="inviteCandidate = true">
             <i class="pi pi-envelope" />
@@ -74,29 +74,39 @@
           </div>
           <div class="flex-1">
             <div class="flex flex-wrap items-center gap-3">
-              <div class="text-2xl font-semibold text-secondary-600">AI Top Recommendation</div>
-              <div class="rounded-full bg-primary-500 px-3 py-1 text-sm font-semibold text-white">BEST MATCH</div>
+              <div class="text-2xl font-semibold text-secondary-600">
+                {{ $t('candidateManagement.aiTopRecommendation') }}
+              </div>
+              <div class="rounded-full bg-primary-500 px-3 py-1 text-sm font-semibold uppercase text-white">
+                {{ $t('candidateManagement.matchBest') }}
+              </div>
             </div>
-            <div class="mt-1 text-surface-500">Based on skills, experience, and job requirements analysis</div>
+            <div class="mt-1 text-surface-500">{{ $t('candidateManagement.aiTopRecommendationDesc') }}</div>
           </div>
         </div>
 
         <div class="flex flex-col gap-4 px-5 pb-5 md:flex-row md:items-end md:justify-between">
           <div class="flex-1">
             <div class="text-3xl font-semibold text-surface-900">{{ AIEval.highest.name || '' }}</div>
-            <div class="mt-1 text-surface-500">{{ AIEval.highest.summary || '' }}</div>
+            <div class="mt-1 text-surface-500">{{ topMatchSummary }}</div>
 
             <div class="mt-6 flex flex-wrap gap-10">
               <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Relevance</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">
+                  {{ $t('candidateManagement.relevance') }}
+                </div>
                 <div class="text-2xl font-semibold text-secondary-600">{{ AIEval.highest.scores.relevance }}%</div>
               </div>
               <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Experience</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">
+                  {{ $t('candidateManagement.experience') }}
+                </div>
                 <div class="text-2xl font-semibold text-secondary-600">{{ AIEval.highest.scores.experience }}%</div>
               </div>
               <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">Skills</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-surface-500">
+                  {{ $t('candidateManagement.skills') }}
+                </div>
                 <div class="text-2xl font-semibold text-secondary-600">{{ AIEval.highest.scores.skills_match }}%</div>
               </div>
             </div>
@@ -105,7 +115,7 @@
           <div class="flex w-full items-center justify-end md:w-auto">
             <div class="rounded-2xl bg-gradient-to-b from-secondary-400 to-secondary-600 p-5 text-center text-white">
               <div class="text-3xl font-bold leading-none">{{ AIEval.highest.scores.overall }}%</div>
-              <div class="mt-1 text-sm uppercase tracking-wider">Overall Score</div>
+              <div class="mt-1 text-sm uppercase tracking-wider">{{ $t('candidateManagement.overallScore') }}</div>
             </div>
           </div>
         </div>
@@ -247,6 +257,10 @@ const AIEval = computed(() => {
     return undefined
   }
 })
+
+// Same English-only AI text as the per-candidate panel — machine translated for
+// de/es, see composables/useTranslatedText.ts.
+const topMatchSummary = useTranslatedText(() => AIEval.value?.highest?.summary)
 
 const hasAIEvaluation = computed(() => {
   if (!AIEval.value) return false
