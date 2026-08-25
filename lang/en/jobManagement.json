@@ -55,8 +55,10 @@
     "noTarget": "You have no unused \"{product}\" product left to create the clone on. A clone needs a product of the same type that has no job ad and no jobcode on it yet.",
     "noTargetContact": "Booking is not enabled for your account — please contact us to add a \"{product}\" product.",
     "notCopied": "Recorded question videos, the onboarding video, the QR code and all candidate data are not copied.",
+    "mergeVideoNotice": "This jobcode plays a recorded video before each question. Question videos cannot be copied, so the clone will show the question as text instead. To use videos again, upload new question videos in the clone before publishing it.",
     "submit": "Clone",
     "success": "Jobcode cloned with {count} questions. You can find it under Inactive Products.",
+    "successMergeText": "Jobcode cloned with {count} questions, showing questions as text. You can find it under Inactive Products — upload new question videos there if you want video questions again.",
     "sourceNotFound": "The jobcode to clone could not be loaded."
   },
   "category": {
@@ -162,6 +164,7 @@
     "noMerging": "No Merging",
     "mergeText": "Merge Text Questions",
     "mergeVideo": "Merge Video Questions",
+    "addVideoQuestions": "Please add a video to every question before continuing. This jobcode plays a recorded question video before each answer, so every question needs one.",
     "german": "German",
     "english": "US-English",
     "noTranscription": "No Transcription",

@@ -78,7 +78,8 @@ const bookingId = computed(() => String(route.query.bookingId || ''))
 const jobAd = computed(() => route.query.mainProduct === 'Job Advertisement')
 // The payload is assembled in the store now, so this only needs what the buttons themselves read.
 const { getJobCodeByBookingId, upsertJobcode } = useJobcodeStore()
-const { isJCPro, jobcodeDataByBookingId, jobCodeQuestions, mergeType } = storeToRefs(useJobcodeStore())
+const { isJCPro, jobcodeDataByBookingId, jobCodeQuestions, isMissingQuestionVideos } = storeToRefs(useJobcodeStore())
+const { t } = useI18n()
 const { showSuccess, showError, showWarning } = useMetruToast()
 const { confirm } = useConfirm()
 const loading = ref<boolean>(false)
@@ -160,9 +161,10 @@ const validateJC = async () => {
   }
   // A merged-video interview has nothing to merge unless every question carries a video, so block
   // the write instead of letting the recruiter publish a jobcode the merge step will choke on.
-  if (mergeType.value === 'merge-video' && jobCodeQuestions.value.some(q => !q.video_path)) {
+  // The predicate lives in the store so Publish (RecruiterJCPreview) tests the identical condition.
+  if (isMissingQuestionVideos.value) {
     await revealSections([SECTION.questions])
-    showWarning({ message: 'Please add video questions to proceed..' })
+    showWarning({ message: t('jobManagement.JC.addVideoQuestions') })
     return false
   }
   return true

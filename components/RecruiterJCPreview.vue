@@ -87,7 +87,8 @@ import { useJobcodeStore } from '~/stores/jobcodeStore'
 
 const jobcodeStore = useJobcodeStore()
 const { jobcodePublish } = jobcodeStore
-const { jobcodeDataByBookingId, jobCodeQuestions, jobcodeGeneralInfo } = storeToRefs(jobcodeStore)
+const { jobcodeDataByBookingId, jobCodeQuestions, jobcodeGeneralInfo, isMissingQuestionVideos } =
+  storeToRefs(jobcodeStore)
 const selectedJC = computed(() => {
   return jobcodeDataByBookingId.value[0]
 })
@@ -105,7 +106,7 @@ const showDownload = ref<boolean>(false)
 const selectedJobCodeLink = ref('')
 
 const selectedVideoUrl = ref('')
-const { showSuccess, showInfo } = useMetruToast()
+const { showSuccess, showInfo, showWarning } = useMetruToast()
 const emit = defineEmits(['previous', 'next'])
 
 function copyJobCodeLink() {
@@ -115,6 +116,15 @@ function copyJobCodeLink() {
 const publish = async () => {
   if (showQR.value) {
     navigateTo('/recruiter/jobManagement')
+    return
+  }
+  // Publishing is a write path of its own — it does not go through the editor's `validateJC()`, so
+  // a jobcode that was saved before a question video was removed (or one that arrived here from a
+  // clone) could still go live and break every candidate's merged interview. The questions live on
+  // the previous step, so send the recruiter back there rather than warning into a dead end.
+  if (isMissingQuestionVideos.value) {
+    showWarning({ message: t('jobManagement.JC.addVideoQuestions') })
+    emit('previous')
     return
   }
   const JC = jobcodeDataByBookingId.value[0]

@@ -41,6 +41,17 @@ export const useJobcodeStore = defineStore(
     const jobcodeData = ref<Jobcode>()
     const isJCPro = ref<boolean>(false)
     const mergeType = ref<string | null>(null)
+
+    /**
+     * `merge-video` stitches each question's recorded video in front of the candidate's answer, so a
+     * question with no `video_path` leaves the backend merge with a missing ffmpeg input and the
+     * candidate's entire interview silently fails to build. Kept in the store rather than inline in
+     * a component so every write path — editor Save, Preview and Publish — tests the same
+     * condition instead of re-implementing it and drifting apart.
+     */
+    const isMissingQuestionVideos = computed(
+      () => mergeType.value === 'merge-video' && jobCodeQuestions.value.some(question => !question.video_path),
+    )
     const transcriptionLanguage = ref<string | null>(null)
     const aiAnalysisFieldOfActivity = ref<string | null>(null)
     const jobcodeSettings = reactive<{
@@ -494,12 +505,21 @@ export const useJobcodeStore = defineStore(
           delete: false,
         }))
 
+      // A clone can never carry the source's question videos: `jobcode/create` leaves `video_path`
+      // out of its `$set`, and pointing the clone at the source's S3 objects would make
+      // `jobcode/removevideo` delete the file out from under both jobcodes. That is fine for every
+      // merge mode except 'merge-video', where the backend copies each question's `video_path` in
+      // front of the answer before merging — with no video_path it copies nothing, the merge's
+      // ffmpeg input is missing and the candidate's whole interview silently fails to build.
+      // 'merge-text' regenerates its own question cards on the target booking, so downgrade to it.
+      const mergeTypeDowngraded = source.mergingOption === 'merge-video'
+
       const payload: GenericObject = {
         jobcode_title: params.jobcodeTitle?.trim() || source.jobcode_title,
         questions,
         aiFieldOfActivity: source.aiFieldOfActivity || '',
         selectedLanguage: source.selectedLanguage || 'de-DE',
-        mergingOption: source.mergingOption || 'merge-text',
+        mergingOption: mergeTypeDowngraded ? 'merge-text' : source.mergingOption || 'merge-text',
         onBoardingTitle: source.onBoardingTitle || '',
         onBoardingDescription: source.onBoardingDescription || '',
         companyId: params.companyId,
@@ -520,7 +540,7 @@ export const useJobcodeStore = defineStore(
 
       await createJC(payload)
 
-      return { bookingId: params.targetBookingId, questionCount: questions.length }
+      return { bookingId: params.targetBookingId, questionCount: questions.length, mergeTypeDowngraded }
     }
 
     const removeQuestionVideo = async (payload: GenericObject) => {
@@ -964,6 +984,7 @@ export const useJobcodeStore = defineStore(
       jobcodePublish,
       onboardingVideo,
       mergeType,
+      isMissingQuestionVideos,
       JCEval,
       transcriptionLanguage,
       aiAnalysisFieldOfActivity,

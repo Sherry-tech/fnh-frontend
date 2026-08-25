@@ -51,8 +51,10 @@
     "noTarget": "Du hast kein ungenutztes Produkt vom Typ \"{product}\" mehr, auf dem der Klon erstellt werden kann. Ein Klon benötigt ein Produkt desselben Typs, auf dem noch keine Stellenanzeige und kein Jobcode liegt.",
     "noTargetContact": "Für deinen Account ist die Buchung nicht freigeschaltet — bitte kontaktiere uns, um ein Produkt vom Typ \"{product}\" hinzuzufügen.",
     "notCopied": "Aufgenommene Fragevideos, das Onboarding-Video, der QR-Code und alle Kandidatendaten werden nicht kopiert.",
+    "mergeVideoNotice": "Dieser Jobcode spielt vor jeder Frage ein aufgenommenes Video ab. Fragevideos können nicht kopiert werden, daher zeigt der Klon die Frage stattdessen als Text an. Lade im Klon neue Fragevideos hoch, bevor du ihn veröffentlichst, um wieder Videos zu verwenden.",
     "submit": "Klonen",
     "success": "Jobcode mit {count} Fragen geklont. Du findest ihn unter Inaktive Produkte.",
+    "successMergeText": "Jobcode mit {count} Fragen geklont, Fragen werden als Text angezeigt. Du findest ihn unter Inaktive Produkte — lade dort neue Fragevideos hoch, wenn du wieder Videofragen möchtest.",
     "sourceNotFound": "Der zu klonende Jobcode konnte nicht geladen werden."
   },
   "category": {
@@ -158,6 +160,7 @@
     "noMerging": "Keine Zusammenschnitt",
     "mergeText": "Textfragen zusammenschnitt",
     "mergeVideo": "Videofragen zusammenschnitt",
+    "addVideoQuestions": "Bitte füge jeder Frage ein Video hinzu, bevor du fortfährst. Dieser Jobcode spielt vor jeder Antwort ein aufgenommenes Fragevideo ab, daher benötigt jede Frage eines.",
     "german": "Deutsch",
     "english": "US-Englisch",
     "noTranscription": "Keine Transkription",

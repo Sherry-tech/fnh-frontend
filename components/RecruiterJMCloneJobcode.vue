@@ -67,6 +67,15 @@
         <BaseIcon class="mt-0.5 shrink-0 text-base prime-info-circle" />
         <span>{{ $t('jobManagement.clone.notCopied') }}</span>
       </div>
+
+      <!-- Question videos cannot travel with a clone, so a merge-video source would land on a
+           jobcode whose merge step has no clip to place before each answer — every candidate's
+           merged interview then fails to build. The clone is created as merge-text instead; say so
+           here rather than letting the recruiter find out after the first candidate has applied. -->
+      <div v-if="sourceIsMergeVideo" class="flex gap-2 rounded-md bg-yellow-50 p-4 text-surface-600">
+        <BaseIcon class="mt-0.5 shrink-0 text-base text-yellow-600 prime-exclamation-triangle" />
+        <span>{{ $t('jobManagement.clone.mergeVideoNotice') }}</span>
+      </div>
     </div>
 
     <template #footer>
@@ -138,6 +147,10 @@ const canSubmit = computed(() => !cloning.value && !!title.value.trim() && !!tar
 // since the clone has to keep the same Pro flag.
 const requiredProduct = computed(() => props.source?.productType || 'Jobcode')
 
+// `cloneJobcode` downgrades a merge-video source to merge-text; mirror the same condition here so
+// the dialog can warn before the recruiter commits, not only after.
+const sourceIsMergeVideo = computed(() => props.source?.JobCode?.[0]?.mergingOption === 'merge-video')
+
 const preselectTarget = (bookingId: string) => {
   targetBookingId.value = bookingId
   seedKey.value += 1
@@ -179,7 +192,11 @@ const submit = async () => {
       companyId: props.companyId,
       jobcodeTitle: title.value,
     })
-    showSuccess({ message: t('jobManagement.clone.success', { count: result.questionCount }) })
+    showSuccess({
+      message: result.mergeTypeDowngraded
+        ? t('jobManagement.clone.successMergeText', { count: result.questionCount })
+        : t('jobManagement.clone.success', { count: result.questionCount }),
+    })
     emit('cloned', result.bookingId)
     emit('close')
   } catch (e) {
