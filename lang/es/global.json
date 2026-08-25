@@ -64,6 +64,14 @@
 		"compIntro": "Introducción de la empresa",
 		"jobDescription": "Descripción del trabajo"
 	},
+	"buttons": {
+		"play": "Reproducir",
+		"pause": "Pausa",
+		"playbackPosition": "Posición de reproducción",
+		"mute": "Silenciar",
+		"unmute": "Activar sonido",
+		"fullscreen": "Pantalla completa"
+	},
 	"pagination": {
 		"showing": "Mostrando {first}–{last} de {total}",
 		"recordsPerPage": "Registros por página",

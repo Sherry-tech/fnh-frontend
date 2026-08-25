@@ -40,7 +40,13 @@
     "close": "Schließen",
     "cancel": "Abbrechen",
     "upload": "Hochladen",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "playbackPosition": "Wiedergabeposition",
+    "mute": "Stummschalten",
+    "unmute": "Ton einschalten",
+    "fullscreen": "Vollbild"
   },
   "general": {
     "save": "Speichern",

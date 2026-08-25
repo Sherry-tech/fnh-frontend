@@ -43,7 +43,13 @@
     "upload": "Upload",
     "delete": "Delete",
     "continue": "Continue",
-    "share": "Share"
+    "share": "Share",
+    "play": "Play",
+    "pause": "Pause",
+    "playbackPosition": "Playback position",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "fullscreen": "Full screen"
   },
   "general": {
     "save": "Save",
