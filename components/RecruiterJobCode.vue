@@ -78,8 +78,8 @@ const bookingId = computed(() => String(route.query.bookingId || ''))
 const jobAd = computed(() => route.query.mainProduct === 'Job Advertisement')
 // The payload is assembled in the store now, so this only needs what the buttons themselves read.
 const { getJobCodeByBookingId, upsertJobcode } = useJobcodeStore()
-const { isJCPro, jobcodeDataByBookingId, jobCodeQuestions } = storeToRefs(useJobcodeStore())
-const { showSuccess, showError } = useMetruToast()
+const { isJCPro, jobcodeDataByBookingId, jobCodeQuestions, mergeType } = storeToRefs(useJobcodeStore())
+const { showSuccess, showError, showWarning } = useMetruToast()
 const { confirm } = useConfirm()
 const loading = ref<boolean>(false)
 const isSaving = ref<boolean>(false)
@@ -157,6 +157,13 @@ const validateJC = async () => {
       showError({ message: 'Minimum 7 questions are required to generate an accurate AI analysis.' })
       return false
     }
+  }
+  // A merged-video interview has nothing to merge unless every question carries a video, so block
+  // the write instead of letting the recruiter publish a jobcode the merge step will choke on.
+  if (mergeType.value === 'merge-video' && jobCodeQuestions.value.some(q => !q.video_path)) {
+    await revealSections([SECTION.questions])
+    showWarning({ message: 'Please add video questions to proceed..' })
+    return false
   }
   return true
 }

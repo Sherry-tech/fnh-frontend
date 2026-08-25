@@ -75,7 +75,7 @@
         }}</BaseButton>
       </div>
       <BaseButton @click="publish">{{
-        showQR ? $t('jobManagement.JC.finish') : $t('jobManagement.JC.save')
+        showQR ? $t('jobManagement.JC.finish') : $t('jobManagement.JC.publish')
       }}</BaseButton>
     </div>
   </div>
