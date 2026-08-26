@@ -35,8 +35,12 @@
       v-if="src"
       ref="videoRef"
       :crossorigin="crossOrigin"
-      class="hide-start-playback h-full w-full object-contain"
-      :class="{ 'cursor-pointer': isVideoPlayed }"
+      class="hide-start-playback h-full w-full transition-opacity duration-150"
+      :class="[
+        isFullscreen ? 'object-contain' : 'object-cover',
+        cropReady ? 'opacity-100' : 'opacity-0',
+        { 'cursor-pointer': isVideoPlayed },
+      ]"
       :style="isFullscreen ? undefined : cropStyle"
       :src="playSrc"
       :poster="poster"
@@ -148,7 +152,7 @@ const duration = ref<number>(0)
 const currentTime = ref<number>(0)
 const isMuted = ref<boolean>(false)
 
-const { crossOrigin, cropStyle, measureFrame, retryWithoutCors } = useVideoLetterboxCrop(
+const { crossOrigin, cropStyle, measureFrame, retryWithoutCors, hasVerdict } = useVideoLetterboxCrop(
   videoRef,
   containerRef,
   toRef(props, 'src'),
@@ -190,12 +194,67 @@ const armStallWatch = () => {
   }, STALL_GRACE_MS)
 }
 
+// How long the element stays hidden waiting for a first crop verdict. Long
+// enough for a frame to decode over a slow connection, short enough that a file
+// which never yields one is not held back noticeably.
+const CROP_REVEAL_MS = 1200
+
+// The crop is decided from the frame on screen, so the element must not be
+// painted before the first verdict — that pop from the whole padded frame to
+// the crop is what reads as a flicker on load. Anything unmeasurable falls
+// back to plain `cover` once the timer runs out.
+const cropReady = ref<boolean>(false)
+let revealTimer: ReturnType<typeof setTimeout> | undefined
+
+const armReveal = () => {
+  clearTimeout(revealTimer)
+  cropReady.value = hasVerdict.value
+  if (cropReady.value) return
+  revealTimer = setTimeout(() => (cropReady.value = true), CROP_REVEAL_MS)
+}
+
+watch(hasVerdict, verdict => {
+  if (!verdict) return
+  clearTimeout(revealTimer)
+  cropReady.value = true
+})
+
+// Chrome and Safari hand us a callback per presented frame, which is what lets
+// the crop change on the same frame as a cut between segments instead of a few
+// hundred milliseconds after it. Firefox has no equivalent and keeps the
+// `timeupdate` path, which reads about four times a second.
+type FrameCallbackVideo = HTMLVideoElement & {
+  requestVideoFrameCallback?: (callback: () => void) => number
+  cancelVideoFrameCallback?: (handle: number) => void
+}
+
+let frameCallback: number | undefined
+
+const trackFrames = () => {
+  const el = videoRef.value as FrameCallbackVideo | undefined
+  if (!el?.requestVideoFrameCallback || frameCallback !== undefined) return
+  frameCallback = el.requestVideoFrameCallback(() => {
+    frameCallback = undefined
+    // Reading is throttled inside the composable, so a 60fps callback does not
+    // mean 60 canvas scans a second.
+    measureFrame()
+    if (!el.paused && !el.ended) trackFrames()
+  })
+}
+
+const stopTrackingFrames = () => {
+  const el = videoRef.value as FrameCallbackVideo | undefined
+  if (frameCallback !== undefined) el?.cancelVideoFrameCallback?.(frameCallback)
+  frameCallback = undefined
+}
+
 // A candidate with a profile picture is never seeked to a poster frame — the
 // picture is the preview — so playback is the first chance to measure that
 // file. Anything already measured is settled and this costs nothing.
 const onPlaying = () => {
   handleStarted()
   measureFrame()
+  trackFrames()
 }
 
 const handleStarted = () => {
@@ -207,6 +266,7 @@ const handleStarted = () => {
 }
 
 onMounted(() => {
+  armReveal()
   document.addEventListener('fullscreenchange', syncFullscreen)
   document.addEventListener('webkitfullscreenchange', syncFullscreen)
   if (videoRef.value) {
@@ -227,6 +287,8 @@ onBeforeUnmount(() => {
     videoRef.value.removeEventListener('webkitendfullscreen', leaveSystemPlayer)
   }
   clearStallWatch()
+  stopTrackingFrames()
+  clearTimeout(revealTimer)
 })
 
 // A new file was bound (CM dropdown: Question N -> Full interview). Every card
@@ -236,6 +298,8 @@ watch(
   () => props.src,
   () => {
     clearStallWatch()
+    stopTrackingFrames()
+    armReveal()
     playIntent.value = false
     isPreparing.value = false
     isPlaying.value = false
@@ -325,6 +389,7 @@ const metadataLoaded = () => {
 const handlePause = () => {
   if (!videoRef.value) return
 
+  stopTrackingFrames()
   isPlaying.value = false
 }
 
@@ -333,11 +398,17 @@ const handlePlay = () => {
 }
 
 const handleEnded = () => {
+  stopTrackingFrames()
   isPlaying.value = false
 }
 
 const onTimeUpdate = () => {
   handleStarted()
+  // The crop follows what is on screen. A merged interview interleaves
+  // full-frame question segments with padded answers, so the geometry has to
+  // be re-read as it plays instead of being decided once off the thumbnail —
+  // the reading is throttled inside the composable.
+  measureFrame()
   if (videoRef.value) currentTime.value = videoRef.value.currentTime
 }
 

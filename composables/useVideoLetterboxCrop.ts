@@ -34,15 +34,27 @@ const MAX_BAR = 0.45
 /** Padding is centred by construction, so lopsided margins mean we measured
  *  the scene and not the canvas it was padded onto. */
 const BAR_SYMMETRY = 0.03
-/** A frame that decodes entirely black (a fade-in, a camera still opening)
- *  teaches us nothing; later frames get a turn, but not indefinitely. Enough
- *  for the distinct frames the player offers: first decode, poster seek, the
- *  start of playback, and a resume after a pause. */
-const MAX_ATTEMPTS = 4
-/** Where the crop window centres on content taller than the card. Faces sit
- *  above the middle of a portrait recording, so a centred crop takes the top
- *  of the head off. */
-const HEAD_ANCHOR = 0.38
+/** A merged interview is `[question][answer][question][answer]…` and only the
+ *  phone-recorded answers carry padding, so how much of the frame is picture
+ *  changes *during* the file — one reading cannot describe it. The crop
+ *  re-reads the frame on screen at this interval while it plays. Short on
+ *  purpose: what reads as a flicker is the crop lagging the cut, so the
+ *  correction has to land within a frame or two of it. ~12 scans a second of a
+ *  128x72 canvas, on the one card that is playing. */
+const SCAN_INTERVAL_MS = 80
+/** How far two readings may differ, as a fraction of the frame, and still
+ *  count as the same geometry. Wider than the sampling grid (1/128), so the
+ *  crop does not chase a bar that moved by one sample cell. */
+const BOX_TOLERANCE = 0.03
+/** Distinct geometries remembered per file before new ones stop being kept. */
+const CONFIRMED_CAP = 4
+/** Where the crop window centres on content taller than the card. A square
+ *  card shows 56% of a 9:16 answer's height, so this picks *which* 56%.
+ *  Measured on real answers (2026-08-26): people hold the phone low and the
+ *  face lands on the middle of the frame — hair around row 0.26, chin around
+ *  row 0.68 — so the 0.38 this started at framed the ceiling and cut the chin.
+ *  Centred keeps the whole face for both samples with room to spare. */
+const HEAD_ANCHOR = 0.5
 
 type ContentBox = {
   /** Intrinsic frame size the box was measured against. */
@@ -67,6 +79,11 @@ const remember = (url: string, box: ContentBox) => {
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
+
+/** Same padding, allowing for the sampling grid and for the encoder rounding a
+ *  bar edge differently from one frame to the next. */
+const sameBox = (a: ContentBox, b: ContentBox) =>
+  Math.abs(a.width - b.width) <= BOX_TOLERANCE && Math.abs(a.height - b.height) <= BOX_TOLERANCE
 
 /**
  * How wide the padding is on one axis, or 0 for "that is the shot, not
@@ -157,8 +174,16 @@ export const useVideoLetterboxCrop = (
   const { width: boxWidth, height: boxHeight } = useElementSize(container)
   const content = ref<ContentBox | null>(null)
   const corsBlocked = ref<boolean>(false)
-  let attempts = 0
-  let settled = false
+  /** A geometry seen once, held back until a second frame agrees with it. */
+  let pending: ContentBox | null = null
+  /** Geometries this file has already proved it uses. A merged interview only
+   *  ever has two — full frame and the padded answer — so once one of them is
+   *  confirmed, seeing it again is a cut back to a segment we know rather than
+   *  a misread, and it can be applied on the first frame that shows it. */
+  let confirmed: ContentBox[] = []
+  let lastScanAt = 0
+  /** The canvas is tainted for the life of this element — nothing to retry. */
+  const unreadable = ref<boolean>(false)
 
   // Must be bound *before* `src` in the template — the attribute only affects
   // a load that has not started yet.
@@ -167,33 +192,74 @@ export const useVideoLetterboxCrop = (
   watch(
     src,
     () => {
-      attempts = 0
       corsBlocked.value = false
+      unreadable.value = false
+      pending = null
+      confirmed = []
+      lastScanAt = 0
       const cached = src.value ? measuredBoxes.get(src.value) : undefined
       content.value = cached ?? null
-      settled = !!cached
     },
     { immediate: true },
   )
 
-  /** Call whenever a frame may have decoded (`loadeddata`, `seeked`). */
+  const apply = (box: ContentBox) => {
+    content.value = box
+    pending = null
+    // Two per file in practice; the cap is only there so a pathological file
+    // cannot grow the list frame after frame.
+    if (confirmed.length < CONFIRMED_CAP && !confirmed.some(seen => sameBox(box, seen))) confirmed.push(box)
+  }
+
+  /**
+   * Call whenever the frame on screen may have changed — `loadeddata` and
+   * `seeked` for the idle thumbnail, `timeupdate` while it plays. Reading only
+   * the thumbnail is not enough: every merged interview opens on a full-frame
+   * question segment, so a single reading there truthfully reports "no
+   * padding" and would leave the padded answers behind it uncropped.
+   */
   const measureFrame = () => {
     const el = video.value
     const url = src.value
-    if (settled || !el || !url) return
+    if (unreadable.value || !el || !url) return
     if (el.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return
     if (!el.videoWidth || !el.videoHeight) return
-    if (++attempts > MAX_ATTEMPTS) {
-      settled = true
+    const now = performance.now()
+    if (now - lastScanAt < SCAN_INTERVAL_MS) return
+    lastScanAt = now
+
+    const reading = readContentBox(el)
+    // A frame that decodes entirely black (a fade, a camera still opening)
+    // teaches us nothing — keep whatever the crop already stands on.
+    if (reading.status === 'blank') return
+    if (reading.status === 'unreadable') {
+      unreadable.value = true
       return
     }
 
-    const reading = readContentBox(el)
-    if (reading.status === 'blank') return
-    settled = true
-    if (reading.status === 'unreadable') return
-    remember(url, reading.box)
-    content.value = reading.box
+    const box = reading.box
+    if (!content.value) {
+      // The thumbnail's own geometry, and the one a remount should get back.
+      remember(url, box)
+      apply(box)
+      return
+    }
+    if (sameBox(box, content.value)) {
+      pending = null
+      return
+    }
+    // A segment this file has shown before: switch at once, so from the second
+    // answer on, the crop changes on the same frame as the cut instead of
+    // trailing it — which is what the change reads as when it trails.
+    if (confirmed.some(seen => sameBox(box, seen))) {
+      apply(box)
+      return
+    }
+    // A geometry never seen in this file: either it just cut to a new kind of
+    // segment or this is one odd frame. A second frame has to agree before the
+    // crop moves, so a single misread can never zoom a whole answer.
+    if (pending && sameBox(box, pending)) apply(box)
+    else pending = box
   }
 
   /**
@@ -204,7 +270,9 @@ export const useVideoLetterboxCrop = (
   const retryWithoutCors = async () => {
     if (!crossOrigin.value) return false
     corsBlocked.value = true
-    settled = true
+    // Without the header the canvas is tainted, so there is nothing left to
+    // measure — the reload is only about getting the video to play at all.
+    unreadable.value = true
     await nextTick()
     video.value?.load()
     return true
@@ -241,5 +309,13 @@ export const useVideoLetterboxCrop = (
     }
   })
 
-  return { crossOrigin, cropStyle, measureFrame, retryWithoutCors }
+  /**
+   * Whether the crop question is answered for the frame on screen — a box was
+   * measured, or the pixels turned out to be unreachable. The player holds the
+   * element hidden until then, so a card's first paint is already framed
+   * instead of popping from the whole padded frame to the crop.
+   */
+  const hasVerdict = computed(() => content.value !== null || unreadable.value)
+
+  return { crossOrigin, cropStyle, measureFrame, retryWithoutCors, hasVerdict }
 }
