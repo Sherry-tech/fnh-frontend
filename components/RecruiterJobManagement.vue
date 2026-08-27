@@ -63,7 +63,7 @@
                 style="font-size: 1rem"
               />
               <i
-                v-if="data.JobCode.length"
+                v-if="canClone(data)"
                 class="pi pi-copy cursor-pointer"
                 style="font-size: 1rem"
                 v-tooltip.top="$t('jobManagement.clone.tooltip')"
@@ -321,6 +321,19 @@ const navigateToCM = async (data: any) => {
     },
   })
 }
+
+/**
+ * Clone is a Jobcode / Jobcode Pro feature only. `JobCode.length` alone is not the right gate: a
+ * "JobAd +" booking is a connected product that carries a jobcode of its own (step 4 of the job-ad
+ * editor), so the icon used to show on JA+ rows too. `RecruiterJMCloneJobcode` can only ever land a
+ * clone on a free *Jobcode* booking of the same Pro flag, so key off the source product itself.
+ */
+const canClone = (data: Product) =>
+  !!data.JobCode?.length &&
+  !data.isConnectedProduct &&
+  String(data.productType ?? '')
+    .toLowerCase()
+    .startsWith('jobcode')
 
 function openCloneDialog(data: Product) {
   cloneSource.value = data
