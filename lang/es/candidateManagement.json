@@ -10,5 +10,10 @@
   "overallScore": "Puntuación global",
   "matchBest": "Mejor coincidencia",
   "matchGood": "Buena coincidencia",
-  "matchPotential": "Potencial"
+  "matchPotential": "Potencial",
+  "downloadVideo": "Descargar la entrevista en vídeo",
+  "downloadingVideo": "Descargando la entrevista en vídeo…",
+  "noVideoToDownload": "No hay entrevista en vídeo disponible",
+  "videoDownloaded": "Entrevista en vídeo descargada",
+  "videoDownloadFailed": "No se ha podido descargar la entrevista en vídeo"
 }

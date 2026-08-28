@@ -16,6 +16,15 @@
           @click="shareCandidate = true"
         />
         <BaseIcon
+          v-tooltip.top="downloadVideoTooltip"
+          class="text-xl xl:text-2xl"
+          :class="[
+            isDownloadingVideo ? 'animate-spin prime-spinner' : 'prime-download',
+            canDownloadVideo ? 'cursor-pointer' : 'cursor-default bg-slate-400',
+          ]"
+          @click="handleDownloadVideo"
+        />
+        <BaseIcon
           v-tooltip.top="'View Close-up'"
           v-if="candidate.canInfo && (candidate.canInfo[0] as any).closeUpConnected"
           class="cursor-pointer text-xl prime-file xl:text-2xl"
@@ -186,7 +195,7 @@
             size="small"
             :loading="isSaving"
             @click="handleSave"
-            :disabled="!note || rating === 0"
+            :disabled="!note.trim()"
             severity="secondary"
             :label="$t('global.general.save')"
           />
@@ -315,7 +324,7 @@ const statusExtended = computed(() => {
 const badgeText = ref('Denied')
 const badgeBgColor = ref('bg-red-500')
 const isSaving = ref(false)
-const { showSuccess } = useMetruToast()
+const { showSuccess, showError } = useMetruToast()
 const route = useRoute()
 function togglePopover(event: MouseEvent) {
   showPopover.value = !showPopover.value
@@ -345,6 +354,65 @@ const handleDelete = async () => {
   await candidateManagementStore.deleteApplicant(parseInt(query.bookingId as string), candidate.value.userEmail!)
   showSuccess({ message: 'Applicant deleted successfully' })
   candidateManagementStore.removeApplicant(candidate.value.userEmail!)
+}
+
+// Mirrors the src <ProfileVideoPlayer> is handed in CandidateDashboardProfileInfo:
+// a selected question resolves to that answer, "Full interview" (question 0) to
+// the merged recording stored on the application.
+const videoSrc = computed<string>(
+  () =>
+    (props.selectedQuestion
+      ? candidate.value?.answers?.[props.selectedQuestion]?.videoFile
+      : candidate.value?.cProfileVideo) || '',
+)
+
+const isDownloadingVideo = ref<boolean>(false)
+const canDownloadVideo = computed(() => !!videoSrc.value && !isDownloadingVideo.value)
+
+const downloadVideoTooltip = computed(() => {
+  if (isDownloadingVideo.value) return t('candidateManagement.downloadingVideo')
+  if (!videoSrc.value) return t('candidateManagement.noVideoToDownload')
+  return t('candidateManagement.downloadVideo')
+})
+
+const videoFileName = computed(() => {
+  const slug = (value: string) => value.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '')
+  const name = slug(`${candidate.value?.userFirstName || ''} ${candidate.value?.userLastName || ''}`) || 'candidate'
+  return `${name}_${props.selectedQuestion ? `question_${props.selectedQuestion}` : 'interview'}.mp4`
+})
+
+const handleDownloadVideo = async () => {
+  if (!canDownloadVideo.value) return
+  isDownloadingVideo.value = true
+  let objectUrl = ''
+  try {
+    // Same CORS fetch `useIosVideoRepair` already runs against these S3/CloudFront
+    // files. It has to go through a blob: a cross-origin <a download> is ignored
+    // by the browser and would navigate the tab to the video instead of saving it.
+    // The stored answer is already an H.264 mp4 at the resolution it was recorded
+    // in, so it is copied byte for byte — re-encoding here could only lose quality.
+    const response = await fetch(videoSrc.value, { mode: 'cors', credentials: 'omit' })
+    if (!response.ok) throw new Error(`Video download failed with ${response.status}`)
+    const blob = await response.blob()
+    // Some of these objects come back as application/octet-stream; label the copy
+    // so the saved file opens in a video player rather than as an unknown binary.
+    objectUrl = URL.createObjectURL(new Blob([blob], { type: 'video/mp4' }))
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = videoFileName.value
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    showSuccess({ message: t('candidateManagement.videoDownloaded') })
+  } catch (e) {
+    console.error(e)
+    showError({ message: t('candidateManagement.videoDownloadFailed') })
+  } finally {
+    // Safari still reads the blob after click() returns, so hold the URL for a
+    // moment instead of revoking it synchronously.
+    if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000)
+    isDownloadingVideo.value = false
+  }
 }
 
 const dummyPrecire = useDummyPrecire()
@@ -384,8 +452,11 @@ const computedFieldOfActivity = computed(() => {
 })
 
 const handleSave = async () => {
-  if (!note.value) return
-  console.log('ID', props)
+  // Only the note text is required. `rating` stays 0 when the recruiter did not
+  // pick any stars, and the whole chain treats 0 as "unrated": RecruiterCMNote
+  // hides the stars, and both `mapAppliedList` and `deleteComment` fold ratings
+  // together with Math.max, so an unrated note cannot pull the headline down.
+  if (!note.value.trim()) return
   isSaving.value = true
   try {
     const applied = candidate.value.appliedListItem

@@ -113,5 +113,10 @@
   "overallScore": "Overall score",
   "matchBest": "Best match",
   "matchGood": "Good match",
-  "matchPotential": "Potential"
+  "matchPotential": "Potential",
+  "downloadVideo": "Download video interview",
+  "downloadingVideo": "Downloading video interview…",
+  "noVideoToDownload": "No video interview available",
+  "videoDownloaded": "Video interview downloaded",
+  "videoDownloadFailed": "The video interview could not be downloaded"
 }

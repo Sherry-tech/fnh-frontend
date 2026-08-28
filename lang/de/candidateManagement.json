@@ -113,5 +113,10 @@
   "overallScore": "Gesamtwertung",
   "matchBest": "Beste Übereinstimmung",
   "matchGood": "Gute Übereinstimmung",
-  "matchPotential": "Potenzial"
+  "matchPotential": "Potenzial",
+  "downloadVideo": "Videointerview herunterladen",
+  "downloadingVideo": "Videointerview wird heruntergeladen…",
+  "noVideoToDownload": "Kein Videointerview vorhanden",
+  "videoDownloaded": "Videointerview heruntergeladen",
+  "videoDownloadFailed": "Das Videointerview konnte nicht heruntergeladen werden"
 }

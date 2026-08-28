@@ -40,7 +40,13 @@
           </div>
           <div>
             <BaseButton size="small" class="mr-2" :label="$t('global.general.cancel')" @click="cancelEditing" />
-            <BaseButton size="small" severity="secondary" :label="$t('global.general.update')" @click="saveEditing" />
+            <BaseButton
+              size="small"
+              severity="secondary"
+              :disabled="!editedNote.trim()"
+              :label="$t('global.general.update')"
+              @click="saveEditing"
+            />
           </div>
         </div>
       </div>
@@ -83,6 +89,8 @@ const cancelEditing = () => {
 }
 
 const saveEditing = async () => {
+  // Mirrors the add form: the note text is required, the rating is not.
+  if (!editedNote.value.trim()) return
   try {
     await updateComment({
       bookingId: props.bookingId,

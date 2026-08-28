@@ -167,10 +167,19 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
   const addNote = (newNote: Comment, email: string) => {
     const candidateApplicationIndx = sortedList.value.findIndex(application => application.userEmail === email)
     const application = sortedList.value[candidateApplicationIndx]
-    const comments = application.comments.comments.map((cmnt: any) => ({
-      ...cmnt,
-      rating: 0,
-    }))
+    // A note can now be saved without stars. Only a *rated* note takes the
+    // rating over from the earlier ones — an unrated one leaves them, and the
+    // headline rating, exactly as they were. Without this guard adding a plain
+    // remark would blank a rating the team already gave, and the next reload
+    // would bring it back (mapAppliedList folds the comments with Math.max),
+    // so the panel would contradict itself.
+    const isRated = (newNote.rating ?? 0) > 0
+    const comments = isRated
+      ? application.comments.comments.map((cmnt: any) => ({
+          ...cmnt,
+          rating: 0,
+        }))
+      : [...application.comments.comments]
     const updatedApplication = {
       ...application,
       comments: {
@@ -189,7 +198,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
           },
         ],
       },
-      rating: newNote.rating,
+      rating: isRated ? newNote.rating : application.rating || 0,
     }
     sortedList.value[candidateApplicationIndx] = updatedApplication
     sortedList.value = [...sortedList.value]
@@ -214,6 +223,12 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
         updated: true,
         dateTime: response.data.dateTime,
       }
+      // Same fold deleteComment/mapAppliedList use — without it the stars beside
+      // the candidate's name kept the pre-edit value until the page was reloaded.
+      application.rating = application.comments.comments.reduce(
+        (acc: number, curr: Comment) => Math.max(acc, curr.rating || 0),
+        0,
+      )
       sortedList.value[candidateApplicationIndx] = application
 
       sortedList.value = [...sortedList.value]
