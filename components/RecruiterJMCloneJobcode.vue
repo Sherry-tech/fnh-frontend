@@ -143,9 +143,12 @@ const targetOptions = computed(() =>
 
 const canSubmit = computed(() => !cloning.value && !!title.value.trim() && !!targetBookingId.value)
 
-// Named in the empty state so it is obvious *which* product has to be free — the source's own type,
-// since the clone has to keep the same Pro flag.
-const requiredProduct = computed(() => props.source?.productType || 'Jobcode')
+// Named in the empty state so it is obvious *which* product has to be free. Derived from the Pro
+// flag rather than echoed from the source's own `productType`, because the source is not always a
+// jobcode product: a "JobAd +" carries a jobcode too and can be cloned, but its clone still lands
+// on a plain Jobcode booking — naming "JobAd +" there would send the recruiter after the wrong
+// product.
+const requiredProduct = computed(() => (props.source?.isPrecire ? 'Jobcode Pro' : 'Jobcode'))
 
 // `cloneJobcode` downgrades a merge-video source to merge-text; mirror the same condition here so
 // the dialog can warn before the recruiter commits, not only after.

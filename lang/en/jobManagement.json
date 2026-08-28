@@ -52,7 +52,7 @@
     "target": "Product to use",
     "targetPlaceholder": "Select a product",
     "targetHint": "The clone is created on this product and stays unpublished until you publish it.",
-    "noTarget": "You have no unused \"{product}\" product left to create the clone on. A clone needs a product of the same type that has no job ad and no jobcode on it yet.",
+    "noTarget": "You have no unused \"{product}\" product left to create the clone on. A clone needs an unused product of this type that has no job ad and no jobcode on it yet.",
     "noTargetContact": "Booking is not enabled for your account — please contact us to add a \"{product}\" product.",
     "notCopied": "Recorded question videos, the onboarding video, the QR code and all candidate data are not copied.",
     "mergeVideoNotice": "This jobcode plays a recorded video before each question. Question videos cannot be copied, so the clone will show the question as text instead. To use videos again, upload new question videos in the clone before publishing it.",

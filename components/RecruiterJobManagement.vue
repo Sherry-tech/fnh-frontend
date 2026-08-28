@@ -63,7 +63,7 @@
                 style="font-size: 1rem"
               />
               <i
-                v-if="canClone(data)"
+                v-if="data.JobCode.length"
                 class="pi pi-copy cursor-pointer"
                 style="font-size: 1rem"
                 v-tooltip.top="$t('jobManagement.clone.tooltip')"
@@ -288,8 +288,24 @@ const submitContactForm = handleSubmit(async values => {
   }
 })
 
+/**
+ * A plain "JobAd" is the only product with no interview at all — its editor is the job-ad wizard
+ * (`jobEdit.vue` branches on `mainProduct === 'Job Advertisement'`) and it has no jobcode step.
+ * "JobAd +" is excluded here on purpose: it *is* a job ad, but being a connected product it carries
+ * a jobcode of its own (step 4), so questions are meaningful there.
+ */
+const isPlainJobAd = (data: any) =>
+  !data.isConnectedProduct &&
+  (data.mainProduct === 'Job Advertisement' ||
+    String(data.productType ?? '')
+      .toLowerCase()
+      .startsWith('jobad'))
+
 const navigateToJobEdit = async (data: any, configure: boolean = false) => {
-  if (configure) {
+  // The AI wizard's whole output is interview questions, and it saves them as a *jobcode* on this
+  // booking (`useAIJobcodeSave`) — on a plain job ad that is not just useless but wrong, so send
+  // the recruiter straight into the job-ad editor. `RecruiterJobManagementCI` already does this.
+  if (configure && !isPlainJobAd(data)) {
     emit('openConfigureDialog', data)
     return
   }
@@ -321,19 +337,6 @@ const navigateToCM = async (data: any) => {
     },
   })
 }
-
-/**
- * Clone is a Jobcode / Jobcode Pro feature only. `JobCode.length` alone is not the right gate: a
- * "JobAd +" booking is a connected product that carries a jobcode of its own (step 4 of the job-ad
- * editor), so the icon used to show on JA+ rows too. `RecruiterJMCloneJobcode` can only ever land a
- * clone on a free *Jobcode* booking of the same Pro flag, so key off the source product itself.
- */
-const canClone = (data: Product) =>
-  !!data.JobCode?.length &&
-  !data.isConnectedProduct &&
-  String(data.productType ?? '')
-    .toLowerCase()
-    .startsWith('jobcode')
 
 function openCloneDialog(data: Product) {
   cloneSource.value = data
