@@ -141,18 +141,27 @@
         <InfoVideo video-name="CM_canbox" />
       </div>
 
-      <RecruiterCMPanel
-        v-if="visibleCandidates.length"
-        v-for="item in visibleCandidates"
-        :key="item._id.$oid"
-        :candidateDetails="{ ...item }"
-        :eval-data="(AIEval && (AIEval as any)[item.userEmail]) || undefined"
-        :selectedQuestion="selectedQuestion.value.questionNumber"
-        :booking-id="`${query.bookingId as string}`"
-        :company-id="`${query.companyId as string}`"
-        :jobcode-id="`${query.jobcodeId as string}`"
-        :jobad-id="`${query.jobadId as string}`"
-      />
+      <div v-if="paginatedCandidates.length" id="cmCandidateList">
+        <RecruiterCMPanel
+          v-for="item in paginatedCandidates"
+          :key="item._id.$oid"
+          :candidateDetails="{ ...item }"
+          :eval-data="(AIEval && (AIEval as any)[item.userEmail]) || undefined"
+          :selectedQuestion="selectedQuestion.value.questionNumber"
+          :booking-id="`${query.bookingId as string}`"
+          :company-id="`${query.companyId as string}`"
+          :jobcode-id="`${query.jobcodeId as string}`"
+          :jobad-id="`${query.jobadId as string}`"
+        />
+        <div v-if="visibleCandidates.length > PAGE_SIZE" class="mt-4 flex justify-center">
+          <BasePaginator
+            :rows="PAGE_SIZE"
+            :first="firstRowToShow"
+            :total-records="visibleCandidates.length"
+            @page="handlePageChange"
+          />
+        </div>
+      </div>
       <div v-else-if="!sortedList.length" class="mt-4 text-center font-bold">
         {{ $t('candidateManagement.noCandidates') }}
       </div>
@@ -201,6 +210,7 @@ const sortOptions = computed(() => [
 
 const handleSort = (val: string) => {
   candidateManagementStore.sortList(val)
+  firstRowToShow.value = 0
 }
 
 onMounted(async () => {
@@ -282,9 +292,32 @@ const visibleCandidates = computed(() =>
   topMatchCandidate.value ? sortedList.value.filter(item => item.userEmail !== topMatchEmail.value) : sortedList.value,
 )
 
-const rawEvaluations = computed(
-  () => jobcodeDataByBookingId.value?.[0]?.OpenApiEvaluation?.[0]?.candidate_evalution,
+// The applied-list endpoint returns every applicant in one response (repository/candidateManagement.ts:31),
+// so paging happens client-side over the already-sorted list.
+const PAGE_SIZE = 10
+const firstRowToShow = ref(0)
+
+const paginatedCandidates = computed(() =>
+  visibleCandidates.value.slice(firstRowToShow.value, firstRowToShow.value + PAGE_SIZE),
 )
+
+const handlePageChange = (event: { first: number; page: number }) => {
+  firstRowToShow.value = event.first
+  document.getElementById('cmCandidateList')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+// Deleting applicants (or a status filter narrowing the list) can shrink it past the current offset
+// and leave the page blank — clamp back onto the last page that still has rows.
+watch(
+  () => visibleCandidates.value.length,
+  length => {
+    if (firstRowToShow.value >= length) {
+      firstRowToShow.value = Math.max(0, (Math.ceil(length / PAGE_SIZE) - 1) * PAGE_SIZE)
+    }
+  },
+)
+
+const rawEvaluations = computed(() => jobcodeDataByBookingId.value?.[0]?.OpenApiEvaluation?.[0]?.candidate_evalution)
 
 watch(
   rawEvaluations,
