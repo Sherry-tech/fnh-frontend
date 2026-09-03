@@ -51,7 +51,7 @@
 
 <script setup lang="ts">
 const { t } = useI18n()
-const { isCandidate } = useAuthStore()
+// const { isCandidate } = useAuthStore() // used by the commented-out blog link below
 const isProd = useIsProd()
 
 const companyInfo = reactive({
@@ -71,15 +71,15 @@ const footerLinkSection = computed(
         hide: !!companyInfo.corporateIdentityStyle,
         links: [
           { title: t('footer.company.about'), url: isProd ? t('/aboutUs') : 'https://find-hire.com/about' },
-          { title: t('footer.company.press'), url: isProd ? t('/press') : 'https://find-hire.com/press' },
-          {
-            title: isCandidate ? t('footer.company.candidateBlog') : t('footer.company.recruiterBlog'),
-            url: !isCandidate
-              ? 'https://recruiter-blog.find-hire.com/'
-              : isProd
-                ? 'http://candidate-blog.find-hire.com/'
-                : 'https://find-hire.com/candidate-blog/candidate-blog-page',
-          },
+          // { title: t('footer.company.press'), url: isProd ? t('/press') : 'https://find-hire.com/press' },
+          // {
+          //   title: isCandidate ? t('footer.company.candidateBlog') : t('footer.company.recruiterBlog'),
+          //   url: !isCandidate
+          //     ? 'https://recruiter-blog.find-hire.com/'
+          //     : isProd
+          //       ? 'http://candidate-blog.find-hire.com/'
+          //       : 'https://find-hire.com/candidate-blog/candidate-blog-page',
+          // },
         ],
       },
       {
