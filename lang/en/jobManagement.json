@@ -45,7 +45,7 @@
   "clone": {
     "tooltip": "Clone jobcode",
     "title": "Clone jobcode",
-    "intro": "Create a new jobcode from \"{title}\". Its general information, interview settings, questions and result settings are copied.",
+    "intro": "Create a new jobcode from \"{title}\". Its general information, interview settings, questions, question videos and result settings are copied.",
     "newTitle": "Title of the new jobcode",
     "newTitlePlaceholder": "Enter a title",
     "copyOf": "{title} (Copy)",
@@ -54,11 +54,15 @@
     "targetHint": "The clone is created on this product and stays unpublished until you publish it.",
     "noTarget": "You have no unused \"{product}\" product left to create the clone on. A clone needs an unused product of this type that has no job ad and no jobcode on it yet.",
     "noTargetContact": "Booking is not enabled for your account — please contact us to add a \"{product}\" product.",
-    "notCopied": "Recorded question videos, the onboarding video, the QR code and all candidate data are not copied.",
-    "mergeVideoNotice": "This jobcode plays a recorded video before each question. Question videos cannot be copied, so the clone will show the question as text instead. To use videos again, upload new question videos in the clone before publishing it.",
+    "notCopied": "The QR code and all candidate data are not copied.",
+    "videosCopied": "Recorded question videos and the onboarding video are copied to the clone as well. Every clip is re-uploaded and processed by the server, so this can take a few minutes — please keep this window open.",
     "submit": "Clone",
-    "success": "Jobcode cloned with {count} questions. You can find it under Inactive Products.",
-    "successMergeText": "Jobcode cloned with {count} questions, showing questions as text. You can find it under Inactive Products — upload new question videos there if you want video questions again.",
+    "statusCreating": "Creating the clone…",
+    "statusVideos": "Copying video {done} of {total}…",
+    "statusProcessing": "The copied videos are being processed on the server ({done} of {total} ready)…",
+    "success": "Jobcode cloned with {count} questions. Opening it now.",
+    "successMergeText": "Jobcode cloned with {count} questions. Not every question video could be copied, so the clone shows its questions as text. Opening it now — upload the missing question videos there if you want video questions again.",
+    "successPending": "Jobcode cloned with {count} questions. {pending} of the copied videos are still being processed on the server and may only start playing in a few minutes.",
     "sourceNotFound": "The jobcode to clone could not be loaded."
   },
   "category": {

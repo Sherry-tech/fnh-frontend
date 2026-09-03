@@ -9,7 +9,9 @@
       <BaseRating :key="candidate.rating" :value="candidate.rating" :stars="5" readonly />
     </template>
     <template #actions>
-      <div class="mb-2 flex items-center justify-end md:absolute md:right-9 md:mb-0">
+      <!-- Six actions, several of them destructive, sat shoulder to shoulder in one strip that was
+           hard to aim at — keep them a comfortable click apart. -->
+      <div class="mb-2 flex items-center justify-end gap-3 md:absolute md:right-9 md:mb-0 xl:gap-4">
         <BaseIcon
           v-tooltip.top="'Share'"
           class="cursor-pointer text-xl prime-share-alt xl:text-2xl"

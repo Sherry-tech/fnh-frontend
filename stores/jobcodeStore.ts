@@ -459,6 +459,67 @@ export const useJobcodeStore = defineStore(
     }
 
     /**
+     * Downloads a video that already sits on one booking and hands it back as a `File`, ready to be
+     * posted to the jobcode upload endpoints.
+     *
+     * A clone re-uploads every clip as its own S3 object instead of reusing the source's
+     * `video_path`: two bookings pointing at one object would make `jobcode/removevideo` on either
+     * of them delete the other's video as well.
+     */
+    const fetchVideoAsFile = async (url: string, fallbackName: string) => {
+      const response = await fetch(url)
+      if (!response.ok) throw new Error(`Failed to download ${url}: ${response.status}`)
+      const blob = await response.blob()
+      const nameFromUrl = decodeURIComponent(new URL(url, window.location.origin).pathname.split('/').pop() || '')
+      const name = /\.[a-z0-9]{2,5}$/i.test(nameFromUrl) ? nameFromUrl : fallbackName
+      return new File([blob], name, { type: blob.type || 'video/mp4' })
+    }
+
+    /**
+     * Waits until a freshly uploaded clip can actually be played back.
+     *
+     * `jobcode/upload` and `jobcode/onboarding/uploadvideo` answer with the CloudFront URL the clip
+     * *will* have, then hand the real work — an ffmpeg transcode followed by `aws s3 sync` — to a
+     * background queue (`JobCodeController.uploadVideo`, jobcodeservices/…/JobCodeController.swift:379-425).
+     * Until that finishes the object is not in the bucket and the URL 404s. The editor's own
+     * uploader hides this by previewing the local file it just sent
+     * (`components/RecruiterJCVideoUpload.vue:157`); a clone has no local file to fall back on, so
+     * whoever opens it before the queue drains finds dead players.
+     *
+     * Probed with a detached <video> rather than `fetch`: it is the very request the editor's
+     * player will make, it needs no CORS grant, and — unlike `fetch`, where a blocked request and a
+     * missing object are the same opaque `TypeError` — it tells "not there yet" apart from
+     * "playable".
+     */
+    const probeVideoUrl = (url: string) =>
+      new Promise<boolean>(resolve => {
+        const video = document.createElement('video')
+        video.preload = 'metadata'
+        video.muted = true
+        const settle = (available: boolean) => {
+          video.onloadedmetadata = null
+          video.onerror = null
+          video.removeAttribute('src')
+          video.load()
+          resolve(available)
+        }
+        video.onloadedmetadata = () => settle(true)
+        video.onerror = () => settle(false)
+        video.src = url
+      })
+
+    // Capped on purpose: a transcode that dies on the server would otherwise keep the clone dialog
+    // spinning forever. Returns whether the clip made it before the deadline.
+    const waitForVideoUrl = async (url: string, timeoutMs = 120_000, intervalMs = 3_000) => {
+      const deadline = Date.now() + timeoutMs
+      for (;;) {
+        if (await probeVideoUrl(url)) return true
+        if (Date.now() >= deadline) return false
+        await new Promise(resolve => setTimeout(resolve, intervalMs))
+      }
+    }
+
+    /**
      * Copies an existing jobcode onto a second, unused booking.
      *
      * A jobcode is 1:1 with a booking — `jobcode/create` rejects a bookingId that already carries
@@ -469,17 +530,19 @@ export const useJobcodeStore = defineStore(
      * action doubles as the editor's loader and would overwrite `jobcodeGeneralInfo` /
      * `jobcodeSettings` / `jobCodeQuestions` (all persisted) with the source jobcode, corrupting
      * whatever the recruiter last had open. It also downloads every question video just to measure
-     * its duration, which a clone has no use for.
+     * its duration, which the clone gets from the source record instead.
      *
-     * Question videos and the onboarding video are deliberately **not** carried over: the create
-     * endpoint drops `video_path`, and pointing two bookings at the same S3 object would make
-     * `jobcode/removevideo` on either one delete the other's video.
+     * The question videos and the onboarding video travel with the clone, but they cannot ride
+     * along in the create payload: `jobcode/create` leaves `video_path` out of its `$set`. They are
+     * downloaded and re-uploaded through the editor's own upload endpoints once the clone exists,
+     * which writes a separate object per booking (see `fetchVideoAsFile`).
      */
     const cloneJobcode = async (params: {
       sourceBookingId: number | string
       targetBookingId: number | string
       companyId: string
       jobcodeTitle?: string
+      onStatus?: (status: { phase: 'creating' | 'videos' | 'processing'; done: number; total: number }) => void
     }) => {
       const { recruiterInfo } = useRecruiterStore()
       const response = await jobcode.getJobcodeByBookngId(String(params.sourceBookingId))
@@ -491,35 +554,38 @@ export const useJobcodeStore = defineStore(
         throw new Error(message)
       }
 
-      const questions = (source.questions ?? [])
+      const sourceQuestions = (source.questions ?? [])
         .filter(question => !question.delete && (question.question_text ?? '').trim())
         .sort((a, b) => a.question_no - b.question_no)
-        .map((question, index) => ({
-          question_no: index + 1,
-          question_text: question.question_text.trim(),
-          questionViewTime: question.questionViewTime ?? 30,
-          questionAnswerTime: question.questionAnswerTime ?? 90,
-          numberOfRedo: question.numberOfRedo ?? 2,
-          video_path: '',
-          bookingId: params.targetBookingId,
-          delete: false,
-        }))
 
-      // A clone can never carry the source's question videos: `jobcode/create` leaves `video_path`
-      // out of its `$set`, and pointing the clone at the source's S3 objects would make
-      // `jobcode/removevideo` delete the file out from under both jobcodes. That is fine for every
-      // merge mode except 'merge-video', where the backend copies each question's `video_path` in
-      // front of the answer before merging — with no video_path it copies nothing, the merge's
-      // ffmpeg input is missing and the candidate's whole interview silently fails to build.
-      // 'merge-text' regenerates its own question cards on the target booking, so downgrade to it.
-      const mergeTypeDowngraded = source.mergingOption === 'merge-video'
+      const questions = sourceQuestions.map((question, index) => ({
+        question_no: index + 1,
+        question_text: question.question_text.trim(),
+        questionViewTime: question.questionViewTime ?? 30,
+        questionAnswerTime: question.questionAnswerTime ?? 90,
+        numberOfRedo: question.numberOfRedo ?? 2,
+        video_path: '',
+        bookingId: params.targetBookingId,
+        delete: false,
+      }))
+
+      // Deleted and blank questions are dropped above, so the clone renumbers from 1. Pair each
+      // source clip with that *new* number: `jobcode/upload` addresses a question by `quesNo` on
+      // the target booking, not by the number it carried on the source.
+      const questionVideos = sourceQuestions
+        .map((question, index) => ({
+          quesNo: index + 1,
+          questionViewTime: questions[index].questionViewTime,
+          url: question.video_path,
+        }))
+        .filter(entry => !!entry.url)
 
       const payload: GenericObject = {
         jobcode_title: params.jobcodeTitle?.trim() || source.jobcode_title,
         questions,
         aiFieldOfActivity: source.aiFieldOfActivity || '',
         selectedLanguage: source.selectedLanguage || 'de-DE',
-        mergingOption: mergeTypeDowngraded ? 'merge-text' : source.mergingOption || 'merge-text',
+        mergingOption: source.mergingOption || 'merge-text',
         onBoardingTitle: source.onBoardingTitle || '',
         onBoardingDescription: source.onBoardingDescription || '',
         companyId: params.companyId,
@@ -538,9 +604,92 @@ export const useJobcodeStore = defineStore(
         webexRooms: [{}],
       }
 
+      params.onStatus?.({ phase: 'creating', done: 0, total: questionVideos.length })
       await createJC(payload)
 
-      return { bookingId: params.targetBookingId, questionCount: questions.length, mergeTypeDowngraded }
+      // Copied one at a time rather than in parallel: a question video is allowed to be 100 MB, and
+      // a whole interview's worth of concurrent uploads is what times out first. A single clip that
+      // fails is logged and skipped instead of aborting the clone — the jobcode itself is already
+      // created at this point and the recruiter can upload that one video by hand — but the count
+      // decides the merge mode below.
+      let copiedQuestionVideos = 0
+      // The URLs the uploads hand back, kept so the transcode behind them can be waited out once
+      // every clip is on its way (see `waitForVideoUrl`).
+      const copiedVideoUrls: string[] = []
+      for (const [index, questionVideo] of questionVideos.entries()) {
+        params.onStatus?.({ phase: 'videos', done: index, total: questionVideos.length })
+        try {
+          const videoFile = await fetchVideoAsFile(questionVideo.url, `question-${questionVideo.quesNo}.mp4`)
+          const uploaded = await jobcode.uploadQuestionVideo({
+            companyId: String(params.companyId),
+            bookingId: String(params.targetBookingId),
+            quesNo: questionVideo.quesNo,
+            questionViewTime: questionVideo.questionViewTime,
+            videoFile,
+          })
+          if (uploaded?.data?.video_path) copiedVideoUrls.push(uploaded.data.video_path)
+          copiedQuestionVideos += 1
+        } catch (e) {
+          console.error(`Failed to copy the video of question ${questionVideo.quesNo} to the clone:`, e)
+        }
+      }
+
+      if (source.onBoardingVideoLink) {
+        try {
+          const videoFile = await fetchVideoAsFile(source.onBoardingVideoLink, 'onboarding.mp4')
+          const uploaded = await jobcode.uploadVideo({
+            companyId: String(params.companyId),
+            bookingId: String(params.targetBookingId),
+            videoFile,
+          })
+          if (uploaded?.data?.onBoardingVideoLink) copiedVideoUrls.push(uploaded.data.onBoardingVideoLink)
+        } catch (e) {
+          console.error('Failed to copy the onboarding video to the clone:', e)
+        }
+      }
+
+      // 'merge-video' stitches every question's clip in front of the candidate's answer, so a
+      // single question left without a `video_path` leaves the backend merge with a missing ffmpeg
+      // input and the candidate's whole interview silently fails to build. Only fall back to
+      // 'merge-text' — which regenerates its own question cards — when the copy above did not
+      // manage to give every question its video back.
+      const mergeTypeDowngraded = payload.mergingOption === 'merge-video' && copiedQuestionVideos < questions.length
+
+      if (mergeTypeDowngraded) {
+        // Re-read before updating: the uploads just wrote `video_path`s that the local `questions`
+        // array knows nothing about, and `jobcode/update` writes back the questions it is handed —
+        // sending the local copy would wipe the clips that *did* make it across.
+        const created = (await jobcode.getJobcodeByBookngId(String(params.targetBookingId))).data?.[0]
+        if (created?._id?.$oid) {
+          await updateJC({
+            ...payload,
+            id: created._id.$oid,
+            questions: created.questions,
+            mergingOption: 'merge-text',
+          })
+        }
+      }
+
+      // Every upload answered long before its clip finished transcoding, so the ones sent last are
+      // exactly the ones that would still be dead the moment the clone's editor opens. Hold the
+      // dialog until they play — that wait is the only thing between the recruiter and a jobcode
+      // full of blank players.
+      let pendingVideos = 0
+      if (copiedVideoUrls.length) {
+        params.onStatus?.({ phase: 'processing', done: 0, total: copiedVideoUrls.length })
+        let ready = 0
+        const availability = await Promise.all(
+          copiedVideoUrls.map(async url => {
+            const available = await waitForVideoUrl(url)
+            ready += 1
+            params.onStatus?.({ phase: 'processing', done: ready, total: copiedVideoUrls.length })
+            return available
+          }),
+        )
+        pendingVideos = availability.filter(available => !available).length
+      }
+
+      return { bookingId: params.targetBookingId, questionCount: questions.length, mergeTypeDowngraded, pendingVideos }
     }
 
     const removeQuestionVideo = async (payload: GenericObject) => {

@@ -41,7 +41,7 @@
   "clone": {
     "tooltip": "Jobcode klonen",
     "title": "Jobcode klonen",
-    "intro": "Erstelle einen neuen Jobcode aus \"{title}\". Allgemeine Informationen, Interview-Einstellungen, Fragen und Ergebnis-Einstellungen werden übernommen.",
+    "intro": "Erstelle einen neuen Jobcode aus \"{title}\". Allgemeine Informationen, Interview-Einstellungen, Fragen, Fragevideos und Ergebnis-Einstellungen werden übernommen.",
     "newTitle": "Titel des neuen Jobcodes",
     "newTitlePlaceholder": "Titel eingeben",
     "copyOf": "{title} (Kopie)",
@@ -50,11 +50,15 @@
     "targetHint": "Der Klon wird auf diesem Produkt erstellt und bleibt unveröffentlicht, bis du ihn veröffentlichst.",
     "noTarget": "Du hast kein ungenutztes Produkt vom Typ \"{product}\" mehr, auf dem der Klon erstellt werden kann. Ein Klon benötigt ein ungenutztes Produkt dieses Typs, auf dem noch keine Stellenanzeige und kein Jobcode liegt.",
     "noTargetContact": "Für deinen Account ist die Buchung nicht freigeschaltet — bitte kontaktiere uns, um ein Produkt vom Typ \"{product}\" hinzuzufügen.",
-    "notCopied": "Aufgenommene Fragevideos, das Onboarding-Video, der QR-Code und alle Kandidatendaten werden nicht kopiert.",
-    "mergeVideoNotice": "Dieser Jobcode spielt vor jeder Frage ein aufgenommenes Video ab. Fragevideos können nicht kopiert werden, daher zeigt der Klon die Frage stattdessen als Text an. Lade im Klon neue Fragevideos hoch, bevor du ihn veröffentlichst, um wieder Videos zu verwenden.",
+    "notCopied": "Der QR-Code und alle Kandidatendaten werden nicht kopiert.",
+    "videosCopied": "Aufgenommene Fragevideos und das Onboarding-Video werden ebenfalls in den Klon kopiert. Jedes Video wird neu hochgeladen und vom Server verarbeitet — das kann einige Minuten dauern, bitte lasse dieses Fenster geöffnet.",
     "submit": "Klonen",
-    "success": "Jobcode mit {count} Fragen geklont. Du findest ihn unter Inaktive Produkte.",
-    "successMergeText": "Jobcode mit {count} Fragen geklont, Fragen werden als Text angezeigt. Du findest ihn unter Inaktive Produkte — lade dort neue Fragevideos hoch, wenn du wieder Videofragen möchtest.",
+    "statusCreating": "Klon wird erstellt…",
+    "statusVideos": "Video {done} von {total} wird kopiert…",
+    "statusProcessing": "Die kopierten Videos werden auf dem Server verarbeitet ({done} von {total} fertig)…",
+    "success": "Jobcode mit {count} Fragen geklont. Er wird jetzt geöffnet.",
+    "successMergeText": "Jobcode mit {count} Fragen geklont. Nicht alle Fragevideos konnten kopiert werden, daher zeigt der Klon seine Fragen als Text an. Er wird jetzt geöffnet — lade dort die fehlenden Fragevideos hoch, wenn du wieder Videofragen möchtest.",
+    "successPending": "Jobcode mit {count} Fragen geklont. {pending} der kopierten Videos werden auf dem Server noch verarbeitet und lassen sich eventuell erst in einigen Minuten abspielen.",
     "sourceNotFound": "Der zu klonende Jobcode konnte nicht geladen werden."
   },
   "category": {

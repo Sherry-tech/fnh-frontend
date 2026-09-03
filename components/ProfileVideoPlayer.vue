@@ -5,6 +5,27 @@
       class="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-cover bg-center"
       :style="{ 'background-image': `url(${posterImg})` }"
     >
+      <!-- A still lifted out of a *different* file than the one that plays. A merged interview
+           opens with the question segment — in merge-video mode the recruiter's own clip — so its
+           first frame is the same face on every card in the list. `posterSrc` points at the
+           candidate's own answer instead; the media fragment makes the element paint that frame
+           without any of the canvas/CORS work a real poster image would need. -->
+      <video
+        v-if="stillSrc"
+        ref="stillRef"
+        :crossorigin="stillCrossOrigin"
+        :src="stillSrc"
+        class="absolute inset-0 h-full w-full object-cover transition-opacity duration-150"
+        :class="stillReady ? 'opacity-100' : 'opacity-0'"
+        :style="stillCropStyle"
+        preload="metadata"
+        muted
+        playsinline
+        tabindex="-1"
+        @loadeddata="measureStillFrame"
+        @seeked="measureStillFrame"
+        @error="handleStillError"
+      />
       <!-- iOS only. Candidates without a profile picture get no poster, and on
            iPhone a file we have not repaired yet decodes no first frame — so
            the bare white glyph sat invisible on the white card, which read as
@@ -13,12 +34,12 @@
       <template v-if="src">
         <div
           v-if="onIos"
-          class="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-black/50 transition-colors hover:bg-black/70"
+          class="relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-black/50 transition-colors hover:bg-black/70"
           @click="playVideo"
         >
           <BaseIcon class="text-3xl text-white ph-play-fill" />
         </div>
-        <BaseIcon v-else class="cursor-pointer text-4xl text-white ph-play-fill" @click="playVideo" />
+        <BaseIcon v-else class="relative cursor-pointer text-4xl text-white ph-play-fill" @click="playVideo" />
       </template>
     </div>
     <!-- Covers the element from the tap until frames actually arrive. Must be
@@ -125,6 +146,9 @@ import defaultImg from '~/assets/images/user/default-pic.png'
 const props = defineProps<{
   poster?: string
   src?: string
+  /** A second video to take the idle still from, for when `src`'s own first frame is not the
+   *  subject — see the still element in the template. Ignored while `poster` carries a picture. */
+  posterSrc?: string
 }>()
 
 // Nothing decoded this long after a tap means the streaming path is not going
@@ -279,6 +303,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(stillRevealTimer)
   document.removeEventListener('fullscreenchange', syncFullscreen)
   document.removeEventListener('webkitfullscreenchange', syncFullscreen)
   if (videoRef.value) {
@@ -357,6 +382,43 @@ const posterImg = computed(() => {
   else return props.poster || ''
 })
 
+// Half a second in: frame 0 of a phone recording is regularly still the sensor warming up, and the
+// seek the main element does for its own frame settles on the same spot.
+const stillSrc = computed(() => (posterImg.value || !props.posterSrc ? '' : `${props.posterSrc}#t=0.5`))
+
+// The still is a *different* file with its own padding, and the merged interview's verdict
+// describes its question segment — full frame, no bars — so it cannot be borrowed. A phone-recorded
+// answer is pillarboxed onto the same 640x360 canvas as everything else, and plain `cover` on a
+// square card leaves those bars down both sides; measuring this file zooms them off the card.
+const stillRef = ref<HTMLVideoElement>()
+const stillUrl = computed(() => (stillSrc.value ? props.posterSrc : undefined))
+const {
+  crossOrigin: stillCrossOrigin,
+  cropStyle: stillCropStyle,
+  measureFrame: measureStillFrame,
+  retryWithoutCors: retryStillWithoutCors,
+  hasVerdict: stillHasVerdict,
+} = useVideoLetterboxCrop(stillRef, containerRef, stillUrl)
+
+// Same reasoning as `cropReady` above: the crop is decided off the decoded frame, so painting the
+// still before the first verdict is what the pop from padded frame to crop reads as.
+const stillReady = ref<boolean>(false)
+let stillRevealTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(
+  [stillHasVerdict, stillSrc],
+  ([verdict, src]) => {
+    clearTimeout(stillRevealTimer)
+    stillReady.value = !src || verdict
+    if (stillReady.value) return
+    stillRevealTimer = setTimeout(() => (stillReady.value = true), CROP_REVEAL_MS)
+  },
+  { immediate: true },
+)
+
+// A host without the CORS header costs the zoom, never the still itself.
+const handleStillError = () => retryStillWithoutCors()
+
 const playVideo = () => {
   if (!videoRef.value) return
   if (!isVideoPlayed.value) {
@@ -383,6 +445,10 @@ const metadataLoaded = () => {
   // swapped in, and seeking then would drop them half a second into the video.
   // Off iOS a blob never swaps in, so the seek runs unconditionally as before.
   if (onIos && playIntent.value) return
+  // A still off another file is already covering the element, so seeking this one buys nothing —
+  // and leaving it at 0 means play() starts the interview at its beginning rather than half a
+  // second in.
+  if (stillSrc.value) return
   if (props.src && !props.poster) videoRef.value.currentTime = 0.5
 }
 

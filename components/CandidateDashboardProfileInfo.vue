@@ -19,10 +19,9 @@
       <ProfileVideoPlayer
         v-else
         :poster="candidateDetails?.cProfilePic"
+        :poster-src="answerStillSrc"
         :src="
-          selectedQuestion
-            ? candidateDetails?.answers?.[selectedQuestion]?.videoFile
-            : candidateDetails?.cProfileVideo
+          selectedQuestion ? candidateDetails?.answers?.[selectedQuestion]?.videoFile : candidateDetails?.cProfileVideo
         "
         class="mx-auto aspect-square max-w-72"
       />
@@ -156,6 +155,29 @@ const props = defineProps<{
   selectedQuestion?: number
   isVideoProcessing?: boolean
 }>()
+
+/**
+ * Which file the card's idle still comes from when the candidate has no profile picture.
+ *
+ * The merged interview bound to `src` here is `[question][answer][question][answer]…`
+ * (`CandidateVideoAnsCont.mergeVideos`), so its opening frame belongs to the *question* — in
+ * merge-video mode the recruiter's own recording, which is why a candidate list ends up showing one
+ * identical face on every card. The candidate's first answer is the frame worth showing, and it is
+ * already in hand: the CM list carries every answer per candidate.
+ *
+ * A single answer is bound directly (question picked from the dropdown), and so is a real profile
+ * video, so neither needs redirecting — their own first frame is the candidate.
+ */
+const answerStillSrc = computed(() => {
+  if (props.selectedQuestion || props.candidateDetails?.cProfilePic) return undefined
+  const answers = props.candidateDetails?.answers
+  if (!answers) return undefined
+  const firstAnswered = Object.keys(answers)
+    .map(Number)
+    .filter(questionNo => !Number.isNaN(questionNo))
+    .sort((a, b) => a - b)[0]
+  return firstAnswered === undefined ? undefined : answers[firstAnswered]?.videoFile || undefined
+})
 
 const isProfessional = computed(() => {
   return ['Professional experienced', 'Professional Experienced', 'Expert', 'Job Starter'].includes(

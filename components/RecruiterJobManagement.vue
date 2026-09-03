@@ -55,7 +55,9 @@
           :key="locale"
         >
           <template #options="{ data, index }">
-            <div class="flex items-center justify-center gap-2">
+            <!-- Up to four actions share this cell; gap-2 ran them together into one strip of
+                 icons that was hard to aim at, so keep them a comfortable click apart. -->
+            <div class="flex items-center justify-center gap-4">
               <i
                 v-tooltip.top="'Edit'"
                 class="pi pi-pencil cursor-pointer"
@@ -348,10 +350,17 @@ function openCloneDialog(data: Product) {
  * active and untouched. Deliberately not refreshing the active list too: `mappedActiveList` pushes
  * timed-out products into `expiredList` as a side effect, so every recompute would duplicate rows
  * in the Expired table.
+ *
+ * The refreshed list is also what the editor needs: the clone's row carries the product flags
+ * (`mainProduct`, `isPrecire`, `isConnectedProduct`, …) that `jobEdit` branches on. With it in
+ * hand, open the new jobcode right away so the recruiter can keep working instead of hunting for
+ * the new row among the inactive products.
  */
-const handleCloned = async () => {
+const handleCloned = async (bookingId: number | string) => {
   try {
     await getInactiveList()
+    const clone = inactiveList.value.find(product => String(product.bookingId) === String(bookingId))
+    if (clone) await navigateToJobEdit(clone)
   } catch (e) {
     console.error(e)
   }
@@ -411,7 +420,14 @@ const mappedInactiveList = computed(() => {
     let inactiveProducts = inactiveList.value
     for (let i = 0; i < inactiveProducts.length; i++) {
       let prod = inactiveProducts[i]
+      const jobcode = prod.JobCode.length > 0 && prod.JobCode[0]
+      const jobad = prod.JobAd.length > 0 && prod.JobAd[0]
+
       prod.purchaseDate = $dayjs(prod.bookingDate.$date).format('YYYY-MM-DD')
+      // Only a product that has already been worked on carries a title — the rest are bare
+      // bookings waiting to be configured, and a dash keeps that column readable instead of
+      // leaving a run of empty cells.
+      prod.jobTitle = (jobcode ? jobcode.jobcode_title : jobad ? jobad.jobTitle : '') || '—'
     }
     return inactiveProducts
   } else return []
@@ -454,6 +470,7 @@ const mappedArchivedList = computed(() => {
 
 const inactiveColumns = computed(() => [
   { field: 'productType', header: t('jobManagement.productType'), sortable: true },
+  { field: 'jobTitle', header: t('jobManagement.jobTitle'), sortable: true },
   { field: 'purchaseDate', header: t('jobManagement.purchaseDate'), sortable: true },
   { field: 'runTime', header: t('jobManagement.runtime'), sortable: true },
   { field: 'options', header: t('jobManagement.options'), template: true },

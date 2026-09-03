@@ -68,18 +68,20 @@
         <span>{{ $t('jobManagement.clone.notCopied') }}</span>
       </div>
 
-      <!-- Question videos cannot travel with a clone, so a merge-video source would land on a
-           jobcode whose merge step has no clip to place before each answer — every candidate's
-           merged interview then fails to build. The clone is created as merge-text instead; say so
-           here rather than letting the recruiter find out after the first candidate has applied. -->
-      <div v-if="sourceIsMergeVideo" class="flex gap-2 rounded-md bg-yellow-50 p-4 text-surface-600">
-        <BaseIcon class="mt-0.5 shrink-0 text-base text-yellow-600 prime-exclamation-triangle" />
-        <span>{{ $t('jobManagement.clone.mergeVideoNotice') }}</span>
+      <!-- Every clip is downloaded and re-uploaded one by one, so a jobcode with a full set of
+           question videos keeps the dialog busy for a while. Say so up front rather than leaving
+           the recruiter staring at a spinner. -->
+      <div class="flex gap-2 rounded-md bg-primary-50 p-4 text-surface-600">
+        <BaseIcon class="mt-0.5 shrink-0 text-base prime-video" />
+        <span>{{ $t('jobManagement.clone.videosCopied') }}</span>
       </div>
     </div>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex items-center justify-end gap-2">
+        <!-- The clone runs long enough — a download, an upload and a server-side transcode per clip —
+             that a bare spinner reads as a hang. Say which of the three it is currently on. -->
+        <span v-if="cloning && statusText" class="mr-auto text-left text-surface-500">{{ statusText }}</span>
         <BaseButton :label="$t('global.general.cancel')" :disabled="cloning" @click="emit('close')" />
         <BaseButton
           severity="secondary"
@@ -118,6 +120,17 @@ const title = ref('')
 const targetBookingId = ref<string>('')
 const seedKey = ref(0)
 const cloning = ref(false)
+const status = ref<{ phase: 'creating' | 'videos' | 'processing'; done: number; total: number } | null>(null)
+
+const statusText = computed(() => {
+  if (!status.value) return ''
+  const { phase, done, total } = status.value
+  // 'processing' is the wait on the server's transcode queue, which is the slow one — name it, so a
+  // recruiter watching a minute pass knows the clone itself is already done.
+  if (phase === 'processing') return t('jobManagement.clone.statusProcessing', { done, total })
+  if (phase === 'videos') return t('jobManagement.clone.statusVideos', { done: done + 1, total })
+  return t('jobManagement.clone.statusCreating')
+})
 
 /**
  * A jobcode is 1:1 with a booking, so the clone needs a booking that carries neither a jobcode nor
@@ -150,10 +163,6 @@ const canSubmit = computed(() => !cloning.value && !!title.value.trim() && !!tar
 // product.
 const requiredProduct = computed(() => (props.source?.isPrecire ? 'Jobcode Pro' : 'Jobcode'))
 
-// `cloneJobcode` downgrades a merge-video source to merge-text; mirror the same condition here so
-// the dialog can warn before the recruiter commits, not only after.
-const sourceIsMergeVideo = computed(() => props.source?.JobCode?.[0]?.mergingOption === 'merge-video')
-
 const preselectTarget = (bookingId: string) => {
   targetBookingId.value = bookingId
   seedKey.value += 1
@@ -164,6 +173,7 @@ watch(
   () => props.visible,
   isVisible => {
     if (!isVisible) return
+    status.value = null
     title.value = props.source?.jobTitle ? t('jobManagement.clone.copyOf', { title: props.source.jobTitle }) : ''
     preselectTarget(targetOptions.value[0]?.value ?? '')
   },
@@ -194,11 +204,16 @@ const submit = async () => {
       targetBookingId: Number(targetBookingId.value),
       companyId: props.companyId,
       jobcodeTitle: title.value,
+      onStatus: next => (status.value = next),
     })
+    // A downgraded merge type comes first: it is the one that asks the recruiter to do something.
+    // `pendingVideos` only means the server is still transcoding — the clone is otherwise complete.
     showSuccess({
       message: result.mergeTypeDowngraded
         ? t('jobManagement.clone.successMergeText', { count: result.questionCount })
-        : t('jobManagement.clone.success', { count: result.questionCount }),
+        : result.pendingVideos
+          ? t('jobManagement.clone.successPending', { count: result.questionCount, pending: result.pendingVideos })
+          : t('jobManagement.clone.success', { count: result.questionCount }),
     })
     emit('cloned', result.bookingId)
     emit('close')
@@ -206,6 +221,7 @@ const submit = async () => {
     console.error(e)
   } finally {
     cloning.value = false
+    status.value = null
   }
 }
 </script>
