@@ -224,8 +224,13 @@ watch(sortedList, newVal => {
 
 const generateEvaluation = async () => {
   loading.value = true
+  // The criteria the recruiter typed into the jobcode's Results section are what the candidates are
+  // scored against: the endpoint takes them as the job description and falls back to "No job
+  // description provided" when nothing is sent (imap/src/ai_jobcode/cand_evaluation.rs:63-66).
+  const criteria = jobcodeDataByBookingId.value?.[0]?.aiFieldOfActivity?.trim()
   await jobcodeStore.JCEval({
     booking_id: Number(query.bookingId),
+    ...(criteria ? { jobDescription: criteria } : {}),
   })
   await jobcodeStore.getJobCodeByBookingId(query.bookingId as string)
   loading.value = false
