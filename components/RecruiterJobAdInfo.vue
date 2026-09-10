@@ -208,6 +208,7 @@ const { careerStages } = useCareerStage()
 const { industryList: industries } = useIndustryList()
 const { showError } = useMetruToast()
 const {
+  bookingId: aiBookingId,
   jobDescription,
   jobTitle,
   position: aiPosition,
@@ -340,11 +341,13 @@ const update = async () => {
     await updateGeneralInformation(payload)
   } else {
     await createGeneralInformation(payload)
-    await getJobAdById({
-      companyId: query.companyId,
-      bookingId: query.bookingId,
-    })
   }
+  // Refetch after an update too: this form re-seeds from `jobAdDetail` when the recruiter steps
+  // back to it, and a stale copy would show the pre-save values instead of what was just saved.
+  await getJobAdById({
+    companyId: query.companyId,
+    bookingId: query.bookingId,
+  })
 }
 
 const handleSave = async () => {
@@ -383,20 +386,48 @@ const updateWordCounts = (genDescriptions: boolean = false) => {
   wordLimits.employeeBenefits = 999 - companyOfferings.length
 }
 
+/** A saved value wins; a blank one falls back to what the recruiter entered in the AI wizard. */
+function savedOrAI<T>(saved: T, ai: T | undefined): T {
+  const isBlank = Array.isArray(saved) ? !saved.length : !saved
+  return isBlank && ai !== undefined ? ai : saved
+}
+
 onMounted(() => {
   const jobDetail = props.jobAdDetail
+  // genAIStore is persisted, so only trust its wizard details on the booking they were entered
+  // for — an abandoned wizard run must not leak into some other ad.
+  const isAIBooking = !!aiBookingId && aiBookingId === String(query.bookingId)
+  // The wizard and this form share the same option composables, so the stored `value`s map
+  // directly; the two multi-selects just need the single value wrapped in an array.
+  const aiValues = isAIBooking
+    ? {
+        jobTitle,
+        position: aiPosition,
+        employmentType: aiEmploymentType,
+        jobLocation: aiLocation,
+        graduationType: aiGraduation,
+        careerStage: aiCareerStage,
+        fieldOfActivity: aiFieldOfActivity ? [aiFieldOfActivity] : [],
+        businessType: aiIndustry ? [aiIndustry] : [],
+      }
+    : undefined
+
   if (jobDetail) {
+    // On a JA+ booking the ad usually exists before this form was ever saved: creating the
+    // booking's jobcode — which the AI wizard does — makes the backend insert a JobAd holding only
+    // the jobcode title (jobcodeservices `JobCodeController.swift` insert :216-238, update
+    // :1584-1606). So whatever the saved ad leaves blank is filled from the wizard.
     setValues({
-      jobTitle: jobDetail.jobTitle,
-      graduationType: jobDetail.graduationType,
+      jobTitle: savedOrAI(jobDetail.jobTitle, aiValues?.jobTitle),
+      graduationType: savedOrAI(jobDetail.graduationType, aiValues?.graduationType),
       salary: jobDetail.salary,
       salaryType: jobDetail.salaryType,
-      careerStage: jobDetail.careerStage,
-      position: jobDetail.position,
-      businessType: jobDetail.businessType,
-      employmentType: jobDetail.employmentType,
-      fieldOfActivity: jobDetail.fieldOfActivity,
-      jobLocation: jobDetail.jobLocation,
+      careerStage: savedOrAI(jobDetail.careerStage, aiValues?.careerStage),
+      position: savedOrAI(jobDetail.position, aiValues?.position),
+      businessType: savedOrAI(jobDetail.businessType, aiValues?.businessType),
+      employmentType: savedOrAI(jobDetail.employmentType, aiValues?.employmentType),
+      fieldOfActivity: savedOrAI(jobDetail.fieldOfActivity, aiValues?.fieldOfActivity),
+      jobLocation: savedOrAI(jobDetail.jobLocation, aiValues?.jobLocation),
     })
     // Ads created through the AI wizard were saved as plain text with `- ` bullets; give
     // Quill real markup or it collapses them into one run-on paragraph on first edit.
@@ -405,28 +436,17 @@ onMounted(() => {
     descriptions.taskDescription = ensureRichText(jobDetail.taskDescription)
     descriptions.employeeBenefits = ensureRichText(jobDetail.employeeBenefits)
     updateWordCounts()
-  } else {
-    // New JA created via the AI wizard: pre-fill the General Information form with the
-    // details the recruiter already entered to generate the description — mirroring how the
-    // responsibilities/qualifications are filled from the AI description below.
-    // The wizard and this form share the same option composables, so the stored `value`s map
-    // directly; the two multi-selects just need the single value wrapped in an array.
-    setValues({
-      ...(jobTitle && { jobTitle }),
-      ...(aiPosition && { position: aiPosition }),
-      ...(aiEmploymentType && { employmentType: aiEmploymentType }),
-      ...(aiLocation && { jobLocation: aiLocation }),
-      ...(aiGraduation && { graduationType: aiGraduation }),
-      ...(aiCareerStage && { careerStage: aiCareerStage }),
-      ...(aiFieldOfActivity && { fieldOfActivity: [aiFieldOfActivity] }),
-      ...(aiIndustry && { businessType: [aiIndustry] }),
-    })
+  } else if (aiValues) {
+    // New JA created via the AI wizard: pre-fill with the details entered to generate the description.
+    setValues(aiValues)
   }
 
-  // Only parse the transient AI description for a brand-new JA (no saved jobAdDetail yet).
-  // For an existing JA the saved responsibilities/qualifications are loaded above and must
-  // not be clobbered by re-parsing stale wizard text still held in genAIStore.
-  if (!jobDetail && jobDescription) {
+  // Seed the responsibilities/qualifications from the AI description only while the ad has none
+  // saved — once written, they must not be clobbered by re-parsing wizard text still in genAIStore.
+  const hasSavedDescriptions = [jobDetail?.taskDescription, jobDetail?.requiredQualification].some(html =>
+    stripHtmlTags(html ?? '').trim(),
+  )
+  if (isAIBooking && jobDescription && !hasSavedDescriptions) {
     const parsedDetails = parseJobContent(jobDescription)
     console.log('parsedDetails: ', parsedDetails)
     if (Object.keys(parsedDetails || {}).length > 0) {

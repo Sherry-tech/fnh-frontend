@@ -16,6 +16,8 @@ export const useGenAIStore = defineStore(
       questions.map((q, idx) => ({ ...q, sl_no: idx + 1 }))
 
     /** input/state */
+    /** Booking the wizard was run for — its details must never be applied to another ad. */
+    const bookingId = ref<string>('')
     const jobTitle = ref<string>('')
     const position = ref<string>('')
     const employmentType = ref<string>('')
@@ -114,6 +116,7 @@ export const useGenAIStore = defineStore(
     }
 
     const updateJobDetails = (details: {
+      bookingId?: string
       jobTitle?: string
       position?: string
       employmentType?: string
@@ -123,6 +126,7 @@ export const useGenAIStore = defineStore(
       careerStage?: string
       industry?: string
     }) => {
+      if (details.bookingId !== undefined) bookingId.value = details.bookingId
       if (details.jobTitle !== undefined) jobTitle.value = details.jobTitle
       if (details.position !== undefined) position.value = details.position
       if (details.employmentType !== undefined) employmentType.value = details.employmentType
@@ -168,6 +172,7 @@ export const useGenAIStore = defineStore(
     }
 
     const resetStore = () => {
+      bookingId.value = ''
       jobTitle.value = ''
       position.value = ''
       employmentType.value = ''
@@ -182,6 +187,7 @@ export const useGenAIStore = defineStore(
 
     return {
       // state
+      bookingId,
       jobTitle,
       position,
       employmentType,

@@ -291,6 +291,7 @@ const saveDetails = async () => {
   if (!result.valid) return
 
   genAIStore.updateJobDetails({
+    bookingId: jobData.value?.bookingId ? String(jobData.value.bookingId) : '',
     jobTitle: values.jobTitle!.trim(),
     position: values.position!.trim(),
     employmentType: values.employmentType!.trim(),
