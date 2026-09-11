@@ -71,10 +71,15 @@ const startStream = async () => {
   }
 }
 
+// Test for the iOS 18+ frozen-video bug: without a timeslice WebKit writes the whole take as a
+// single fragment and the video track stops ~20s in while audio keeps recording. Flushing every
+// second tests whether fragmenting avoids that. Other platforms don't freeze — left unchanged.
+const RECORDING_TIMESLICE = detectPlatform() === 'iOS' ? 1000 : undefined
+
 const startRecording = async () => {
   await startStream()
   isRecording.value = true
-  return await recorder.value?.startRecording()
+  return await recorder.value?.startRecording(RECORDING_TIMESLICE)
 }
 
 const stopRecording = async () => {

@@ -41,9 +41,11 @@ export default class MediaRecorderAPI {
     };
   }
 
-  async startRecording(): Promise<void> {
+  // `timeslice` (ms) makes the browser flush a fragment every N ms instead of buffering the whole
+  // take as one; the fragments are concatenated into a single file on stop.
+  async startRecording(timeslice?: number): Promise<void> {
     this.chunks = [];
-    if(this.recorder) this.recorder.start();
+    if(this.recorder) this.recorder.start(timeslice);
   }
 
   stopRecording(): Promise<void> {
