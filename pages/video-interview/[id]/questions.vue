@@ -90,7 +90,8 @@
                   !answerCountdown.isRunning.value
                 "
                 type="button"
-                class="absolute top-0 z-30 flex h-full w-full flex-col items-center justify-center gap-4 rounded-xl bg-black/60 text-white"
+                class="absolute top-0 z-30 flex h-full w-full flex-col items-center justify-center gap-4 rounded-xl text-white"
+                :class="isIosDevice ? 'bg-black' : 'bg-black/60'"
                 @click="playQuestionVideo"
               >
                 <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white/20">
@@ -270,6 +271,9 @@ const answerTimer = createInterval(() => {
 }, OneSecondInterval)
 
 const needsManualPlay = ref(false)
+// iOS still paints its native start-playback glyph despite the .question-video CSS, and it shows
+// through a translucent overlay (double play button) — so on iOS the overlay is fully opaque.
+const isIosDevice = detectPlatform() === 'iOS'
 
 const playQuestionVideo = async () => {
   const el = questionVideo.value
@@ -284,7 +288,7 @@ const playQuestionVideo = async () => {
 
 // On iOS WebKit (incl. Chrome iOS), autoplay of the question video is blocked when
 // the user-gesture chain is broken (answer upload between questions, Low Power Mode).
-// The native start-playback button is suppressed via the .question-video CSS, so we
+// The native start-playback button is covered by an opaque overlay on iOS, so we
 // surface a tap-to-play overlay — the user's tap becomes the gesture that unblocks
 // playback. Timers are untouched here: startQuestion already runs them.
 watch(

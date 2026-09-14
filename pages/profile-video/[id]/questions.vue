@@ -96,7 +96,8 @@
               !answerCountdown.isRunning.value
             "
             type="button"
-            class="absolute top-0 z-30 flex h-full w-full flex-col items-center justify-center gap-4 bg-black/60 text-white"
+            class="absolute top-0 z-30 flex h-full w-full flex-col items-center justify-center gap-4 text-white"
+            :class="isIosDevice ? 'bg-black' : 'bg-black/60'"
             @click="playQuestionVideo"
           >
             <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white/20">
@@ -246,6 +247,9 @@ const redoCountdown = createInterval(() => {
 }, OneSecondInterval)
 
 const needsManualPlay = ref(false)
+// iOS still paints its native start-playback glyph despite the .question-video CSS, and it shows
+// through a translucent overlay (double play button) — so on iOS the overlay is fully opaque.
+const isIosDevice = detectPlatform() === 'iOS'
 
 const playQuestionVideo = async () => {
   const el = questionVideo.value

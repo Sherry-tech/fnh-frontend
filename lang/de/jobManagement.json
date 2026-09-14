@@ -64,7 +64,8 @@
   "category": {
     "updateSuccess": "Der Kategoriename wurde erfolgreich aktualisiert",
     "deleteError": "Kategorie mit Produkten kann nicht gelöscht werden",
-    "deleteSuccess": "Kategorie erfolgreich gelöscht"
+    "deleteSuccess": "Kategorie erfolgreich gelöscht",
+    "duplicateName": "Eine Kategorie mit diesem Namen existiert bereits"
   },
   "JAInfo": {
     "generalInformation": "Allgemeine Informationen",

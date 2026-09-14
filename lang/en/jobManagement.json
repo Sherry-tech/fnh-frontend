@@ -68,7 +68,8 @@
   "category": {
     "updateSuccess": "Category name updated successfully",
     "deleteError": "Cannot delete category with products",
-    "deleteSuccess": "Category deleted successfully"
+    "deleteSuccess": "Category deleted successfully",
+    "duplicateName": "A category with this name already exists"
   },
   "JAInfo": {
     "generalInformation": "General Information",

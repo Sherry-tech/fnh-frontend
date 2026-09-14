@@ -70,6 +70,15 @@ const useJobManagementStore = defineStore('jobManagementStore', () => {
     }
   }
 
+  // Category names are unique per company regardless of case/surrounding whitespace ("QA" ≡ "qa").
+  // `excludeCategoryNo` lets a rename keep its own current name.
+  const isCategoryNameTaken = (name: string, excludeCategoryNo?: number) => {
+    const normalized = name.trim().toLocaleLowerCase()
+    return categoryList.value.some(
+      cat => cat.categoryNo !== excludeCategoryNo && cat.categoryName?.trim().toLocaleLowerCase() === normalized,
+    )
+  }
+
   const createCategory = async (data: { categoryName: string; companyId: string }) => {
     try {
       const res = await bookingService.createCategory(data)
@@ -162,6 +171,7 @@ const useJobManagementStore = defineStore('jobManagementStore', () => {
     inactiveList,
     expiredList,
     createCategory,
+    isCategoryNameTaken,
     createProduct,
     reorderCategoryProduct,
     updateCategory,

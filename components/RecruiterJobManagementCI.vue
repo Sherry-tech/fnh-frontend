@@ -124,7 +124,7 @@ import type { Jobcode } from '~/ts/types/jobcode.types'
 import type { Product } from '~/ts/types/jobManagement.types'
 
 const JMStore = useJobManagementStore()
-const { showSuccess, showInfo } = useMetruToast()
+const { showSuccess, showInfo, showError } = useMetruToast()
 const showJobCodeDialog = ref(false)
 const showDownload = ref<boolean>(false)
 const { recruiterInfo } = storeToRefs(useRecruiterStore())
@@ -305,6 +305,10 @@ const openJobCodeDialog = (data: any) => {
 }
 
 const createCategory = async (name: string) => {
+  if (JMStore.isCategoryNameTaken(name)) {
+    showError({ message: t('jobManagement.category.duplicateName') })
+    return
+  }
   try {
     const category = await JMStore.createCategory({
       categoryName: name,

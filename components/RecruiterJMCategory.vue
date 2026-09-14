@@ -42,6 +42,10 @@ const { t } = useI18n()
 const emit = defineEmits(['delete'])
 
 const saveEditing = async () => {
+  if (JMStore.isCategoryNameTaken(editableTitle.value, props.categoryNo)) {
+    showError({ message: t('jobManagement.category.duplicateName') })
+    return
+  }
   await JMStore.updateCategory({
     categoryName: editableTitle.value,
     categoryNo: props.categoryNo,
@@ -49,6 +53,9 @@ const saveEditing = async () => {
   })
   showSuccess({ message: t('jobManagement.category.updateSuccess') })
   savedTitle.value = editableTitle.value
+  // Keep the store list in sync so later duplicate checks see the new name.
+  const stored = JMStore.categoryList.find(cat => cat.categoryNo === props.categoryNo)
+  if (stored) stored.categoryName = editableTitle.value
   isEditing.value = false
 }
 
