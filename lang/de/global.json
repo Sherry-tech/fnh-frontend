@@ -3,7 +3,8 @@
     "success": "Erfolg",
     "error": "Fehler",
     "warning": "Warnung",
-    "information": "Information"
+    "information": "Information",
+    "serverUnavailable": "Der Server ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut."
   },
   "error": {
     "noData": "Beim Abrufen der Daten ist ein Fehler aufgetreten."

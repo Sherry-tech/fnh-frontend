@@ -50,6 +50,7 @@
             class="w-full rounded-2xl border border-surface-200 p-4 text-lg shadow-none"
             rows="4"
             autoResize
+            :invalid="showBlankErrors && isBlankQuestion(q)"
             @update:model-value="val => updateQuestion(index, val)"
           />
         </div>
@@ -107,6 +108,13 @@ const descriptionPreview = computed(() => truncate(jobDescription.value, 240))
 
 const canAddCustomQuestion = computed(() => (jobQuestions.value?.length ?? 0) < MAX_QUESTIONS)
 
+const isBlankQuestion = (q: { question: string }) => !q.question?.trim()
+
+const blankQuestionNumbers = computed(() => (jobQuestions.value ?? []).filter(isBlankQuestion).map(q => q.sl_no))
+
+/** Highlight empty questions only after the recruiter has tried to continue with them. */
+const showBlankErrors = ref(false)
+
 const updateQuestion = (index: number, val: string) => {
   genAIStore.updateJobQuestion(index, val)
 }
@@ -129,6 +137,16 @@ const addCustomQuestion = () => {
  * or deletions made here before the jobcode editor takes over.
  */
 const saveAndContinue = async () => {
+  // `hasQuestions` passes as long as one question has text, and the save silently drops blank ones,
+  // so an empty custom question would otherwise vanish instead of being flagged.
+  if (blankQuestionNumbers.value.length) {
+    showBlankErrors.value = true
+    showError({
+      message: `Please fill in or remove the empty question(s): ${blankQuestionNumbers.value.map(n => `Q${n}`).join(', ')}`,
+    })
+    return
+  }
+
   if (!canSave.value) {
     emit('navigate')
     return

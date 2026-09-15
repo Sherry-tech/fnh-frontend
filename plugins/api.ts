@@ -41,6 +41,11 @@ export default defineNuxtPlugin(() => {
   setAxiosDefaultHeaders(apiV2)
   setAxiosDefaultHeaders(apiV3)
 
+  setAxiosUnauthorizedHandler(api)
+  setAxiosUnauthorizedHandler(apiV1)
+  setAxiosUnauthorizedHandler(apiV2)
+  setAxiosUnauthorizedHandler(apiV3)
+
   return {
     provide: { api, apiV1, apiV2, apiV3 },
   }

@@ -25,6 +25,7 @@ export const useAuthStore = defineStore(
   () => {
     const auth = authRepository()
     const route = useRoute()
+    const router = useRouter()
     const { showSuccess, showWarning } = useMetruToast()
     const { updateEmailList } = useEmailStore()
     const chat = useChat()
@@ -263,25 +264,36 @@ export const useAuthStore = defineStore(
       }
     }
 
+    // Local-only teardown: must not depend on the API, or a dead token / 502 leaves the user stuck logged in
+    const clearSession = () => {
+      isLoggedIn.value = false
+      updateEmailList([])
+      verification_token.value = ''
+      userType.value = ''
+      userEmail.value = ''
+      recruiterInfo.value = null
+      localStorage.clear()
+      chat.destroy()
+    }
+
     const logOut = async () => {
       try {
         await auth.logOut()
-        isLoggedIn.value = false
-        updateEmailList([])
-        verification_token.value = ''
-        userType.value = ''
-        userEmail.value = ''
-        recruiterInfo.value = null
-        localStorage.clear()
-        chat.destroy()
-        showSuccess({ message: 'Logged out' })
       } catch (error: unknown) {
-        if (error instanceof AxiosError) {
-          console.error(error?.response?.data)
-          showWarning({ message: error?.response?.data })
-          throw error
-        }
+        // Server-side logout is best-effort; it fails when the token is already expired or the API is down
+        console.error(error instanceof AxiosError ? error?.response?.data : error)
+      } finally {
+        clearSession()
       }
+      showSuccess({ message: 'Logged out' })
+    }
+
+    // Ends a session the API has rejected and sends the user to the (tenant) login page
+    const forceLogout = async () => {
+      if (!isLoggedIn.value) return
+      const companyName = companyInfo.value?.compName
+      clearSession()
+      await router.push(companyName ? `/${companyName}/signup/login` : '/signup/login')
     }
 
     const registerCandidate = async (candidatePayload: CandidatePayload) => {
@@ -359,6 +371,8 @@ export const useAuthStore = defineStore(
       updateSettings,
       updateRecruiterEmail,
       logOut,
+      clearSession,
+      forceLogout,
       sendMail,
       registerCandidate,
       registerRecruiter,

@@ -20,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { isAxiosError } from 'axios'
+
 const { userType } = useAuthStore()
 const recStore = useRecruiterStore()
 const route = useRoute()
@@ -30,7 +32,14 @@ let intervalId: NodeJS.Timeout
 const { applyCIColor, applyDefaultColor } = useCIStyle()
 
 onBeforeMount(async () => {
-  const recInfo = await recStore.getInfo()
+  let recInfo: Awaited<ReturnType<typeof recStore.getInfo>>
+  try {
+    recInfo = await recStore.getInfo()
+  } catch (e) {
+    // Recruiter info answers an expired/unknown token with 404 (not 401), which the axios 401 handler can't see
+    if (isAxiosError(e) && [401, 404].includes(e.response?.status ?? 0)) return authStore.forceLogout()
+    throw e
+  }
   const styleDetails = recInfo?.corporateInfo.corporateIdentityStyleDetails
   if (styleDetails?.length && styleDetails[0].primaryColor1 && styleDetails[0].secondaryColor1) {
     applyCIColor({ primary: styleDetails[0].secondaryColor1, secondary: styleDetails[0].primaryColor1 })

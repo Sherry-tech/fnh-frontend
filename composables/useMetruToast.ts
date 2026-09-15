@@ -4,7 +4,8 @@ export default function useMetruToast() {
 
   type ToastPayload = {
     title?: string
-    message: string
+    // Store catch blocks pass the raw `e.response.data`: a backend error object or an nginx HTML error page
+    message: unknown
   }
 
   // Resolve translations lazily via the Nuxt-injected i18n instance so this
@@ -15,11 +16,25 @@ export default function useMetruToast() {
     return i18n?.t ? i18n.t(key) : key
   }
 
+  // Vue renders objects as pretty-printed JSON, so show `{ error: true, reason: '...' }` as its reason
+  // and replace HTML bodies (e.g. nginx 502 Bad Gateway) with a readable message.
+  const toText = (message: unknown) => {
+    if (typeof message === 'string') {
+      return /<\s*(!doctype|html|head|body)\b/i.test(message) ? tr('global.toasts.serverUnavailable') : message
+    }
+    if (message && typeof message === 'object') {
+      const { reason, error } = message as { reason?: unknown; error?: unknown }
+      if (typeof reason === 'string') return reason
+      if (typeof error === 'string') return error
+    }
+    return message
+  }
+
   const showSuccess = (payload: ToastPayload) => {
     toast.add({
       severity: 'success',
       summary: payload.title || tr('global.toasts.success'),
-      detail: payload.message || 'Action was successful',
+      detail: toText(payload.message) || 'Action was successful',
       life: 6000,
     })
   }
@@ -27,7 +42,7 @@ export default function useMetruToast() {
     toast.add({
       severity: 'error',
       summary: payload.title || tr('global.toasts.error'),
-      detail: payload.message || 'There was an error',
+      detail: toText(payload.message) || 'There was an error',
       life: 6000,
     })
   }
@@ -35,7 +50,7 @@ export default function useMetruToast() {
     toast.add({
       severity: 'warn',
       summary: payload.title || tr('global.toasts.warning'),
-      detail: payload.message || 'There is a warning',
+      detail: toText(payload.message) || 'There is a warning',
       life: 6000,
     })
   }
@@ -43,7 +58,7 @@ export default function useMetruToast() {
     toast.add({
       severity: 'info',
       summary: payload.title || tr('global.toasts.information'),
-      detail: payload.message || 'Here is some information',
+      detail: toText(payload.message) || 'Here is some information',
       life: 6000,
     })
   }

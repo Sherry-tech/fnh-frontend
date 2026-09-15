@@ -3,7 +3,8 @@
     "success": "Success",
     "error": "Error",
     "warning": "Warning",
-    "information": "Information"
+    "information": "Information",
+    "serverUnavailable": "The server is currently unavailable. Please try again later."
   },
   "error": {
     "noData": "An error occurred while fetching the data."

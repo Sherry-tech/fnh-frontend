@@ -11,7 +11,8 @@
 		"success": "Éxito",
 		"error": "Error",
 		"warning": "Advertencia",
-		"information": "Información"
+		"information": "Información",
+		"serverUnavailable": "El servidor no está disponible en este momento. Inténtelo de nuevo más tarde."
 	},
 	"error": {
 		"noData": "Se ha producido un error al recuperar los datos."
