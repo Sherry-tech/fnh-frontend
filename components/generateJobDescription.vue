@@ -71,19 +71,19 @@
           </div>
         </div>
       </div>
-      <div class="mt-2 flex items-center justify-between text-surface-500">
+      <div class="mt-2 flex flex-col gap-1 text-sm text-surface-500 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:text-base">
         <p>Refine the description for sharper, more relevant questions</p>
-        <p>{{ description.length }} / {{ maxChars }} characters</p>
+        <p class="shrink-0 whitespace-nowrap">{{ description.length }} / {{ maxChars }} characters</p>
       </div>
     </div>
 
-    <div class="mt-5 flex items-center justify-between">
+    <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
       <BaseButton class="border-gray-300 bg-white font-semibold text-gray-600" @click="$emit('prev')">
         <BaseIcon class="ph-caret-left" />
         Back
       </BaseButton>
       <BaseButton
-        class="font-semibold"
+        class="whitespace-nowrap font-semibold"
         severity="secondary"
         :disabled="!description.trim() || isLoadingJobQuestions || isLoadingJobDescription || isSaving"
         @click="genQues"

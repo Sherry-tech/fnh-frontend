@@ -1,5 +1,5 @@
 <template>
-  <BaseDialog v-model:visible="visible" class="m-4 w-screen sm:w-[900px]">
+  <BaseDialog v-model:visible="visible" class="w-full sm:w-[900px]">
     <template #container>
       <!-- Stepper -->
 
@@ -60,7 +60,7 @@
           </div>
         </BaseStepList>
         <BaseStepPanels>
-          <div class="p-6">
+          <div class="p-4 sm:p-6">
             <BaseStepPanel :value="1">
               <div v-if="step === 1">
                 <h3 class="text-3xl font-semibold text-surface-900">Tell us about the role</h3>

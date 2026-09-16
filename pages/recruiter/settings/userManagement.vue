@@ -63,29 +63,33 @@
   <BaseDialog
     v-model:visible="showInviteDialog"
     dismissableMask
-    :style="{ width: '80vw', maxHeight: '400px' }"
+    :style="{ width: '80vw', maxHeight: '90vh' }"
     :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
     :header="$t('recruiter.settings.userMgmt.dialogTitle')"
   >
     <div>
       <FieldArray v-slot="{ fields, push, remove }" name="users">
-        <div v-for="(field, idx) in fields" :key="field.key" class="mb-4 grid grid-cols-12 items-start gap-4">
-          <BaseInput :name="`users[${idx}].email`" type="email" :label="$t('recruiter.settings.userMgmt.email')" class="col-span-3" />
-          <BaseInput :name="`users[${idx}].firstName`" type="text" :label="$t('recruiter.settings.userMgmt.firstName')" class="col-span-2" />
-          <BaseInput :name="`users[${idx}].lastName`" type="text" :label="$t('recruiter.settings.userMgmt.lastName')" class="col-span-2" />
+        <div
+          v-for="(field, idx) in fields"
+          :key="field.key"
+          class="mb-4 grid grid-cols-1 items-start gap-4 border-b border-surface-200 pb-4 sm:grid-cols-12 sm:border-0 sm:pb-0"
+        >
+          <BaseInput :name="`users[${idx}].email`" type="email" :label="$t('recruiter.settings.userMgmt.email')" class="sm:col-span-3" />
+          <BaseInput :name="`users[${idx}].firstName`" type="text" :label="$t('recruiter.settings.userMgmt.firstName')" class="sm:col-span-2" />
+          <BaseInput :name="`users[${idx}].lastName`" type="text" :label="$t('recruiter.settings.userMgmt.lastName')" class="sm:col-span-2" />
           <BaseMultiSelect
             :name="`users[${idx}].recruiterDepartment`"
             :label="$t('recruiter.settings.userMgmt.departments')"
             :showToggleAll="false"
             option-value="value"
-            class="col-span-3"
+            class="sm:col-span-3"
             :options="departmentsList"
             display="chip"
           />
           <BaseButton
             v-if="idx !== 0"
             variant="text"
-            class="col-span-2 mt-8"
+            class="justify-self-end sm:col-span-2 sm:mt-8 sm:justify-self-auto"
             rounded
             severity="danger"
             icon="pi pi-trash"

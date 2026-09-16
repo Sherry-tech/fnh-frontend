@@ -3,7 +3,7 @@
   <div v-else>
     <BaseSection :title="$t('jobManagement.categories')" :border="false">
       <template #icons>
-        <BaseButton severity="secondary" :label="$t('jobManagement.newCategory')" @click="showCategoryModal = true" />
+        <BaseButton severity="secondary" :label="$t('jobManagement.newCategory')" @click="openCategoryModal" />
       </template>
     </BaseSection>
 
@@ -67,18 +67,20 @@
     :header="$t('jobManagement.download QR')"
   >
     <div class="flex flex-col items-center gap-4 p-4">
-      <div class="flex w-full flex-row items-center gap-6 rounded bg-gray-100 p-4">
+      <div class="flex w-full flex-col items-center gap-6 rounded bg-gray-100 p-4 sm:flex-row">
         <BaseQRCode :url="selectedJobCodeLink" download />
 
-        <div class="flex flex-1 flex-col gap-2">
+        <div class="flex w-full min-w-0 flex-1 flex-col gap-2">
           <div>
             <span class="font-bold">JobCode ID:</span>
             <span class="ml-2">{{ selectedJobCodeId }}</span>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold">JobCode Link:</span>
-            <BaseInput name="link" type="text" v-model="selectedJobCodeLink" readonly class="flex-1" />
-            <BaseIcon class="cursor-pointer text-xl prime-copy" @click="copyJobCodeLink" />
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <span class="shrink-0 font-bold">JobCode Link:</span>
+            <div class="flex min-w-0 flex-1 items-center gap-2">
+              <BaseInput name="link" type="text" v-model="selectedJobCodeLink" readonly class="min-w-0 flex-1" />
+              <BaseIcon class="shrink-0 cursor-pointer text-xl prime-copy" @click="copyJobCodeLink" />
+            </div>
           </div>
         </div>
       </div>
@@ -302,6 +304,12 @@ const openJobCodeDialog = (data: any) => {
   selectedJobCodeId.value = jobCode?.bookingId || ''
   selectedJobCodeLink.value = jobCode ? `${window.location.origin}/job-interview/${jobCode._id.$oid}` : ''
   showJobCodeDialog.value = true
+}
+
+// Reset on open (not close) so every way of dismissing the dialog — Cancel, mask click, Esc, success — starts fresh.
+const openCategoryModal = () => {
+  categoryName.value = ''
+  showCategoryModal.value = true
 }
 
 const createCategory = async (name: string) => {

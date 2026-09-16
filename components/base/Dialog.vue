@@ -1,7 +1,7 @@
 <template>
   <PrimeDialog
     :header="' '"
-    pt:root="!m-4"
+    pt:root="!m-4 max-w-[calc(100vw-2rem)]"
     pt:title="text-center w-full"
     pt:mask:class="backdrop-blur-sm !pointer-events-auto"
     blockScroll
