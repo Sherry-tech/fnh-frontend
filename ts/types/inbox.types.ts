@@ -59,6 +59,8 @@ export interface ChatMessage {
   clientDate: MongoDate
   serverDateTime: MongoDate
   attachment: boolean
+  // S3 link of the attached file; only on attachment messages ('' when the uploaded file was empty)
+  attachLink?: string
   seeMe: string[]
   // Optional field found in some history entries
   msgSubject?: string
@@ -66,6 +68,17 @@ export interface ChatMessage {
 
 // The API returns an array of these messages
 export type ChatHistoryResponse = ChatMessage[]
+
+// POST /v2/inbox/chatattachment
+export interface ChatAttachmentResponse {
+  recev: string[]
+  message: string // original file name
+  chatId: string
+  username: string
+  attachmentLink: string
+  attachBool: boolean
+  msg: boolean
+}
 
 // The API returns an array containing this object: ChatListResponse[]
 export type ChatListResponse = ChatListContainer[]

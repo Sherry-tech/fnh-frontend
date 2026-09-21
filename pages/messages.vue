@@ -151,7 +151,14 @@
                               : 'bg-white text-secondary-500 ring-1 ring-surface-200'
                           "
                         >
-                          {{ item.message.msgBody }}
+                          <InboxAttachment
+                            v-if="item.message.attachment"
+                            :link="item.message.attachLink"
+                            :file-name="item.message.msgBody"
+                          />
+                          <template v-else>
+                            {{ item.message.msgBody }}
+                          </template>
                         </div>
                         <div class="mt-1 text-xs text-surface-400" :class="item.isMine ? 'text-right' : 'text-left'">
                           {{ formatTime(item.message.createdDate) }}
@@ -166,20 +173,71 @@
             <!-- composer -->
             <div class="border-t border-surface-200 p-6">
               <div class="flex flex-col gap-3">
-                <textarea
-                  v-model="newChatMessage"
-                  class="min-h-[110px] w-full resize-none rounded-lg border border-surface-200 p-4 text-sm outline-none focus:border-primary-500"
-                  placeholder="Write Message..."
-                  :disabled="!selectedMessageInfo"
-                  @keydown.enter.exact.prevent="sendChatMessage"
-                />
+                <!-- message box: staged attachments on top, text below; both go out when Send is pressed -->
+                <div
+                  class="flex cursor-text flex-col rounded-lg border border-surface-200 bg-white transition-colors focus-within:border-primary-500"
+                  :class="{ 'cursor-default bg-surface-50': !selectedMessageInfo || isSending }"
+                  @click.self="messageInput?.focus()"
+                >
+                  <div
+                    v-if="pendingAttachments.length"
+                    class="flex max-h-44 flex-wrap gap-2 overflow-y-auto border-b border-surface-100 p-3"
+                  >
+                    <div
+                      v-for="a in pendingAttachments"
+                      :key="a.id"
+                      class="flex w-56 max-w-full items-center gap-2 rounded-lg bg-surface-50 py-1.5 pl-1.5 pr-1 ring-1 ring-surface-200"
+                    >
+                      <img
+                        v-if="a.thumbnail"
+                        :src="a.thumbnail"
+                        :alt="a.file.name"
+                        class="h-10 w-10 shrink-0 rounded bg-white object-cover object-top ring-1 ring-surface-200"
+                      />
+                      <div v-else class="grid h-10 w-10 shrink-0 place-items-center rounded bg-white ring-1 ring-surface-200">
+                        <BaseIcon class="text-2xl" :class="attachmentKindInfo[a.kind].icon" />
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <p class="truncate text-xs font-medium text-surface-800" :title="a.file.name">
+                          {{ a.file.name }}
+                        </p>
+                        <p class="text-xs text-surface-500">{{ formatFileSize(a.file.size) }}</p>
+                      </div>
+                      <button
+                        type="button"
+                        class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-surface-500 hover:bg-surface-200 hover:text-surface-800 disabled:pointer-events-none disabled:opacity-50"
+                        :disabled="isSending"
+                        :aria-label="`Remove ${a.file.name}`"
+                        @click="removePendingAttachment(a.id)"
+                      >
+                        <BaseIcon class="text-base ph-x" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <textarea
+                    ref="messageInput"
+                    v-model="newChatMessage"
+                    class="w-full resize-none rounded-lg bg-transparent p-4 text-sm outline-none"
+                    :class="pendingAttachments.length ? 'min-h-[72px]' : 'min-h-[110px]'"
+                    :placeholder="pendingAttachments.length ? 'Add a message (optional)...' : 'Write Message...'"
+                    :disabled="!selectedMessageInfo || isSending"
+                    @keydown.enter.exact.prevent="sendChatMessage"
+                  />
+                </div>
 
                 <div class="flex items-center justify-end gap-3">
+                  <input ref="attachmentInput" type="file" multiple class="hidden" @change="onAttachmentSelected" />
                   <BaseButton
+                    icon="pi pi-paperclip"
+                    variant="text"
+                    rounded
                     severity="secondary"
-                    :disabled="!selectedMessageInfo || !newChatMessage"
-                    @click="sendChatMessage"
-                  >
+                    :disabled="!selectedMessageInfo || isSending"
+                    aria-label="Attach files"
+                    @click="selectAttachment"
+                  />
+                  <BaseButton severity="secondary" :loading="isSending" :disabled="!canSend" @click="sendChatMessage">
                     Send
                   </BaseButton>
                 </div>
@@ -254,7 +312,14 @@
 import dayjs from 'dayjs'
 
 import type { SelectValue } from '~/ts/types/general.types'
-import type { CandidateListItem, ChatMessage, ChatListResponse, RecruiterListItem } from '~/ts/types/inbox.types'
+import type {
+  CandidateListItem,
+  ChatAttachmentResponse,
+  ChatMessage,
+  ChatListResponse,
+  RecruiterListItem,
+} from '~/ts/types/inbox.types'
+import type { AttachmentKind } from '~/utils/attachmentFile'
 
 type ChatListItem = {
   id: string
@@ -273,6 +338,8 @@ type UiChatMessage = {
   fromEmail: string
   msgBody: string
   createdDate: number
+  attachment: boolean
+  attachLink: string
 }
 
 type TimelineItem =
@@ -300,7 +367,7 @@ const selectedMessage = ref<string | null>(null)
 const selectedMessageInfo = ref<ChatListItem | null>(null)
 const roomMembers = ref<string[]>([])
 const toEmail = ref<string>('')
-const { showSuccess } = useMetruToast()
+const { showSuccess, showWarning } = useMetruToast()
 
 const search = ref('')
 const allMessages = ref<ChatListItem[]>([])
@@ -321,6 +388,62 @@ const isLoadingRecipients = ref(false)
 const recipientOptions = ref<SelectValue[]>([])
 
 const messagesWrap = ref<HTMLElement | null>(null)
+
+// attachments
+const MAX_ATTACHMENT_SIZE = 20 * 1024 * 1024
+const MAX_ATTACHMENTS = 10
+const attachmentInput = ref<HTMLInputElement | null>(null)
+const messageInput = ref<HTMLTextAreaElement | null>(null)
+const isSending = ref(false)
+
+type PendingAttachment = {
+  id: number
+  file: File
+  kind: AttachmentKind
+  // object URL of the file, only for kinds we can preview (image / pdf)
+  objectUrl: string | null
+  thumbnail: string | null
+}
+const pendingAttachments = ref<PendingAttachment[]>([])
+let nextAttachmentId = 0
+
+const addPendingAttachment = (file: File) => {
+  const kind = getAttachmentKind(getFileExtension(file.name))
+  const objectUrl = kind === 'image' || kind === 'pdf' ? URL.createObjectURL(file) : null
+  const id = ++nextAttachmentId
+  pendingAttachments.value.push({ id, file, kind, objectUrl, thumbnail: kind === 'image' ? objectUrl : null })
+
+  if (kind === 'pdf' && objectUrl) {
+    getPdfThumbnail(objectUrl)
+      .then(src => {
+        const a = pendingAttachments.value.find(p => p.id === id)
+        if (a) a.thumbnail = src
+      })
+      .catch(() => {
+        // not a readable PDF: the chip keeps the file icon
+      })
+  }
+}
+
+const releasePendingAttachment = (a: PendingAttachment) => {
+  if (!a.objectUrl) return
+  forgetPdfThumbnail(a.objectUrl)
+  URL.revokeObjectURL(a.objectUrl)
+}
+
+const removePendingAttachment = (id: number) => {
+  const a = pendingAttachments.value.find(p => p.id === id)
+  if (!a) return
+  releasePendingAttachment(a)
+  pendingAttachments.value = pendingAttachments.value.filter(p => p.id !== id)
+}
+
+const clearPendingAttachments = () => {
+  pendingAttachments.value.forEach(releasePendingAttachment)
+  pendingAttachments.value = []
+}
+
+onBeforeUnmount(clearPendingAttachments)
 
 const avatarUrl = (src?: string | null) => {
   if (!src) return defaultProfilePic
@@ -417,26 +540,36 @@ const getMessages = async (loading: boolean = true) => {
   }
 }
 
-const getChatHistory = async () => {
+let historyRequestId = 0
+
+// `showLoader` only when opening a conversation: live refreshes must keep the messages mounted,
+// otherwise every attachment preview is torn down and rebuilt on each incoming message
+const getChatHistory = async (showLoader: boolean = true) => {
   if (!roomMembers.value.length) return
-  isLoadingHistory.value = true
+  const requestId = ++historyRequestId
+  const members = roomMembers.value.slice()
+  if (showLoader) isLoadingHistory.value = true
   try {
-    const history = await inboxStore.getChatHistory(roomMembers.value)
+    const history = await inboxStore.getChatHistory(members)
+    // a newer request (e.g. the user switched conversations) owns the thread now
+    if (requestId !== historyRequestId) return
     // map to UI model and sort ascending
     const mapped: UiChatMessage[] = (history || []).map((c: ChatMessage) => ({
       id: c._id.$oid,
       fromEmail: c.fromEmail,
       msgBody: c.message,
       createdDate: c.serverDateTime?.$date ? new Date(c.serverDateTime.$date).getTime() : Date.now(),
+      attachment: Boolean(c.attachment),
+      attachLink: c.attachLink || '',
     }))
     mapped.sort((a, b) => a.createdDate - b.createdDate)
     chats.value = mapped
 
-    chat.join(toEmail.value || null, roomMembers.value)
-    await inboxStore.updateSeen(roomMembers.value)
+    chat.join(toEmail.value || null, members)
+    await inboxStore.updateSeen(members)
     await scrollToBottom()
   } finally {
-    isLoadingHistory.value = false
+    if (requestId === historyRequestId) isLoadingHistory.value = false
   }
 }
 
@@ -446,6 +579,8 @@ const messageSelectedByEmail = async (email: string) => {
   selectedMessage.value = info?.id || null
 
   if (!info) return
+  // staged files belong to the conversation they were picked in — never carry them to another person
+  if (toEmail.value !== info.userEmail) clearPendingAttachments()
   toEmail.value = info.userEmail
   roomMembers.value = info.roomMembers
 
@@ -461,17 +596,104 @@ const toggleMessageMenu = () => {
   openMessageMenu.value = !openMessageMenu.value
 }
 
-const sendChatMessage = () => {
-  if (!selectedMessageInfo.value) return
-  const text = newChatMessage.value?.trim()
-  console.log('text: ', text)
-  if (!text) return
+const canSend = computed(
+  () =>
+    Boolean(selectedMessageInfo.value) &&
+    !isSending.value &&
+    (Boolean(newChatMessage.value.trim()) || pendingAttachments.value.length > 0),
+)
 
-  chat.send({
-    message: text,
-    isMsg: true,
-    datetime: new Date(),
-  })
+// Attachments are uploaded first (in the order they were picked), then the text goes out as its own
+// message, so the thread reads "file(s) → text". On any failure nothing more is sent and whatever
+// wasn't sent stays in the composer to retry.
+const sendChatMessage = async () => {
+  if (!canSend.value) return
+  const text = newChatMessage.value.trim()
+  // Captured once: the user may switch conversations while uploads are running
+  const members = roomMembers.value.slice()
+  const attachments = pendingAttachments.value.slice()
+
+  // Text only travels over the websocket, so don't start (and half-send) without it
+  if (text && !chat.isOpen()) {
+    showWarning({ message: 'Chat connection lost. Please wait a moment and try again.' })
+    return
+  }
+
+  isSending.value = true
+  try {
+    for (const a of attachments) {
+      let res: ChatAttachmentResponse
+      try {
+        res = await inboxStore.uploadAttachment({ file: a.file, roomMembers: members })
+      } catch {
+        // store already showed the warning
+        return
+      }
+      removePendingAttachment(a.id)
+      // The upload already saved the message; attachBool only delivers it live (the backend won't save it again)
+      chat.send({
+        message: res.attachmentLink,
+        isMsg: true,
+        attachBool: true,
+        datetime: new Date(),
+        recipients: members,
+      })
+    }
+
+    if (text) {
+      if (!chat.isOpen()) {
+        showWarning({ message: 'Chat connection lost. Your message was not sent, please try again.' })
+        return
+      }
+      chat.send({ message: text, isMsg: true, datetime: new Date(), recipients: members })
+      newChatMessage.value = ''
+    }
+  } finally {
+    isSending.value = false
+    // Saved attachments with no live websocket echo: refresh the thread ourselves
+    if (attachments.length && !chat.isOpen() && roomMembers.value.join(',') === members.join(',')) {
+      void getChatHistory(false)
+    }
+  }
+}
+
+const selectAttachment = () => {
+  attachmentInput.value?.click()
+}
+
+const onAttachmentSelected = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  // copy before resetting: clearing `value` empties `input.files`
+  const files = Array.from(input.files || [])
+  // reset so picking the same file again still fires `change`
+  input.value = ''
+  if (!selectedMessageInfo.value) return
+
+  const rejected: string[] = []
+  for (const file of files) {
+    // An empty file is stored with attachLink '' — the backend then fails to delete that chat group
+    if (file.size === 0) {
+      rejected.push(`${file.name} is empty`)
+      continue
+    }
+    if (file.size >= MAX_ATTACHMENT_SIZE) {
+      rejected.push(`${file.name} is larger than 20 MB`)
+      continue
+    }
+    const isDuplicate = pendingAttachments.value.some(
+      a => a.file.name === file.name && a.file.size === file.size && a.file.lastModified === file.lastModified,
+    )
+    if (isDuplicate) continue
+    if (pendingAttachments.value.length >= MAX_ATTACHMENTS) {
+      rejected.push(`only ${MAX_ATTACHMENTS} files can be attached at once`)
+      break
+    }
+    addPendingAttachment(file)
+  }
+
+  if (rejected.length) showWarning({ message: `Not attached: ${rejected.join('; ')}` })
+  // ready to type the accompanying message
+  nextTick(() => messageInput.value?.focus())
 }
 
 const buildRecipientOptions = (candidates: CandidateListItem[], recruiters: RecruiterListItem[]) => {
@@ -581,6 +803,7 @@ const delChatHistory = async () => {
 
   await inboxStore.deleteChatGroup(roomMembers.value)
   // reset
+  clearPendingAttachments()
   chats.value = []
   toEmail.value = ''
   roomMembers.value = []
@@ -685,12 +908,7 @@ onMounted(async () => {
       }
 
       if (selectedMessageInfo.value) {
-        await getChatHistory()
-      }
-
-      // clear composer if I sent it
-      if (message.username === (authStore.userEmail || chat.fromEmail)) {
-        newChatMessage.value = ''
+        await getChatHistory(false)
       }
     },
   })

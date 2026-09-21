@@ -138,6 +138,20 @@ export const useInboxStore = defineStore('inboxStore', () => {
     }
   }
 
+  const uploadAttachment = async (data: Parameters<typeof inboxRepo.uploadAttachment>[0]) => {
+    try {
+      const response = await inboxRepo.uploadAttachment(data)
+      return response.data
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+      }
+      throw e
+    }
+  }
+
   return {
     // state
     isLoading,
@@ -153,5 +167,6 @@ export const useInboxStore = defineStore('inboxStore', () => {
     getCandidatesList,
     getRecruiterList,
     deleteChatGroup,
+    uploadAttachment,
   }
 })
