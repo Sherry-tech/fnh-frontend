@@ -194,7 +194,10 @@
                         :alt="a.file.name"
                         class="h-10 w-10 shrink-0 rounded bg-white object-cover object-top ring-1 ring-surface-200"
                       />
-                      <div v-else class="grid h-10 w-10 shrink-0 place-items-center rounded bg-white ring-1 ring-surface-200">
+                      <div
+                        v-else
+                        class="grid h-10 w-10 shrink-0 place-items-center rounded bg-white ring-1 ring-surface-200"
+                      >
                         <BaseIcon class="text-2xl" :class="attachmentKindInfo[a.kind].icon" />
                       </div>
                       <div class="min-w-0 flex-1">
@@ -226,20 +229,23 @@
                   />
                 </div>
 
-                <div class="flex items-center justify-end gap-3">
-                  <input ref="attachmentInput" type="file" multiple class="hidden" @change="onAttachmentSelected" />
-                  <BaseButton
-                    icon="pi pi-paperclip"
-                    variant="text"
-                    rounded
-                    severity="secondary"
-                    :disabled="!selectedMessageInfo || isSending"
-                    aria-label="Attach files"
-                    @click="selectAttachment"
-                  />
-                  <BaseButton severity="secondary" :loading="isSending" :disabled="!canSend" @click="sendChatMessage">
-                    Send
-                  </BaseButton>
+                <div class="flex items-center justify-between gap-3">
+                  <p class="text-xs text-surface-400">{{ ATTACHMENT_HINT }}</p>
+                  <div class="flex items-center gap-3">
+                    <input ref="attachmentInput" type="file" multiple class="hidden" @change="onAttachmentSelected" />
+                    <BaseButton
+                      icon="pi pi-paperclip"
+                      variant="text"
+                      rounded
+                      severity="secondary"
+                      :disabled="!selectedMessageInfo || isSending"
+                      aria-label="Attach files"
+                      @click="selectAttachment"
+                    />
+                    <BaseButton severity="secondary" :loading="isSending" :disabled="!canSend" @click="sendChatMessage">
+                      Send
+                    </BaseButton>
+                  </div>
                 </div>
               </div>
             </div>
@@ -283,20 +289,88 @@
                 filter
               />
 
-              <textarea
-                v-model="newMessageText"
-                class="min-h-[340px] w-full resize-none rounded-lg border border-surface-200 p-4 text-sm outline-none focus:border-primary-500"
-                placeholder="your message text"
-              />
+              <div
+                class="flex flex-col rounded-lg border border-surface-200 bg-white transition-colors focus-within:border-primary-500"
+              >
+                <div
+                  v-if="newMessagePendingAttachments.length"
+                  class="flex max-h-44 flex-wrap gap-2 overflow-y-auto border-b border-surface-100 p-3"
+                >
+                  <div
+                    v-for="a in newMessagePendingAttachments"
+                    :key="a.id"
+                    class="flex w-56 max-w-full items-center gap-2 rounded-lg bg-surface-50 py-1.5 pl-1.5 pr-1 ring-1 ring-surface-200"
+                  >
+                    <img
+                      v-if="a.thumbnail"
+                      :src="a.thumbnail"
+                      :alt="a.file.name"
+                      class="h-10 w-10 shrink-0 rounded bg-white object-cover object-top ring-1 ring-surface-200"
+                    />
+                    <div
+                      v-else
+                      class="grid h-10 w-10 shrink-0 place-items-center rounded bg-white ring-1 ring-surface-200"
+                    >
+                      <BaseIcon class="text-2xl" :class="attachmentKindInfo[a.kind].icon" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="truncate text-xs font-medium text-surface-800" :title="a.file.name">
+                        {{ a.file.name }}
+                      </p>
+                      <p class="text-xs text-surface-500">{{ formatFileSize(a.file.size) }}</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-surface-500 hover:bg-surface-200 hover:text-surface-800 disabled:pointer-events-none disabled:opacity-50"
+                      :disabled="isSendingNewMessage"
+                      :aria-label="`Remove ${a.file.name}`"
+                      @click="removeNewMessagePendingAttachment(a.id)"
+                    >
+                      <BaseIcon class="text-base ph-x" />
+                    </button>
+                  </div>
+                </div>
+
+                <textarea
+                  v-model="newMessageText"
+                  class="min-h-[300px] w-full resize-none rounded-lg bg-transparent p-4 text-sm outline-none"
+                  placeholder="your message text"
+                  :disabled="isSendingNewMessage"
+                />
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <p class="text-xs text-surface-400">{{ ATTACHMENT_HINT }}</p>
+                <input
+                  ref="newMessageAttachmentInput"
+                  type="file"
+                  multiple
+                  class="hidden"
+                  @change="onNewMessageAttachmentSelected"
+                />
+                <BaseButton
+                  type="button"
+                  icon="pi pi-paperclip"
+                  variant="text"
+                  rounded
+                  severity="secondary"
+                  :disabled="isSendingNewMessage"
+                  aria-label="Attach files"
+                  @click="newMessageAttachmentInput?.click()"
+                />
+              </div>
             </div>
 
             <div class="mt-6 flex items-center justify-end gap-4">
-              <BaseButton type="button" class="min-w-44" @click="closeNewMessagePopup">Cancel</BaseButton>
+              <BaseButton type="button" class="min-w-44" :disabled="isSendingNewMessage" @click="closeNewMessagePopup">
+                Cancel
+              </BaseButton>
               <BaseButton
                 type="submit"
                 severity="secondary"
                 class="min-w-44"
-                :disabled="!newMessageReceiver || !newMessageText"
+                :loading="isSendingNewMessage"
+                :disabled="!canSendNewMessage"
               >
                 Send
               </BaseButton>
@@ -390,8 +464,9 @@ const recipientOptions = ref<SelectValue[]>([])
 const messagesWrap = ref<HTMLElement | null>(null)
 
 // attachments
-const MAX_ATTACHMENT_SIZE = 20 * 1024 * 1024
-const MAX_ATTACHMENTS = 10
+const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024
+const MAX_ATTACHMENTS = 5
+const ATTACHMENT_HINT = 'Max 10 MB per file · up to 5 files · images, PDF, Office docs, text, archives, video, audio'
 const attachmentInput = ref<HTMLInputElement | null>(null)
 const messageInput = ref<HTMLTextAreaElement | null>(null)
 const isSending = ref(false)
@@ -404,46 +479,106 @@ type PendingAttachment = {
   objectUrl: string | null
   thumbnail: string | null
 }
-const pendingAttachments = ref<PendingAttachment[]>([])
 let nextAttachmentId = 0
 
-const addPendingAttachment = (file: File) => {
-  const kind = getAttachmentKind(getFileExtension(file.name))
-  const objectUrl = kind === 'image' || kind === 'pdf' ? URL.createObjectURL(file) : null
-  const id = ++nextAttachmentId
-  pendingAttachments.value.push({ id, file, kind, objectUrl, thumbnail: kind === 'image' ? objectUrl : null })
+// The composer and the "New Message" dialog each stage their own attachments, so a file
+// picked in one never leaks into the other — this factory backs both queues.
+const createAttachmentStaging = () => {
+  const pendingAttachments = ref<PendingAttachment[]>([])
 
-  if (kind === 'pdf' && objectUrl) {
-    getPdfThumbnail(objectUrl)
-      .then(src => {
-        const a = pendingAttachments.value.find(p => p.id === id)
-        if (a) a.thumbnail = src
-      })
-      .catch(() => {
-        // not a readable PDF: the chip keeps the file icon
-      })
+  const releasePendingAttachment = (a: PendingAttachment) => {
+    if (!a.objectUrl) return
+    forgetPdfThumbnail(a.objectUrl)
+    URL.revokeObjectURL(a.objectUrl)
   }
+
+  const addPendingAttachment = (file: File) => {
+    const kind = getAttachmentKind(getFileExtension(file.name))
+    const objectUrl = kind === 'image' || kind === 'pdf' ? URL.createObjectURL(file) : null
+    const id = ++nextAttachmentId
+    pendingAttachments.value.push({ id, file, kind, objectUrl, thumbnail: kind === 'image' ? objectUrl : null })
+
+    if (kind === 'pdf' && objectUrl) {
+      getPdfThumbnail(objectUrl)
+        .then(src => {
+          const a = pendingAttachments.value.find(p => p.id === id)
+          if (a) a.thumbnail = src
+        })
+        .catch(() => {
+          // not a readable PDF: the chip keeps the file icon
+        })
+    }
+  }
+
+  const removePendingAttachment = (id: number) => {
+    const a = pendingAttachments.value.find(p => p.id === id)
+    if (!a) return
+    releasePendingAttachment(a)
+    pendingAttachments.value = pendingAttachments.value.filter(p => p.id !== id)
+  }
+
+  const clearPendingAttachments = () => {
+    pendingAttachments.value.forEach(releasePendingAttachment)
+    pendingAttachments.value = []
+  }
+
+  // Validates + stages picked files, warning about anything rejected (empty, oversized, over the count limit)
+  const stageFiles = (files: File[]) => {
+    const rejected: string[] = []
+    for (const file of files) {
+      // An empty file is stored with attachLink '' — the backend then fails to delete that chat group
+      if (file.size === 0) {
+        rejected.push(`${file.name} is empty`)
+        continue
+      }
+      if (file.size >= MAX_ATTACHMENT_SIZE) {
+        rejected.push(`${file.name} is larger than 10 MB`)
+        continue
+      }
+      const isDuplicate = pendingAttachments.value.some(
+        a => a.file.name === file.name && a.file.size === file.size && a.file.lastModified === file.lastModified,
+      )
+      if (isDuplicate) continue
+      if (pendingAttachments.value.length >= MAX_ATTACHMENTS) {
+        rejected.push(`only ${MAX_ATTACHMENTS} files can be attached at once`)
+        break
+      }
+      addPendingAttachment(file)
+    }
+    if (rejected.length) showWarning({ message: `Not attached: ${rejected.join('; ')}` })
+  }
+
+  return { pendingAttachments, removePendingAttachment, clearPendingAttachments, stageFiles }
 }
 
-const releasePendingAttachment = (a: PendingAttachment) => {
-  if (!a.objectUrl) return
-  forgetPdfThumbnail(a.objectUrl)
-  URL.revokeObjectURL(a.objectUrl)
+const {
+  pendingAttachments,
+  removePendingAttachment,
+  clearPendingAttachments,
+  stageFiles: stageComposerFiles,
+} = createAttachmentStaging()
+
+// new message dialog attachments
+const isSendingNewMessage = ref(false)
+const newMessageAttachmentInput = ref<HTMLInputElement | null>(null)
+const {
+  pendingAttachments: newMessagePendingAttachments,
+  removePendingAttachment: removeNewMessagePendingAttachment,
+  clearPendingAttachments: clearNewMessagePendingAttachments,
+  stageFiles: stageNewMessageFiles,
+} = createAttachmentStaging()
+
+const onNewMessageAttachmentSelected = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const files = Array.from(input.files || [])
+  input.value = ''
+  stageNewMessageFiles(files)
 }
 
-const removePendingAttachment = (id: number) => {
-  const a = pendingAttachments.value.find(p => p.id === id)
-  if (!a) return
-  releasePendingAttachment(a)
-  pendingAttachments.value = pendingAttachments.value.filter(p => p.id !== id)
-}
-
-const clearPendingAttachments = () => {
-  pendingAttachments.value.forEach(releasePendingAttachment)
-  pendingAttachments.value = []
-}
-
-onBeforeUnmount(clearPendingAttachments)
+onBeforeUnmount(() => {
+  clearPendingAttachments()
+  clearNewMessagePendingAttachments()
+})
 
 const avatarUrl = (src?: string | null) => {
   if (!src) return defaultProfilePic
@@ -669,29 +804,7 @@ const onAttachmentSelected = (e: Event) => {
   input.value = ''
   if (!selectedMessageInfo.value) return
 
-  const rejected: string[] = []
-  for (const file of files) {
-    // An empty file is stored with attachLink '' — the backend then fails to delete that chat group
-    if (file.size === 0) {
-      rejected.push(`${file.name} is empty`)
-      continue
-    }
-    if (file.size >= MAX_ATTACHMENT_SIZE) {
-      rejected.push(`${file.name} is larger than 20 MB`)
-      continue
-    }
-    const isDuplicate = pendingAttachments.value.some(
-      a => a.file.name === file.name && a.file.size === file.size && a.file.lastModified === file.lastModified,
-    )
-    if (isDuplicate) continue
-    if (pendingAttachments.value.length >= MAX_ATTACHMENTS) {
-      rejected.push(`only ${MAX_ATTACHMENTS} files can be attached at once`)
-      break
-    }
-    addPendingAttachment(file)
-  }
-
-  if (rejected.length) showWarning({ message: `Not attached: ${rejected.join('; ')}` })
+  stageComposerFiles(files)
   // ready to type the accompanying message
   nextTick(() => messageInput.value?.focus())
 }
@@ -755,6 +868,7 @@ const loadRecipients = async () => {
 const openNewMessageDialog = () => {
   newMessageReceiver.value = ''
   newMessageText.value = ''
+  clearNewMessagePendingAttachments()
 
   // Open immediately — don't block the modal while fetching.
   showNewMessagePopup.value = true
@@ -768,28 +882,64 @@ const openNewMessageDialog = () => {
 
 const closeNewMessagePopup = () => {
   showNewMessagePopup.value = false
+  clearNewMessagePendingAttachments()
 }
 
 const pendingNewMessageReceiver = ref<string | null>(null)
 
-const sendNewMessage = () => {
+const canSendNewMessage = computed(
+  () =>
+    Boolean(newMessageReceiver.value) &&
+    !isSendingNewMessage.value &&
+    (Boolean(newMessageText.value.trim()) || newMessagePendingAttachments.value.length > 0),
+)
+
+// Same order as the composer: attachments upload first, then the text goes out as its own message.
+const sendNewMessage = async () => {
+  if (!canSendNewMessage.value) return
   const to = newMessageReceiver.value.trim()
-  const msg = newMessageText.value.trim()
-  if (!to || !msg) return
-
-  // join explicit room for new message
+  const text = newMessageText.value.trim()
   const from = authStore.userEmail || chat.fromEmail
-  chat.join(to, [from || '', to])
-  chat.send({
-    message: msg,
-    isMsg: true,
-    subject: '',
-    datetime: new Date(),
-  })
+  const members = [from || '', to]
+  const attachments = newMessagePendingAttachments.value.slice()
 
-  pendingNewMessageReceiver.value = to
+  if (!chat.isOpen()) {
+    showWarning({ message: 'Chat connection lost. Please wait a moment and try again.' })
+    return
+  }
 
-  showNewMessagePopup.value = false
+  isSendingNewMessage.value = true
+  // join explicit room for new message
+  chat.join(to, members)
+  try {
+    for (const a of attachments) {
+      let res: ChatAttachmentResponse
+      try {
+        res = await inboxStore.uploadAttachment({ file: a.file, roomMembers: members })
+      } catch {
+        // store already showed the warning
+        return
+      }
+      removeNewMessagePendingAttachment(a.id)
+      // The upload already saved the message; attachBool only delivers it live (the backend won't save it again)
+      chat.send({
+        message: res.attachmentLink,
+        isMsg: true,
+        attachBool: true,
+        datetime: new Date(),
+        recipients: members,
+      })
+    }
+
+    if (text) {
+      chat.send({ message: text, isMsg: true, subject: '', datetime: new Date(), recipients: members })
+    }
+
+    pendingNewMessageReceiver.value = to
+    showNewMessagePopup.value = false
+  } finally {
+    isSendingNewMessage.value = false
+  }
 }
 
 const delChatHistory = async () => {
