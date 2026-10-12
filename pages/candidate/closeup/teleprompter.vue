@@ -21,6 +21,7 @@
               class="leading-none"
               label="Generate Script"
               :loading="generating"
+              :disabled="allVideosUploaded"
               @click="triggerFilePicker"
             />
             <BaseButton
@@ -221,7 +222,16 @@ watch(closeupDetails, newVal => {
   }
 })
 
+// Generated scripts only land in empty slots, so there's nothing to generate once every video is uploaded
+const allVideosUploaded = computed(
+  () =>
+    !!closeupDetails.value?.metruVideoCoverLetter &&
+    !!closeupDetails.value?.metruVideoCV &&
+    !!closeupDetails.value?.metruVideoSkills,
+)
+
 const triggerFilePicker = () => {
+  if (allVideosUploaded.value) return
   if (fileInput.value) fileInput.value.value = ''
   fileInput.value?.click()
 }
