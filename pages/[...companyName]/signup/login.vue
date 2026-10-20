@@ -77,7 +77,7 @@ const login = handleSubmit(async values => {
       password: values.password,
       skipValidation: false,
     })
-    router.push(`/${queryParams.value || ''}`)
+    router.push(getLoginRedirect(route.query) ?? `/${queryParams.value || ''}`)
   } catch (e) {
     console.error(e)
   }

@@ -1,6 +1,6 @@
 import * as yup from 'yup'
 import { configure } from 'vee-validate'
-import { alpha_spaces, alpha_num, regex } from '@vee-validate/rules'
+import { alpha_num, regex } from '@vee-validate/rules'
 //https://vee-validate.logaretm.com/v4/api/configuration/
 
 declare module 'yup' {
@@ -37,7 +37,8 @@ export default defineNuxtPlugin(_nuxtApp => {
 
   yup.addMethod(yup.string, 'alpha_spaces', function (message) {
     return this.test('alpha_spaces', message, (value, context) => {
-      if(alpha_spaces(value, [locale.value])) return true
+      // Unicode letters (ü, é, ñ …), spaces, hyphens and apostrophes — independent of UI locale
+      if (!value || /^[\p{L}\s'’-]+$/u.test(value)) return true
       return context.createError({ message: message || t('global.yup.alpha_spaces') })
     }
     )

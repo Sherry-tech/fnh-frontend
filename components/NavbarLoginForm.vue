@@ -51,6 +51,7 @@ import * as yup from 'yup'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const queryParams = useQueryParams()
 
 // This CTA says "Recruiter", so the signup form has to open with Recruiter
@@ -73,9 +74,9 @@ const login = handleSubmit(async values => {
       password: values.password,
       skipValidation: false,
     })
-    // Same destination as the login page: `/` lets the global middleware pick the
-    // role-aware landing route.
-    router.push(`/${queryParams.value || ''}`)
+    // Same destination as the login page: the page the user was sent to login from,
+    // else `/`, which lets the global middleware pick the role-aware landing route.
+    router.push(getLoginRedirect(route.query) ?? `/${queryParams.value || ''}`)
   } catch (e) {
     console.error(e)
   }

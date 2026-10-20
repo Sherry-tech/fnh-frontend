@@ -11,9 +11,13 @@ export default defineNuxtRouteMiddleware(to => {
     if (to.path.endsWith('/signup')) {
       return navigateTo({ path: `${to.path}/login`, query: to.query })
     }
-    // For any route that is not related to signup redirect to login page for logged out user
+    // For any route that is not related to signup redirect to login page for logged out user,
+    // remembering the page so the login can return to it (e.g. links in e-mails)
     if (!to.path.includes('/signup')) {
-      return navigateTo('/signup/login')
+      return navigateTo({
+        path: '/signup/login',
+        query: to.fullPath === '/' ? {} : { redirect: to.fullPath },
+      })
     }
   }
 
