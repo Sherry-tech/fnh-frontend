@@ -266,7 +266,7 @@ export default function useDummyPrecire() {
       resultDetails: [
         {
           score: 0,
-          percentile: 0,
+          percentile: 52,
         },
       ],
     },
