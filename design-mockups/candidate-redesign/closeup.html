@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Close-up · Find & Hire</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="shell.css">
+<style>
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.tile { overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tile.feat { border-color: var(--orange-500); box-shadow: 0 0 0 4px rgba(250,188,96,.28), var(--shadow-lg); }
+.tile .img { height: 250px; position: relative; overflow: hidden; background: #fff; }
+.tile .img img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+.tile .body { padding: 22px 24px 24px; display: grid; gap: 10px; flex: 1; align-content: start; }
+.tile .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tile h4 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+.tile p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.go { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--teal-50); color: var(--teal-600); flex: none; }
+.tile.feat .go { background: var(--orange-500); color: #3b2a06; }
+
+/* "How Close-up works" is the existing external YouTube embed — kept exactly as it is today */
+.how { margin-top: 22px; padding: 30px 28px 34px; display: grid; justify-items: center; gap: 22px; }
+.how h3 { font-size: 22px; font-weight: 700; color: #000; letter-spacing: 0; }
+.yt { width: 80.5%; aspect-ratio: 16 / 9; position: relative; background: linear-gradient(180deg, #2b2b2b 0%, #161616 100%); overflow: hidden; }
+.yt img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+.yt .ytplay { position: absolute; inset: 0; margin: auto; width: 68px; height: 48px; border-radius: 12px; background: #ff0000; display: grid; place-items: center; }
+.yt .ytplay i { width: 0; height: 0; border-style: solid; border-width: 10px 0 10px 17px; border-color: transparent transparent transparent #fff; margin-left: 4px; }
+</style>
+</head>
+<body data-active="closeup">
+<script src="icons.js"></script>
+<div class="page">
+  <div class="band"></div>
+  <div id="topbar"></div>
+  <div class="layout">
+    <div id="side"></div>
+    <main>
+      <div class="heading"><div><h1>Close-up</h1></div></div>
+
+      <div class="tiles">
+        <article class="card tile feat">
+          <div class="img"><img src="assets/how-to-closeup-bg.svg" alt=""></div>
+          <div class="body">
+            <div class="row"><h4>How to - Close-up</h4><span class="go"><script>document.write(I('arrow-right','sm'))</script></span></div>
+            <p>Watch the video and learn how to easily navigate your way through this process.</p>
+          </div>
+        </article>
+        <article class="card tile">
+          <div class="img"><img src="assets/close-up-cv-templates-bg.svg" alt=""></div>
+          <div class="body">
+            <div class="row"><h4>Your CV templates</h4><span class="go"><script>document.write(I('arrow-right','sm'))</script></span></div>
+            <p>Choose a customized CV from our designed selection!</p>
+          </div>
+        </article>
+        <article class="card tile">
+          <div class="img"><img src="assets/your-close-up-bg.svg" alt=""></div>
+          <div class="body">
+            <div class="row"><h4>Your Close-up</h4><span class="go"><script>document.write(I('arrow-right','sm'))</script></span></div>
+            <p>Your work space, add your videos and link them to your CV!</p>
+          </div>
+        </article>
+      </div>
+
+      <section class="card how">
+        <h3>How Close-up works</h3>
+        <div class="yt"><img src="assets/cu-video-strip.png" alt=""><span class="ytplay"><i></i></span></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="footer"></div>
+<script src="shell.js"></script>
+</body>
+</html>

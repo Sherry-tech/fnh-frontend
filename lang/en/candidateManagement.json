@@ -118,5 +118,14 @@
   "downloadingVideo": "Downloading video interview…",
   "noVideoToDownload": "No video interview available",
   "videoDownloaded": "Video interview downloaded",
-  "videoDownloadFailed": "The video interview could not be downloaded"
+  "videoDownloadFailed": "The video interview could not be downloaded",
+  "precireCandidateResult": "Candidate Result",
+  "precireOptimalValue": "Optimal Value",
+  "precireLegendHigh": "High 7–10",
+  "precireLegendMedium": "Medium 4–6",
+  "precireLegendLow": "Low 0–3",
+  "precireLegendOnTarget": "On target",
+  "precireLegendNearTarget": "Close to target",
+  "precireLegendOffTarget": "Far from target",
+  "precireSelectHint": "Hover over or tap a trait to see its details"
 }

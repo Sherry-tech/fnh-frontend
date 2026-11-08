@@ -154,13 +154,14 @@
   </div>
 
   <template v-if="precireMode">
-    <div class="mb-4 flex items-center justify-end gap-4 px-6">
-      <span>Show full data</span>
-      <BaseToggleSwitch v-model="showFullPrecireData" />
-    </div>
     <!-- Candidates with no analysis record get the sample set (see fullPrecireData) -->
     <div class="px-6 pb-4">
-      <PrecireAnalysis :chart-data="precireData" :category="computedFieldOfActivity || ''" full-width />
+      <PrecireAnalysis
+        v-model:show-full-data="showFullPrecireData"
+        :chart-data="precireData"
+        :category="computedFieldOfActivity || ''"
+        full-width
+      />
     </div>
   </template>
 

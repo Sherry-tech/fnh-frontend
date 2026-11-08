@@ -13,6 +13,7 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  // Native hover title on each bar ("Directing: 8").
   tooltip: {
     type: Boolean,
     default: true,
@@ -25,8 +26,30 @@ const props = defineProps({
   },
 })
 
+// Bind v-model:show-full-data to render the "Show full data" switch in the card
+// header. Left unbound (undefined), no switch is shown and the parent decides
+// which traits to pass in.
+const showFullData = defineModel<boolean | undefined>('showFullData', { default: undefined })
+
+const { t } = useI18n()
+
+type Level = 'high' | 'mid' | 'low'
+
+// Capsule fill gradient (light top → full colour at the base) and the ink for
+// the score printed inside it. Amber gets dark ink; white on amber is unreadable.
+const LEVEL_STYLE: Record<Level, { from: string; to: string; ink: string }> = {
+  high: { from: '#8ACBC3', to: '#4FA39B', ink: '#FFFFFF' },
+  mid: { from: '#F8DAA8', to: '#F2BE6E', ink: '#6B4A12' },
+  low: { from: '#F0938C', to: '#E5534B', ink: '#FFFFFF' },
+}
+
+// Above this many traits the bars narrow and the labels tilt (the full 28-trait set).
+const DENSE_AFTER = 12
+
 const optimalValuesData = usePrecireOptimalValues()
 const dummyPrecire = useDummyPrecire()
+const descriptions = usePrecireDescription()
+const dynamicDescriptions = usePrecireDynamicDescription()
 
 const optimalValues = computed(() => {
   return optimalValuesData[props.category as keyof typeof optimalValuesData] || []
@@ -53,187 +76,224 @@ const formatTitle = (precireValueTitle: string) => {
   return capitalize(precireValueTitle)
 }
 
-const getBarColor = (precireValueTitle: string, precireValue: number) => {
-  const aspireValue = optimalValues.value.find(obj => {
-    return obj.precireResult.toLocaleLowerCase() == precireValueTitle
+const findOptimalValue = (precireValueTitle: string) => {
+  return optimalValues.value.find(obj => {
+    return obj.precireResult.toLocaleLowerCase() === precireValueTitle.toLocaleLowerCase()
   })?.optimalValue
-  const val = Math.round(precireValue / 10)
-  // No optimal value for this category/trait — fall back to colouring by the candidate result itself
-  if (!aspireValue) {
-    if (val >= 7) return '#35A49D'
-    if (val >= 4) return '#FABC60'
-    return '#EF4136'
-  }
-  if (Math.abs(val - aspireValue) <= 1) {
-    return '#35A49D'
-  }
-  if (Math.abs(val - aspireValue) <= 3) {
-    return '#FABC60'
-  }
-  if (Math.abs(val - aspireValue) > 3) {
-    return '#EF4136'
-  }
-  return '#35A49D'
 }
 
-const chartDataProcessed = computed(() => {
-  console.log('DATA', precireData.value)
-  const labels = precireData.value.map(item => item.results)
-  const data = precireData.value.map(item => Math.round((item.resultDetails[0]?.percentile || 0) / 10))
-  const backgroundColors = precireData.value.map(item => {
-    const title = item.results
-    const value = item.resultDetails[0]?.percentile || 0
-    return getBarColor(title, value)
+// With an optimal value the colour shows distance from it (≤1 on target, ≤3 close,
+// otherwise far off). Without one it falls back to the score itself.
+const getLevel = (score: number, optimalValue?: number): Level => {
+  if (!optimalValue) {
+    if (score >= 7) return 'high'
+    if (score >= 4) return 'mid'
+    return 'low'
+  }
+  const distance = Math.abs(score - optimalValue)
+  if (distance <= 1) return 'high'
+  if (distance <= 3) return 'mid'
+  return 'low'
+}
+
+const bars = computed(() => {
+  return precireData.value.map(item => {
+    const percentile = item.resultDetails[0]?.percentile || 0
+    const score = Math.round(percentile / 10)
+    const optimalValue = findOptimalValue(item.results)
+    return {
+      key: item.results,
+      label: formatTitle(item.results),
+      percentile,
+      score,
+      optimalValue,
+      level: getLevel(score, optimalValue),
+    }
   })
-
-  return {
-    labels,
-    datasets: [
-      {
-        label: 'Percentile',
-        data,
-        backgroundColor: backgroundColors,
-        borderColor: backgroundColors,
-        borderWidth: 1,
-      },
-    ],
-  }
 })
 
-const chartOptions = computed(() => {
-  return {
-    // Full width would otherwise scale the height with the 2:1 default ratio and
-    // push the chart off screen — pin it to the wrapper's height instead.
-    maintainAspectRatio: !props.fullWidth,
-    scales: {
-      y: {
-        beginAtZero: true,
-        max: 10,
-        ticks: {
-          callback(value: number) {
-            return `${value}`
-          },
-        },
-      },
-    },
-    plugins: {
-      legend: {
-        display: false,
-      },
+type Bar = (typeof bars.value)[number]
 
-      tooltip: props.tooltip
-        ? {
-            position: 'nearest',
-            yAlign: 'bottom',
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
-            displayColors: false,
-            boxPadding: 6,
-            bodySpacing: 4,
-            titleSpacing: 4,
-            titleMarginBottom: 6,
-            z: 9999,
-            callbacks: {
-              label(context: any) {
-                let label = context.dataset.label || ''
-                if (label) {
-                  label += ': '
-                }
-                if (context.parsed.y !== null) {
-                  label += `${context.parsed.y}`
-                }
-                return label
-              },
-            },
-          }
-        : false,
-    },
-    onHover: (event: any, chartElement: any) => {
-      if (chartElement.length > 0) {
-        const { index } = chartElement[0]
-        const label = chartDataProcessed.value.labels[index]
-        const value = chartDataProcessed.value.datasets[0].data[index]
-        updateHoveredData(label, value)
+const isDense = computed(() => bars.value.length > DENSE_AFTER)
+const hasOptimalValues = computed(() => bars.value.some(bar => bar.optimalValue))
+
+const legend = computed(() => {
+  const labels: Record<Level, string> = hasOptimalValues.value
+    ? {
+        high: t('candidateManagement.precireLegendOnTarget'),
+        mid: t('candidateManagement.precireLegendNearTarget'),
+        low: t('candidateManagement.precireLegendOffTarget'),
       }
-    },
-  }
+    : {
+        high: t('candidateManagement.precireLegendHigh'),
+        mid: t('candidateManagement.precireLegendMedium'),
+        low: t('candidateManagement.precireLegendLow'),
+      }
+  return (['high', 'mid', 'low'] as Level[]).map(level => ({ level, label: labels[level] }))
 })
 
-const descriptions = usePrecireDescription()
-const dynamicDescriptions = usePrecireDynamicDescription()
-
-const hoveredLabel = ref('')
-const hoveredValue = ref(0)
-const hoveredDescription = ref('')
-const hoveredDynamicDescription = ref('')
-const hoveredOptimalValue = ref<number | undefined>()
-
-const updateHoveredData = (label: string, value: number) => {
-  if (!label || !value) return
-  const formattedLabel = formatTitle(label)
-  hoveredLabel.value = formattedLabel
-  hoveredValue.value = value
-  hoveredDescription.value = descriptions.find(d => d.key === formattedLabel)?.value || ''
-  hoveredDynamicDescription.value = setDynamicPhrase(value, formattedLabel)
-  const optimalValue = optimalValues.value.find(obj => {
-    return obj.precireResult.toLocaleLowerCase() === label.toLocaleLowerCase()
-  })?.optimalValue
-  hoveredOptimalValue.value = optimalValue
+// Nothing is pre-selected; hovering, focusing or tapping a bar selects it.
+const selectedKey = ref('')
+const selected = computed(() => bars.value.find(bar => bar.key === selectedKey.value))
+const selectBar = (bar: Bar) => {
+  selectedKey.value = bar.key
 }
 
-const setDynamicPhrase = (precireValue: number, title: string) => {
+// The copy is banded by percentile (0–100), not by the 0–10 bar score.
+const setDynamicPhrase = (percentile: number, title: string) => {
   const dynamicPhrase = dynamicDescriptions[title as keyof typeof dynamicDescriptions]
   if (!dynamicPhrase) {
     return ''
   }
-  if (precireValue <= 20) {
+  if (percentile <= 20) {
     return dynamicPhrase[0]
   }
-  if (precireValue <= 40) {
+  if (percentile <= 40) {
     return dynamicPhrase[1]
   }
-  if (precireValue <= 60) {
+  if (percentile <= 60) {
     return dynamicPhrase[2]
   }
-  if (precireValue <= 80) {
+  if (percentile <= 80) {
     return dynamicPhrase[3]
   }
-  if (precireValue <= 100) {
+  if (percentile <= 100) {
     return dynamicPhrase[4]
   }
   return ''
 }
 
-onMounted(() => {
-  if (precireData.value.length > 0) {
-    const firstItem = precireData.value[0]
-    // updateHoveredData(firstItem.results, firstItem.resultDetails[0]?.percentile || 0)
-  }
+const selectedDescription = computed(() => {
+  if (!selected.value) return ''
+  return descriptions.find(d => d.key === selected.value?.label)?.value || ''
 })
+
+const selectedDynamicDescription = computed(() => {
+  if (!selected.value) return ''
+  return setDynamicPhrase(selected.value.percentile, selected.value.label)
+})
+
+const fillStyle = (bar: Bar) => {
+  const { from, to } = LEVEL_STYLE[bar.level]
+  return { height: `${bar.score * 10}%`, background: `linear-gradient(180deg, ${from} 0%, ${to} 100%)` }
+}
 </script>
 
 <template>
-  <div class="mx-auto w-full rounded-lg border border-gray-300 p-4" :class="fullWidth ? 'max-w-none' : 'max-w-[800px]'">
-    <div class="relative" :class="{ 'h-[320px] md:h-[400px] xl:h-[440px]': fullWidth }">
-      <BaseChart
-        type="bar"
-        :data="chartDataProcessed"
-        :options="chartOptions"
-        :class="{ 'h-full w-full': fullWidth }"
-      />
-      <slot name="wrapper" v-if="$slots.wrapper" />
+  <div
+    class="mx-auto w-full rounded-xl border border-[#E8ECF0] bg-[#FAFBFC] p-4 shadow-[0_1px_2px_rgba(45,55,72,0.04),0_4px_16px_rgba(45,55,72,0.04)] sm:px-6 sm:py-5"
+    :class="fullWidth ? 'max-w-none' : 'max-w-[800px]'"
+  >
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#718096]">
+        <li v-for="item in legend" :key="item.level" class="flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-[3px]" :style="{ background: LEVEL_STYLE[item.level].to }" />
+          {{ item.label }}
+        </li>
+      </ul>
+      <label v-if="showFullData !== undefined" class="flex cursor-pointer items-center gap-3 text-sm text-[#2D3748]">
+        <span>{{ $t('candidateManagement.showFullData') }}</span>
+        <BaseToggleSwitch v-model="showFullData" />
+      </label>
     </div>
-    <div v-if="hoveredLabel" class="mt-4 text-center">
-      <h3 class="text-2xl font-bold">
-        {{ hoveredLabel }}
+
+    <div class="relative" :class="fullWidth ? 'h-[320px] md:h-[400px] xl:h-[440px]' : 'h-[300px]'">
+      <div class="h-full" :class="{ 'overflow-x-auto overflow-y-hidden': isDense }">
+        <div class="flex h-full" :class="isDense ? 'min-w-[560px] pl-10' : 'gap-2'" role="list">
+          <button
+            v-for="bar in bars"
+            :key="bar.key"
+            type="button"
+            role="listitem"
+            class="flex min-w-0 flex-1 flex-col items-center focus:outline-none"
+            :title="tooltip ? `${bar.label}: ${bar.score}` : undefined"
+            :aria-label="`${bar.label}: ${bar.score} / 10`"
+            :aria-pressed="bar.key === selectedKey"
+            @mouseenter="selectBar(bar)"
+            @focus="selectBar(bar)"
+            @click="selectBar(bar)"
+          >
+            <!-- Dense bars are too thin to print inside; the selected score sits above the track. -->
+            <span class="h-6 text-xs font-semibold leading-6 text-[#2D3748]">
+              {{ isDense && bar.key === selectedKey ? bar.score : '' }}
+            </span>
+
+            <div class="flex min-h-0 w-full flex-1 justify-center">
+              <div
+                class="relative h-full rounded-full bg-[#EDF1F4] outline outline-2 outline-offset-4 transition-[outline-color] duration-150"
+                :class="[
+                  isDense ? 'w-[60%] max-w-[18px]' : 'w-11',
+                  bar.key === selectedKey ? 'outline-[#6EC6D6]' : 'outline-transparent',
+                ]"
+              >
+                <div class="absolute inset-x-0 bottom-0 flex justify-center rounded-full" :style="fillStyle(bar)">
+                  <span
+                    v-if="!isDense && bar.score >= 2"
+                    class="mt-3 text-[15px] font-bold leading-none"
+                    :style="{ color: LEVEL_STYLE[bar.level].ink }"
+                  >
+                    {{ bar.score }}
+                  </span>
+                </div>
+                <!-- A 0–1 fill is shorter than the number, so print it just above. -->
+                <span
+                  v-if="!isDense && bar.score < 2"
+                  class="absolute inset-x-0 text-center text-[15px] font-bold leading-none text-[#2D3748]"
+                  :style="{ bottom: `calc(${bar.score * 10}% + 8px)` }"
+                >
+                  {{ bar.score }}
+                </span>
+              </div>
+            </div>
+
+            <span
+              v-if="!isDense"
+              class="mt-3 w-full truncate text-center text-[13px]"
+              :class="bar.key === selectedKey ? 'font-semibold text-[#2D3748]' : 'text-[#718096]'"
+            >
+              {{ bar.label }}
+            </span>
+            <span v-else class="relative mt-2 h-[84px] w-full">
+              <span
+                class="absolute right-1/2 top-0 origin-top-right -rotate-[40deg] whitespace-nowrap text-[11px]"
+                :class="bar.key === selectedKey ? 'font-semibold text-[#2D3748]' : 'text-[#718096]'"
+              >
+                {{ bar.label }}
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <slot v-if="$slots.wrapper" name="wrapper" />
+    </div>
+
+    <div v-if="selected" class="mt-5 border-t border-[#E8ECF0] pt-5 text-center">
+      <h3 class="text-xl font-bold text-[#2D3748]">
+        {{ selected.label }}
       </h3>
-      <p class="text-lg">Candidate Result: {{ hoveredValue }}</p>
-      <p class="text-lg">Optimal Value: {{ hoveredOptimalValue }}</p>
-      <p class="mt-2 text-base">
-        {{ hoveredDescription }}
+      <div class="mt-3 flex flex-wrap justify-center gap-2.5 text-sm text-[#718096]">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[#E8ECF0] bg-white px-3.5 py-1.5">
+          <span class="h-2 w-2 rounded-full" :style="{ background: LEVEL_STYLE[selected.level].to }" />
+          {{ $t('candidateManagement.precireCandidateResult') }}:
+          <b class="font-semibold text-[#2D3748]">{{ selected.score }}</b>
+        </span>
+        <span
+          v-if="selected.optimalValue"
+          class="inline-flex items-center gap-1.5 rounded-full border border-[#E8ECF0] bg-white px-3.5 py-1.5"
+        >
+          {{ $t('candidateManagement.precireOptimalValue') }}:
+          <b class="font-semibold text-[#2D3748]">{{ selected.optimalValue }}</b>
+        </span>
+      </div>
+      <p v-if="selectedDescription" class="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-[#718096]">
+        {{ selectedDescription }}
       </p>
-      <p class="mt-4 text-base">
-        {{ hoveredDynamicDescription }}
+      <p v-if="selectedDynamicDescription" class="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-[#718096]">
+        {{ selectedDynamicDescription }}
       </p>
     </div>
+    <p v-else class="mt-5 border-t border-[#E8ECF0] pt-5 text-center text-sm text-[#A0AEC0]">
+      {{ $t('candidateManagement.precireSelectHint') }}
+    </p>
   </div>
 </template>

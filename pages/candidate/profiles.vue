@@ -102,11 +102,12 @@
           :candidate-docs="selected.canDocs"
         />
         <BaseSection v-if="selectedPrecire.length">
-          <div class="mb-4 flex items-center justify-end gap-3">
-            <span class="text-surface-500">{{ $t('candidateManagement.showFullData') }}</span>
-            <BaseToggleSwitch v-model="showFullPrecire" />
-          </div>
-          <PrecireAnalysis :chart-data="precireChartData" category="" full-width />
+          <PrecireAnalysis
+            v-model:show-full-data="showFullPrecire"
+            :chart-data="precireChartData"
+            category=""
+            full-width
+          />
         </BaseSection>
       </template>
     </div>

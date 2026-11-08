@@ -118,5 +118,14 @@
   "downloadingVideo": "Videointerview wird heruntergeladen…",
   "noVideoToDownload": "Kein Videointerview vorhanden",
   "videoDownloaded": "Videointerview heruntergeladen",
-  "videoDownloadFailed": "Das Videointerview konnte nicht heruntergeladen werden"
+  "videoDownloadFailed": "Das Videointerview konnte nicht heruntergeladen werden",
+  "precireCandidateResult": "Ergebnis",
+  "precireOptimalValue": "Optimalwert",
+  "precireLegendHigh": "Hoch 7–10",
+  "precireLegendMedium": "Mittel 4–6",
+  "precireLegendLow": "Niedrig 0–3",
+  "precireLegendOnTarget": "Im Zielbereich",
+  "precireLegendNearTarget": "Nahe am Ziel",
+  "precireLegendOffTarget": "Weit vom Ziel",
+  "precireSelectHint": "Fahren Sie über eine Eigenschaft oder tippen Sie darauf, um Details zu sehen"
 }

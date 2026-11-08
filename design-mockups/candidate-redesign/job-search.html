@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Search · Find & Hire</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="shell.css">
+<style>
+.heading { align-items: center; }
+.tabs { display: inline-flex; gap: 4px; padding: 5px; border-radius: 16px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18); }
+.tabs span { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 18px; border-radius: 12px; font-weight: 700; font-size: 15.5px; color: #fff; }
+.tabs span svg { opacity: .9; }
+.tabs span.on { background: #fff; color: var(--ink); box-shadow: 0 4px 12px -4px rgba(0,0,0,.2); }
+.tabs span.on svg { color: var(--orange-600); opacity: 1; }
+.tabs span.on b { color: var(--orange-600); }
+
+.searchcard { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; }
+.searchcard .field { height: 52px; font-size: 15px; }
+.searchcard .btn { height: 52px; }
+.filters .n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--line-2); color: var(--muted); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+
+.list { display: grid; gap: 16px; margin-top: 18px; }
+.job { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 0; overflow: hidden; }
+.job .info { padding: 22px 24px; display: grid; gap: 18px; align-content: start; }
+.job .top { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.logo-box { width: 56px; height: 56px; border-radius: 14px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
+.logo-box img { width: 44px; height: 44px; object-fit: contain; }
+.job h3 { font-size: 19px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.job .meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; margin-top: 4px; }
+.job .meta b { color: var(--teal-600); font-weight: 700; }
+.job .acts { display: flex; gap: 6px; align-items: center; }
+.job .acts .btn { color: var(--teal-600); }
+.job .acts .more svg { transform: rotate(90deg); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.facts span { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); font-size: 15px; color: var(--ink-2); }
+.facts span svg { color: var(--teal-500); }
+.jd { justify-self: start; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 12px; border-radius: 12px; background: var(--teal-50); color: var(--teal-700); font-weight: 700; font-size: 14.5px; }
+.media { position: relative; margin: 14px 14px 14px 0; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); }
+.media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.media img.fit { object-fit: contain; padding: 22px 30px; }
+.media .play { position: absolute; right: 14px; bottom: 14px; width: 46px; height: 46px; border-radius: 50%; background: var(--orange-500); color: #3b2a06; display: grid; place-items: center; box-shadow: 0 0 0 6px rgba(250,188,96,.25), 0 8px 18px -6px rgba(0,0,0,.3); }
+.media .play svg { width: 18px; height: 18px; margin-left: 3px; }
+.cut { height: 120px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
+</style>
+</head>
+<body data-active="jobs">
+<script src="icons.js"></script>
+<div class="page">
+  <div class="band"></div>
+  <div id="topbar"></div>
+  <div class="layout">
+    <div id="side"></div>
+    <main>
+      <div class="heading">
+        <div class="tabs">
+          <span class="on"><script>document.write(I('search'))</script><b>30 Jobs</b></span>
+          <span><script>document.write(I('bookmark'))</script>No Bookmark</span>
+          <span><script>document.write(I('file'))</script>9 Applications</span>
+        </div>
+      </div>
+
+      <section class="card searchcard">
+        <div class="field"><script>document.write(I('search'))</script>Enter job title, position or company</div>
+        <button class="btn primary" style="padding:0 32px">Search</button>
+        <button class="btn ghost filters"><script>document.write(I('sliders','sm'))</script>Filters <span class="n">0</span></button>
+      </section>
+
+      <div class="list">
+        <article class="card job">
+          <div class="info">
+            <div class="top">
+              <div class="logo-box"><img src="assets/company-sm.png" alt=""></div>
+              <div>
+                <h3>Sitecore Developer</h3>
+                <div class="meta"><b>FandH</b><span class="dot-sep"></span>29 Views<span class="dot-sep"></span>14 days ago</div>
+              </div>
+              <div class="acts">
+                <button class="btn ghost icon sm"><script>document.write(I('bookmark','sm'))</script></button>
+                <button class="btn ghost icon sm more"><script>document.write(I('more','sm'))</script></button>
+              </div>
+            </div>
+            <div class="facts">
+              <span><script>document.write(I('pin','sm'))</script>Algeria</span>
+              <span><script>document.write(I('calendar','sm'))</script>Internship</span>
+              <span><script>document.write(I('building','sm'))</script>Mining, Metal Industry</span>
+            </div>
+            <span class="jd">Job Description <script>document.write(I('chev-down','sm'))</script></span>
+          </div>
+          <div class="media"><img src="assets/hiring-jobvideo.png" alt="" style="object-position:left center"><span class="play"><script>document.write(I('play'))</script></span></div>
+        </article>
+
+        <article class="card job">
+          <div class="info">
+            <div class="top">
+              <div class="logo-box"><img src="assets/company-sm.png" alt=""></div>
+              <div>
+                <h3>Python Developer</h3>
+                <div class="meta"><b>FandH</b><span class="dot-sep"></span>3 Views<span class="dot-sep"></span>15 days ago</div>
+              </div>
+              <div class="acts">
+                <button class="btn ghost icon sm"><script>document.write(I('bookmark','sm'))</script></button>
+                <button class="btn ghost icon sm more"><script>document.write(I('more','sm'))</script></button>
+              </div>
+            </div>
+            <div class="facts">
+              <span><script>document.write(I('pin','sm'))</script>india</span>
+              <span><script>document.write(I('calendar','sm'))</script>Internship</span>
+              <span><script>document.write(I('building','sm'))</script>Banks, Finance, Insurance</span>
+            </div>
+            <span class="jd">Job Description <script>document.write(I('chev-down','sm'))</script></span>
+          </div>
+          <div class="media"><img class="fit" src="assets/company-lg.png" alt=""><span class="play"><script>document.write(I('play'))</script></span></div>
+        </article>
+
+      </div>
+    </main>
+  </div>
+</div>
+<div id="footer"></div>
+<script src="shell.js"></script>
+</body>
+</html>

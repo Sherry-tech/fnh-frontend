@@ -15,7 +15,6 @@ declare module 'vue' {
     PrimeButton: typeof import('primevue/button')['default']
     PrimeCard: typeof import('primevue/card')['default']
     PrimeCarousel: typeof import('primevue/carousel')['default']
-    PrimeChart: typeof import('primevue/chart')['default']
     PrimeCheckbox: typeof import('primevue/checkbox')['default']
     PrimeChip: typeof import('primevue/chip')['default']
     PrimeColorPicker: typeof import('primevue/colorpicker')['default']

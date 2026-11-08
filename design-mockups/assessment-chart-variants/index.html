@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Assessment Bar Chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --high: #4FA39B; --mid: #F2BE6E; --low: #E5534B;
+    --card: #FAFBFC; --accent: #6EC6D6;
+    --ink: #2D3748; --ink-2: #718096; --ink-3: #A0AEC0;
+    --line: #E8ECF0; --page: #EEF2F5; --chip: #fff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, Lato, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 32px 64px; }
+  @media (max-width: 560px) { .wrap { padding: 24px 16px 48px; } }
+  header.page { margin-bottom: 28px; }
+  header.page h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header.page p { margin: 0; color: var(--ink-2); font-size: 14px; }
+  .group-title { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin: 8px 0 -16px 2px; display: flex; align-items: center; gap: 12px; }
+  .group-title::after { content: ""; flex: 1; height: 1px; background: #D9E0E7; }
+  .stack { display: grid; gap: 40px; }
+
+  .mock-label { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px 2px; flex-wrap: wrap; }
+  .mock-label .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; flex: none; transform: translateY(-1px); }
+  .mock-label h2 { font-size: 16px; font-weight: 600; margin: 0; }
+  .mock-label .sub { font-size: 13px; color: var(--ink-2); }
+  .mock-label .new { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: #2F6F69; background: #DDEFEC; padding: 2px 7px; border-radius: 999px; }
+
+  .frame { border: 1.5px solid var(--accent); border-radius: 16px; background: #fff; padding: 14px; }
+  .card { background: var(--card); border-radius: 12px; box-shadow: 0 1px 2px rgba(45,55,72,.04), 0 4px 16px rgba(45,55,72,.04); padding: 18px 24px 24px; color: var(--ink); }
+  .card.dark { --card: #141B26; --ink: #EDF2F7; --ink-2: #A0AEC0; --ink-3: #5F6E82; --line: rgba(255,255,255,.08); --chip: rgba(255,255,255,.04);
+    background: radial-gradient(120% 80% at 50% 0%, #1D2836 0%, #141B26 60%); box-shadow: 0 8px 30px rgba(20,27,38,.25); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; transform: translateY(1px); }
+  .toggle { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink); cursor: pointer; user-select: none; background: none; border: 0; font-family: inherit; padding: 0; }
+  .toggle .sw { width: 36px; height: 20px; border-radius: 999px; background: #D5DCE3; position: relative; transition: background .2s; }
+  .dark .toggle .sw { background: rgba(255,255,255,.14); }
+  .toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); transition: transform .2s; }
+  .toggle[aria-pressed="true"] .sw { background: var(--high); }
+  .toggle[aria-pressed="true"] .sw::after { transform: translateX(16px); }
+
+  svg.chart { width: 100%; height: auto; display: block; }
+  svg text { font-family: Inter, Lato, system-ui, sans-serif; }
+  .tick { font-size: 11px; fill: var(--ink-3); }
+  .xl { font-size: 12.5px; fill: var(--ink-2); }
+  .xl.sm { font-size: 11px; }
+  .xl.on { fill: var(--ink); font-weight: 600; }
+  .val { font-size: 13px; font-weight: 600; fill: var(--ink); }
+  .val small { font-size: 10px; }
+  .hit { cursor: pointer; }
+  .hit .bar { transition: opacity .15s, filter .15s; }
+  .hit:hover .bar { filter: brightness(1.06); opacity: 1 !important; }
+
+  .detail { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 18px; text-align: center; }
+  .d-title { font-size: 20px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .stats { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .stat { background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; color: var(--ink-2); }
+  .stat b { color: var(--ink); font-weight: 600; margin-left: 4px; }
+  .stat .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .d-desc { margin: 14px auto 0; font-size: 14px; line-height: 1.65; color: var(--ink-2); max-width: 820px; }
+  .foot { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>Personality assessment chart: bar chart styles</h1>
+    <p>Same bar chart and data throughout. Click a bar to select it; flip "Show full data" to see the 28-trait view.</p>
+  </header>
+  <div class="stack" id="stack"></div>
+  <p class="foot">The 23 extra traits in the full-data view are sample values, roughly matching the current screenshot. The optimal range of 7–9 is also a placeholder.</p>
+</div>
+
+<script>
+const ALL = [
+  ['Positive', 8, 'Positive communication conveys optimism and confidence. People with high scores frame situations constructively and lift the mood of a conversation.'],
+  ['Reliable', 4, 'Reliable communication signals consistency and trustworthiness. People with high scores come across as dependable, structured and predictable.'],
+  ['Supportive', 6, 'Supportive communication shows empathy and attentiveness. People with high scores listen actively and make others feel understood.'],
+  ['Professional', 8, 'Professional communication is factual, competent and composed. People with high scores appear knowledgeable and credible to their audience.'],
+  ['Directing', 8, 'Directing communication is a strong tendency to take control of a conversation and set its tone. People with high scores stay relaxed and confident, even in critical situations.'],
+  ['Self-confident', 8], ['Calm', 6], ['Analytical', 7], ['Persuasive', 7], ['Authentic', 9],
+  ['Empathic', 6], ['Emotional', 9], ['Inspiring', 9], ['Independent', 3], ['Visionary', 8],
+  ['Innovative', 6], ['Assertive', 6], ['Goal-oriented', 5], ['Motivating', 9], ['Charismatic', 9],
+  ['Structured', 8], ['Cooperative', 4], ['Optimistic', 9], ['Determined', 9], ['Open', 7],
+  ['Spontaneous', 2], ['Friendly', 4], ['Communicative', 9],
+].map(([name, v, desc]) => ({ name, v, desc: desc || `${name} describes how strongly the participant's communication comes across as ${name.toLowerCase()}. The result is compared with the optimal range defined for this role.` }));
+const OPT = [7, 9];
+
+const C = { high: '#4FA39B', mid: '#F2BE6E', low: '#E5534B' };
+const DC = { high: '#5EC4B9', mid: '#F5C77E', low: '#F2716A' };   // dark-surface steps
+const LIGHT = { high: '#8ACBC3', mid: '#F8DAA8', low: '#F0938C' };
+const LBL = { high: 'High', mid: 'Medium', low: 'Low' };
+const lvl = v => v >= 7 ? 'high' : v >= 4 ? 'mid' : 'low';
+
+const VARIANTS = [
+  { group: 'New: modern styles' },
+  { id: 'D', type: 'capsule', title: 'Capsule tracks', sub: 'Each score fills a 0–10 pill, so the gap to 10 is visible; no axis needed', isNew: true },
+  { id: 'E', type: 'segments', title: 'Segmented blocks', sub: 'Ten blocks per trait, like a level meter; score is literally countable', isNew: true },
+  { id: 'F', type: 'glow', title: 'Dark glass', sub: 'Dark card, bars fade into the floor, selected bar glows', isNew: true, dark: true },
+  { id: 'G', type: 'float', title: 'Floating badges', sub: 'Soft coloured shadows, score badge sitting on each bar', isNew: true },
+  { group: 'Earlier round' },
+  { id: 'A', type: 'classic', title: 'Refined', sub: 'Flat colours, rounded tops, faint guides, selected column tinted', radius: 8, gradient: false, dim: false, band: false, sel: 'column' },
+  { id: 'B', type: 'classic', title: 'Soft focus', sub: 'Gradient bars; the others step back so the selected trait pops', radius: 'pill', gradient: true, dim: true, band: false, sel: 'tooltip' },
+  { id: 'C', type: 'classic', title: 'With optimal band', sub: 'Shaded 7–9 band shows at a glance who is in range', radius: 6, gradient: false, dim: false, band: true, sel: 'column' },
+];
+const state = VARIANTS.map(() => ({ full: false, sel: 4 }));
+
+function barPath(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h));
+  return `M${x},${y + h}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h}Z`;
+}
+const tip = d => `<title>${d.name}: ${d.v}/10 (${LBL[lvl(d.v)]})</title>`;
+const xLabel = (cx, B, d, on, full) => full
+  ? `<text class="xl sm ${on ? 'on' : ''}" transform="translate(${cx + 4},${B + 14}) rotate(-40)" text-anchor="end">${d.name}</text>`
+  : `<text class="xl ${on ? 'on' : ''}" x="${cx}" y="${B + 26}" text-anchor="middle">${d.name}</text>`;
+const hitArea = (cx, cw, H) => `<rect x="${cx - cw / 2}" y="0" width="${cw}" height="${H}" fill="transparent"/>`;
+
+function chart(vi) {
+  const o = VARIANTS[vi], st = state[vi], full = st.full;
+  const data = full ? ALL : ALL.slice(0, 5), n = data.length;
+  const noAxis = o.type === 'capsule' || o.type === 'segments';
+  const W = 1040, L = noAxis && !full ? 8 : 38, R = 8, T = 40, B = full ? 250 : 262, H = full ? 340 : 300;
+  const cw = (W - L - R) / n, y = v => B - (B - T) * v / 10;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of trait scores"><defs>`;
+  for (const k in C) {
+    s += `<linearGradient id="g${vi}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LIGHT[k]}"/><stop offset="1" stop-color="${C[k]}"/></linearGradient>`;
+    s += `<linearGradient id="d${vi}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${DC[k]}"/><stop offset="1" stop-color="${DC[k]}" stop-opacity=".12"/></linearGradient>`;
+    s += `<filter id="s${vi}-${k}" x="-60%" y="-20%" width="220%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="${C[k]}" flood-opacity=".35"/></filter>`;
+  }
+  s += `<filter id="glow${vi}" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  s += `<filter id="badge${vi}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#2D3748" flood-opacity=".14"/></filter>`;
+  s += `</defs>`;
+
+  // shared y guides for axis-based styles
+  if (!noAxis) {
+    if (o.band) {
+      s += `<rect x="${L}" y="${y(OPT[1])}" width="${W - L - R}" height="${y(OPT[0]) - y(OPT[1])}" fill="#4FA39B" fill-opacity=".07"/>`;
+      OPT.forEach(v => s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#4FA39B" stroke-opacity=".35" stroke-dasharray="4 4"/>`);
+    }
+    const gridCol = o.dark ? 'rgba(255,255,255,.06)' : '#E9EDF1';
+    for (let t = 0; t <= 10; t += 2) {
+      if (t) s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${gridCol}" ${o.band || o.dark ? '' : 'stroke-dasharray="2 5"'} stroke-opacity="${o.band ? .6 : 1}"/>`;
+      s += `<text class="tick" x="${L - 12}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+    }
+    s += `<line x1="${L}" x2="${W - R}" y1="${B}" y2="${B}" stroke="${o.dark ? 'rgba(255,255,255,.12)' : '#DCE2E8'}"/>`;
+  }
+
+  data.forEach((d, i) => {
+    const cx = L + cw * (i + .5), k = lvl(d.v), on = i === st.sel;
+    let g = `<g class="hit" data-v="${vi}" data-i="${i}">${tip(d)}${hitArea(cx, cw, H)}`;
+
+    if (o.type === 'capsule') {
+      const bw = full ? Math.min(cw * .5, 18) : 44;
+      if (on) g += `<rect x="${cx - bw / 2 - 5}" y="${T - 5}" width="${bw + 10}" height="${B - T + 10}" rx="${bw / 2 + 5}" fill="none" stroke="#6EC6D6" stroke-width="2"/>`;
+      g += `<rect x="${cx - bw / 2}" y="${T}" width="${bw}" height="${B - T}" rx="${bw / 2}" fill="#EDF1F4"/>`;
+      g += `<rect class="bar" x="${cx - bw / 2}" y="${y(d.v)}" width="${bw}" height="${B - y(d.v)}" rx="${bw / 2}" fill="url(#g${vi}-${k})"/>`;
+      if (!full) g += `<text x="${cx}" y="${y(d.v) + bw / 2 + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="${k === 'mid' ? '#6B4A12' : '#fff'}">${d.v}</text>`;
+      else if (on) g += `<text class="val" x="${cx}" y="${T - 12}" text-anchor="middle">${d.v}</text>`;
+    }
+
+    else if (o.type === 'segments') {
+      const bw = full ? cw * .62 : Math.min(cw * .42, 76), segH = (B - T) / 10, gap = full ? 3 : 4, rx = full ? 2.5 : 4;
+      if (on) g += `<rect x="${cx - cw / 2 + (full ? 2 : 18)}" y="${T - 34}" width="${cw - (full ? 4 : 36)}" height="${B - T + 34 + (full ? 4 : 44)}" rx="${full ? 8 : 14}" fill="#6EC6D6" fill-opacity=".13"/>`;
+      for (let j = 0; j < 10; j++) {
+        const filled = j < d.v, op = filled ? .5 + .5 * (j + 1) / d.v : 1;
+        g += `<rect ${filled ? 'class="bar"' : ''} x="${cx - bw / 2}" y="${B - (j + 1) * segH + gap / 2}" width="${bw}" height="${segH - gap}" rx="${rx}" fill="${filled ? C[k] : '#EAEEF2'}" ${filled ? `fill-opacity="${op.toFixed(2)}"` : ''}/>`;
+      }
+      if (!full || on) g += `<text class="val" x="${cx}" y="${T - 12}" text-anchor="middle">${d.v}<tspan fill="#A0AEC0" font-weight="500" font-size="11">${full ? '' : ' /10'}</tspan></text>`;
+    }
+
+    else if (o.type === 'glow') {
+      const bw = full ? cw * .6 : Math.min(cw * .4, 64);
+      if (on) g += `<rect x="${cx - cw / 2 + (full ? 2 : 16)}" y="${T - 30}" width="${cw - (full ? 4 : 32)}" height="${B - T + 30 + (full ? 0 : 42)}" rx="${full ? 8 : 14}" fill="#6EC6D6" fill-opacity=".07"/>`;
+      g += `<path class="bar" d="${barPath(cx - bw / 2, y(d.v), bw, B - y(d.v), full ? 4 : 8)}" fill="url(#d${vi}-${k})" ${on ? `filter="url(#glow${vi})"` : 'opacity=".8"'}/>`;
+      g += `<rect x="${cx - bw / 2}" y="${y(d.v)}" width="${bw}" height="2.5" rx="1.25" fill="${DC[k]}"/>`;
+      if (!full || on) g += `<text class="val" x="${cx}" y="${y(d.v) - 10}" text-anchor="middle">${d.v}</text>`;
+    }
+
+    else if (o.type === 'float') {
+      const bw = full ? cw * .55 : Math.min(cw * .36, 60), br = full ? 11 : 17;
+      g += `<path class="bar" d="${barPath(cx - bw / 2, y(d.v), bw, B - y(d.v), full ? 6 : 14)}" fill="url(#g${vi}-${k})" filter="url(#s${vi}-${k})"/>`;
+      if (!full || on) g += `<circle cx="${cx}" cy="${y(d.v)}" r="${br}" fill="${on ? '#2D3748' : '#fff'}" filter="url(#badge${vi})"/>
+        <text x="${cx}" y="${y(d.v) + (full ? 4 : 5)}" text-anchor="middle" font-size="${full ? 11 : 14}" font-weight="700" fill="${on ? '#fff' : '#2D3748'}">${d.v}</text>`;
+    }
+
+    else { // classic A–C
+      const bw = Math.min(cw * (full ? 0.62 : 0.5), 96);
+      const r = o.radius === 'pill' ? Math.min(bw / 2, 16) : o.radius, op = o.dim && !on ? .5 : 1;
+      if (on && o.sel === 'column') s += `<rect x="${cx - cw / 2 + (full ? 2 : 14)}" y="${T - 30}" width="${cw - (full ? 4 : 28)}" height="${B - T + 30 + (full ? 0 : 42)}" rx="${full ? 8 : 14}" fill="#6EC6D6" fill-opacity=".13"/>`;
+      g += `<path class="bar" d="${barPath(cx - bw / 2, y(d.v), bw, B - y(d.v), r)}" fill="${o.gradient ? `url(#g${vi}-${k})` : C[k]}" opacity="${op}"/>`;
+      if (!full && !(on && o.sel === 'tooltip')) g += `<text class="val" x="${cx}" y="${y(d.v) - 10}" text-anchor="middle" opacity="${o.dim && !on ? .6 : 1}">${d.v}</text>`;
+      if (full && on && o.sel === 'column') g += `<text class="val" x="${cx}" y="${y(d.v) - 8}" text-anchor="middle">${d.v}</text>`;
+      if (on && o.sel === 'tooltip') {
+        const tw = (d.name.length + 3) * 7 + 22, ty = y(d.v) - 40, tx = Math.max(L, Math.min(W - R - tw, cx - tw / 2));
+        g += `<rect x="${tx}" y="${ty}" width="${tw}" height="28" rx="8" fill="#2D3748"/>
+          <path d="M${cx - 6},${ty + 28}L${cx},${ty + 34}L${cx + 6},${ty + 28}Z" fill="#2D3748"/>
+          <text x="${tx + tw / 2}" y="${ty + 18.5}" text-anchor="middle" font-size="12.5" fill="#fff"><tspan font-weight="500" fill="#CBD5E0">${d.name}</tspan>  <tspan font-weight="700">${d.v}</tspan></text>`;
+      }
+    }
+    s += g + xLabel(cx, B, d, on, full) + `</g>`;
+  });
+  return s + `</svg>`;
+}
+
+function legend(vi) {
+  const o = VARIANTS[vi], pal = o.dark ? DC : C;
+  let s = `<div class="legend">` + ['high', 'mid', 'low'].map(k =>
+    `<span><i style="background:${pal[k]}"></i>${LBL[k]} ${k === 'high' ? '7–10' : k === 'mid' ? '4–6' : '0–3'}</span>`).join('');
+  if (o.band) s += `<span><i style="background:rgba(79,163,155,.14);border:1px dashed rgba(79,163,155,.6)"></i>Optimal 7–9</span>`;
+  return s + `</div>`;
+}
+
+function detail(vi) {
+  const o = VARIANTS[vi], st = state[vi], d = (st.full ? ALL : ALL.slice(0, 5))[st.sel], k = lvl(d.v);
+  return `<div class="detail">
+    <h3 class="d-title">${d.name}</h3>
+    <div class="stats">
+      <span class="stat"><span class="dot" style="background:${(o.dark ? DC : C)[k]}"></span>Candidate Result:<b>${d.v}</b></span>
+      <span class="stat">Optimal Value:<b>${OPT[0]}–${OPT[1]}</b></span>
+    </div>
+    <p class="d-desc">${d.desc}</p></div>`;
+}
+
+function card(vi) {
+  return `<div class="card ${VARIANTS[vi].dark ? 'dark' : ''}">
+    <div class="card-head">${legend(vi)}
+      <button class="toggle" data-t="${vi}" aria-pressed="${state[vi].full}">Show full data<span class="sw"></span></button></div>
+    ${chart(vi)}${detail(vi)}</div>`;
+}
+
+function render() {
+  document.getElementById('stack').innerHTML = VARIANTS.map((v, i) => v.group
+    ? `<div class="group-title">${v.group}</div>`
+    : `<section id="v${i}">
+      <div class="mock-label"><span class="num">${v.id}</span><h2>${v.title}</h2>${v.isNew ? '<span class="new">NEW</span>' : ''}<span class="sub">${v.sub}</span></div>
+      <div class="frame">${card(i)}</div>
+    </section>`).join('');
+}
+function rerender(vi) { document.querySelector(`#v${vi} .frame`).innerHTML = card(vi); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('.toggle');
+  if (t) {
+    const st = state[+t.dataset.t]; st.full = !st.full;
+    if (!st.full && st.sel > 4) st.sel = 4;
+    rerender(+t.dataset.t); return;
+  }
+  const h = e.target.closest('.hit');
+  if (h) { state[+h.dataset.v].sel = +h.dataset.i; rerender(+h.dataset.v); }
+});
+render();
+</script>
+</body>
+</html>

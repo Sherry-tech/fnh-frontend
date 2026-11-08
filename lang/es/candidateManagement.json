@@ -15,5 +15,15 @@
   "downloadingVideo": "Descargando la entrevista en vídeo…",
   "noVideoToDownload": "No hay entrevista en vídeo disponible",
   "videoDownloaded": "Entrevista en vídeo descargada",
-  "videoDownloadFailed": "No se ha podido descargar la entrevista en vídeo"
+  "videoDownloadFailed": "No se ha podido descargar la entrevista en vídeo",
+  "showFullData": "Mostrar todos los datos",
+  "precireCandidateResult": "Resultado del candidato",
+  "precireOptimalValue": "Valor óptimo",
+  "precireLegendHigh": "Alto 7–10",
+  "precireLegendMedium": "Medio 4–6",
+  "precireLegendLow": "Bajo 0–3",
+  "precireLegendOnTarget": "En el objetivo",
+  "precireLegendNearTarget": "Cerca del objetivo",
+  "precireLegendOffTarget": "Lejos del objetivo",
+  "precireSelectHint": "Pasa el cursor o toca un rasgo para ver sus detalles"
 }
