@@ -6,6 +6,7 @@ import type {
   JobcodeOptinParams,
   JobcodeRequestParams,
   JobcodeResponse,
+  PrecireOptimalResponse,
   TrimmingInformationPayload,
 } from '~/ts/types/jobcode.types'
 
@@ -107,6 +108,18 @@ export const jobcodeRepository = ({ $apiV1, $apiV3 } = useNuxtApp()) => ({
       method: 'POST',
       data: payload,
       url: 'ai/jobcode/evaluation',
+    })
+  },
+  /**
+   * The job's AI-generated optimal percentile (1–100) per communication-analysis construct
+   * (imap `src/ai_jobcode/precire_optimal.rs`). Generated on first call and cached server-side
+   * until the jobcode's title or criteria change; `force` regenerates.
+   */
+  getPrecireOptimal(payload: { booking_id: number; force?: boolean }) {
+    return $apiV3<PrecireOptimalResponse>({
+      method: 'POST',
+      data: payload,
+      url: 'ai/jobcode/precire-optimal',
     })
   },
   deleteJCQuestion(payload: GenericObject) {

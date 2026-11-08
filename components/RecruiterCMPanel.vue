@@ -159,7 +159,8 @@
       <PrecireAnalysis
         v-model:show-full-data="showFullPrecireData"
         :chart-data="precireData"
-        :category="computedFieldOfActivity || ''"
+        category=""
+        :optimal-values="precireOptimalValues"
         full-width
       />
     </div>
@@ -231,7 +232,6 @@
 <script setup lang="ts">
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import capitalizeFirstLetter from '~/utils/capatalise'
 import type { CandidateEvaluation } from '~/ts/types/jobcode.types'
 
 const props = defineProps<{
@@ -269,7 +269,7 @@ const showPopover = ref(false)
 const recruiterStore = useRecruiterStore()
 const { t } = useI18n()
 const { confirm } = useConfirm()
-const { aiAnalysisFieldOfActivity } = storeToRefs(useJobcodeStore())
+const { precireOptimal } = storeToRefs(useJobcodeStore())
 const { recruiterInfo, isCI } = storeToRefs(recruiterStore)
 const candidateManagementStore = useCandidateManagementStore()
 const { candidateStatuses } = storeToRefs(candidateManagementStore)
@@ -442,17 +442,10 @@ const hidePrecire = computed(() => {
   return !id || id === 'null' || id === 'undefined'
 })
 
-const computedFieldOfActivity = computed(() => {
-  const aiField = aiAnalysisFieldOfActivity.value || ''
-  if (aiField.includes('/')) {
-    return capitalizeFirstLetter(aiField.split('/')[0].trim())
-  } else if (aiField.includes(' ')) {
-    const words = aiField.split(' ').map(word => capitalizeFirstLetter(word.trim()))
-    return words.join(' ')
-  } else {
-    return capitalizeFirstLetter(aiField)
-  }
-})
+// The job's AI-generated optimal values (jobcodeStore.fetchPrecireOptimal). They belong to the job,
+// so every candidate's chart gets the same ones — including the sample chart shown to candidates
+// without an analysis (product decision). Without them the chart shows plain High/Medium/Low.
+const precireOptimalValues = computed(() => precireOptimal.value?.[String(props.bookingId)])
 
 const handleSave = async () => {
   // Only the note text is required. `rating` stays 0 when the recruiter did not

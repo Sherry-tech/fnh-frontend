@@ -54,6 +54,9 @@ export const useJobcodeStore = defineStore(
     )
     const transcriptionLanguage = ref<string | null>(null)
     const aiAnalysisFieldOfActivity = ref<string | null>(null)
+    // The job's AI-generated optimal percentile per analysis construct, per booking id. Keyed so a
+    // late answer for one job can never overwrite or stand in for another job's values.
+    const precireOptimal = ref<Record<string, Record<string, number>>>({})
     const jobcodeSettings = reactive<{
       attempts: null | number
       additionalRequest: null | number
@@ -455,7 +458,29 @@ export const useJobcodeStore = defineStore(
         await createJC(payload)
       }
 
-      return getJobCodeByBookingId(params.bookingId)
+      const saved = await getJobCodeByBookingId(params.bookingId)
+      // Pre-generate the analysis optimal values in the background so candidate management does
+      // not wait for them. Served from the server cache when the title and criteria are unchanged.
+      if (isJCPro.value) void fetchPrecireOptimal(params.bookingId)
+      return saved
+    }
+
+    /**
+     * Loads (and on first use generates) the job's optimal values for the analysis chart. Never
+     * throws and never toasts: the chart simply shows plain High/Medium/Low without them, and a 422
+     * (no title or criteria to derive them from) is an expected answer.
+     */
+    const fetchPrecireOptimal = async (bookingId: string) => {
+      try {
+        const { data } = await jobcode.getPrecireOptimal({ booking_id: Number(bookingId) })
+        precireOptimal.value = { ...precireOptimal.value, [bookingId]: data.optimal }
+      } catch (e) {
+        // Whatever was held for this job no longer matches it (criteria cleared, regeneration
+        // failed, …): drop it so the chart falls back to plain High/Medium/Low.
+        const { [bookingId]: _dropped, ...rest } = precireOptimal.value
+        precireOptimal.value = rest
+        console.warn('Analysis optimal values unavailable:', isAxiosError(e) ? e.response?.data : e)
+      }
     }
 
     /**
@@ -1137,6 +1162,8 @@ export const useJobcodeStore = defineStore(
       JCEval,
       transcriptionLanguage,
       aiAnalysisFieldOfActivity,
+      precireOptimal,
+      fetchPrecireOptimal,
       removeVideo,
       compatibleBrowserList,
       showBrowserCompatPopup,

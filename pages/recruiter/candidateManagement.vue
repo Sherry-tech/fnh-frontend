@@ -220,6 +220,10 @@ onMounted(async () => {
 
   if (query.jobcodeId) {
     await jobcodeStore.getJobCodeByBookingId(query.bookingId as string)
+    // Not awaited: the analysis chart shows its optimal-value markers once they arrive. Every
+    // candidate's chart shows the job's optimal values (sample charts included), so they are asked
+    // for on every jobcode booking. Generated once per job, then served from the server cache.
+    void jobcodeStore.fetchPrecireOptimal(query.bookingId as string)
   }
   loading.value = false
 })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PropType } from 'vue'
 import type { PrecireData } from '~/ts/types/candidateManagement.types'
 import usePrecireOptimalValues from '~/composables/usePrecireOptimalValues'
 import usePrecireDescription from '~/composables/usePrecireDescription'
@@ -9,9 +10,17 @@ const props = defineProps({
     type: Array as () => PrecireData['precireResult'],
     required: true,
   },
+  // Department key into the static `usePrecireOptimalValues` table (teleprompter). Ignored when
+  // `optimalValues` is given.
   category: {
     type: String,
     required: true,
+  },
+  // The job's AI-generated optimal percentile (1–100) per construct, keyed by lowercase construct
+  // name (imap `precire-optimal`). When set, it is the only source of optimal values.
+  optimalValues: {
+    type: Object as PropType<Record<string, number>>,
+    default: undefined,
   },
   // Native hover title on each bar ("Directing: 8").
   tooltip: {
@@ -76,7 +85,16 @@ const formatTitle = (precireValueTitle: string) => {
   return capitalize(precireValueTitle)
 }
 
-const findOptimalValue = (precireValueTitle: string) => {
+// The analysis writes construct names as the model returned them ("self_confident",
+// "Goal_oriented", occasionally "self confident"); the AI optimal values use lowercase snake case.
+const constructKey = (name: string) => name.trim().toLowerCase().replace(/[\s-]+/g, '_')
+
+// On the bars' 0–10 scale. AI values are percentiles, rounded exactly like the candidate's score.
+const findOptimalValue = (precireValueTitle: string): number | undefined => {
+  if (props.optimalValues) {
+    const percentile = props.optimalValues[constructKey(precireValueTitle)]
+    return typeof percentile === 'number' ? Math.round(percentile / 10) : undefined
+  }
   return optimalValues.value.find(obj => {
     return obj.precireResult.toLocaleLowerCase() === precireValueTitle.toLocaleLowerCase()
   })?.optimalValue
@@ -85,7 +103,7 @@ const findOptimalValue = (precireValueTitle: string) => {
 // With an optimal value the colour shows distance from it (≤1 on target, ≤3 close,
 // otherwise far off). Without one it falls back to the score itself.
 const getLevel = (score: number, optimalValue?: number): Level => {
-  if (!optimalValue) {
+  if (optimalValue === undefined) {
     if (score >= 7) return 'high'
     if (score >= 4) return 'mid'
     return 'low'
@@ -115,7 +133,12 @@ const bars = computed(() => {
 type Bar = (typeof bars.value)[number]
 
 const isDense = computed(() => bars.value.length > DENSE_AFTER)
-const hasOptimalValues = computed(() => bars.value.some(bar => bar.optimalValue))
+const hasOptimalValues = computed(() => bars.value.some(bar => bar.optimalValue !== undefined))
+
+const barSummary = (bar: Bar) =>
+  bar.optimalValue === undefined
+    ? `${bar.label}: ${bar.score}`
+    : `${bar.label}: ${bar.score} · ${t('candidateManagement.precireOptimalValue')}: ${bar.optimalValue}`
 
 const legend = computed(() => {
   const labels: Record<Level, string> = hasOptimalValues.value
@@ -190,6 +213,10 @@ const fillStyle = (bar: Bar) => {
           <span class="h-2.5 w-2.5 rounded-[3px]" :style="{ background: LEVEL_STYLE[item.level].to }" />
           {{ item.label }}
         </li>
+        <li v-if="hasOptimalValues" class="flex items-center gap-1.5">
+          <span class="h-[3px] w-3.5 rounded-full bg-[#2D3748]" />
+          {{ $t('candidateManagement.precireOptimalValue') }}
+        </li>
       </ul>
       <label v-if="showFullData !== undefined" class="flex cursor-pointer items-center gap-3 text-sm text-[#2D3748]">
         <span>{{ $t('candidateManagement.showFullData') }}</span>
@@ -206,8 +233,8 @@ const fillStyle = (bar: Bar) => {
             type="button"
             role="listitem"
             class="flex min-w-0 flex-1 flex-col items-center focus:outline-none"
-            :title="tooltip ? `${bar.label}: ${bar.score}` : undefined"
-            :aria-label="`${bar.label}: ${bar.score} / 10`"
+            :title="tooltip ? barSummary(bar) : undefined"
+            :aria-label="barSummary(bar)"
             :aria-pressed="bar.key === selectedKey"
             @mouseenter="selectBar(bar)"
             @focus="selectBar(bar)"
@@ -229,16 +256,29 @@ const fillStyle = (bar: Bar) => {
                 <div class="absolute inset-x-0 bottom-0 flex justify-center rounded-full" :style="fillStyle(bar)">
                   <span
                     v-if="!isDense && bar.score >= 2"
-                    class="mt-3 text-[15px] font-bold leading-none"
+                    class="relative z-20 mt-3 text-[15px] font-bold leading-none"
                     :style="{ color: LEVEL_STYLE[bar.level].ink }"
                   >
                     {{ bar.score }}
                   </span>
                 </div>
+                <!-- The job's optimal value: a line across the track at that height, drawn under the
+                     score so the number stays readable when the two are close. -->
+                <span
+                  v-if="bar.optimalValue !== undefined"
+                  aria-hidden="true"
+                  class="pointer-events-none absolute z-10 h-[3px] rounded-full bg-[#2D3748]"
+                  :class="isDense ? '-inset-x-[3px]' : '-inset-x-1.5'"
+                  :style="{
+                    bottom: `${bar.optimalValue * 10}%`,
+                    transform: 'translateY(50%)',
+                    boxShadow: '0 0 0 1.5px #FFFFFF',
+                  }"
+                />
                 <!-- A 0–1 fill is shorter than the number, so print it just above. -->
                 <span
                   v-if="!isDense && bar.score < 2"
-                  class="absolute inset-x-0 text-center text-[15px] font-bold leading-none text-[#2D3748]"
+                  class="absolute inset-x-0 z-20 text-center text-[15px] font-bold leading-none text-[#2D3748]"
                   :style="{ bottom: `calc(${bar.score * 10}% + 8px)` }"
                 >
                   {{ bar.score }}
@@ -278,7 +318,7 @@ const fillStyle = (bar: Bar) => {
           <b class="font-semibold text-[#2D3748]">{{ selected.score }}</b>
         </span>
         <span
-          v-if="selected.optimalValue"
+          v-if="selected.optimalValue !== undefined"
           class="inline-flex items-center gap-1.5 rounded-full border border-[#E8ECF0] bg-white px-3.5 py-1.5"
         >
           {{ $t('candidateManagement.precireOptimalValue') }}:

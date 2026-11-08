@@ -11,6 +11,14 @@ export interface CandidateScores {
   skills_match: number
 }
 
+/** `POST metru/v3/ai/jobcode/precire-optimal` (imap `src/ai_jobcode/precire_optimal.rs`). */
+export interface PrecireOptimalResponse {
+  booking_id: number
+  generated_at: string
+  /** Lowercase construct key (`positive`, `self_confident`, …) → optimal percentile 1–100. */
+  optimal: Record<string, number>
+}
+
 export interface CandidateEvaluation {
   candidate_id: string
   summary: string
