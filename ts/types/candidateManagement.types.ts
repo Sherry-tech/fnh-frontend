@@ -224,6 +224,12 @@ export type Comment = {
 }
 
 /**
+ * A row of `GET /v1/jobcode/bybookingid/appliedcandidate/comments/all`: the same fields as a
+ * per-candidate {@link Comment}, plus the candidate it belongs to (used to group the rows).
+ */
+export type BookingComment = Comment & { candidateEmail: string }
+
+/**
  * Describes the innermost score and percentile object.
  */
 interface ResultDetail {

@@ -1,4 +1,5 @@
 import type {
+  BookingComment,
   CommentPayload,
   SharedCandidatesResponse,
   UpdateCommentPayload,
@@ -53,6 +54,15 @@ export const candidateManagementRepository = ({ $apiV2, $apiV1 } = useNuxtApp())
     return $apiV1({
       method: 'GET',
       url: `/jobcode/bybookingid/appliedcandidate/comments?bookingid=${bookingId}&companyid=${companyId}&candidateemail=${candidateEmail}`,
+    })
+  },
+  // Every candidate's comments on a booking in one call; each row carries `candidateEmail`.
+  // Only the NestJS jobcode service (Backend/jobcodev2) has this route. The Swift service answers
+  // 404, and the store then falls back to the per-candidate call above.
+  getBookingComments(bookingId: string, companyId: string) {
+    return $apiV1<BookingComment[]>({
+      method: 'GET',
+      url: `/jobcode/bybookingid/appliedcandidate/comments/all?bookingid=${bookingId}&companyid=${companyId}`,
     })
   },
   statusList() {

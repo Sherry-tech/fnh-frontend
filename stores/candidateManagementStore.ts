@@ -135,6 +135,41 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
+  // Set when the one-call route answers 404 (the Swift jobcode service has no such route), so the
+  // rest of the session goes straight to the per-candidate calls instead of asking again.
+  let bookingCommentsUnavailable = false
+
+  // One `{ candidate, comments }` entry per applicant, in the order of `emails`: the shape
+  // mapAppliedList expects. Tries the single booking-wide call first (Backend/jobcodev2), which
+  // returns the same rows as the per-candidate call plus `candidateEmail`. On any failure it falls
+  // back to one call per applicant, exactly as before.
+  const getCommentsForCandidates = async (companyId: string, bookingId: string, emails: string[]) => {
+    if (!bookingCommentsUnavailable) {
+      try {
+        const { data } = await candidateManagement.getBookingComments(bookingId, companyId)
+        if (Array.isArray(data)) {
+          const byCandidate = new Map<string, Comment[]>()
+          for (const { candidateEmail, ...comment } of data) {
+            const rows = byCandidate.get(candidateEmail)
+            if (rows) rows.push(comment)
+            else byCandidate.set(candidateEmail, [comment])
+          }
+          // A candidate with no row gets [], which is what the per-candidate call returns.
+          return emails.map(email => ({ candidate: email, comments: byCandidate.get(email) ?? [] }))
+        }
+      } catch (e) {
+        if (isAxiosError(e) && e.response?.status === 404) bookingCommentsUnavailable = true
+        console.warn('Booking-wide comments unavailable, loading them per candidate', e)
+      }
+    }
+    return Promise.all(
+      emails.map(async email => ({
+        candidate: email,
+        comments: await getJobCodeAppliedCandidateComments(companyId, bookingId, email),
+      })),
+    )
+  }
+
   const getCandidateAnswers = async (companyId: string, bookingId: string) => {
     try {
       const response = await candidateManagement.getCandidateAnswers(bookingId, companyId)
@@ -276,22 +311,21 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
 
   const getAppliedList = async (companyId: string, bookingId: string, getListOnly: boolean = false) => {
     try {
-      const response = await candidateManagement.getAppliedList(bookingId, companyId)
       if (getListOnly) {
+        const response = await candidateManagement.getAppliedList(bookingId, companyId)
         return response.data
       }
-      const _comments = await Promise.all(
-        response.data.map(async (item: AppliedListItem) => {
-          const email = item.candidate[0].email
-          const comments = await getJobCodeAppliedCandidateComments(companyId, bookingId, email)
-          return {
-            candidate: email,
-            comments: comments,
-          }
-        }),
+      // The video answers need only the booking, not the applied list: fetch them alongside it.
+      // The comments need the applicants' emails, so they follow the list.
+      const [response, answers] = await Promise.all([
+        candidateManagement.getAppliedList(bookingId, companyId),
+        getCandidateAnswers(companyId, bookingId),
+      ])
+      const _comments = await getCommentsForCandidates(
+        companyId,
+        bookingId,
+        response.data.map((item: AppliedListItem) => item.candidate[0].email),
       )
-
-      const answers = await getCandidateAnswers(companyId, bookingId)
 
       const mappedAnswers = answers.reduce((acc: Record<string, any>, curr: VideoAnswer) => {
         curr.videoFile = curr.videoFile.replace('_before', '')
