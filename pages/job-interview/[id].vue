@@ -1,5 +1,23 @@
 <template>
-  <div class="flex min-h-screen items-center justify-center">
+  <div v-if="!isLgScreen && !jobcodeData" class="flex min-h-dvh items-center justify-center">
+    <BaseProgressSpinner />
+  </div>
+  <VideoInterviewInvitationMobile
+    v-else-if="!isLgScreen && jobcodeData"
+    :company-name="jobcodeData.company[0].compName"
+    :company-logo="jobcodeData.company[0].companyLogo || defaultCompanyLogo"
+    :job-title="jobcodeData.jobcode_title"
+    :video-url="videoLink"
+    :title="jobcodeData.onBoardingTitle"
+    :description="jobcodeData.onBoardingDescription"
+    :question-count="interviewFacts.questionCount"
+    :answer-minutes="interviewFacts.answerMinutes"
+    :expires-on="interviewFacts.expiresOn"
+    :show-app-option="isMobile()"
+    @start="startInterview"
+    @download-app="storeLink"
+  />
+  <div v-else class="flex min-h-screen items-center justify-center">
     <BaseCard class="m-6 w-full md:w-[600px]">
       <template #content>
         <div v-if="jobcodeData">
@@ -110,6 +128,34 @@ const videoLink = computed(() => {
 })
 
 const [showAppText, toggleAppText] = useToggle()
+
+// Phones get the single-screen invitation (VideoInterviewInvitationMobile); desktop keeps the card.
+const isLgScreen = useMediaQuery('(min-width: 1024px)')
+const { locale } = useI18n()
+const { $dayjs } = useNuxtApp()
+
+// Facts for the invitation, by the interview's own rules (jobcodeStore.setQuestionInfo): questions without
+// text are skipped and a missing answer time counts as 90 s. The expiry stays hidden for CI tenants, as on
+// the old welcome slide (onboarding.vue).
+const interviewFacts = computed(() => {
+  const data = jobcodeData.value
+  const questions = (data?.questions ?? []).filter(question => question.question_text)
+  const answerSeconds = questions.reduce((sum, question) => sum + (question.questionAnswerTime || 90), 0)
+  const expires =
+    data?.publishDate?.$date && data.runtime && !data.company?.[0]?.corporateIdentityStyle
+      ? $dayjs(data.publishDate.$date).add(data.runtime, 'days').toDate()
+      : undefined
+  // Day-first dates for English too (en-GB, as the old welcome slide did): "12/06/2026" in US order
+  // would read as 12 June to most candidates.
+  const dateLocale = locale.value === 'en' ? 'en-GB' : locale.value
+  return {
+    questionCount: questions.length,
+    answerMinutes: new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(answerSeconds / 60),
+    expiresOn: expires
+      ? new Intl.DateTimeFormat(dateLocale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(expires)
+      : undefined,
+  }
+})
 
 const startInterview = () => {
   router.push({

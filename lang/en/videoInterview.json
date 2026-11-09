@@ -1,0 +1,128 @@
+{
+  "recording": {
+    "rec": "REC",
+    "timeLeft": "{time} left",
+    "questionOf": "Question {current}/{total}",
+    "questionLabel": "Question {n}",
+    "hideQuestion": "Hide",
+    "showQuestion": "Show question",
+    "stop": "Stop recording",
+    "stopAnswer": "Finish answer",
+    "stopLocked": "You can stop after {time}",
+    "breathe": "Take a deep breath…"
+  },
+  "review": {
+    "satisfied": "Are you happy with your answer?",
+    "done": "Your recording is done.",
+    "autoContinue": "Continues automatically in {time}",
+    "next": "Continue to question {n}",
+    "finish": "Finish",
+    "redo": "Record again",
+    "redosLeft": "Record again · {n} attempt left | Record again · {n} attempts left"
+  },
+  "cameraSetup": {
+    "permissionTitle": "Allow camera and microphone",
+    "permissionBody": "Your browser will ask for permission in a moment. Please allow access so you can record your answers.",
+    "permissionPrivacy": "Nothing is recorded until a question starts.",
+    "allow": "Allow camera",
+    "deniedTitle": "No access to camera and microphone",
+    "deniedBody": "Without camera and microphone we can't record your answers. Here's how to allow access:",
+    "deniedStep1": "Open your browser's website settings for {host}.",
+    "deniedStep2": "Allow the camera and microphone there.",
+    "deniedStep3": "Tap “Try again” below.",
+    "unavailableTitle": "Camera or microphone not available",
+    "unavailableBody": "Another app may be using the camera. Close it and try again. If your device has no camera, please start the interview on another device.",
+    "retry": "Try again",
+    "reload": "Reload page",
+    "checkTitle": "Tech check",
+    "previewChip": "Preview · not recording",
+    "faceHint": "Face inside the oval",
+    "camera": "Camera",
+    "cameraReady": "Picture is showing",
+    "ready": "Ready",
+    "microphone": "Microphone",
+    "micSpeak": "Say something",
+    "micHeard": "We can hear you",
+    "micTest": "Test",
+    "speaker": "Speaker",
+    "speakerHint": "Can you hear the test tone?",
+    "play": "Play",
+    "stop": "Stop",
+    "connection": "Connection",
+    "connectionLabel": {
+      "checking": "Checking …",
+      "good": "Good",
+      "fair": "Fair",
+      "weak": "Weak",
+      "unknown": "Unknown"
+    },
+    "connectionHint": {
+      "checking": "Quick speed test",
+      "good": "Fast enough to upload your answers",
+      "fair": "Uploads may take a moment",
+      "weak": "Wi-Fi recommended, uploads take longer",
+      "unknown": "Couldn't be measured"
+    },
+    "continue": "Continue"
+  },
+  "question": {
+    "questionOf": "Question {current} of {total}",
+    "answerTime": "{time} min to answer",
+    "attemptsLeft": "{n} more attempt | {n} more attempts",
+    "attemptsUnlimited": "Unlimited attempts",
+    "singleAttempt": "One attempt",
+    "autoStart": "Recording starts automatically in {time}.",
+    "readyHint": "Start recording when you're ready.",
+    "blocked": "Your device paused the video, e.g. in Low Power Mode. Tap the video. Recording starts automatically in {time}.",
+    "blockedNoTimer": "Your device paused the video, e.g. in Low Power Mode. Tap the video.",
+    "recordNow": "Record now",
+    "recordWithoutVideo": "Record without video",
+    "playQuestion": "Play question",
+    "videoLength": "Video · {time}"
+  },
+  "invitation": {
+    "start": "Start interview",
+    "browserNote": "Right here in your browser – no app needed",
+    "useApp": "Prefer the Find & Hire app",
+    "appInfo": "Download the Find & Hire app first, then start the interview from this page.",
+    "downloadApp": "Download app",
+    "questionsLabel": "question | questions",
+    "minutes": "{minutes} min",
+    "answerTimeLabel": "max. answer time",
+    "expiresLabel": "valid until"
+  },
+  "prepare": {
+    "title": "Quick preparation",
+    "subtitle": "Six things for a good recording.",
+    "continue": "Continue",
+    "tips": {
+      "quiet": { "title": "A quiet place", "detail": "Windows closed, phone on silent." },
+      "light": { "title": "Light from the front", "detail": "A window or lamp in front of you." },
+      "background": { "title": "A simple background", "detail": "Tidy and as calm as possible." },
+      "standPhone": { "title": "Stand your phone up", "detail": "Lean it against books – don't hold it." },
+      "wifi": { "title": "Wi-Fi instead of mobile data", "detail": "For a stable upload of your answers." },
+      "lowPower": { "title": "Low Power Mode off", "detail": "So the questions play automatically." }
+    }
+  },
+  "email": {
+    "back": "Back",
+    "title": "Your email address",
+    "body": "So we can match your answers to your application at {company}.",
+    "label": "Email",
+    "placeholder": "name{'@'}example.com",
+    "loggedIn": "You're already signed in. To use another address, sign out of Find & Hire first.",
+    "consent": "I agree to the {link}.",
+    "privacyLink": "privacy policy",
+    "errorRequired": "Please enter your email address.",
+    "errorInvalid": "Please enter a complete address, e.g. name{'@'}example.com.",
+    "errorTooLong": "The address can be at most 50 characters long.",
+    "errorConsent": "Please agree to the privacy policy.",
+    "submit": "Continue"
+  },
+  "upload": {
+    "title": "Sending answer {n}",
+    "keepOpen": "Please keep this page open.",
+    "next": "Up next",
+    "nextTrim": "Review and trim your answers"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "recording": {
+    "rec": "REC",
+    "timeLeft": "{time} übrig",
+    "questionOf": "Frage {current}/{total}",
+    "questionLabel": "Frage {n}",
+    "hideQuestion": "Ausblenden",
+    "showQuestion": "Frage einblenden",
+    "stop": "Aufnahme beenden",
+    "stopAnswer": "Antwort beenden",
+    "stopLocked": "Beenden ab {time} möglich",
+    "breathe": "Tief durchatmen …"
+  },
+  "review": {
+    "satisfied": "Sind Sie mit Ihrer Antwort zufrieden?",
+    "done": "Ihre Aufnahme ist fertig.",
+    "autoContinue": "Geht in {time} automatisch weiter",
+    "next": "Weiter zu Frage {n}",
+    "finish": "Abschließen",
+    "redo": "Neu aufnehmen",
+    "redosLeft": "Neu aufnehmen · {n} Versuch übrig | Neu aufnehmen · {n} Versuche übrig"
+  },
+  "cameraSetup": {
+    "permissionTitle": "Kamera und Mikrofon freigeben",
+    "permissionBody": "Gleich fragt Ihr Browser nach der Erlaubnis. Bitte erlauben Sie den Zugriff, damit Sie Ihre Antworten aufnehmen können.",
+    "permissionPrivacy": "Aufgenommen wird erst, wenn eine Frage beginnt.",
+    "allow": "Kamera freigeben",
+    "deniedTitle": "Kein Zugriff auf Kamera und Mikrofon",
+    "deniedBody": "Ohne Kamera und Mikrofon können wir Ihre Antworten nicht aufnehmen. So geben Sie den Zugriff frei:",
+    "deniedStep1": "Öffnen Sie in Ihrem Browser die Website-Einstellungen für {host}.",
+    "deniedStep2": "Erlauben Sie dort Kamera und Mikrofon.",
+    "deniedStep3": "Tippen Sie unten auf „Erneut versuchen“.",
+    "unavailableTitle": "Kamera oder Mikrofon nicht verfügbar",
+    "unavailableBody": "Vielleicht nutzt gerade eine andere App die Kamera. Schließen Sie sie und versuchen Sie es erneut. Hat Ihr Gerät keine Kamera, starten Sie das Interview bitte auf einem anderen Gerät.",
+    "retry": "Erneut versuchen",
+    "reload": "Seite neu laden",
+    "checkTitle": "Technik-Check",
+    "previewChip": "Vorschau · keine Aufnahme",
+    "faceHint": "Gesicht ins Oval",
+    "camera": "Kamera",
+    "cameraReady": "Bild wird angezeigt",
+    "ready": "Bereit",
+    "microphone": "Mikrofon",
+    "micSpeak": "Sagen Sie kurz etwas",
+    "micHeard": "Wir hören Sie",
+    "micTest": "Testen",
+    "speaker": "Lautsprecher",
+    "speakerHint": "Hören Sie den Testton?",
+    "play": "Abspielen",
+    "stop": "Stoppen",
+    "connection": "Verbindung",
+    "connectionLabel": {
+      "checking": "Prüfe …",
+      "good": "Gut",
+      "fair": "Mittel",
+      "weak": "Schwach",
+      "unknown": "Unbekannt"
+    },
+    "connectionHint": {
+      "checking": "Kurzer Geschwindigkeitstest",
+      "good": "Reicht für den Upload Ihrer Antworten",
+      "fair": "Der Upload kann etwas dauern",
+      "weak": "WLAN empfohlen, Upload dauert länger",
+      "unknown": "Konnte nicht gemessen werden"
+    },
+    "continue": "Weiter"
+  },
+  "question": {
+    "questionOf": "Frage {current} von {total}",
+    "answerTime": "{time} Min. Antwortzeit",
+    "attemptsLeft": "{n} weiterer Versuch | {n} weitere Versuche",
+    "attemptsUnlimited": "Beliebig viele Versuche",
+    "singleAttempt": "Ein Versuch",
+    "autoStart": "Die Aufnahme startet in {time} automatisch.",
+    "readyHint": "Starten Sie die Aufnahme, wenn Sie bereit sind.",
+    "blocked": "Ihr Gerät hat das Video angehalten, z. B. im Stromsparmodus. Tippen Sie auf das Video. Die Aufnahme startet in {time} automatisch.",
+    "blockedNoTimer": "Ihr Gerät hat das Video angehalten, z. B. im Stromsparmodus. Tippen Sie auf das Video.",
+    "recordNow": "Jetzt aufnehmen",
+    "recordWithoutVideo": "Ohne Video aufnehmen",
+    "playQuestion": "Frage abspielen",
+    "videoLength": "Video · {time}"
+  },
+  "invitation": {
+    "start": "Interview starten",
+    "browserNote": "Direkt im Browser – keine App nötig",
+    "useApp": "Lieber mit der Find & Hire App",
+    "appInfo": "Laden Sie die Find & Hire App zuerst herunter und starten Sie das Interview dann von dieser Seite aus.",
+    "downloadApp": "App herunterladen",
+    "questionsLabel": "Frage | Fragen",
+    "minutes": "{minutes} Min.",
+    "answerTimeLabel": "max. Antwortzeit",
+    "expiresLabel": "gültig bis"
+  },
+  "prepare": {
+    "title": "Kurz vorbereiten",
+    "subtitle": "Sechs Punkte für eine gute Aufnahme.",
+    "continue": "Weiter",
+    "tips": {
+      "quiet": { "title": "Ruhiger Ort", "detail": "Fenster zu, Handy auf lautlos." },
+      "light": { "title": "Licht von vorne", "detail": "Fenster oder Lampe vor Ihnen." },
+      "background": { "title": "Schlichter Hintergrund", "detail": "Aufgeräumt und möglichst ruhig." },
+      "standPhone": { "title": "Handy hinstellen", "detail": "Z. B. an Bücher lehnen, nicht halten." },
+      "wifi": { "title": "WLAN statt Mobilfunk", "detail": "Für einen stabilen Upload Ihrer Antworten." },
+      "lowPower": { "title": "Stromsparmodus aus", "detail": "Damit die Fragen automatisch abspielen." }
+    }
+  },
+  "email": {
+    "back": "Zurück",
+    "title": "Ihre E-Mail-Adresse",
+    "body": "Damit wir Ihre Antworten Ihrer Bewerbung bei {company} zuordnen können.",
+    "label": "E-Mail",
+    "placeholder": "name{'@'}beispiel.de",
+    "loggedIn": "Sie sind bereits angemeldet. Für eine andere Adresse melden Sie sich zuerst bei Find & Hire ab.",
+    "consent": "Ich stimme den {link} zu.",
+    "privacyLink": "Datenschutzbestimmungen",
+    "errorRequired": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
+    "errorInvalid": "Bitte geben Sie eine vollständige Adresse ein, z. B. name{'@'}beispiel.de.",
+    "errorTooLong": "Die Adresse darf höchstens 50 Zeichen lang sein.",
+    "errorConsent": "Bitte stimmen Sie den Datenschutzbestimmungen zu.",
+    "submit": "Weiter"
+  },
+  "upload": {
+    "title": "Antwort {n} wird gesendet",
+    "keepOpen": "Bitte lassen Sie diese Seite geöffnet.",
+    "next": "Als Nächstes",
+    "nextTrim": "Antworten prüfen und zuschneiden"
+  }
+}

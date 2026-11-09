@@ -23,10 +23,13 @@ const {
   showMask = false,
   showBottomMessage = false,
   portrait,
+  silentErrors = false,
 } = defineProps<{
   showMask?: boolean
   showBottomMessage?: boolean
   portrait?: boolean
+  /** Skip the generic "not detected" toast; the parent reads `streamError` and explains the problem itself. */
+  silentErrors?: boolean
 }>()
 
 const { showWarning } = useMetruToast()
@@ -60,15 +63,26 @@ const stopStream = async () => {
   return stop()
 }
 
+// Name of the last getUserMedia failure (e.g. NotAllowedError when the candidate denied access,
+// NotFoundError / NotReadableError when no camera is usable); undefined while the stream works.
+const streamError = ref<string>()
+
 const startStream = async () => {
   try {
     await start()
   } catch (e) {
-    showWarning({
-      title: `Camera or microphone not detected!`,
-      message: 'Please start the interview from a device that has a camera and a microphone.',
-    })
+    streamError.value = (e as { name?: string } | undefined)?.name || 'Error'
+    if (!silentErrors) {
+      showWarning({
+        title: `Camera or microphone not detected!`,
+        message: 'Please start the interview from a device that has a camera and a microphone.',
+      })
+    }
+    return false
   }
+  // useUserMedia resolves without a stream when the camera API is unavailable (e.g. insecure context).
+  streamError.value = stream.value ? undefined : 'NotSupportedError'
+  return Boolean(stream.value)
 }
 
 // Test for the iOS 18+ frozen-video bug: without a timeslice WebKit writes the whole take as a
@@ -114,6 +128,7 @@ defineExpose({
   startStream,
   stopStream,
   stream,
+  streamError,
   isRecording,
   startRecording,
   stopRecording,

@@ -1,6 +1,11 @@
 <template>
   <div>
-    <BaseCard class="mx-6 h-fit lg:h-[600px]" pt:body="p-0 h-full" pt:content="p-0 h-full">
+    <template v-if="!isLgScreen">
+      <!-- v-show keeps the check (and its camera) alive, so "Zurück" from the email step needs no new prompt. -->
+      <VideoInterviewCameraSetupMobile v-show="!showEmailStep" @continue="openEmailStep" />
+      <VideoInterviewEmailMobile v-if="showEmailStep" @back="showEmailStep = false" />
+    </template>
+    <BaseCard v-else class="mx-6 h-fit lg:h-[600px]" pt:body="p-0 h-full" pt:content="p-0 h-full">
       <template #content>
         <div class="grid h-full grid-cols-12">
           <div class="relative col-span-12 lg:col-span-7">
@@ -73,7 +78,26 @@ const toggleOptin = () => {
   optin.value?.toggleOptin()
 }
 
+// Phones and tablets get the step-by-step setup (permission explained before the browser asks, then a
+// compact check, then the email as its own screen); desktop keeps the side-by-side card and the
+// VideoInterviewOptin modal.
+const isLgScreen = useMediaQuery('(min-width: 1024px)')
+
+const showEmailStep = ref(false)
+const openEmailStep = () => {
+  showEmailStep.value = true
+  window.scrollTo({ top: 0, behavior: 'instant' })
+}
+
+// Desktop branch only: on mobile `recorder` isn't rendered and the mobile setup asks for the camera itself.
 onMounted(() => {
+  recorder.value?.startStream()
+})
+
+// A tablet rotated past lg mounts the desktop branch late, so start its preview then.
+watch(isLgScreen, async isLg => {
+  if (!isLg) return
+  await nextTick()
   recorder.value?.startStream()
 })
 </script>

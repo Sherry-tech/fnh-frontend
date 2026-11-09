@@ -4,13 +4,18 @@
       <BaseProgressSpinner />
     </div>
     <div v-else v-auto-animate class="h-full pb-6 2xl:container">
-      <div class="flex w-full items-center justify-between p-6">
-        <div class="min-h-24">
-          <img v-if="companyLogo" class="aspect-square w-24 rounded-xl bg-primary-500" :src="companyLogo" />
+      <!-- Slimmer on phones (48 px logo, 16 px padding) so each step fits the Safari viewport; desktop unchanged. -->
+      <div class="flex w-full items-center justify-between p-4 lg:p-6">
+        <div class="min-h-12 lg:min-h-24">
+          <img
+            v-if="companyLogo"
+            class="aspect-square w-12 rounded-lg bg-primary-500 lg:w-24 lg:rounded-xl"
+            :src="companyLogo"
+          />
         </div>
         <BaseIcon
           v-show="route.name !== 'video-interview-id-onboarding'"
-          class="cursor-pointer text-4xl prime-times"
+          class="cursor-pointer text-3xl prime-times lg:text-4xl"
           @click="handleAbort"
         />
       </div>

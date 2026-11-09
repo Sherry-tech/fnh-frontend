@@ -1,27 +1,65 @@
 <template>
   <div v-if="jobcodeData">
-    <BaseCard class="mx-6 h-fit lg:h-[600px]" pt:body="p-0 h-full" pt:content="p-0 h-full">
+    <BaseCard
+      class="mx-6 h-fit lg:h-[600px]"
+      :class="{ '!mx-0 !rounded-none !bg-transparent !shadow-none': mobileBareCard }"
+      pt:body="p-0 h-full"
+      pt:content="p-0 h-full"
+    >
       <template #content>
         <div v-auto-animate class="h-full max-h-fit">
-          <VideoInterviewAnswerUploading v-if="answerUploading" :progress="answerVideoUploadProgress" />
+          <VideoInterviewAnswerUploading v-if="answerUploading && isLgScreen" :progress="answerVideoUploadProgress" />
+          <VideoInterviewUploadMobile
+            v-if="answerUploading && !isLgScreen"
+            :answer-number="currentQuestionIndex + 1"
+            :question-count="questions?.length ?? 0"
+            :progress="answerVideoUploadProgress"
+            :next="nextQuestionInfo"
+          />
           <VideoInterviewRecordingDone
             v-if="isRecordingDone"
             :progress="answerDownloadProgress"
             :canGoToTrimming="canGoToTrimming"
           />
 
-          <div v-if="!answerUploading && !isRecordingDone" class="grid h-full max-h-fit grid-cols-12">
-            <div class="relative col-span-12 overflow-hidden lg:col-span-7">
+          <div
+            v-if="!answerUploading && !isRecordingDone"
+            :class="isLgScreen ? 'grid h-full max-h-fit grid-cols-12' : 'flex min-h-[calc(100dvh-6.5rem)] flex-col'"
+          >
+            <div v-if="mobileQuestionScreen" class="px-5 pb-3">
+              <p class="text-[15px] font-bold leading-5 text-surface-900">
+                {{
+                  $t('videoInterview.question.questionOf', {
+                    current: currentQuestionIndex + 1,
+                    total: questions?.length ?? 0,
+                  })
+                }}
+              </p>
+              <div class="mt-2 flex gap-1" aria-hidden="true">
+                <span
+                  v-for="(_, index) in questions?.length ?? 0"
+                  :key="index"
+                  class="h-1 flex-1 rounded-full"
+                  :class="index <= currentQuestionIndex ? 'bg-secondary-500' : 'bg-surface-300'"
+                />
+              </div>
+            </div>
+
+            <div class="col-span-12 overflow-hidden lg:col-span-7" :class="cameraContainerClass">
               <video
                 v-show="
                   !recorder?.isRecording &&
                   currentQuestion &&
                   !redoCountdown.isRunning.value &&
-                  !answerCountdown.isRunning.value
+                  !answerCountdown.isRunning.value &&
+                  (isLgScreen || hasQuestionVideo)
                 "
                 ref="questionVideo"
                 class="question-video h-full min-h-96 w-full rounded-xl bg-primary-500"
-                :class="currentQuestion?.video_path ? 'object-cover' : 'object-contain'"
+                :class="[
+                  currentQuestion?.video_path && !mobileQuestionScreen ? 'object-cover' : 'object-contain',
+                  { '!min-h-0 !rounded-none !bg-transparent': mobileQuestionScreen },
+                ]"
                 :src="
                   currentQuestion
                     ? currentQuestion.video_path
@@ -34,19 +72,27 @@
                 disablepictureinpicture
                 playsinline
                 controlslist="nodownload"
+                @loadedmetadata="onQuestionVideoMetadata"
+                @timeupdate="onQuestionVideoTime"
+                @emptied="questionVideoDuration = undefined"
                 @contextmenu="
                   e => {
                     e.preventDefault()
                   }
                 "
               />
-              <MediaRecorder ref="recorder" />
+              <!-- `contents` keeps desktop and the full-screen recording layer as before; on the mobile
+                   question screen the live camera becomes a small self-view in the card's corner. -->
+              <div :class="recorderSlotClass">
+                <MediaRecorder ref="recorder" />
+              </div>
 
               <div
                 v-if="
                   answerCountdown.isRunning.value ||
                   redoCountdown.isRunning.value ||
-                  (!recorder?.isRecording &&
+                  (isLgScreen &&
+                    !recorder?.isRecording &&
                     currentQuestion &&
                     !currentQuestion.video_path &&
                     !currentQuestion.question_text_path)
@@ -54,7 +100,23 @@
                 class="absolute top-0 z-10 h-full w-full rounded-lg bg-black opacity-50"
               />
 
-              <div class="absolute top-0 z-10 h-full w-full">
+              <div
+                v-if="mobileQuestionScreen && hasQuestionVideo && !needsManualPlay && questionVideoDuration"
+                class="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex items-center gap-2.5 rounded-full bg-black/60 px-2.5 py-1.5 text-white"
+                aria-hidden="true"
+              >
+                <span class="text-xs font-bold tabular-nums">
+                  {{ formatClock(questionVideoTime) }} / {{ formatClock(questionVideoDuration) }}
+                </span>
+                <span class="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
+                  <span
+                    class="block h-full bg-white transition-[width] duration-300 ease-linear"
+                    :style="{ width: `${Math.min(100, (questionVideoTime / questionVideoDuration) * 100)}%` }"
+                  />
+                </span>
+              </div>
+
+              <div v-if="isLgScreen" class="absolute top-0 z-10 h-full w-full">
                 <div
                   class="relative mx-auto h-8 w-40 rounded-b-lg bg-surface-800 text-center text-xl font-semibold text-white"
                 >
@@ -78,8 +140,29 @@
                 class="absolute top-0 z-20 flex h-full w-full flex-col items-center justify-center gap-6"
               >
                 <p class="text-8xl text-white">{{ answerCountdownTime }}</p>
-                <p class="absolute bottom-4 text-2xl text-white">{{ $t('Take a deep breath...') }}</p>
+                <p v-if="!mobileRecordingStage" class="absolute bottom-4 text-2xl text-white">
+                  {{ $t('Take a deep breath...') }}
+                </p>
               </div>
+
+              <VideoInterviewRecordingOverlay
+                v-if="mobileRecordingStage && currentQuestion"
+                :stage="mobileRecordingStage"
+                :question-number="currentQuestionIndex + 1"
+                :question-count="questions?.length ?? 0"
+                :question-text="currentQuestion.question_text"
+                :answer-time-left="answerTime"
+                :answer-time-total="currentQuestion.questionAnswerTime"
+                :stop-lock-seconds="ENABLE_STOP_RECORDING"
+                :can-stop="enableStopRecording"
+                :redo-seconds-left="redoCountdownTime"
+                :number-of-redo="currentQuestion.numberOfRedo"
+                :is-last-question="currentQuestionIndex === (questions?.length ?? 0) - 1"
+                :saving="savingQuestion"
+                @stop="stopRecordingSession"
+                @continue="saveQuestion()"
+                @redo="repeatQuestion"
+              />
 
               <button
                 v-if="
@@ -94,14 +177,35 @@
                 :class="isIosDevice ? 'bg-black' : 'bg-black/60'"
                 @click="playQuestionVideo"
               >
-                <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white/20">
-                  <div class="ml-1 h-0 w-0 border-y-[14px] border-l-[20px] border-y-transparent border-l-white" />
-                </div>
-                <p class="text-lg font-semibold">{{ $t('Tap to play question') }}</p>
+                <template v-if="isLgScreen">
+                  <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white/20">
+                    <div class="ml-1 h-0 w-0 border-y-[14px] border-l-[20px] border-y-transparent border-l-white" />
+                  </div>
+                  <p class="text-lg font-semibold">{{ $t('Tap to play question') }}</p>
+                </template>
+                <template v-else>
+                  <span class="flex size-16 items-center justify-center rounded-full bg-white">
+                    <BaseIcon class="ml-0.5 text-xl text-gray-950 ph-play-fill" />
+                  </span>
+                  <span class="text-base font-bold">{{ $t('videoInterview.question.playQuestion') }}</span>
+                  <span v-if="questionVideoDuration" class="-mt-2 text-[13px] text-white/80">
+                    {{ $t('videoInterview.question.videoLength', { time: formatClock(questionVideoDuration) }) }}
+                  </span>
+                </template>
               </button>
             </div>
 
-            <div class="relative col-span-12 p-10 lg:col-span-5">
+            <VideoInterviewQuestionPanelMobile
+              v-if="mobileQuestionScreen && currentQuestion"
+              :question-text="currentQuestion.question_text"
+              :answer-time="currentQuestion.questionAnswerTime"
+              :number-of-redo="currentQuestion.numberOfRedo"
+              :seconds-until-auto-start="secondsUntilAutoStart"
+              :autoplay-blocked="needsManualPlay && hasQuestionVideo"
+              @start="start"
+            />
+
+            <div v-if="isLgScreen" class="relative col-span-12 p-10 lg:col-span-5">
               <div class="flex h-full flex-col items-center justify-between">
                 <!-- Question Progress indicators -->
                 <div class="flex w-full justify-center gap-2">
@@ -500,6 +604,76 @@ const saveQuestion = async () => {
 
 const [answerUploading, toggleAnswerUploading] = useToggle()
 
+// Below the lg breakpoint the stacked layout pushes the question and the stop button under the camera
+// (candidates had to scroll while recording), so countdown → recording → review run in a full-screen
+// layer instead: the camera container is pinned to the viewport and VideoInterviewRecordingOverlay draws
+// the controls. Desktop keeps the side-by-side layout untouched.
+const isLgScreen = useMediaQuery('(min-width: 1024px)')
+const mobileRecordingStage = computed<'countdown' | 'recording' | 'review' | undefined>(() => {
+  // Only while the recording grid is on screen (upload / done screens replace it).
+  if (isLgScreen.value || answerUploading.value || isRecordingDone.value) return undefined
+  if (answerCountdown.isRunning.value) return 'countdown'
+  // The recorder keeps running during the redo countdown, so review is checked before recording.
+  if (redoCountdown.isRunning.value || savingQuestion.value) return 'review'
+  if (recorder.value?.isRecording) return 'recording'
+  return undefined
+})
+
+// Mobile question screen (06 / 06b): the question video becomes a card with a small live self-view, and
+// VideoInterviewQuestionPanelMobile shows the question text, answer time, attempts and the record button.
+// The card itself also carries the tap-to-play button when the device blocks autoplay.
+const mobileGrid = computed(() => !isLgScreen.value && !answerUploading.value && !isRecordingDone.value)
+// Phones drop the white card for the question grid and the upload screen (09); the "done" screen keeps it.
+const mobileBareCard = computed(() => !isLgScreen.value && !isRecordingDone.value)
+// "Als Nächstes" on the mobile upload screen; undefined after the last answer (trimming comes next).
+const nextQuestionInfo = computed(() => {
+  const next = questions.value?.[currentQuestionIndex.value + 1]
+  return next ? { number: currentQuestionIndex.value + 2, answerTime: next.questionAnswerTime } : undefined
+})
+const mobileQuestionScreen = computed(
+  () => mobileGrid.value && !mobileRecordingStage.value && Boolean(currentQuestion.value),
+)
+const hasQuestionVideo = computed(() =>
+  Boolean(currentQuestion.value?.video_path || currentQuestion.value?.question_text_path),
+)
+// Real length and position of the question video, for the mobile card. Not `vidDuration`: that is the
+// backend's questionViewTime (default 30 s, jobcodeStore.setQuestionInfo), which only drives the auto-start.
+const questionVideoTime = ref(0)
+const questionVideoDuration = ref<number>()
+const onQuestionVideoMetadata = (event: Event) => {
+  const { duration } = event.target as HTMLVideoElement
+  questionVideoDuration.value = Number.isFinite(duration) && duration > 0 ? duration : undefined
+  questionVideoTime.value = 0
+}
+const onQuestionVideoTime = (event: Event) => {
+  questionVideoTime.value = (event.target as HTMLVideoElement).currentTime
+}
+
+// questionTimer counts up to vidDuration (questionViewTime), then the 5-s countdown starts recording.
+const secondsUntilAutoStart = computed(() =>
+  questionTime.value > questionTimeElapsed.value ? questionTime.value - questionTimeElapsed.value : undefined,
+)
+
+const cameraContainerClass = computed(() => {
+  if (mobileRecordingStage.value) return 'fixed inset-0 z-40 bg-black'
+  if (mobileQuestionScreen.value) return 'relative mx-5 h-[min(250px,34dvh)] shrink-0 rounded-2xl bg-surface-900'
+  return 'relative'
+})
+
+const recorderSlotClass = computed(() => {
+  if (!mobileQuestionScreen.value) return 'contents'
+  const base = 'absolute overflow-hidden [&_video]:!min-h-0 [&_video]:!rounded-none'
+  // No question video (text-only question): the live camera fills the card instead.
+  return hasQuestionVideo.value
+    ? `${base} right-3 top-3 z-20 h-24 w-[72px] rounded-xl ring-2 ring-white/80`
+    : `${base} inset-0`
+})
+
+// Keep the page behind the full-screen layer still; on iOS a stray swipe would otherwise scroll it and
+// collapse/expand Safari's bars mid-recording.
+const pageScrollLocked = useScrollLock(document.body)
+watch(mobileRecordingStage, stage => (pageScrollLocked.value = Boolean(stage)))
+
 // Resolves true when the answer is uploaded, false when the user gave up via Cancel.
 const uploadAnswerVideo = async (questionNo: number, videoFile: File): Promise<boolean> => {
   if (!jobcodeData.value?.uploadIL) {
@@ -623,5 +797,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   releaseWakeLock()
+  pageScrollLocked.value = false
 })
 </script>

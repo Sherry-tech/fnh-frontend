@@ -1,5 +1,6 @@
 <template>
-  <div class="flex w-full justify-center">
+  <VideoInterviewPrepareMobile v-if="!isLgScreen" @start="startInterview" />
+  <div v-else class="flex w-full justify-center">
     <BaseCarousel class="w-full md:w-[800px]" :value="instructions" :numVisible="1" :numScroll="1" :page="page">
       <template #item="slotProps">
         <BaseCard
@@ -70,6 +71,9 @@ const { jobcodeData } = storeToRefs(useJobcodeStore())
 const { $dayjs } = useNuxtApp()
 const router = useRouter()
 const page = ref(0)
+
+// Phones get one checklist (VideoInterviewPrepareMobile) instead of the 7-slide carousel; desktop keeps it.
+const isLgScreen = useMediaQuery('(min-width: 1024px)')
 
 const totalQuestions = computed(() => {
   return jobcodeData.value?.questions.length
