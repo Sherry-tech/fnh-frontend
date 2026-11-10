@@ -152,5 +152,10 @@
     "tasks": "Tasks",
     "qualification": "Qualification",
     "benefits": "Benefits"
+  },
+  "navbar": {
+    "faq": "FAQ",
+    "settings": "Settings",
+    "logout": "Logout"
   }
 }

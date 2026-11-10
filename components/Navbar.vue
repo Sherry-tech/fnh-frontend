@@ -86,19 +86,23 @@ const companyLogo = computed(() => {
       : '/logos/find-hire-logo-light.svg'
 })
 
-const items = ref([
+const { t } = useI18n()
+
+// Computed, not a one-off ref: the role (and language) can change while the navbar stays mounted.
+// Recruiters used to get the candidate Close-up FAQ here; their FAQ lives under /recruiter/faq.
+const items = computed(() => [
   {
-    label: 'FAQ',
+    label: t('global.navbar.faq'),
     icon: 'prime-question-circle',
-    route: '/candidate/faq/closeup',
+    route: isRecruiter.value ? '/recruiter/faq/jobcode' : '/candidate/faq/closeup',
   },
   {
-    label: 'Settings',
+    label: t('global.navbar.settings'),
     icon: 'prime-cog',
     route: isRecruiter.value ? '/recruiter/settings/account' : '/candidate/settings/account',
   },
   {
-    label: 'Logout',
+    label: t('global.navbar.logout'),
     icon: 'prime-lock',
     command: logOut,
   },

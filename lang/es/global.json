@@ -79,6 +79,11 @@
 		"previousPage": "Página anterior",
 		"nextPage": "Página siguiente"
 	},
+	"navbar": {
+		"faq": "Preguntas frecuentes",
+		"settings": "Configuración",
+		"logout": "Cerrar sesión"
+	},
 	"roles": {
 		"candidate": "Candidato",
 		"recruiter": "Reclutador"

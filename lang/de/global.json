@@ -149,5 +149,10 @@
     "tasks": "Aufgaben",
     "qualification": "Qualifikation",
     "benefits": "Vorteile"
+  },
+  "navbar": {
+    "faq": "FAQ",
+    "settings": "Einstellungen",
+    "logout": "Abmelden"
   }
 }
