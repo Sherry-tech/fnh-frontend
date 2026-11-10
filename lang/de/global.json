@@ -4,7 +4,10 @@
     "error": "Fehler",
     "warning": "Warnung",
     "information": "Information",
-    "serverUnavailable": "Der Server ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut."
+    "serverUnavailable": "Der Server ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.",
+    "loggedOut": "Abgemeldet",
+    "welcome": "Willkommen bei Find & Hire",
+    "uploadFailed": "Upload fehlgeschlagen"
   },
   "error": {
     "noData": "Beim Abrufen der Daten ist ein Fehler aufgetreten."
@@ -47,7 +50,11 @@
     "playbackPosition": "Wiedergabeposition",
     "mute": "Stummschalten",
     "unmute": "Ton einschalten",
-    "fullscreen": "Vollbild"
+    "fullscreen": "Vollbild",
+    "ok": "OK",
+    "continue": "Weiter",
+    "share": "Teilen",
+    "reupload": "Erneut hochladen"
   },
   "general": {
     "save": "Speichern",
@@ -80,7 +87,10 @@
     "moreInfo": "Mehr Informationen",
     "jobSearch": "Job Suche",
     "applications": "Keine Bewerbungen | 1 Bewerbung | {count} Bewerbungen",
-    "jobs": "Keine Jobs | 1 Job | {count} Jobs"
+    "jobs": "Keine Stellen | 1 Stelle | {count} Stellen",
+    "update": "Aktualisieren",
+    "backToRecruitingSearch": "Zurück zur Personalsuche",
+    "backToCandidateManagement": "Zurück zum Kandidatenmanagement"
   },
   "company": {
     "compIntro": "Unternehmensvorstellung",
@@ -148,11 +158,26 @@
     "aboutTheCompany": "Über das Unternehmen",
     "tasks": "Aufgaben",
     "qualification": "Qualifikation",
-    "benefits": "Vorteile"
+    "benefits": "Vorteile",
+    "yourContact": "Ihre Kontaktperson",
+    "recruiter": "Recruiter"
   },
   "navbar": {
     "faq": "FAQ",
     "settings": "Einstellungen",
     "logout": "Abmelden"
+  },
+  "datePicker": {
+    "startPeriod": "Startzeitraum",
+    "endPeriod": "Endzeitraum",
+    "to": "bis"
+  },
+  "editor": {
+    "normal": "Standard",
+    "heading": "Überschrift {n}"
+  },
+  "media": {
+    "notDetectedTitle": "Kamera oder Mikrofon nicht erkannt!",
+    "notDetectedMessage": "Für die Aufnahme wird ein Gerät mit Kamera und Mikrofon benötigt."
   }
 }

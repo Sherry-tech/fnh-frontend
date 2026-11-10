@@ -8,14 +8,22 @@
       <template #actions="{ toggleVisible, edit }">
         <div class="absolute right-0">
           <BaseIcon
-            v-tooltip.top="'Share'"
+            v-tooltip.top="$t('candidate.dashboard.profile.share')"
             class="mr-2 cursor-pointer text-2xl prime-share-alt"
             @click="toggleVisible(true)"
           />
           <NuxtLink external target="_blank" to="/candidate/dossier">
-            <i v-tooltip.top="'View dossier'" name="" class="iconify mr-2 cursor-pointer text-2xl prime-print" />
+            <i
+              v-tooltip.top="$t('candidate.dashboard.profile.viewDossier')"
+              name=""
+              class="iconify mr-2 cursor-pointer text-2xl prime-print"
+            />
           </NuxtLink>
-          <BaseIcon v-tooltip.top="'Edit'" class="cursor-pointer text-2xl prime-pencil" @click="edit" />
+          <BaseIcon
+            v-tooltip.top="$t('global.general.edit')"
+            class="cursor-pointer text-2xl prime-pencil"
+            @click="edit"
+          />
         </div>
       </template>
     </CandidateDashboardProfile>

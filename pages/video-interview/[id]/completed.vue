@@ -5,14 +5,11 @@
         <div v-if="!showVideo" class="relative min-h-[600px] w-full">
           <div class="absolute z-20 flex h-full w-full flex-col items-center justify-center px-10 text-center">
             <h1 class="mb-6 text-5xl font-bold text-primary-500 lg:text-6xl">
-              {{ $t('Congratulations!') }}
+              {{ $t('videoInterview.desktop.done.congratulations') }}
             </h1>
             <p
               class="mb-4 text-lg font-medium lg:mb-10 lg:text-2xl"
-              v-html="
-                `Your interview has been uploaded and sent to <br />
-              <b>${company?.compName}</b>`
-              "
+              v-html="$t('videoInterview.desktop.completed.sentTo', { company: escapeHtml(company?.compName) })"
             />
 
             <div class="mb-20 flex items-center justify-around gap-4">
@@ -23,7 +20,7 @@
               >
 
               <div class="text-left">
-                <p class="mb-2 text-2xl font-semibold">{{ $t('Your contact person') }}</p>
+                <p class="mb-2 text-2xl font-semibold">{{ $t('videoInterview.desktop.completed.contactPerson') }}</p>
                 <p class="text-lg font-medium">{{ recruiterInfo?.recContact }}</p>
                 <a :href="`mailto:${recruiterInfo?.recruiterEmail}`" class="text-base">{{
                   recruiterInfo?.recruiterEmail
@@ -32,14 +29,14 @@
             </div>
 
             <p class="text-base font-medium">
-              {{ $t(`If you have any questions, you can contact your contact person.`) }}
+              {{ $t('videoInterview.desktop.completed.questionsHint') }}
             </p>
             <p class="mb-10 text-base font-medium">
-              {{ $t(`We wish you good luck with your application!`) }}
+              {{ $t('videoInterview.desktop.completed.goodLuck') }}
             </p>
 
             <BaseButton @click="router.push('/')">
-              {{ $t('Finish') }}
+              {{ $t('videoInterview.review.finish') }}
             </BaseButton>
           </div>
           <img

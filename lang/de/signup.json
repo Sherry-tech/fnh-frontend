@@ -18,5 +18,6 @@
   "firstNamePlaceholder": "Vorname eingeben",
   "lastNamePlaceholder": "Nachname eingeben",
   "registerButton": "Registrieren",
-  "consentLabel": "Durch Klicken auf 'Registrieren' erklären Sie sich mit den <a href={TC} target='_blank'>Allgemeinen Geschäftsbedingungen</a>, den <a href={policy} target='_blank'>Datenschutzbestimmungen</a> und den <a href={policy} target='_blank'>Cookie-Richtlinien</a> von {companyName} einverstanden."
+  "consentLabel": "Durch Klicken auf 'Registrieren' erklären Sie sich mit den <a href={TC} target='_blank'>Allgemeinen Geschäftsbedingungen</a>, den <a href={policy} target='_blank'>Datenschutzbestimmungen</a> und den <a href={policy} target='_blank'>Cookie-Richtlinien</a> von {companyName} einverstanden.",
+  "dataConsent": "Erlauben Sie Find & Hire, Ihre Daten für {companyName} bis auf Widerruf zu speichern?"
 }

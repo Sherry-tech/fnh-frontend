@@ -2,17 +2,17 @@
   <div class="relative h-full w-full overflow-hidden">
     <div class="relative z-30 flex h-full w-full flex-col items-center justify-center px-10 text-center">
       <h1 class="mb-6 text-5xl font-semibold text-secondary-500">
-        {{ $t('Congratulations!') }}
+        {{ $t('candidate.profileVideo.congratulations') }}
       </h1>
       <p class="mb-8 text-base font-medium lg:mb-20">
-        {{ $t(`Postproduction starts. Your Profile video will appear soon in your Candidate profile.`) }}
+        {{ $t('candidate.profileVideo.postproduction') }}
       </p>
       <p class="mb-10 text-sm font-medium">
-        {{ $t(`You made it`) }}
+        {{ $t('candidate.profileVideo.madeIt') }}
       </p>
 
       <BaseButton :loading="isFinishing" :disabled="isFinishing" @click="startFinish">
-        {{ $t('Finish') }}
+        {{ $t('candidate.profileVideo.finish') }}
       </BaseButton>
     </div>
     <img

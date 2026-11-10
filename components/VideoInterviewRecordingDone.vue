@@ -2,22 +2,26 @@
   <div class="relative min-h-[600px] w-full">
     <div class="absolute z-20 flex h-full w-full flex-col items-center justify-center px-10 text-center">
       <h1 class="mb-6 text-4xl font-semibold text-secondary-500 lg:text-7xl">
-        {{ $t('Congratulations!') }}
+        {{ $t('videoInterview.desktop.done.congratulations') }}
       </h1>
       <p class="mb-8 text-lg font-medium lg:mb-20 lg:text-2xl">
-        {{ $t('You finished the first part of the interview!') }}
+        {{ $t('videoInterview.desktop.done.firstPart') }}
       </p>
       <p v-if="canGoToTrimming" class="mb-10 text-base font-medium">
-        {{ $t(`Press 'Continue' to start editing your videos`) }}
+        {{ $t('videoInterview.desktop.done.pressContinueEdit') }}
       </p>
       <p v-else class="mb-10 text-base font-medium">
-        {{ $t(`Preparing the trimming screen, Please wait...`) }}
+        {{ $t('videoInterview.desktop.done.preparingTrimming') }}
       </p>
 
       <BaseProgressBar class="mb-4 w-full sm:w-1/2" :value="progress" />
 
       <BaseButton @click="goToTrimming" :disabled="!canGoToTrimming">
-        {{ !canGoToTrimming ? $t('Please Wait...') : $t('Continue') }}
+        {{
+          !canGoToTrimming
+            ? $t('videoInterview.desktop.done.pleaseWait')
+            : $t('videoInterview.desktop.questions.continue')
+        }}
       </BaseButton>
     </div>
     <img class="absolute -left-56 bottom-0 z-10 lg:left-0" src="/images/done-left.png" alt="Left" />

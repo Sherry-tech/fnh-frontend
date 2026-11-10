@@ -8,47 +8,67 @@
   >
     <form @submit.prevent="filter">
       <div class="grid grid-cols-2 gap-3">
-        <BaseInput name="jobTitle" label="Job title" placeholder="Enter job title" type="text" />
-        <BaseInput name="companyName" label="Company" placeholder="Enter company" type="text" />
-        <BaseInput name="jobLocation" label="Location" placeholder="Enter location" type="text" />
-        <BaseInput name="position" label="Position" placeholder="Enter position" type="text" />
+        <BaseInput
+          name="jobTitle"
+          :label="$t('candidate.jobSearch.filter.jobTitle')"
+          :placeholder="$t('candidate.jobSearch.filter.jobTitlePlaceholder')"
+          type="text"
+        />
+        <BaseInput
+          name="companyName"
+          :label="$t('candidate.jobSearch.filter.company')"
+          :placeholder="$t('candidate.jobSearch.filter.companyPlaceholder')"
+          type="text"
+        />
+        <BaseInput
+          name="jobLocation"
+          :label="$t('candidate.jobSearch.filter.location')"
+          :placeholder="$t('candidate.jobSearch.filter.locationPlaceholder')"
+          type="text"
+        />
+        <BaseInput
+          name="position"
+          :label="$t('candidate.jobSearch.filter.position')"
+          :placeholder="$t('candidate.jobSearch.filter.positionPlaceholder')"
+          type="text"
+        />
 
         <BaseSelect
           name="businessType"
-          label="Industry"
-          placeholder="Select industry"
+          :label="$t('candidate.jobSearch.filter.industry')"
+          :placeholder="$t('candidate.jobSearch.filter.industryPlaceholder')"
           optionValue="value"
           showClear
           :options="industryList"
         />
         <BaseSelect
           name="employmentType"
-          label="Employment type"
+          :label="$t('candidate.jobSearch.filter.employmentType')"
           optionValue="value"
-          placeholder="Select employment type"
+          :placeholder="$t('candidate.jobSearch.filter.employmentTypePlaceholder')"
           showClear
           :options="employmentTypes"
         />
         <BaseSelect
           name="careerStage"
-          label="Career stage"
+          :label="$t('candidate.jobSearch.filter.careerStage')"
           optionValue="value"
-          placeholder="select career stage"
+          :placeholder="$t('candidate.jobSearch.filter.careerStagePlaceholder')"
           showClear
           :options="careerStages"
         />
         <BaseSelect
           name="graduation"
-          label="Graduation"
+          :label="$t('candidate.jobSearch.filter.graduation')"
           optionValue="value"
-          placeholder="Select the required graduation"
+          :placeholder="$t('candidate.jobSearch.filter.graduationPlaceholder')"
           showClear
           :options="graduationTypes"
         />
       </div>
       <div class="mt-6 flex items-center justify-end">
-        <BaseButton @click="handleClearFilters" label="Clear" class="mr-2" />
-        <BaseButton severity="secondary" label="Apply" type="submit" />
+        <BaseButton @click="handleClearFilters" :label="$t('candidate.jobSearch.filter.clear')" class="mr-2" />
+        <BaseButton severity="secondary" :label="$t('candidate.jobSearch.filter.apply')" type="submit" />
       </div>
     </form>
   </BaseDialog>

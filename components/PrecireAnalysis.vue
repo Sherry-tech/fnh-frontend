@@ -4,6 +4,12 @@ import type { PrecireData } from '~/ts/types/candidateManagement.types'
 import usePrecireOptimalValues from '~/composables/usePrecireOptimalValues'
 import usePrecireDescription from '~/composables/usePrecireDescription'
 import { usePrecireDynamicDescription } from '~/composables/usePrecireDynamicDescription'
+import {
+  precireKey,
+  precireNamesDe,
+  precireDescriptionsDe,
+  precireDynamicDescriptionsDe,
+} from '~/composables/usePrecireGermanTexts'
 
 const props = defineProps({
   chartData: {
@@ -40,7 +46,8 @@ const props = defineProps({
 // which traits to pass in.
 const showFullData = defineModel<boolean | undefined>('showFullData', { default: undefined })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const isGerman = computed(() => locale.value === 'de')
 
 type Level = 'high' | 'mid' | 'low'
 
@@ -59,6 +66,14 @@ const optimalValuesData = usePrecireOptimalValues()
 const dummyPrecire = useDummyPrecire()
 const descriptions = usePrecireDescription()
 const dynamicDescriptions = usePrecireDynamicDescription()
+// The English tables keyed like the German ones, as a fallback for names whose spelling differs
+// from the table key ("Goal Oriented" vs "Goal oriented").
+const descriptionsByKey: Record<string, string> = Object.fromEntries(
+  descriptions.map(d => [precireKey(d.key), d.value]),
+)
+const dynamicByKey: Record<string, string[]> = Object.fromEntries(
+  Object.entries(dynamicDescriptions).map(([name, phrases]) => [precireKey(name), phrases]),
+)
 
 const optimalValues = computed(() => {
   return optimalValuesData[props.category as keyof typeof optimalValuesData] || []
@@ -121,7 +136,7 @@ const bars = computed(() => {
     const optimalValue = findOptimalValue(item.results)
     return {
       key: item.results,
-      label: formatTitle(item.results),
+      label: (isGerman.value && precireNamesDe[precireKey(item.results)]) || formatTitle(item.results),
       percentile,
       score,
       optimalValue,
@@ -163,8 +178,10 @@ const selectBar = (bar: Bar) => {
 }
 
 // The copy is banded by percentile (0–100), not by the 0–10 bar score.
-const setDynamicPhrase = (percentile: number, title: string) => {
-  const dynamicPhrase = dynamicDescriptions[title as keyof typeof dynamicDescriptions]
+const setDynamicPhrase = (percentile: number, title: string, key: string) => {
+  const dynamicPhrase = isGerman.value
+    ? precireDynamicDescriptionsDe[precireKey(key)]
+    : dynamicDescriptions[title as keyof typeof dynamicDescriptions] || dynamicByKey[precireKey(key)]
   if (!dynamicPhrase) {
     return ''
   }
@@ -188,12 +205,14 @@ const setDynamicPhrase = (percentile: number, title: string) => {
 
 const selectedDescription = computed(() => {
   if (!selected.value) return ''
-  return descriptions.find(d => d.key === selected.value?.label)?.value || ''
+  const key = precireKey(selected.value.key)
+  if (isGerman.value) return precireDescriptionsDe[key] || ''
+  return descriptions.find(d => d.key === selected.value?.label)?.value || descriptionsByKey[key] || ''
 })
 
 const selectedDynamicDescription = computed(() => {
   if (!selected.value) return ''
-  return setDynamicPhrase(selected.value.percentile, selected.value.label)
+  return setDynamicPhrase(selected.value.percentile, selected.value.label, selected.value.key)
 })
 
 const fillStyle = (bar: Bar) => {

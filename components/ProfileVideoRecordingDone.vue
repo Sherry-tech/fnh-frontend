@@ -2,21 +2,21 @@
   <div class="relative w-full h-full">
     <div class="absolute z-20 flex h-full w-full flex-col items-center justify-center px-10 text-center">
       <h1 class="mb-6 text-4xl font-semibold text-secondary-500">
-        {{ $t('Congratulations!') }}
+        {{ $t('candidate.profileVideo.congratulations') }}
       </h1>
       <p class="mb-8 text-lg font-medium lg:mb-20">
-        {{ $t(`You have finished the recording of your Profile video!`) }}
+        {{ $t('candidate.profileVideo.finishedRecording') }}
       </p>
       <img src="@/assets/images/candidate/profile-video/done-hurra.png" alt="hurra" class="mb-8" />
       <p v-if="canGoToTrimming" class="mb-10 text-base font-medium">
-        {{ $t(`Press 'Continue' to start editing your videos`) }}
+        {{ $t('candidate.profileVideo.pressContinueEdit') }}
       </p>
       <p v-else class="mb-10 text-base font-medium">
-        {{ $t(`Preparing the trimming screen, Please wait...`) }}
+        {{ $t('candidate.profileVideo.preparingTrimming') }}
       </p>
 
       <BaseButton @click="goToTrimming" :disabled="!canGoToTrimming">
-        {{ !canGoToTrimming ? $t('Please Wait...') : $t('Continue') }}
+        {{ !canGoToTrimming ? $t('candidate.profileVideo.pleaseWait') : $t('candidate.profileVideo.continue') }}
       </BaseButton>
     </div>
     <img class="absolute left-0 bottom-0 z-10" src="@/assets/images/candidate/profile-video/done-wave-orange.png" alt="Left" />

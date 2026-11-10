@@ -22,20 +22,20 @@
                   />
                 </div>
                 <div class="text-center">
-                  <p class="mb-6 text-2xl">{{ $t('Answer to question ') }} {{ currentVideoIndex + 1 }}</p>
+                  <p class="mb-6 text-2xl">{{ $t('videoInterview.desktop.trimming.answerToQuestion', { n: currentVideoIndex + 1 }) }}</p>
                   <p class="text-4xl font-semibold">
-                    {{ $t('Trim your videos!') }}
+                    {{ $t('videoInterview.desktop.trimming.title') }}
                   </p>
                 </div>
 
                 <div>
                   <div class="flex gap-6">
                     <BaseButton severity="secondary" :disabled="!currentVideoIndex" @click="prev">
-                      {{ $t('Back') }}
+                      {{ $t('global.general.back') }}
                     </BaseButton>
 
                     <BaseButton @click="nextVideo">
-                      {{ currentVideoIndex === videosRecorded.length - 1 ? $t('Finish') : $t('Continue') }}
+                      {{ currentVideoIndex === videosRecorded.length - 1 ? $t('videoInterview.review.finish') : $t('videoInterview.desktop.questions.continue') }}
                     </BaseButton>
                   </div>
                 </div>

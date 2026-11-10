@@ -4,9 +4,9 @@
       <template #content>
         <div v-auto-animate class="h-full max-h-fit">
           <h4 class="text-2xl font-medium text-center mb-6">
-            {{ $t(`You've finished shooting the video interview. `) }}
+            {{ $t('videoInterview.desktop.account.finishedShooting') }}
             <br>
-            {{ $t('To send the application, please login or register.') }}
+            {{ $t('videoInterview.desktop.account.loginOrRegister') }}
           </h4>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-11 md:gap-0">
             <VideoInterviewLogin class="md:col-span-5"/>

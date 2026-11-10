@@ -124,5 +124,130 @@
     "keepOpen": "Please keep this page open.",
     "next": "Up next",
     "nextTrim": "Review and trim your answers"
+  },
+  "desktop": {
+    "onboarding": {
+      "skip": "Skip",
+      "welcome": "Welcome to the video interview with",
+      "intro": "Before we start, here are the most important things that you should check before you take off.",
+      "consistsOf": "This interview consists of",
+      "questionCount": "{n} question. | {n} questions.",
+      "expires": "Expires: {date}",
+      "duration": "Duration: {n} minute | Duration: {n} minutes",
+      "tidy": "Make sure that you are in a tidy and clean environment. Find a simple background for your recording.",
+      "quiet": "Find a quiet place. Close windows and set your phone to silent so you're not interrupted during recording.",
+      "network": "A stable network connection is required to conduct the interview. So make sure you are connected via LAN.",
+      "stable": "A stable camera is key and holding your phone up for a longer duration might be exhausting. Avoid it by using a tripod or a stack of books to elevate your device.",
+      "light": "Film in a well lit place.",
+      "ready": "You're all set! <br /> Good luck!",
+      "start": "Start Interview"
+    },
+    "setup": {
+      "checkTitle": "Check the",
+      "checkTitleHighlight": "essentials!",
+      "checkIntro": "Check if your camera, microphone, and speakers are working.",
+      "camera": "Camera",
+      "cameraText": "Please make sure your webcam is turned on, and you can see yourself in the camera window.",
+      "smile": "Smile! You look great!",
+      "microphone": "Microphone",
+      "speakers": "Speakers",
+      "networkQuality": "Network Quality",
+      "settingsHint": "Please check your settings if you want to switch outputs. We hope you have a great interview!",
+      "continue": "Continue",
+      "positionInMask": "Position yourself within the camera mask",
+      "audioHint": "If you hear anything, you are all set!"
+    },
+    "network": {
+      "calculating": "Calculating...",
+      "poor": "Poor",
+      "fair": "Fair",
+      "good": "Good"
+    },
+    "optin": {
+      "title": "Enter Your Email",
+      "emailLabel": "E-mail",
+      "loggedIn": "You are logged in already, Log out of Find & Hire in order to use another email",
+      "consent": "I agree to the <a href='{url}' target='_blank'>Privacy</a> Terms"
+    },
+    "questions": {
+      "question": "Question {n}",
+      "breathe": "Take a deep breath...",
+      "tapToPlay": "Tap to play question",
+      "satisfied": "Are you satisfied with your answer?",
+      "recordingDone": "You are done with your recording.",
+      "doingGreat": "You're doing great!",
+      "redosLeft": "{n} redo left | {n} redos left",
+      "redo": "Redo",
+      "continue": "Continue",
+      "startRecording": "Start recording",
+      "noQuestions": "No questions available",
+      "trimmingError": "There was an error while preparing the trimming screen. Please contact support!",
+      "uploadFailed": "Your upload failed. Please check your internet connection and try again."
+    },
+    "uploading": {
+      "title": "Preparing the next question",
+      "text": "Please wait while we prepare your next question",
+      "previous": "Uploading your previous answer"
+    },
+    "done": {
+      "congratulations": "Congratulations!",
+      "firstPart": "You finished the first part of the interview!",
+      "pressContinueEdit": "Press 'Continue' to start editing your videos",
+      "preparingTrimming": "Preparing the trimming screen, Please wait...",
+      "pleaseWait": "Please Wait...",
+      "sendToRecruiter": "Now let's send your interview to the recruiter.",
+      "pressContinueUpload": "Press 'Continue' to upload your interview."
+    },
+    "trimming": {
+      "answerToQuestion": "Answer to question {n}",
+      "title": "Trim your videos!"
+    },
+    "completed": {
+      "sentTo": "Your interview has been uploaded and sent to <br /><b>{company}</b>",
+      "contactPerson": "Your contact person",
+      "questionsHint": "If you have any questions, you can contact your contact person.",
+      "goodLuck": "We wish you good luck with your application!"
+    },
+    "account": {
+      "finishedShooting": "You've finished shooting the video interview.",
+      "loginOrRegister": "To send the application, please login or register.",
+      "login": "Login",
+      "newAccount": "New Account",
+      "resetPassword": "Reset Password",
+      "backToLogin": "Back to login",
+      "recruiterNotAllowed": "As a recruiter, you cannot do the interview."
+    },
+    "abort": {
+      "title": "Cancel interview",
+      "nextCancelStops": "The next cancel will directly stop the interview.",
+      "timeToChoose": "Time to choose",
+      "seconds": "{n} Second | {n} Seconds",
+      "consumesRedo": "Cancel interview will consume a redo of all already attempted questions.",
+      "confirm": "Do you want to cancel the interview?",
+      "cancelButton": "Cancel Interview",
+      "continueButton": "Continue Interview"
+    },
+    "requestAttempt": {
+      "title": "Request Attempt",
+      "message": "Message",
+      "messagePlaceholder": "Message to the Recruiter",
+      "submit": "Request access",
+      "consent": "Do you agree to our <a href='{terms}' target='_blank'>business</a> & <a href='{privacy}' target='_blank'>privacy</a> terms."
+    },
+    "browser": {
+      "updateTitle": "Update your browser for the optimal interview experience.",
+      "unsupportedTitle": "You seem to be using an unsupported browser.",
+      "latestVersion": "Make sure you are using the latest version of your browser.",
+      "useOneOf": "To get the best interview experience with Find & Hire, please use one of the following browsers.",
+      "orApp": "Or you can use our mobile app."
+    },
+    "entry": {
+      "browserInfo": "Start the interview directly via your browser. Make sure your device has a camera and a microphone.",
+      "howToStart": "How do you want to start the video interview?",
+      "continueInBrowser": "Continue on Browser",
+      "app": "Find & Hire App",
+      "appInfo": "If you want to do the interview via app you have to download it from the Appstore first and then launch from this page with the \"Go to interview\" button",
+      "downloadApp": "Download App"
+    }
   }
 }

@@ -126,8 +126,7 @@ const crop = () => {
 const handleUpload = async () => {
   if (!candidateDetails.value || !croppedImage.value) return
   if (!candidateDetails.value.careerStage) {
-    console.log('HDHHDH')
-    showError({ message: 'Please save career stage first' })
+    showError({ message: t('candidate.dashboard.profile.saveCareerStageFirst') })
     return
   }
   toggleUploading(true)

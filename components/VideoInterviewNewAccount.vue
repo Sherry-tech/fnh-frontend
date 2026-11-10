@@ -1,6 +1,6 @@
 <template>
   <form @submit.prevent="register">
-    <h1 class="mb-6 text-3xl font-medium text-secondary-500">{{ $t('New Account') }}</h1>
+    <h1 class="mb-6 text-3xl font-medium text-secondary-500">{{ $t('videoInterview.desktop.account.newAccount') }}</h1>
     <div v-auto-animate class="flex flex-row flex-wrap gap-4">
       <BaseInput
         name="firstname"

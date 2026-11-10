@@ -12,7 +12,7 @@
         />
       </span>
       <audio ref="audioPlayer" src="/mp3/check.mp3" preload="auto" />
-      <span v-if="isPlaying && !hideText">{{ $t('If you hear anything, you are all set!') }}</span>
+      <span v-if="isPlaying && !hideText">{{ $t('videoInterview.desktop.setup.audioHint') }}</span>
     </div>
   </div>
 </template>

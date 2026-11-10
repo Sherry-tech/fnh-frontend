@@ -44,7 +44,7 @@
         :class="[videoName === 'CoverLetter' ? 'py-1' : '']"
       >
         <h4 class="px-2 text-lg">
-          {{ videoName }}
+          {{ $t(`candidate.closeup.videoNames.${videoName}`) }}
         </h4>
         <div v-if="videoName !== 'CoverLetter'" class="mr-1 flex items-center">
           <BaseSelect
@@ -76,7 +76,10 @@ const props = defineProps<{
   page: number
   upgrading?: boolean
 }>()
-const defaultPageValue = computed(() => ({ label: `Page ${props.page}`, value: props.page }))
+const { t } = useI18n()
+// `videoName` doubles as the API field suffix (metruVideo<Name>Page), so only its display is translated.
+const pageLabel = (n: number) => t('candidate.closeup.page', { n })
+const defaultPageValue = computed(() => ({ label: pageLabel(props.page), value: props.page }))
 const { setFieldValue } = useForm({
   validationSchema: toTypedSchema(
     yup.object({
@@ -106,7 +109,7 @@ const onFileChange: NonNullable<HTMLInputElement['onchange']> = async event => {
       file.size > 100 * 1024 * 1024 ||
       (file.type !== 'video/mp4' && file.type !== 'video/quicktime')
     ) {
-      showWarning({ message: 'Please upload an MP4 file with a max size of 100 Mb & 720p or less resolution' })
+      showWarning({ message: t('candidate.closeup.videoRequirements') })
       return
     }
     const data = {
@@ -120,7 +123,7 @@ const onFileChange: NonNullable<HTMLInputElement['onchange']> = async event => {
     await upload(data)
     uploading.value = false
     emit('change')
-    showSuccess({ message: 'The file was successfully uploaded!' })
+    showSuccess({ message: t('candidate.closeup.uploadSuccess') })
   } catch (e) {
     uploading.value = false
     console.log('e: ', e)
@@ -132,13 +135,13 @@ const handlePageChange = async (e: SelectChangeEvent) => {
     const value = e.value.value
 
     if (!props.videoLink) {
-      showWarning({ message: 'Please upload a video first in order to change the page number' })
+      showWarning({ message: t('candidate.closeup.uploadVideoFirst') })
       return
     }
     uploading.value = true
     if (pagesUtilized.value?.includes(value)) {
       showWarning({
-        message: `There is a video already placed on page ${value}, Please change the page number for the other video before placing this one.`,
+        message: t('candidate.closeup.pageTaken', { n: value }),
       })
       setFieldValue('pageNumber', pageSelected.value)
       uploading.value = false
@@ -147,7 +150,7 @@ const handlePageChange = async (e: SelectChangeEvent) => {
 
     if (props.videoName === 'CV' && closeup.value && value > closeup.value.metruVideoSkillsPage) {
       showWarning({
-        message: `CV video can't be placed after Skills video`,
+        message: t('candidate.closeup.cvAfterSkills'),
       })
       setFieldValue('pageNumber', pageSelected.value)
       uploading.value = false
@@ -156,7 +159,7 @@ const handlePageChange = async (e: SelectChangeEvent) => {
 
     if (props.videoName === 'Skills' && closeup.value && value < closeup.value.metruVideoCVPage) {
       showWarning({
-        message: `Skills video can't be placed before CV video`,
+        message: t('candidate.closeup.skillsBeforeCv'),
       })
       setFieldValue('pageNumber', pageSelected.value)
       uploading.value = false
@@ -169,8 +172,8 @@ const handlePageChange = async (e: SelectChangeEvent) => {
       metruAccessible: true,
       [`metruVideo${props.videoName}Page`]: value,
     })
-    pageSelected.value = { label: `Page ${value}`, value }
-    showSuccess({ message: 'Page number update successfully!' })
+    pageSelected.value = { label: pageLabel(value), value }
+    showSuccess({ message: t('candidate.closeup.pageUpdated') })
     emit('change')
     uploading.value = false
   } catch (e) {
@@ -182,8 +185,8 @@ const handlePageChange = async (e: SelectChangeEvent) => {
 const handleDelete = async () => {
   try {
     const confirmResponse = await confirm({
-      title: 'Delete Video?',
-      message: 'Are you sure you want to delete video?',
+      title: t('candidate.closeup.deleteVideoTitle'),
+      message: t('candidate.closeup.deleteVideoMessage'),
     })
     if (confirmResponse.rejected) return
     deleting.value = true
@@ -217,7 +220,7 @@ const numberOfPages = computed((): number => {
 const pagesOptions = computed(() => {
   return Array.from(Array(numberOfPages.value).keys())
     .map(num => {
-      return { label: `Page ${num + 1}`, value: num + 1 }
+      return { label: pageLabel(num + 1), value: num + 1 }
     })
     .filter(opt => opt.value > 1)
 })

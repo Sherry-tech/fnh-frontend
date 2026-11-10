@@ -9,7 +9,7 @@
     @click="!pdf && !uploading ? filePDF?.click() : null"
   >
     <div v-if="uploading">
-      <div class="text-xl">Uploading PDF, Please wait...</div>
+      <div class="text-xl">{{ $t('candidate.closeup.uploadingPdf') }}</div>
     </div>
     <BaseProgressSpinner v-if="uploading" pt:spinner:class="bg-secondary-400" />
     <BaseIcon
@@ -37,7 +37,9 @@
   </div>
   <div class="mx-auto mt-6 flex max-w-72 flex-col items-center justify-center md:hidden">
     <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
-      <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
+      <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase">
+        {{ $t('candidate.closeup.videoScript') }}
+      </BaseButton>
     </NuxtLink>
     <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
       <BaseButton
@@ -64,6 +66,7 @@ import { useCandidateStore } from '~/stores/candidateStore'
 import { useAuthStore } from '~/stores/authStore'
 
 const { showWarning, showSuccess } = useMetruToast()
+const { t } = useI18n()
 const candidateStore = useCandidateStore()
 const { closeupDetails, closeupPrivateDetails } = storeToRefs(candidateStore)
 const filePDF = ref<HTMLInputElement | null>(null)
@@ -90,8 +93,8 @@ const onPDFFileChange = async (event: Event) => {
     const file = target.files![0]
     if (file.size > 10 * 1024 * 1024 || file.type !== 'application/pdf') {
       showWarning({
-        title: 'Error',
-        message: 'file size error',
+        title: t('global.toasts.error'),
+        message: t('candidate.closeup.pdfRequirements'),
       })
     } else {
       uploading.value = true
@@ -105,7 +108,7 @@ const onPDFFileChange = async (event: Event) => {
       uploading.value = false
       emit('handleChange')
       showSuccess({
-        message: 'The file was successfully uploaded!',
+        message: t('candidate.closeup.uploadSuccess'),
       })
     }
   } catch (e) {
@@ -117,8 +120,8 @@ const onPDFFileChange = async (event: Event) => {
 const deletePDF = async () => {
   try {
     const confirmResponse = await confirm({
-      title: 'Delete pdf?',
-      message: 'Are you sure you want to delete pdf?',
+      title: t('candidate.closeup.deletePdfTitle'),
+      message: t('candidate.closeup.deletePdfMessage'),
     })
     if (confirmResponse.rejected) return
     deleting.value = true

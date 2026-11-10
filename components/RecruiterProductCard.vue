@@ -11,7 +11,7 @@
 
     <!-- Product Title -->
     <div class="mb-4 mt-4 px-4 text-center text-3xl font-bold text-primary">
-      {{ heading }}
+      {{ productDisplayName(heading, t) }}
     </div>
 
     <!-- Price Section -->
@@ -236,7 +236,10 @@ const calculatePrice = () => {
 const contact = () => {
   emit(
     'setMessage',
-    t('recruiter.products.contactSalesMessage', { product: props.heading, count: recruiterCount.value }),
+    t('recruiter.products.contactSalesMessage', {
+      product: productDisplayName(props.heading, t),
+      count: recruiterCount.value,
+    }),
   )
   emit('showContactForm')
 }

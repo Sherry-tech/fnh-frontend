@@ -124,5 +124,130 @@
     "keepOpen": "Bitte lassen Sie diese Seite geöffnet.",
     "next": "Als Nächstes",
     "nextTrim": "Antworten prüfen und zuschneiden"
+  },
+  "desktop": {
+    "onboarding": {
+      "skip": "Überspringen",
+      "welcome": "Willkommen zum Video-Interview von",
+      "intro": "Bevor es losgeht, finden Sie hier die wichtigsten Punkte, die Sie vorab überprüfen sollten.",
+      "consistsOf": "Das Video-Interview besteht aus",
+      "questionCount": "{n} Frage. | {n} Fragen.",
+      "expires": "Verfügbar bis: {date}",
+      "duration": "Dauer: {n} Minute | Dauer: {n} Minuten",
+      "tidy": "Die Aufnahmeumgebung sollte ordentlich und ruhig sein. Als Hintergrund eignet sich am besten eine einfarbige Wand.",
+      "quiet": "Die Aufnahme sollte an einem ruhigen Ort getätigt werden. Das Fenster am besten geschlossen halten und das Telefon auf stumm stellen.",
+      "network": "Für die Durchführung des Interviews ist eine stabile Netzwerkverbindung erforderlich. Am besten ist dies über eine LAN-Verbindung möglich.",
+      "stable": "Das Telefon oder eine Kamera länger in der Hand zu halten kann anstrengend sein. Dies kann man vermeiden, indem z. B. ein Stativ oder ein Stapel Bücher verwendet wird, um das Gerät zu stabilisieren.",
+      "light": "Der Ort der Aufnahme sollte gut beleuchtet sein.",
+      "ready": "Jetzt ist alles bereit! <br /> Viel Erfolg!",
+      "start": "Interview starten"
+    },
+    "setup": {
+      "checkTitle": "Überprüfen Sie das",
+      "checkTitleHighlight": "Wesentliche!",
+      "checkIntro": "Prüfen Sie, ob Ihre Kamera, Ihr Mikrofon und Ihre Lautsprecher funktionieren.",
+      "camera": "Kamera",
+      "cameraText": "Bitte stellen Sie sicher, dass Ihre Webcam eingeschaltet ist und Sie sich im Kamerafenster sehen können.",
+      "smile": "Lächeln Sie! Sie sehen großartig aus!",
+      "microphone": "Mikrofon",
+      "speakers": "Lautsprecher",
+      "networkQuality": "Netzwerkqualität",
+      "settingsHint": "Bitte prüfen Sie Ihre Einstellungen, wenn Sie die Ausgabegeräte wechseln möchten. Wir wünschen Ihnen ein erfolgreiches Interview!",
+      "continue": "Weiter",
+      "positionInMask": "Positionieren Sie sich innerhalb der Kameramaske",
+      "audioHint": "Wenn Sie etwas hören, ist alles bereit!"
+    },
+    "network": {
+      "calculating": "Wird gemessen ...",
+      "poor": "Schlecht",
+      "fair": "Mittel",
+      "good": "Gut"
+    },
+    "optin": {
+      "title": "E-Mail-Adresse eingeben",
+      "emailLabel": "E-Mail",
+      "loggedIn": "Sie sind bereits angemeldet. Melden Sie sich bei Find & Hire ab, um eine andere E-Mail-Adresse zu verwenden.",
+      "consent": "Ich stimme den <a href='{url}' target='_blank'>Datenschutzbestimmungen</a> zu"
+    },
+    "questions": {
+      "question": "Frage {n}",
+      "breathe": "Atmen Sie einmal tief durch ...",
+      "tapToPlay": "Tippen Sie, um die Frage abzuspielen",
+      "satisfied": "Sind Sie mit Ihrer Antwort zufrieden?",
+      "recordingDone": "Ihre Aufnahme ist fertig.",
+      "doingGreat": "Das machen Sie großartig!",
+      "redosLeft": "{n} Versuch übrig | {n} Versuche übrig",
+      "redo": "Wiederholen",
+      "continue": "Weiter",
+      "startRecording": "Aufnahme starten",
+      "noQuestions": "Keine Fragen verfügbar",
+      "trimmingError": "Beim Vorbereiten des Schnittbildschirms ist ein Fehler aufgetreten. Bitte wenden Sie sich an den Support!",
+      "uploadFailed": "Ihr Upload ist fehlgeschlagen. Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut."
+    },
+    "uploading": {
+      "title": "Die nächste Frage wird vorbereitet",
+      "text": "Bitte warten Sie, während wir Ihre nächste Frage vorbereiten",
+      "previous": "Ihre vorherige Antwort wird hochgeladen"
+    },
+    "done": {
+      "congratulations": "Herzlichen Glückwunsch!",
+      "firstPart": "Sie haben den ersten Teil des Interviews abgeschlossen!",
+      "pressContinueEdit": "Klicken Sie auf „Weiter“, um die Bearbeitung Ihrer Videos zu starten.",
+      "preparingTrimming": "Die Videobearbeitung wird vorbereitet, bitte warten ...",
+      "pleaseWait": "Bitte warten ...",
+      "sendToRecruiter": "Jetzt senden wir Ihr Interview an den Recruiter.",
+      "pressContinueUpload": "Klicken Sie auf „Weiter“, um Ihr Interview hochzuladen."
+    },
+    "trimming": {
+      "answerToQuestion": "Antwort auf Frage {n}",
+      "title": "Schneiden Sie Ihre Videos zu!"
+    },
+    "completed": {
+      "sentTo": "Ihr Interview wurde hochgeladen und gesendet an <br /><b>{company}</b>",
+      "contactPerson": "Ihre Kontaktperson",
+      "questionsHint": "Bei Fragen können Sie sich jederzeit an Ihre Kontaktperson wenden.",
+      "goodLuck": "Wir wünschen Ihnen viel Erfolg bei Ihrer Bewerbung!"
+    },
+    "account": {
+      "finishedShooting": "Sie haben die Aufnahme des Video-Interviews abgeschlossen.",
+      "loginOrRegister": "Um die Bewerbung zu senden, melden Sie sich bitte an oder registrieren Sie sich.",
+      "login": "Anmelden",
+      "newAccount": "Neues Konto",
+      "resetPassword": "Passwort zurücksetzen",
+      "backToLogin": "Zurück zur Anmeldung",
+      "recruiterNotAllowed": "Als Recruiter können Sie das Interview nicht durchführen."
+    },
+    "abort": {
+      "title": "Interview abbrechen",
+      "nextCancelStops": "Der nächste Klick auf Abbrechen beendet das Interview sofort.",
+      "timeToChoose": "Verbleibende Zeit",
+      "seconds": "{n} Sekunde | {n} Sekunden",
+      "consumesRedo": "Durch den Abbruch des Interviews wird bei allen bereits begonnenen Fragen ein Versuch abgezogen.",
+      "confirm": "Möchten Sie das Interview abbrechen?",
+      "cancelButton": "Interview abbrechen",
+      "continueButton": "Interview fortsetzen"
+    },
+    "requestAttempt": {
+      "title": "Zusätzlichen Versuch anfragen",
+      "message": "Nachricht",
+      "messagePlaceholder": "Nachricht an den Recruiter",
+      "submit": "Versuch anfragen",
+      "consent": "Stimmen Sie unseren <a href='{terms}' target='_blank'>Geschäftsbedingungen</a> und <a href='{privacy}' target='_blank'>Datenschutzbestimmungen</a> zu?"
+    },
+    "browser": {
+      "updateTitle": "Aktualisieren Sie Ihren Browser für das beste Interview-Erlebnis.",
+      "unsupportedTitle": "Ihr Browser wird nicht unterstützt.",
+      "latestVersion": "Stellen Sie sicher, dass Sie die aktuellste Version Ihres Browsers verwenden.",
+      "useOneOf": "Für das beste Interview-Erlebnis mit Find & Hire verwenden Sie bitte einen der folgenden Browser.",
+      "orApp": "Oder Sie verwenden unsere App."
+    },
+    "entry": {
+      "browserInfo": "Starten Sie das Interview direkt in Ihrem Browser. Achten Sie darauf, dass Ihr Gerät über eine Kamera und ein Mikrofon verfügt.",
+      "howToStart": "Wie möchten Sie das Video-Interview starten?",
+      "continueInBrowser": "Weiter im Browser",
+      "app": "Find & Hire App",
+      "appInfo": "Wenn Sie das Interview über die App durchführen möchten, laden Sie die App zuerst aus dem App Store herunter und starten Sie das Interview anschließend über den Button „Zum Interview“ auf dieser Seite.",
+      "downloadApp": "App herunterladen"
+    }
   }
 }

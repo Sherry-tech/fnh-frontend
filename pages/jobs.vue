@@ -35,18 +35,18 @@
             >
               <BaseInput
                 class="w-full md:flex-1"
-                placeholder="Enter job title, position or company"
+                :placeholder="$t('candidate.jobSearch.searchPlaceholder')"
                 name="textSearch"
                 type="text"
               />
               <BaseButton
                 class="!min-w-0 flex-1 px-6 md:!min-w-36 md:flex-none"
-                label="Search"
+                :label="$t('global.general.search')"
                 severity="secondary"
                 @click="handleTextSearch"
               />
               <BaseButton
-                label="Filters"
+                :label="$t('candidate.jobSearch.filters')"
                 severity="secondary"
                 icon="pi pi-filter text-base"
                 class="!min-w-0 flex-1 px-6 shadow-none md:!min-w-36 md:flex-none"
@@ -67,7 +67,7 @@
               :show-options="!isRecruiter"
             />
             <div class="flex items-center justify-center" v-if="!fetchingJobs && jobResults.length === 0">
-              <p class="text-2xl text-gray-500">No jobs found</p>
+              <p class="text-2xl text-gray-500">{{ $t('candidate.jobSearch.noJobs') }}</p>
             </div>
             <CardLoading :count="10" v-if="fetchingJobs" />
             <JobSearchFilters
@@ -133,18 +133,18 @@
       <div class="mb-4 flex flex-wrap items-center justify-center gap-4 md:flex-nowrap">
         <BaseInput
           class="w-full md:flex-1"
-          placeholder="Enter job title, position or company"
+          :placeholder="$t('candidate.jobSearch.searchPlaceholder')"
           name="textSearch"
           type="text"
         />
         <BaseButton
           class="!min-w-0 flex-1 px-6 md:!min-w-36 md:flex-none"
-          label="Search"
+          :label="$t('global.general.search')"
           severity="secondary"
           @click="handleTextSearch"
         />
         <BaseButton
-          label="Filters"
+          :label="$t('candidate.jobSearch.filters')"
           severity="secondary"
           icon="pi pi-filter text-base"
           class="!min-w-0 flex-1 px-6 md:!min-w-36 md:flex-none"
@@ -167,7 +167,7 @@
         />
       </div>
       <div class="flex items-center justify-center" v-if="!fetchingJobs && jobResults.length === 0">
-        <p class="text-2xl text-gray-500">No jobs found</p>
+        <p class="text-2xl text-gray-500">{{ $t('candidate.jobSearch.noJobs') }}</p>
       </div>
       <CardLoading :count="10" v-if="fetchingJobs" />
       <JobSearchFilters
@@ -307,7 +307,7 @@ const handleAddToBookmark = (job: SearchResult) => {
     IMPORTANCE.MEDIUM,
     () => {
       showSuccess({
-        message: 'Bookmarked successfully',
+        message: t('candidate.jobSearch.bookmarked'),
       })
     },
   )
@@ -321,7 +321,7 @@ const handleRemoveBookmark = (job: SearchResult) => {
     IMPORTANCE.MEDIUM,
     () => {
       showSuccess({
-        message: 'Bookmarked removed successfully',
+        message: t('candidate.jobSearch.bookmarkRemoved'),
       })
     },
   )

@@ -2,7 +2,7 @@
   <div v-auto-animate>
     <VideoInterviewForgotPassword v-if="forgotPassword" @back-to-login="toggleForgotPassword(false)" />
     <form v-else @submit.prevent="login">
-      <h1 class="mb-6 text-3xl font-medium text-secondary-500">{{ $t('Login') }}</h1>
+      <h1 class="mb-6 text-3xl font-medium text-secondary-500">{{ $t('videoInterview.desktop.account.login') }}</h1>
       <div class="flex flex-row flex-wrap gap-4">
         <BaseInput
           name="email"
@@ -44,6 +44,7 @@ const { interviewTrackingData, jobcodeData } = storeToRefs(useJobcodeStore())
 const router = useRouter()
 // const route = useRoute()
 const { showWarning } = useMetruToast()
+const { t } = useI18n()
 const [forgotPassword, toggleForgotPassword] = useToggle()
 
 const { handleSubmit, setValues } = useForm({
@@ -69,7 +70,7 @@ const login = handleSubmit(async values => {
       skipValidation: true,
     })
     if (isRecruiter.value) {
-      showWarning({ message: 'As a recruiter, you cannot do the interview.' })
+      showWarning({ message: t('videoInterview.desktop.account.recruiterNotAllowed') })
       return
     } else {
       jobcodeData.value?.uploadIL ? router.replace({ name: 'video-interview-id-upload' }) : router.replace({name: 'video-interview-id-completed'})

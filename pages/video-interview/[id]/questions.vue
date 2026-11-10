@@ -141,7 +141,7 @@
               >
                 <p class="text-8xl text-white">{{ answerCountdownTime }}</p>
                 <p v-if="!mobileRecordingStage" class="absolute bottom-4 text-2xl text-white">
-                  {{ $t('Take a deep breath...') }}
+                  {{ $t('videoInterview.desktop.questions.breathe') }}
                 </p>
               </div>
 
@@ -181,7 +181,7 @@
                   <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white/20">
                     <div class="ml-1 h-0 w-0 border-y-[14px] border-l-[20px] border-y-transparent border-l-white" />
                   </div>
-                  <p class="text-lg font-semibold">{{ $t('Tap to play question') }}</p>
+                  <p class="text-lg font-semibold">{{ $t('videoInterview.desktop.questions.tapToPlay') }}</p>
                 </template>
                 <template v-else>
                   <span class="flex size-16 items-center justify-center rounded-full bg-white">
@@ -218,7 +218,9 @@
                 </div>
 
                 <div v-if="currentQuestion" class="text-center">
-                  <p class="mb-6 text-xl">{{ $t('Question') }} {{ currentQuestionIndex + 1 }}</p>
+                  <p class="mb-6 text-xl">
+                    {{ $t('videoInterview.desktop.questions.question', { n: currentQuestionIndex + 1 }) }}
+                  </p>
                   <p v-if="!redoCountdown.isRunning.value" class="text-2xl font-semibold">
                     {{ currentQuestion.question_text }}
                   </p>
@@ -226,14 +228,14 @@
                     <p class="mb-6 text-2xl font-semibold">
                       {{
                         currentQuestion.numberOfRedo > 1
-                          ? $t('Are you satisfied with your answer?')
-                          : $t('You are done with your recording.')
+                          ? $t('videoInterview.desktop.questions.satisfied')
+                          : $t('videoInterview.desktop.questions.recordingDone')
                       }}
                     </p>
                     <p v-if="redoCountdown.isRunning.value" class="text-2xl text-secondary-500">
                       {{ timerFormat(redoCountdownTime) }}
                     </p>
-                    <p class="mt-5">{{ $t(`You're doing great!`) }}</p>
+                    <p class="mt-5">{{ $t('videoInterview.desktop.questions.doingGreat') }}</p>
                   </div>
                 </div>
 
@@ -245,27 +247,29 @@
                     >
                       {{
                         currentQuestion.numberOfRedo !== -1
-                          ? `${currentQuestion.numberOfRedo - 1} ${
-                              currentQuestion.numberOfRedo > 1 ? $t('redos left') : $t('redo left')
-                            }`
-                          : $t('Redo')
+                          ? $t('videoInterview.desktop.questions.redosLeft', currentQuestion.numberOfRedo - 1)
+                          : $t('videoInterview.desktop.questions.redo')
                       }}
                     </BaseButton>
 
                     <BaseButton severity="secondary" @click="saveQuestion()">
-                      {{ currentQuestionIndex === questions?.length ? $t('Finish') : $t('Continue') }}
+                      {{
+                        currentQuestionIndex === questions?.length
+                          ? $t('videoInterview.review.finish')
+                          : $t('videoInterview.desktop.questions.continue')
+                      }}
                     </BaseButton>
                   </div>
                   <div v-if="!redoCountdown.isRunning.value">
                     <BaseButton v-if="!recorder?.isRecording && !answerCountdown.isRunning.value" @click="start()">
-                      {{ $t('Start recording') }}
+                      {{ $t('videoInterview.desktop.questions.startRecording') }}
                     </BaseButton>
                     <BaseButton
                       v-if="recorder?.isRecording && !answerCountdown.isRunning.value"
                       :disabled="!enableStopRecording"
                       @click="stopRecordingSession"
                     >
-                      {{ $t('Stop recording') }}
+                      {{ $t('videoInterview.recording.stop') }}
                     </BaseButton>
                   </div>
                 </div>
@@ -287,6 +291,7 @@ const recorder = ref<InstanceType<typeof MediaRecorder>>()
 const questionVideo = ref<HTMLVideoElement>()
 
 const { showWarning } = useMetruToast()
+const { t } = useI18n()
 const { confirm } = useConfirm()
 
 const QUESTIONTIME = 20
@@ -440,7 +445,7 @@ const initiateRecordingProcess = async () => {
       questions.value = [...interviewQuestions.value]
     }
     if (!questions.value.length) {
-      showWarning({ message: `No questions available` })
+      showWarning({ message: t('videoInterview.desktop.questions.noQuestions') })
     }
     if (!isRecordingDone.value) {
       await startQuestion()
@@ -568,8 +573,8 @@ const downloadAllAnswerVideos = async () => {
   } catch (e) {
     console.error(e)
     showWarning({
-      title: 'Error',
-      message: 'There was an error while preparing the trimming screen, Please contact support!',
+      title: t('global.toasts.error'),
+      message: t('videoInterview.desktop.questions.trimmingError'),
     })
   }
 }
@@ -707,10 +712,10 @@ const uploadAnswerVideo = async (questionNo: number, videoFile: File): Promise<b
 
         const response = await confirm({
           type: 'warning',
-          title: 'Upload Failed',
-          message: 'Your upload failed. Please check your internet connection and try again.',
-          acceptBtnLabel: 'Re-Upload',
-          rejectBtnLabel: 'Cancel',
+          title: t('global.toasts.uploadFailed'),
+          message: t('videoInterview.desktop.questions.uploadFailed'),
+          acceptBtnLabel: t('global.buttons.reupload'),
+          rejectBtnLabel: t('global.buttons.cancel'),
         })
 
         if (!response.accepted) return false

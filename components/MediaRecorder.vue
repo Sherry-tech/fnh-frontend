@@ -10,7 +10,7 @@
       <img v-if="showMask" src="/images/face-cutout-camera.png" class="aspect-auto w-48 lg:w-56" />
     </div>
     <p v-if="showBottomMessage" class="absolute bottom-4 w-full text-center text-base text-white sm:text-2xl">
-      {{ $t('Position yourself within the camera mask') }}
+      {{ $t('videoInterview.desktop.setup.positionInMask') }}
     </p>
     <slot />
   </div>
@@ -66,6 +66,7 @@ const stopStream = async () => {
 // Name of the last getUserMedia failure (e.g. NotAllowedError when the candidate denied access,
 // NotFoundError / NotReadableError when no camera is usable); undefined while the stream works.
 const streamError = ref<string>()
+const { t } = useI18n()
 
 const startStream = async () => {
   try {
@@ -74,8 +75,8 @@ const startStream = async () => {
     streamError.value = (e as { name?: string } | undefined)?.name || 'Error'
     if (!silentErrors) {
       showWarning({
-        title: `Camera or microphone not detected!`,
-        message: 'Please start the interview from a device that has a camera and a microphone.',
+        title: t('global.media.notDetectedTitle'),
+        message: t('global.media.notDetectedMessage'),
       })
     }
     return false

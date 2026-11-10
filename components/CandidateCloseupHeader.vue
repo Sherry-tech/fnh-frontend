@@ -4,14 +4,14 @@
       <div class="flex items-center justify-between">
         <div class="flex flex-wrap items-center gap-4">
           <div
-            v-tooltip.top="'Number of profile viewers'"
+            v-tooltip.top="$t('CU.profileViewers')"
             class="mr-4 flex items-center justify-center text-xl font-semibold md:text-2xl"
           >
             <BaseIcon class="mr-2 text-xl prime-eye md:text-2xl" />
             <span class="text-4xl">{{ closeupCount }}</span>
           </div>
           <div
-            v-tooltip.top="'Time spent on your profile in total'"
+            v-tooltip.top="$t('CU.profileTimeSpent')"
             class="flex items-center justify-center text-xl font-semibold md:text-2xl"
           >
             <BaseIcon class="mr-2 text-xl prime-clock md:text-2xl" />
@@ -19,12 +19,7 @@
           </div>
         </div>
 
-        <div
-          v-tooltip.top="
-            'When applying on find-hire.com/jobs or to a Find & Hire video-interview, the recruiter will see your Close-up instead of your Profile page, if you enable this option.'
-          "
-          class="flex flex-wrap items-center gap-4"
-        >
+        <div v-tooltip.top="$t('CU.closeUpInstead')" class="flex flex-wrap items-center gap-4">
           <div class="text-[14px] md:text-2xl">{{ $t('CU.connectProfile') }}</div>
           <BaseToggleSwitch
             v-model="CUconnected"
@@ -43,7 +38,7 @@
           <BaseButton
             severity="secondary"
             class="leading-none"
-            v-tooltip.top="'Copy your Close-up link'"
+            v-tooltip.top="$t('candidate.closeup.copyLinkTooltip')"
             :disabled="!isCUContentAvailable || !isPurchased"
             @click="handleCopy"
             >{{ $t('CU.copyLink') }}</BaseButton
@@ -52,7 +47,7 @@
             :loading="downloading"
             :disabled="isDownloadDisabled"
             class="leading-none"
-            v-tooltip.top="'Download your Close-up as PDF'"
+            v-tooltip.top="$t('candidate.closeup.downloadPdfTooltip')"
             :label="$t('CU.downloadPDF')"
             @click="downloadPDF"
           />
@@ -74,7 +69,7 @@
           <BaseButton
             severity="secondary"
             class="leading-none"
-            v-tooltip.top="'Copy your Close-up link'"
+            v-tooltip.top="$t('candidate.closeup.copyLinkTooltip')"
             :disabled="!isCUContentAvailable || !isPurchased"
             >{{ $t('CU.copyLink') }}</BaseButton
           >
@@ -82,7 +77,7 @@
             :loading="downloading"
             :disabled="isDownloadDisabled"
             class="leading-none"
-            v-tooltip.top="'Download your Close-up as PDF'"
+            v-tooltip.top="$t('candidate.closeup.downloadPdfTooltip')"
             :label="$t('CU.downloadPDF')"
             @click="downloadPDF"
           />
@@ -106,12 +101,13 @@ const pdf = ref<InstanceType<typeof CandidateCloseupPdfDownload>>()
 const [_connecting, toggleConnecting] = useToggle()
 const [downloading, toggleDownloading] = useToggle()
 const { showSuccess, showWarning } = useMetruToast()
+const { t } = useI18n()
 const emit = defineEmits(['handleChange'])
 
 const handleCopy = async () => {
   try {
     await navigator.clipboard.writeText(_url.value)
-    showSuccess({ message: 'Link copied to clipboard' })
+    showSuccess({ message: t('candidate.closeup.linkCopied') })
   } catch (e) {
     console.log('e: ', e)
   }
@@ -159,10 +155,10 @@ const handleConnect = async (val: boolean) => {
       closeUpConnected: val,
     })
     toggleConnecting(false)
-    showSuccess({ message: `Profile ${val ? 'connected' : 'disconnected'} successfully` })
+    showSuccess({ message: val ? t('CU.profileConnected') : t('CU.profileDisconnected') })
     emit('handleChange')
   } catch (e) {
-    showWarning({ message: 'Error connecting profile' })
+    showWarning({ message: t('candidate.closeup.connectError') })
     CUconnected.value = false
     console.error(e)
   }

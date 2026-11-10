@@ -3,7 +3,7 @@
        who they are writing to. The apply action itself lives in the hero. -->
   <BaseCard v-if="recruiters.length">
     <template #content>
-      <p class="mb-4 border-b border-primary-500 pb-2 text-lg font-medium">Your contact</p>
+      <p class="mb-4 border-b border-primary-500 pb-2 text-lg font-medium">{{ $t('global.jobAd.yourContact') }}</p>
       <div class="flex flex-col gap-4">
         <div v-for="(rec, indx) in recruiters" :key="indx.toString()" class="flex items-center gap-3">
           <img
@@ -13,7 +13,7 @@
           />
           <div class="min-w-0 flex-1">
             <p class="truncate font-medium">{{ rec.recFirstName }} {{ rec.recLastName }}</p>
-            <p class="text-sm text-gray-400">Recruiter</p>
+            <p class="text-sm text-gray-400">{{ $t('global.jobAd.recruiter') }}</p>
           </div>
           <a
             v-if="rec.recruiterEmail"

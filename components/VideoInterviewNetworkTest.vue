@@ -4,7 +4,7 @@
       <span class="flex aspect-square w-10 cursor-pointer items-center justify-center rounded-full bg-primary-500">
         <BaseIcon class="text-xl text-white ph-wifi-high" />
       </span>
-      {{ $t(connectionQuality) }}
+      {{ connectionQuality ? $t(`videoInterview.desktop.network.${connectionQuality}`) : '' }}
     </div>
   </div>
 </template>
@@ -16,7 +16,7 @@ const connectionQuality = ref('')
 const connectionClass = ref('')
 
 const startTest = async () => {
-  connectionQuality.value = 'Calculating...'
+  connectionQuality.value = 'calculating'
   connectionClass.value = ''
   const startTime = performance.now()
 
@@ -30,13 +30,13 @@ const startTest = async () => {
     const speedMbps = bitsPerMillisecond / 10000 // convert to megabyte per second
     const connectionSpeed = speedMbps
     if (connectionSpeed < 3) {
-      connectionQuality.value = 'Poor'
+      connectionQuality.value = 'poor'
       connectionClass.value = 'text-red-500'
     } else if (connectionSpeed >= 3 && connectionSpeed <= 5) {
-      connectionQuality.value = 'Fair'
+      connectionQuality.value = 'fair'
       connectionClass.value = 'text-primary-500'
     } else {
-      connectionQuality.value = 'Good'
+      connectionQuality.value = 'good'
       connectionClass.value = 'text-secondary-500'
     }
   } catch (error) {

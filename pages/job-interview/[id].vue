@@ -55,38 +55,30 @@
             </div>
             <div class="text-center" v-if="!isMobile()">
               <p class="mb-4">
-                {{
-                  $t(
-                    'Start the interview directly via your browser. Make sure your device has a camera and a microphone.',
-                  )
-                }}
+                {{ $t('videoInterview.desktop.entry.browserInfo') }}
               </p>
               <BaseButton :label="$t('global.buttons.continue')" @click="startInterview" />
             </div>
           </div>
         </div>
         <div v-if="isMobile()" v-auto-animate class="mt-4 text-center">
-          <p class="text-xl font-bold text-primary-500">{{ $t('How do you want to start the video interview?') }}</p>
+          <p class="text-xl font-bold text-primary-500">{{ $t('videoInterview.desktop.entry.howToStart') }}</p>
           <div class="mt-4 flex justify-center gap-4">
             <BaseButton @click="startInterview">
-              {{ $t('Continue on Browser') }}
+              {{ $t('videoInterview.desktop.entry.continueInBrowser') }}
             </BaseButton>
             <BaseButton severity="secondary" @click="toggleAppText">
-              {{ $t('Find & Hire App') }}
+              {{ $t('videoInterview.desktop.entry.app') }}
             </BaseButton>
           </div>
 
           <div v-if="showAppText">
             <p class="my-4">
-              {{
-                $t(
-                  'If you want to do the interview via app you have to download it from the Appstore first and then launch from this page with the "Go to interview" button',
-                )
-              }}
+              {{ $t('videoInterview.desktop.entry.appInfo') }}
             </p>
             <div>
               <BaseButton @click="storeLink">
-                {{ $t('Download App') }}
+                {{ $t('videoInterview.desktop.entry.downloadApp') }}
               </BaseButton>
             </div>
           </div>

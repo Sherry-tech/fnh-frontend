@@ -10,9 +10,9 @@
       />
 
       <div class="mt-4 w-full">
-        <BaseButton size="small" class="block w-full" type="submit">{{ $t('Reset Password') }}</BaseButton>
+        <BaseButton size="small" class="block w-full" type="submit">{{ $t('videoInterview.desktop.account.resetPassword') }}</BaseButton>
         <NuxtLink class="mb-2 mt-2 block w-full text-left text-sm underline cursor-pointer" @click="backToLogin">{{
-          $t('Back to login')
+          $t('videoInterview.desktop.account.backToLogin')
         }}</NuxtLink>
       </div>
     </div>

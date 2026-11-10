@@ -26,11 +26,11 @@
             class="mx-auto my-2 flex items-center justify-center gap-2 text-center"
           >
             <p class="rounded-lg bg-surface-100 p-2 text-xs sm:text-base">
-              {{ Array.isArray(value) && value?.[0] ? $dayjs(value[0]).format('MM/YYYY') : 'Start period' }}
+              {{ Array.isArray(value) && value?.[0] ? $dayjs(value[0]).format('MM/YYYY') : $t('global.datePicker.startPeriod') }}
             </p>
-            <span>to</span>
+            <span>{{ $t('global.datePicker.to') }}</span>
             <p class="rounded-lg bg-surface-100 p-2 text-xs sm:text-base">
-              {{ Array.isArray(value) && value?.[1] ? $dayjs(value[1]).format('MM/YYYY') : 'End period' }}
+              {{ Array.isArray(value) && value?.[1] ? $dayjs(value[1]).format('MM/YYYY') : $t('global.datePicker.endPeriod') }}
             </p>
           </div>
         </template>

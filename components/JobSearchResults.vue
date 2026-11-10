@@ -28,7 +28,7 @@
             v-if="job.appliedCandidateEmail.includes(userEmail!)"
             icon="pi pi-check"
             severity="secondary"
-            value="Applied"
+            :value="t('candidate.jobSearch.applied')"
             class="my-2 mr-4"
           />
           <PrimeButton

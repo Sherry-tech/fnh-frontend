@@ -4,11 +4,11 @@
       <div class="absolute z-10 hidden h-full w-full backdrop-blur-sm group-hover:block" :class="{'!block': loading}">
         <div class="flex h-full items-center justify-evenly">
           <BaseIcon v-if="loading" class="prime-spinner animate-spin cursor-pointer text-4xl text-primary-500"/>
-          <BaseIcon v-if="!loading" v-tooltip.top="'View'" class="cursor-pointer text-4xl text-primary-500 prime-eye" @click="toggleResendMailModal" />
-          <BaseIcon v-if="!loading && isEditable" v-tooltip.top="'Delete'" class="cursor-pointer text-4xl text-primary-500 prime-trash" @click="deletePdf" />
+          <BaseIcon v-if="!loading" v-tooltip.top="$t('global.general.view')" class="cursor-pointer text-4xl text-primary-500 prime-eye" @click="toggleResendMailModal" />
+          <BaseIcon v-if="!loading && isEditable" v-tooltip.top="$t('global.general.delete')" class="cursor-pointer text-4xl text-primary-500 prime-trash" @click="deletePdf" />
         </div>
         <BaseButton class="absolute bottom-0 left-0 w-full rounded-none" @click="downloadPdf"
-          >{{ $t('Download') }}<BaseIcon class="prime-download"
+          >{{ $t('global.general.download') }}<BaseIcon class="prime-download"
         /></BaseButton>
       </div>
       <VuePDF :page="1" :pdf="pdf" fit-parent />

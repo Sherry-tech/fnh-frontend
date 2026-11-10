@@ -8,42 +8,42 @@
         <div class="rounded-t-xl bg-surface-900/30 p-4 text-surface-0 backdrop-blur-xl">
           <div class="text-center">
             <h1 class="mb-2 text-2xl font-bold">
-              {{ $t('Check the ') }}
-              <span class="text-primary-500">{{ $t('essentials!') }}</span>
+              {{ $t('candidate.profileVideo.checkTitle') }}
+              <span class="text-primary-500">{{ $t('candidate.profileVideo.checkTitleHighlight') }}</span>
             </h1>
             <p class="mb-2 text-sm">
-              {{ $t('Check if your camera, microphone, and speakers are working.') }}
+              {{ $t('candidate.profileVideo.checkIntro') }}
             </p>
           </div>
           <div class="mb-2 text-center">
-            <h3 class="mb-2 text-primary-500">{{ $t('Video') }}</h3>
+            <h3 class="mb-2 text-primary-500">{{ $t('candidate.profileVideo.video') }}</h3>
             <p class="mb-2 text-sm">
-              {{ $t('Please make sure your webcam is turned on, and you can see yourself in the camera window.') }}
-              <b>{{ $t('Smile! You look great!') }} </b>
+              {{ $t('candidate.profileVideo.videoText') }}
+              <b>{{ $t('candidate.profileVideo.smile') }} </b>
             </p>
           </div>
           <div class="grid grid-cols-3 items-start text-center">
             <div class="flex flex-col items-center">
-              <h3 class="mb-2 text-primary-500">{{ $t('Microphone') }}</h3>
+              <h3 class="mb-2 text-primary-500">{{ $t('candidate.profileVideo.microphone') }}</h3>
               <VideoInterviewMicTest />
             </div>
             <div class="flex flex-col items-center">
-              <h3 class="mb-2 text-primary-500">{{ $t('Speakers') }}</h3>
+              <h3 class="mb-2 text-primary-500">{{ $t('candidate.profileVideo.speakers') }}</h3>
               <VideoInterviewAudioTest hide-text />
             </div>
             <div class="flex flex-col items-center">
-              <h3 class="mb-2 text-primary-500">{{ $t('Network Quality') }}</h3>
+              <h3 class="mb-2 text-primary-500">{{ $t('candidate.profileVideo.networkQuality') }}</h3>
               <div>
                 <VideoInterviewNetworkTest />
               </div>
             </div>
           </div>
           <p class="mb-2 text-center text-sm">
-            {{ $t('Please check your settings if you want to switch outputs. We hope you have a great interview!') }}
+            {{ $t('candidate.profileVideo.settingsHint') }}
           </p>
           <div class="mt-4 text-center">
             <BaseButton :disabled="!recorder?.stream" @click="navigateToQuestions">
-              {{ $t('Continue') }}
+              {{ $t('candidate.profileVideo.continue') }}
             </BaseButton>
           </div>
         </div>

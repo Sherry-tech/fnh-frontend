@@ -1,5 +1,5 @@
 <template>
-  <BaseDialog v-model:visible="showRequestAttemptDialog" :header="$t('Request Attempt')" class="w-full md:w-1/3" @after-hide="toggleRequestAttemptDialog(false)">
+  <BaseDialog v-model:visible="showRequestAttemptDialog" :header="$t('videoInterview.desktop.requestAttempt.title')" class="w-full md:w-1/3" @after-hide="toggleRequestAttemptDialog(false)">
     <form class="grid gap-4" @submit.prevent="handleRequestAttempt">
       <BaseInput
         name="firstName"
@@ -23,7 +23,7 @@
         :disabled="isLoggedIn || interviewTrackingData.candidateEmail"
         required
       />
-      <BaseTextarea name="message" :label="$t('Message')" :placeholder="$t('Message to the Recruiter')" required />
+      <BaseTextarea name="message" :label="$t('videoInterview.desktop.requestAttempt.message')" :placeholder="$t('videoInterview.desktop.requestAttempt.messagePlaceholder')" required />
 
       <BaseCheckbox name="consent" :message="consentMessage" class="mt-4" />
 
@@ -40,8 +40,8 @@
       </div> -->
 
       <div class="mt-4 flex items-center justify-center gap-6">
-        <BaseButton :label="$t('Cancel')" @click="toggleRequestAttemptDialog(false)" />
-        <BaseButton severity="secondary" type="submit" :label="$t('Request access')" />
+        <BaseButton :label="$t('global.buttons.cancel')" @click="toggleRequestAttemptDialog(false)" />
+        <BaseButton severity="secondary" type="submit" :label="$t('videoInterview.desktop.requestAttempt.submit')" />
       </div>
     </form>
   </BaseDialog>
@@ -54,13 +54,14 @@ const { userEmail, isLoggedIn } = storeToRefs(useAuthStore())
 const { candidateInfo } = storeToRefs(useCandidateStore())
 const { jobcodeData, showRequestAttemptDialog, interviewTrackingData } = storeToRefs(useJobcodeStore())
 const { requestAttempt, toggleRequestAttemptDialog } = useJobcodeStore()
+const { t } = useI18n()
 
 const consentMessage = computed(() => {
   const company = jobcodeData.value?.company?.[0]
   const isCI = company?.corporateIdentityStyle
   const termsUrl = isCI && company?.companyTermsCondition ? company.companyTermsCondition : 'https://find-hire.com/terms-and-conditions'
   const privacyUrl = isCI && company?.companyPrivacy ? company.companyPrivacy : 'https://find-hire.com/privacy-policy'
-  return `Do you agree to our <a href='${termsUrl}' target='_blank'>business</a> & <a href='${privacyUrl}' target='_blank'>privacy</a> terms.`
+  return t('videoInterview.desktop.requestAttempt.consent', { terms: termsUrl, privacy: privacyUrl })
 })
 
 // onMounted(() => {

@@ -5,7 +5,7 @@
 
   <div class="hidden md:block">
     <h1 class="text-2xl font-bold">
-      Your Close-up
+      {{ $t('CU.yourCloseUp') }}
       <span class="mt-2 block h-[5px] rounded-md bg-secondary-500" />
     </h1>
   </div>
@@ -53,7 +53,9 @@
     </div>
     <div class="hidden flex-col items-center justify-center md:flex">
       <NuxtLink :to="'/candidate/closeup/teleprompter'" class="w-full">
-        <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase"> Video Script </BaseButton>
+        <BaseButton size="small" severity="secondary" class="mb-2 w-full uppercase">
+          {{ $t('candidate.closeup.videoScript') }}
+        </BaseButton>
       </NuxtLink>
 
       <NuxtLink :to="'/candidate/closeupShop/closeupBasic'" class="w-full">
@@ -61,7 +63,7 @@
           class="mb-2 w-full leading-none"
           :disabled="!!candidateDetails?.closeUpEnrollType && candidateDetails?.closeUpEnrollType !== 'Free'"
         >
-          BUY NOW
+          {{ $t('CU.buyNow') }}
         </BaseButton>
       </NuxtLink>
       <BaseButton
@@ -70,7 +72,7 @@
         :disabled="!closeupDetails?.metruPDF"
         @click="emit('togglePreview')"
       >
-        Preview
+        {{ $t('CU.preview') }}
       </BaseButton>
     </div>
   </div>

@@ -1,10 +1,10 @@
 <template>
   <div class="mb-6">
-    <h4 class="mb-4 text-2xl">{{ $t(`${header}`) }}</h4>
+    <h4 class="mb-4 text-2xl">{{ $t(HEADER_LABELS[header]) }}</h4>
     <div v-if="isUploaded" class="flex h-60 flex-col items-center justify-center gap-4">
       <BaseIcon class="text-6xl italic text-secondary-500 prime-check-circle" />
       <h3 class="text-2xl font-normal">
-        {{ $t('Video uploaded already. To record a new one, remove video from dashboard.') }}
+        {{ $t('candidate.closeup.videoUploadedAlready') }}
       </h3>
     </div>
     <BaseTextarea
@@ -15,7 +15,7 @@
       type="text"
       rows="10"
       :disabled="disabled"
-      :placeholder="$t('Text for your videoscript - type or paste')"
+      :placeholder="$t('CU.videoScriptText')"
       @input="emitChange"
     />
     <div v-if="!isUploaded" class="flex justify-end">
@@ -25,7 +25,7 @@
         :disabled="!userInput || disabled"
         @click="testMediaAccess"
       >
-        {{ $t('Start Teleprompter') }}
+        {{ $t('CU.startTeleprompter') }}
       </BaseButton>
     </div>
   </div>
@@ -39,7 +39,11 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 
+// `header` doubles as the script's id (teleprompter route, upload payload), so only its label is translated.
+const HEADER_LABELS = { 'Cover letter': 'CU.coverLetter', CV: 'CU.cv', Skills: 'CU.skills' } as const
+
 const userInput = ref('')
+const { t } = useI18n()
 
 const { showWarning, showSuccess } = useMetruToast()
 
@@ -47,13 +51,13 @@ const testMediaAccess = async () => {
   const isUserMediaAvailable = await checkMediaAccess()
   if (isUserMediaAvailable) {
     showSuccess({
-      message: 'Camera & microphone access granted!',
+      message: t('candidate.closeup.mediaGranted'),
     })
     emit('start', { header: props.header, text: userInput.value })
   } else {
     showWarning({
-      title: 'Camera or microphone not detected!',
-      message: 'Please start video recording from a device that has a camera and a microphone.',
+      title: t('candidate.closeup.mediaMissingTitle'),
+      message: t('candidate.closeup.mediaMissingMessage'),
     })
   }
 }

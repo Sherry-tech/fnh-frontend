@@ -35,6 +35,7 @@ const executeUrl = ref<string>('')
 const auth = useAuthStore()
 const loading = ref<boolean>()
 const { showWarning, showSuccess } = useMetruToast()
+const { t } = useI18n()
 
 onMounted(() => {
   if (paypalResource.value) {
@@ -61,13 +62,13 @@ const confirm = async () => {
     await CUStore.executePaypalPayment(executeInfo)
     loading.value = false
     showSuccess({
-      message: 'Payment successfull',
+      message: t('candidate.closeup.paymentSuccess'),
     })
     navigateTo('/candidate/closeupPaymentSuccess')
   } catch (e) {
     loading.value = false
     showWarning({
-      message: 'Payment Error',
+      message: t('candidate.closeup.paymentError'),
     })
     console.log('e: ', e)
   }

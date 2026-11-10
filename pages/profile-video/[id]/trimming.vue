@@ -10,20 +10,26 @@
       <div class="absolute bottom-0 w-full rounded-t-lg bg-surface-900/30 pb-24 backdrop-blur-xl">
         <div class="flex h-full flex-col items-center justify-between">
           <div class="text-center text-white">
-            <p class="mb-4 mt-6 text-xl">{{ $t('Answer to question ') }} {{ currentVideoIndex + 1 }}</p>
+            <p class="mb-4 mt-6 text-xl">
+              {{ $t('candidate.profileVideo.answerToQuestion', { n: currentVideoIndex + 1 }) }}
+            </p>
             <p class="mb-6 text-2xl font-semibold">
-              {{ $t('Trim your videos!') }}
+              {{ $t('candidate.profileVideo.trimTitle') }}
             </p>
           </div>
 
           <div>
             <div class="flex gap-6">
               <BaseButton severity="secondary" :disabled="!currentVideoIndex" @click="prev">
-                {{ $t('Back') }}
+                {{ $t('global.general.back') }}
               </BaseButton>
 
               <BaseButton @click="nextVideo">
-                {{ currentVideoIndex === videosRecorded.length - 1 ? $t('Finish') : $t('Continue') }}
+                {{
+                  currentVideoIndex === videosRecorded.length - 1
+                    ? $t('candidate.profileVideo.finish')
+                    : $t('candidate.profileVideo.continue')
+                }}
               </BaseButton>
             </div>
           </div>

@@ -68,6 +68,7 @@ const productStore = useProductStore()
 const recruiterStore = useRecruiterStore()
 const { recruiterInfo } = storeToRefs(recruiterStore)
 const { selectedPlan } = storeToRefs(productStore)
+const { t } = useI18n()
 
 const netPrice = ref(0)
 const tax = ref(0)
@@ -89,7 +90,7 @@ onMounted(() => {
 })
 
 const planName = computed(() => {
-  return selectedPlan.value?.name || 'Jobcode Pro'
+  return productDisplayName(selectedPlan.value?.name || 'Jobcode Pro', t)
 })
 
 // `price` is the amount for the chosen interval (RecruiterProductCard `priceTab`), so a yearly

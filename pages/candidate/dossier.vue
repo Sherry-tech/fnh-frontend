@@ -14,7 +14,7 @@
       <!-- PRINT BUTTON -->
       <BaseButton
         rounded
-        v-tooltip.left="'Print'"
+        v-tooltip.left="$t('global.general.print')"
         icon="iconify prime-print text-2xl"
         class="fixed bottom-4 right-4 p-7 shadow-sm sm:fixed sm:bottom-4 md:fixed md:top-4 lg:absolute lg:top-4 print:hidden"
         @click="print"
@@ -58,8 +58,8 @@
       <CandidateDossierSubHeading :headingText="$t('global.candidate.personalInfo')" />
       <section class="mb-10 grid grid-cols-2 pl-10 print:pl-0">
         <div v-for="(value, key) in candidateData.personalInfo" :key="key" class="flex p-2">
-          <p class="text-lg font-bold">{{ camelCaseToSentenceCase(key) }}:&nbsp;</p>
-          <p class="text-lg">{{ value }}</p>
+          <p class="text-lg font-bold">{{ $t(PERSONAL_INFO_LABELS[key]) }}:&nbsp;</p>
+          <p class="text-lg">{{ value && LIST_VALUES.includes(key) ? $t(value) : value }}</p>
         </div>
       </section>
       <!-- EXPERIENCE -->
@@ -121,6 +121,19 @@ const candidateData = computed(() => {
     skills: candidateDetails.value?.canSkill || [],
   }
 })
+
+// Career stage, graduation and nationality are stored as English list values, which the locale's
+// lists translate (as on the profile card).
+const PERSONAL_INFO_LABELS = {
+  careerStage: 'candidate.dashboard.inputs.careerStageLabel',
+  education: 'global.candidate.education',
+  dateOfBirth: 'candidate.dashboard.inputs.dobLabel',
+  phone: 'candidate.dashboard.inputs.phoneLabel',
+  email: 'candidate.settings.Email',
+  nationality: 'candidate.dashboard.inputs.nationalityLabel',
+  address: 'candidate.dashboard.inputs.addressLabel',
+} as const
+const LIST_VALUES: string[] = ['careerStage', 'education', 'nationality']
 
 const print = () => window.print()
 

@@ -55,11 +55,12 @@ const { initiating, compatibleBrowserList, showBrowserCompatPopup, isBrowserOutd
 const route = useRoute()
 const router = useRouter()
 const { confirm } = useConfirm()
+const { t } = useI18n()
 
 const handleAbort = async () => {
   const confirmResponse = await confirm({
-    title: 'Cancel Profile video recording',
-    message: 'Do you want to cancel the Profile video recording?',
+    title: t('candidate.profileVideo.cancelTitle'),
+    message: t('candidate.profileVideo.cancelMessage'),
   })
   if (confirmResponse.rejected) return
   router.replace({ name: 'candidate-dashboard' })

@@ -27,6 +27,7 @@ export const useAuthStore = defineStore(
     const route = useRoute()
     const router = useRouter()
     const { showSuccess, showWarning } = useMetruToast()
+    const { $i18n } = useNuxtApp()
     const { updateEmailList } = useEmailStore()
     const chat = useChat()
     const { recruiterInfo } = storeToRefs(useRecruiterStore())
@@ -53,7 +54,7 @@ export const useAuthStore = defineStore(
         userType.value = loginResponse.userType
         userEmail.value = loginCredentials.username
         chat.init({ fromEmail: loginCredentials.username, token: loginResponse.verification_token })
-        showSuccess({ message: 'Welcome to Find & Hire' })
+        showSuccess({ message: $i18n.t('global.toasts.welcome') })
         return loginResponse
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
@@ -285,7 +286,7 @@ export const useAuthStore = defineStore(
       } finally {
         clearSession()
       }
-      showSuccess({ message: 'Logged out' })
+      showSuccess({ message: $i18n.t('global.toasts.loggedOut') })
     }
 
     // Ends a session the API has rejected and sends the user to the (tenant) login page

@@ -9,28 +9,28 @@
           <BaseIcon class="block text-5xl ph-exclamation-mark" />
         </div>
         <div class="m-6 text-center text-surface-600">
-          <h1 class="mb-6 text-4xl font-semibold">{{ $t('Cancel interview') }}</h1>
+          <h1 class="mb-6 text-4xl font-semibold">{{ $t('videoInterview.desktop.abort.title') }}</h1>
           <p v-show="abortCount > 1" class="mb-2 text-primary-500">
-            {{ $t('The next cancel will directly stop the interview.') }}
+            {{ $t('videoInterview.desktop.abort.nextCancelStops') }}
           </p>
           <p v-show="isLimitedAndStep3" class="mb-4 text-3xl font-medium">
-            {{ $t('Time to choose') }}
+            {{ $t('videoInterview.desktop.abort.timeToChoose') }}
           </p>
           <p v-show="isLimitedAndStep3" class="mb-6 text-2xl">
-            {{ abortTimer }} {{ abortTimer > 1 ? $t('Seconds') : $t('Second') }}
+            {{ $t('videoInterview.desktop.abort.seconds', abortTimer) }}
           </p>
           <p class="text-xl">
             {{
               isLimitedAndStep3
-                ? $t('Cancel interview will consume a redo of all already attempted questions.')
-                : $t('Do you want to cancel the interview?')
+                ? $t('videoInterview.desktop.abort.consumesRedo')
+                : $t('videoInterview.desktop.abort.confirm')
             }}
           </p>
         </div>
 
         <div v-if="isLimitedAndStep3" class="flex items-center justify-center gap-6">
-          <BaseButton :label="$t('Cancel Interview')" @click="cancelInterview" />
-          <BaseButton severity="secondary" :label="$t('Continue Interview')" @click="close" />
+          <BaseButton :label="$t('videoInterview.desktop.abort.cancelButton')" @click="cancelInterview" />
+          <BaseButton severity="secondary" :label="$t('videoInterview.desktop.abort.continueButton')" @click="close" />
         </div>
 
         <div v-else class="flex items-center justify-center gap-6">

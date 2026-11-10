@@ -15,47 +15,43 @@
             <div class="">
               <div class="text-center">
                 <h1 class="mb-4 text-4xl font-bold">
-                  {{ $t('Check the ') }}
-                  <span class="text-primary-500">{{ $t('essentials!') }}</span>
+                  {{ $t('videoInterview.desktop.setup.checkTitle') }}
+                  <span class="text-primary-500">{{ $t('videoInterview.desktop.setup.checkTitleHighlight') }}</span>
                 </h1>
                 <p class="mb-4">
-                  {{ $t('Check if your camera, microphone, and speakers are working.') }}
+                  {{ $t('videoInterview.desktop.setup.checkIntro') }}
                 </p>
                 <p class="lg:hidden">
-                  {{
-                    $t('Please check your settings if you want to switch outputs. We hope you have a great interview!')
-                  }}
+                  {{ $t('videoInterview.desktop.setup.settingsHint') }}
                 </p>
               </div>
               <div class="mb-4">
-                <h3 class="mb-2 text-primary-500">{{ $t('Camera') }}</h3>
+                <h3 class="mb-2 text-primary-500">{{ $t('videoInterview.desktop.setup.camera') }}</h3>
                 <p>
-                  {{ $t('Please make sure your webcam is turned on, and you can see yourself in the camera window.') }}
-                  <b>{{ $t('Smile! You look great!') }} </b>
+                  {{ $t('videoInterview.desktop.setup.cameraText') }}
+                  <b>{{ $t('videoInterview.desktop.setup.smile') }} </b>
                 </p>
               </div>
               <div class="mb-4">
-                <h3 class="mb-2 text-primary-500">{{ $t('Microphone') }}</h3>
+                <h3 class="mb-2 text-primary-500">{{ $t('videoInterview.desktop.setup.microphone') }}</h3>
                 <VideoInterviewMicTest />
               </div>
               <div class="mb-4">
-                <h3 class="mb-2 text-primary-500">{{ $t('Speakers') }}</h3>
+                <h3 class="mb-2 text-primary-500">{{ $t('videoInterview.desktop.setup.speakers') }}</h3>
                 <VideoInterviewAudioTest />
               </div>
               <div class="mb-4">
-                <h3 class="mb-2 text-primary-500">{{ $t('Network Quality') }}</h3>
+                <h3 class="mb-2 text-primary-500">{{ $t('videoInterview.desktop.setup.networkQuality') }}</h3>
                 <div>
                   <VideoInterviewNetworkTest />
                 </div>
               </div>
               <p class="mb-3 text-center">
-                {{
-                  $t('Please check your settings if you want to switch outputs. We hope you have a great interview!')
-                }}
+                {{ $t('videoInterview.desktop.setup.settingsHint') }}
               </p>
               <div class="mt-10 text-center">
                 <BaseButton :disabled="!recorder?.stream" @click="toggleOptin()">
-                  {{ $t('Continue') }}
+                  {{ $t('videoInterview.desktop.setup.continue') }}
                 </BaseButton>
               </div>
             </div>

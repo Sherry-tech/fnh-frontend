@@ -9,14 +9,21 @@
     pt:title="text-center w-full"
   >
     <img src="/job/envelope-apply.svg" alt="envelope" class="mb-4" />
-    <p class="mb-4 text-2xl font-semibold">{{ !isApplied ? 'Send application' : 'Congratulations!' }}</p>
+    <p class="mb-4 text-2xl font-semibold">
+      {{ !isApplied ? $t('candidate.jobSearch.apply.title') : $t('candidate.jobSearch.apply.congratulations') }}
+    </p>
     <p class="text-center text-lg" v-html="!isApplied ? applicationText : appliedText" />
     <template #footer>
       <div v-if="!isApplied">
         <BaseButton @click="handleClose" :label="$t('global.buttons.cancel')" class="mr-2" />
-        <BaseButton severity="secondary" label="Apply" @click="apply" :loading="loading" />
+        <BaseButton
+          severity="secondary"
+          :label="$t('candidate.jobSearch.apply.button')"
+          @click="apply"
+          :loading="loading"
+        />
       </div>
-      <BaseButton v-else severity="secondary" label="Ok" @click="handleClose" />
+      <BaseButton v-else severity="secondary" :label="$t('global.buttons.ok')" @click="handleClose" />
     </template>
   </BaseDialog>
 </template>
@@ -52,14 +59,14 @@ const apply = async () => {
       jobAdId: props.job._id.$oid,
     })
     loading.value = false
-    showSuccess({ message: 'Successfully applied to job' })
+    showSuccess({ message: t('candidate.jobSearch.apply.success') })
     getOpenJobs({ page: +params.page || 1, count: 10 })
     handleClose()
     isApplied.value = true
   } catch (e) {
     loading.value = false
     showWarning({
-      message: 'Error applying to job',
+      message: t('candidate.jobSearch.apply.error'),
     })
   }
 }
@@ -69,16 +76,16 @@ const handleClose = () => {
   isApplied.value = false
 }
 
-const applicationText = computed(() => {
-  return `${t('Send your Find & Hire profile as an application for')}<br /> <span class="text-lg font-semibold text-secondary-500">"${props.job?.jobTitle || 'this job'}"</span> 
-        ${t('to')} 
-        <span class="text-lg font-semibold text-secondary-500">"${props.job?.companyName || 'company'}"</span>.`
-})
+// Job title and company are recruiter-entered text inside v-html, so they are escaped.
+const highlight = (text: string) =>
+  `<span class="text-lg font-semibold text-secondary-500">"${escapeHtml(text)}"</span>`
+const textParams = computed(() => ({
+  job: highlight(props.job?.jobTitle || t('candidate.jobSearch.apply.thisJob')),
+  company: highlight(props.job?.companyName || t('candidate.jobSearch.apply.company')),
+}))
 
-const appliedText = computed(() => {
-  return `${t('Your application for')}<br /> <span class="text-lg font-semibold text-secondary-500">"${props.job?.jobTitle}"</span> 
-        ${t('to')} 
-        <span class="text-lg font-semibold text-secondary-500">"${props.job?.companyName || 'company'}"</span> ${t('has been sent successfully')}.`
-})
+const applicationText = computed(() => t('candidate.jobSearch.apply.text', textParams.value))
+
+const appliedText = computed(() => t('candidate.jobSearch.apply.sentText', textParams.value))
 </script>
 x

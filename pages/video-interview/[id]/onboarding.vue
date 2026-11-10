@@ -10,6 +10,7 @@
           <template #content>
             <div class="relative flex items-center justify-center">
               <BaseIcon
+                v-tooltip.left="$t('videoInterview.desktop.onboarding.skip')"
                 class="absolute right-0 top-0 cursor-pointer text-2xl text-secondary-500 ph-caret-double-right"
                 @click="page = 6"
               />
@@ -23,23 +24,21 @@
                 <h1 class="mb-6 text-4xl font-semibold">Find & Hire Interview</h1>
                 <h1 class="mb-6 text-4xl font-semibold uppercase text-primary-500">SUITE</h1>
                 <p class="mb-6 px-10 text-lg font-medium md:px-24">
-                  {{ $t('Welcome to the video interview with') }}
+                  {{ $t('videoInterview.desktop.onboarding.welcome') }}
                   <span class="font-semibold text-primary-500"> {{ jobcodeData?.company[0].compName }}</span>
                 </p>
                 <p class="mb-6 px-10 text-lg font-normal md:px-28">
-                  {{
-                    $t('Before we start, here are the most important things that you should check before you take off.')
-                  }}
+                  {{ $t('videoInterview.desktop.onboarding.intro') }}
                 </p>
                 <p v-if="totalQuestions" class="mb-6 text-base">
-                  {{ $t('This interview consists of') }}
-                  <b>{{ totalQuestions + ' ' + $t(`question${totalQuestions > 1 ? 's' : ''}.`) }}</b>
+                  {{ $t('videoInterview.desktop.onboarding.consistsOf') }}
+                  <b>{{ $t('videoInterview.desktop.onboarding.questionCount', totalQuestions) }}</b>
                 </p>
                 <p v-if="expiredDate && !jobcodeData?.company[0].corporateIdentityStyle" class="mb-6 text-base">
-                  {{ $t('Expires: ') + expiredDate }}
+                  {{ $t('videoInterview.desktop.onboarding.expires', { date: expiredDate }) }}
                 </p>
                 <p v-if="totalDuration" class="mb-6 text-base">
-                  {{ $t('Duration: ') + totalDuration + ' ' + $t(`minute${totalDuration > 1 ? 's' : ''}`) }}
+                  {{ $t('videoInterview.desktop.onboarding.duration', totalDuration) }}
                 </p>
               </div>
             </div>
@@ -54,7 +53,7 @@
               </div>
               <BaseButton
                 v-if="slotProps.index === 6"
-                :label="$t('Start Interview')"
+                :label="$t('videoInterview.desktop.onboarding.start')"
                 class="mt-12 w-60"
                 @click="startInterview"
               />
@@ -69,6 +68,7 @@
 <script setup lang="ts">
 const { jobcodeData } = storeToRefs(useJobcodeStore())
 const { $dayjs } = useNuxtApp()
+const { t, locale } = useI18n()
 const router = useRouter()
 const page = ref(0)
 
@@ -82,7 +82,9 @@ const totalQuestions = computed(() => {
 const expiredDate = computed(() => {
   if (!jobcodeData.value) return
   const { publishDate, runtime } = jobcodeData.value
-  return new Date($dayjs(publishDate?.$date).add(runtime, 'days').toISOString()).toLocaleDateString('en-GB')
+  return new Date($dayjs(publishDate?.$date).add(runtime, 'days').toISOString()).toLocaleDateString(
+    locale.value === 'de' ? 'de-DE' : 'en-GB',
+  )
 })
 
 const totalDuration = computed(() => {
@@ -96,33 +98,33 @@ const startInterview = () => {
   })
 }
 
-const instructions = ref([
+const instructions = computed(() => [
   {
     desc: '',
     img: '',
   },
   {
-    desc: `Make sure that you are in a tidy and clean environment. Find a simple background for your recording.`,
+    desc: t('videoInterview.desktop.onboarding.tidy'),
     img: '/images/abstract1-wr.png',
   },
   {
-    desc: `Find a quiet place. Close windows and set your phone to silent so you're not interrupted during recording.`,
+    desc: t('videoInterview.desktop.onboarding.quiet'),
     img: '/images/abstract2-wr.png',
   },
   {
-    desc: `A stable network connection is required to conduct the interview. So make sure you are connected via LAN.`,
+    desc: t('videoInterview.desktop.onboarding.network'),
     img: '/images/abstract3-wr.png',
   },
   {
-    desc: `A stable camera is key and holding your phone up for a longer duration might be exhausting. Avoid it by using a tripod or a stack of books to elevate your device.`,
+    desc: t('videoInterview.desktop.onboarding.stable'),
     img: '/images/abstract6-wr.png',
   },
   {
-    desc: `Film in a well lit place.`,
+    desc: t('videoInterview.desktop.onboarding.light'),
     img: '/images/abstract4-wr.png',
   },
   {
-    desc: `You're all set! <br /> Good luck!`,
+    desc: t('videoInterview.desktop.onboarding.ready'),
     img: '/images/abstract5-wr.png',
   },
 ])

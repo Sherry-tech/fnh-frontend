@@ -2,17 +2,17 @@
   <div class="relative min-h-[600px] w-full">
     <div class="absolute z-20 flex h-full w-full flex-col items-center justify-center px-10 text-center">
       <h1 class="mb-6 text-5xl font-semibold text-secondary-500 lg:text-6xl">
-        {{ $t('Congratulations!') }}
+        {{ $t('videoInterview.desktop.done.congratulations') }}
       </h1>
       <p class="mb-8 text-base font-medium lg:mb-20 lg:text-xl">
-        {{ $t(`Now let's send your interview to the recruiter.`) }}
+        {{ $t('videoInterview.desktop.done.sendToRecruiter') }}
       </p>
       <p class="mb-10 text-sm font-medium">
-        {{ $t(`Press 'Continue' to upload your interview.`) }}
+        {{ $t('videoInterview.desktop.done.pressContinueUpload') }}
       </p>
 
       <BaseButton @click="sendApplication">
-        {{ $t('Continue') }}
+        {{ $t('videoInterview.desktop.questions.continue') }}
       </BaseButton>
     </div>
     <img class="absolute -left-72 top-0 z-10 lg:-left-60 lg:h-full" src="/images/trimming-left-abstract.png" alt="Left" />

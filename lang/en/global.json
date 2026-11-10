@@ -4,7 +4,10 @@
     "error": "Error",
     "warning": "Warning",
     "information": "Information",
-    "serverUnavailable": "The server is currently unavailable. Please try again later."
+    "serverUnavailable": "The server is currently unavailable. Please try again later.",
+    "loggedOut": "Logged out",
+    "welcome": "Welcome to Find & Hire",
+    "uploadFailed": "Upload failed"
   },
   "error": {
     "noData": "An error occurred while fetching the data."
@@ -45,6 +48,8 @@
     "delete": "Delete",
     "continue": "Continue",
     "share": "Share",
+    "reupload": "Re-upload",
+    "reupload": "Re-upload",
     "play": "Play",
     "pause": "Pause",
     "playbackPosition": "Playback position",
@@ -83,7 +88,9 @@
     "moreInfo": "More Information",
     "jobSearch": "Job Search",
     "applications": "No Application | 1 Application | {count} Applications",
-    "jobs": "No Jobs | 1 Job | {count} Jobs"
+    "jobs": "No Jobs | 1 Job | {count} Jobs",
+    "backToRecruitingSearch": "Back to recruiting search",
+    "backToCandidateManagement": "Back to candidate management"
   },
   "company": {
     "compIntro": "Company Introduction",
@@ -151,11 +158,26 @@
     "aboutTheCompany": "About the company",
     "tasks": "Tasks",
     "qualification": "Qualification",
-    "benefits": "Benefits"
+    "benefits": "Benefits",
+    "yourContact": "Your contact",
+    "recruiter": "Recruiter"
   },
   "navbar": {
     "faq": "FAQ",
     "settings": "Settings",
     "logout": "Logout"
+  },
+  "datePicker": {
+    "startPeriod": "Start period",
+    "endPeriod": "End period",
+    "to": "to"
+  },
+  "editor": {
+    "normal": "Normal",
+    "heading": "Heading {n}"
+  },
+  "media": {
+    "notDetectedTitle": "Camera or microphone not detected!",
+    "notDetectedMessage": "Please use a device that has a camera and a microphone."
   }
 }

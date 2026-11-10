@@ -5,15 +5,15 @@
         <h1 class="mb-4 text-xl font-semibold">
           {{
             isOutdated
-              ? $t('Update your browser for the optimal interview experience.')
-              : $t('You seem to be using an unsupported browser.')
+              ? $t('videoInterview.desktop.browser.updateTitle')
+              : $t('videoInterview.desktop.browser.unsupportedTitle')
           }}
         </h1>
         <p class="mb-4">
           {{
             isOutdated
-              ? $t('Make sure you are using the latest version of your browser.')
-              : $t('To get the best interview experience with Find & Hire, please use one of the following browsers.')
+              ? $t('videoInterview.desktop.browser.latestVersion')
+              : $t('videoInterview.desktop.browser.useOneOf')
           }}
         </p>
         <div class="mb-4 flex justify-between gap-4">
@@ -29,7 +29,7 @@
             <p class="mb-0">{{ browser.name }}</p>
           </a>
         </div>
-        <p>{{ $t('Or you can use our mobile app.') }}</p>
+        <p>{{ $t('videoInterview.desktop.browser.orApp') }}</p>
       </div>
     </template>
   </BaseDialog>

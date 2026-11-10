@@ -440,8 +440,7 @@ const { $dayjs } = useNuxtApp()
 const { confirm } = useConfirm()
 const { t, locale } = useI18n()
 
-// dayjs has no locale loaded in this app, so its `dddd` is always English; Intl names the
-// weekday in the UI language.
+// Intl names the weekday in the UI language (dayjs follows the locale too, via plugins/localeSync.ts).
 const weekdayName = (date: number | Date) => new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(date)
 
 const defaultProfilePic = '/user/default-pic.png'

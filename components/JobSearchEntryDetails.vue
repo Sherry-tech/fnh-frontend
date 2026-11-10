@@ -4,9 +4,9 @@
     <!-- LOCATION -->
     <JobSearchDetail :detail="job.jobLocation" icon="pi-map-marker" />
     <!-- TIME -->
-    <JobSearchDetail :detail="job.employmentType" icon="pi-calendar-clock" />
+    <JobSearchDetail :detail="translateValue(job.employmentType)" icon="pi-calendar-clock" />
     <!-- BUSINESS TYPE -->
-    <JobSearchDetail :detail="job.businessType.join(', ')" icon="pi-building" />
+    <JobSearchDetail :detail="job.businessType.map(translateValue).join(', ')" icon="pi-building" />
     <!-- DESCRIPTION -->
     <BaseAccordion
       expandIcon="pi pi-chevron-up text-secondary-500 mr-1"
@@ -53,6 +53,11 @@ defineProps<{
   job: SearchResult | AppliedJob
   index: number
 }>()
+
+// Employment type and industry arrive as the stored English values; the locale files carry them as
+// root-level keys (employmentTypes.json, industryList.json). Unknown values are shown as they are.
+const { t, te } = useI18n()
+const translateValue = (value?: string) => (value && te(value) ? t(value) : value)
 </script>
 
 <style scoped>

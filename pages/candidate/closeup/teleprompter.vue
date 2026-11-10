@@ -19,7 +19,7 @@
             <BaseButton
               severity="secondary"
               class="leading-none"
-              label="Generate Script"
+              :label="$t('candidate.closeup.generateScript')"
               :loading="generating"
               :disabled="allVideosUploaded"
               @click="triggerFilePicker"
@@ -82,7 +82,7 @@
           <div class="flex w-2/3 items-center gap-4">
             <BaseSelect
               name="language"
-              placeholder="Select language"
+              :placeholder="$t('CU.selectLanguage')"
               v-model="lang"
               :defaultValue="closeupDetails.evaluatedLanguage"
               option-value="value"
@@ -91,7 +91,7 @@
             <BaseSelect
               name="fieldOfActivity"
               :defaultValue="closeupDetails.evaluatedField"
-              placeholder="Select field of activity"
+              :placeholder="$t('CU.selectField')"
               v-model="field"
               option-value="value"
               :options="fieldsOfActivity"
@@ -124,7 +124,7 @@
                 {{ $t('CU.perfectWithAI') }}
               </h1>
               <h1 v-else class="bg-transparent text-3xl font-semibold text-black">
-                Evaluating
+                {{ $t('candidate.closeup.evaluating') }}
                 <i class="pi pi-spin pi-spinner-dotted mt-3 !block" style="font-size: 2rem"></i>
               </h1>
             </div>
@@ -136,13 +136,13 @@
               v-if="hasEvaluatedFreePrecire"
               class="absolute bottom-5 left-1/2 z-[100] -translate-x-1/2 text-center text-2xl font-semibold"
             >
-              Buy close-up AI and learn about your total impact
+              {{ $t('CU.buyCloseUpAI') }}
             </div>
             <BaseButton
               v-if="hasEvaluatedFreePrecire"
               size="large"
               class="absolute right-3 top-3 z-[100]"
-              label="Unlock now"
+              :label="$t('CU.unlockNow')"
               icon="pi pi-lock"
               iconPos="right"
               @click="showDialog = true"
@@ -156,18 +156,12 @@
                 <div class="mb-4 flex justify-center">
                   <BaseIcon class="prime text-6xl text-secondary-500 prime-info-circle" />
                 </div>
-                <h2 class="mb-4 text-2xl font-semibold">Fully featured AI evaluation</h2>
-                <p class="mb-4">
-                  If you already purchased Close-up Basic or Pro and would like to get the full evaluation, use
-                  <a href="mailto:service@find-hire.com" class="underline">service@find-hire.com</a> or the Tel. No. of
-                  the imprint, to update your product to Close-up Premium.
-                </p>
-                <p class="mb-6">
-                  In any other case, please use the button 'BUY NOW' in your Close-up dashboard and select Close-up
-                  Premium from our shop.
-                </p>
+                <h2 class="mb-4 text-2xl font-semibold">{{ $t('CU.fullAIAnalysis') }}</h2>
+                <!-- eslint-disable-next-line vue/no-v-html -->
+                <p class="mb-4" v-html="$t('candidate.closeup.premiumInfo')" />
+                <p class="mb-6">{{ $t('candidate.closeup.premiumShop') }}</p>
                 <div class="flex justify-center">
-                  <BaseButton severity="secondary" label="OK" @click="showDialog = false" />
+                  <BaseButton severity="secondary" :label="$t('global.buttons.ok')" @click="showDialog = false" />
                 </div>
               </div>
             </BaseDialog>
@@ -241,7 +235,7 @@ const onGenerateFileSelected = async (event: Event) => {
   const file = target.files?.[0]
   if (!file) return
   if (file.type !== 'application/pdf') {
-    showGenWarning({ message: 'Please select a PDF file.' })
+    showGenWarning({ message: t('candidate.closeup.selectPdfFile') })
     return
   }
   const content = await generateFromFile(file, locale.value)
@@ -264,7 +258,7 @@ const onGenerateFileSelected = async (event: Event) => {
   } catch (e) {
     console.error(e)
   }
-  showGenSuccess({ message: 'Video script generated successfully.' })
+  showGenSuccess({ message: t('candidate.closeup.scriptGenerated') })
 }
 
 const startTeleprompter = async ({
@@ -380,8 +374,8 @@ const evaluate = async () => {
     const res = await confirm({
       message:
         singleEvaluation.value && closeupDetails.value?.closeUpEnrollType !== 'Premium'
-          ? 'Would you like to start the free AI-evaluation now?'
-          : `Would you like to start the complete AI-evaluation now? \n${attempts.value} ${attempts.value > 1 ? 'attempts left' : 'attempt left'}`,
+          ? t('CU.startAIAnalysis')
+          : `${t('CU.startCompleteAI')} \n${t('candidate.closeup.attemptsLeft', attempts.value)}`,
     })
     if (res.rejected) return
 

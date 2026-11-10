@@ -10,10 +10,10 @@
       >
         <BaseProgressSpinner style="width: 2.5rem; height: 2.5rem" strokeWidth="4" />
         <p class="text-sm font-semibold text-surface-700">
-          {{ $t('Your profile video is being processed') }}
+          {{ $t('candidate.dashboard.profile.videoProcessing') }}
         </p>
         <p class="text-xs text-surface-500">
-          {{ $t('It will appear here automatically. You can keep using the platform in the meantime.') }}
+          {{ $t('candidate.dashboard.profile.videoProcessingHint') }}
         </p>
       </div>
       <ProfileVideoPlayer
@@ -35,7 +35,11 @@
             <BaseIcon
               class="cursor-pointer text-2xl prime-arrow-left"
               @click="$router.back()"
-              v-tooltip.top="params.fromRS ? 'Back to recruiting search' : 'Back to candidate management'"
+              v-tooltip.top="
+                params.fromRS
+                  ? $t('global.general.backToRecruitingSearch')
+                  : $t('global.general.backToCandidateManagement')
+              "
             />
           </div>
           <div class="flex flex-col items-start justify-start gap-2 xl:flex-row xl:items-center">
