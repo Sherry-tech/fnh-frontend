@@ -30,13 +30,13 @@
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-1.5">
               <BaseIcon
-                v-tooltip.top="'Edit'"
+                v-tooltip.top="$t('global.general.edit')"
                 v-if="data.JobAd.length || data.JobCode.length"
                 @click="navigateToJobEdit(data)"
                 class="cursor-pointer text-sm prime-pencil"
               />
               <BaseIcon
-                v-tooltip.top="'Create'"
+                v-tooltip.top="$t('jobManagement.create')"
                 v-else
                 @click="navigateToJobEdit(data, true)"
                 class="cursor-pointer text-sm prime-external-link"
@@ -59,7 +59,7 @@
                  icons that was hard to aim at, so keep them a comfortable click apart. -->
             <div class="flex items-center justify-center gap-4">
               <i
-                v-tooltip.top="'Edit'"
+                v-tooltip.top="$t('global.general.edit')"
                 class="pi pi-pencil cursor-pointer"
                 @click="navigateToJobEdit(data)"
                 style="font-size: 1rem"
@@ -75,11 +75,11 @@
                 v-if="data.JobCode.length"
                 class="pi pi-download cursor-pointer"
                 style="font-size: 1rem"
-                v-tooltip.top="'Download QR Code'"
+                v-tooltip.top="$t('jobManagement.downloadQRCode')"
                 @click="openJobCodeDialog(data)"
               />
               <i
-                v-tooltip.top="'Open candidate Management'"
+                v-tooltip.top="$t('jobManagement.openCandidateManagement')"
                 class="pi pi-users cursor-pointer"
                 @click="navigateToCM(data)"
                 style="font-size: 1rem"
@@ -100,7 +100,7 @@
           <template #options="{ data, index }">
             <div class="flex items-center justify-center gap-2">
               <i
-                v-tooltip.top="'Open candidate Management'"
+                v-tooltip.top="$t('jobManagement.openCandidateManagement')"
                 class="pi pi-users cursor-pointer"
                 @click="navigateToCM(data)"
                 style="font-size: 1rem"
@@ -126,8 +126,18 @@
         <BaseTable :tableData="mappedArchivedList" :columns="expiredColumns">
           <template #options="{ data, index }">
             <div class="flex items-center gap-1.5">
-              <i class="pi pi-pencil cursor-pointer" @click="navigateToJobEdit(data)" style="font-size: 1rem" />
-              <i class="pi pi-users cursor-pointer" @click="navigateToCM(data)" style="font-size: 1rem" />
+              <i
+                v-tooltip.top="$t('global.general.edit')"
+                class="pi pi-pencil cursor-pointer"
+                style="font-size: 1rem"
+                @click="navigateToJobEdit(data)"
+              />
+              <i
+                v-tooltip.top="$t('jobManagement.openCandidateManagement')"
+                class="pi pi-users cursor-pointer"
+                style="font-size: 1rem"
+                @click="navigateToCM(data)"
+              />
               <i class="pi pi-trash cursor-pointer" style="font-size: 1rem" />
             </div>
           </template>
@@ -248,14 +258,16 @@ watch(locale, newVal => {
 
 const { handleSubmit, setValues } = useForm({
   validationSchema: toTypedSchema(
+    // The contact-form messages live under JAInfo.validation in lang/<code>/jobManagement.json;
+    // `jobManagement.validation.*` does not exist, so the raw key path used to show as the error.
     yup.object({
-      name: yup.string().required(t('jobManagement.validation.nameRequired')),
+      name: yup.string().required(t('jobManagement.JAInfo.validation.nameRequired')),
       email: yup
         .string()
-        .email(t('jobManagement.validation.emailInvalid'))
-        .required(t('jobManagement.validation.emailRequired')),
-      phone: yup.string().required(t('jobManagement.validation.phoneRequired')),
-      message: yup.string().required(t('jobManagement.validation.messageRequired')),
+        .email(t('jobManagement.JAInfo.validation.emailInvalid'))
+        .required(t('jobManagement.JAInfo.validation.emailRequired')),
+      phone: yup.string().required(t('jobManagement.JAInfo.validation.phoneRequired')),
+      message: yup.string().required(t('jobManagement.JAInfo.validation.messageRequired')),
     }),
   ),
 })

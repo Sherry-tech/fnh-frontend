@@ -3,10 +3,10 @@
     <div class="mt-4 rounded-lg bg-white">
       <form @submit.prevent="send">
         <div class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5">
-          <label for="to" class="text-right font-medium">To:</label>
+          <label for="to" class="text-right font-medium">{{ $t('To:') }}</label>
           <BaseInput id="to" v-model="email" :readonly="emailReadonly" :placeholder="$t('Enter email address')" />
 
-          <label for="subject" class="text-right font-medium">Subject:</label>
+          <label for="subject" class="text-right font-medium">{{ $t('Subject:') }}</label>
           <div class="relative">
             <BaseInput id="subject" v-model="subject" :placeholder="$t('Enter subject')" class="pr-10" />
             <BaseIcon
@@ -28,10 +28,10 @@
 
         <div class="mt-6 flex items-center justify-end gap-3">
           <BaseButton type="button" class="btn btn-secondary" @click="handleCancel">
-            {{ $t('Cancel') }}
+            {{ $t('global.general.cancel') }}
           </BaseButton>
           <BaseButton severity="secondary" type="submit" class="btn btn-primary" :disabled="loading">
-            {{ $t('Send') }}
+            {{ $t('global.general.send') }}
             <Icon v-if="loading" name="line-md:loading-twotone-loop" class="ml-2" />
           </BaseButton>
         </div>
@@ -46,6 +46,7 @@ const route = useRoute()
 const router = useRouter()
 const emailStore = useEmailStore()
 const { showSuccess } = useMetruToast()
+const { t } = useI18n()
 const { subjectText, aiReply } = storeToRefs(emailStore)
 
 const files = ref([])
@@ -73,7 +74,7 @@ const send = async () => {
 
     await emailStore.sendEmail(formData)
     showSuccess({
-      message: 'Email was sent successfully!',
+      message: t('Email was sent successfully!'),
     })
     router.push({ name: 'recruiter-emails-list' })
   } catch (e) {

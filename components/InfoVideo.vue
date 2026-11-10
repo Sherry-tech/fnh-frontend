@@ -1,7 +1,7 @@
 <template>
   <i
     class="iconify cursor-pointer text-2xl text-surface-400 prime-info-circle"
-    v-tooltip.top="'Click here for an info video'"
+    v-tooltip.top="$t('CU.clickInfoVideo')"
     @click="isModalVisible = true"
   />
   <BaseDialog

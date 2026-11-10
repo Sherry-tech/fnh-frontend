@@ -105,5 +105,92 @@
       "docNameRequired": "Dokumentname ist erforderlich",
       "docNameExists": "Dokumentname existiert bereits"
     }
+  },
+  "sidebar": {
+    "businessProfile": "Business Profile",
+    "jobManagement": "Jobmanagement",
+    "recruitingSearch": "Recruiting Search",
+    "inbox": "Nachrichten",
+    "products": "Produkte",
+    "showroom": "Showroom",
+    "progressFlow": "Progressflow",
+    "email": "E-Mail"
+  },
+  "products": {
+    "steps": {
+      "product": "Produkt",
+      "purchase": "Kauf",
+      "payment": "Zahlung"
+    },
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "pricePerMonth": "{price} €/Monat",
+    "selectUsers": "Benutzer auswählen",
+    "userCount": "{count} Benutzer | {count} Benutzer",
+    "moreThanTenUsers": ">10 Benutzer",
+    "buy": "KAUFEN",
+    "contactSales": "Vertrieb kontaktieren",
+    "monthlySubscriptionFor": "Ihr monatliches Abonnement für {count} Benutzer | Ihr monatliches Abonnement für {count} Benutzer",
+    "yearlySubscriptionFor": "Ihr jährliches Abonnement für {count} Benutzer | Ihr jährliches Abonnement für {count} Benutzer",
+    "subscriptionEndDate": "Enddatum des Abonnements:",
+    "subscriptionCancelled": "Sie haben Ihr Abonnement gekündigt.",
+    "cancelAnytimeMonth": "Sie können Ihr Abonnement jederzeit online kündigen. Es läuft jedoch bis zum Ende des Abonnementmonats weiter.",
+    "cancelAnytimeYear": "Sie können Ihr Abonnement jederzeit online kündigen. Es läuft jedoch bis zum Ende des Abonnementjahres weiter.",
+    "autoRenewal": "Wenn Sie nicht kündigen, wird das Abonnement automatisch verlängert.",
+    "unsubscribe": "KÜNDIGEN",
+    "endSubscriptionConfirm": "Sind Sie sicher, dass Sie Ihr Abonnement beenden möchten?",
+    "subscriptionCanceledTitle": "Abonnement gekündigt",
+    "subscriptionCanceledMessage": "Sie haben Ihr Abonnement gekündigt. Wir möchten Ihnen dafür danken, dass Sie unser Produkt zur Erreichung Ihrer Rekrutierungsziele genutzt haben.",
+    "subscriptionSuccess": "Abonnement erfolgreich abgeschlossen. Vielen Dank für Ihr Abonnement!",
+    "contactSalesMessage": "Ich möchte {product} für mehr als {count} Benutzer kaufen.",
+    "namePlaceholder": "Name",
+    "emailPlaceholder": "E-Mail",
+    "phonePlaceholder": "Ihre Festnetz- oder Mobilfunknummer",
+    "messagePlaceholder": "Ihre Nachricht",
+    "messageSent": "Ihre Nachricht wurde erfolgreich gesendet.",
+    "features": {
+      "jobAdPlus": {
+        "createJobvideo": "Erstellen Sie ein professionelles Jobvideo",
+        "reachCandidates": "Viele Kandidaten erreichen und überzeugen",
+        "linkToJobAd": "Verknüpfen Sie diese direkt mit Ihrer Stellenanzeige",
+        "manageApplicants": "Verwalten Sie Ihre Bewerber mit unserem dynamischen ATS",
+        "inviteToInterview": "Laden Sie Kandidaten zu Ihrem zeitversetzten Video-Interview ein",
+        "compareCandidates": "Vergleichen Sie Kandidaten und finden Sie Talente",
+        "flatrateJobvideo": "Flatrate Jobvideo",
+        "flatrateJobcode": "Flatrate Jobcode"
+      },
+      "jobcodePro": {
+        "jobAdPlusPackage": "Alles aus dem JobAd + Paket",
+        "communicationProfile": "Erhalten Sie ein KI-generiertes Kommunikationsprofil Ihrer Bewerber",
+        "skillsPicture": "Verschaffen Sie sich ein klares Bild von den Fähigkeiten Ihrer Bewerber",
+        "fieldOfActivity": "Nutzen Sie den Tätigkeitsbereich, um Kandidaten besser vergleichen zu können",
+        "objectivity": "Erhöhen Sie Ihre Objektivität, um noch angemessenere Entscheidungen zu treffen",
+        "flatrateAssessment": "Flatrate KI-Bewertung"
+      },
+      "recruitingSearch": {
+        "globalRecruiting": "Globales Recruiting!",
+        "talentPool": "Neuer Talentpool für Ihr Recruiting",
+        "competitiveAdvantage": "Vorteil gegenüber Mitbewerbern",
+        "matching": "Schnelles und einfaches Matching",
+        "culturalFit": "Cultural Fit sofort erkennbar",
+        "personality": "Persönlichkeit und Sprache direkt erkennbar",
+        "timeSaving": "Enorme Zeitersparnis",
+        "chat": "Chatten Sie direkt mit Kandidaten",
+        "videoInterview": "Kandidaten können zu einem Video-Interview eingeladen werden",
+        "recruiterAccess": "Zugang für alle Recruiter in Ihrem Unternehmen",
+        "compareCandidates": "Vergleichen Sie Kandidaten besser",
+        "jobcode": "+ Jobcode"
+      }
+    },
+    "orderSummary": {
+      "title": "Bestellübersicht",
+      "subscription": "Abonnement",
+      "monthlyNet": "monatlich netto",
+      "yearlyNet": "jährlich netto",
+      "rebate": "Rabatt",
+      "addedTax": "Mehrwertsteuer",
+      "monthlyFee": "Monatsgebühr",
+      "yearlyFee": "Jahresgebühr"
+    }
   }
 }

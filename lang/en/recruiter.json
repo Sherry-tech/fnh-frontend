@@ -105,5 +105,92 @@
       "docNameRequired": "Document name is required",
       "docNameExists": "Document name already exists"
     }
+  },
+  "sidebar": {
+    "businessProfile": "Business Profile",
+    "jobManagement": "Job Management",
+    "recruitingSearch": "Recruiting Search",
+    "inbox": "Inbox",
+    "products": "Products",
+    "showroom": "Showroom",
+    "progressFlow": "Progressflow",
+    "email": "Email"
+  },
+  "products": {
+    "steps": {
+      "product": "Product",
+      "purchase": "Purchase",
+      "payment": "Payment"
+    },
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "pricePerMonth": "{price} €/month",
+    "selectUsers": "Select users",
+    "userCount": "{count} user | {count} users",
+    "moreThanTenUsers": ">10 users",
+    "buy": "BUY",
+    "contactSales": "Contact sales",
+    "monthlySubscriptionFor": "Your monthly subscription for {count} user | Your monthly subscription for {count} users",
+    "yearlySubscriptionFor": "Your yearly subscription for {count} user | Your yearly subscription for {count} users",
+    "subscriptionEndDate": "Subscription end date:",
+    "subscriptionCancelled": "You have cancelled your subscription.",
+    "cancelAnytimeMonth": "You can cancel your subscription online at any time. However, it will continue until the end of the subscription month.",
+    "cancelAnytimeYear": "You can cancel your subscription online at any time. However, it will continue until the end of the subscription year.",
+    "autoRenewal": "If you do not cancel, the subscription will be renewed by default.",
+    "unsubscribe": "UNSUBSCRIBE",
+    "endSubscriptionConfirm": "Are you sure you want to end your subscription?",
+    "subscriptionCanceledTitle": "Subscription canceled",
+    "subscriptionCanceledMessage": "You have cancelled your subscription. We'd like to thank you for using our product to meet your recruiting goals.",
+    "subscriptionSuccess": "Subscription successful. Thank you for subscribing!",
+    "contactSalesMessage": "I would like to buy {product} for more than {count} users.",
+    "namePlaceholder": "Name",
+    "emailPlaceholder": "Email",
+    "phonePlaceholder": "Your landline or mobile phone number",
+    "messagePlaceholder": "Your message",
+    "messageSent": "Your message has been sent successfully.",
+    "features": {
+      "jobAdPlus": {
+        "createJobvideo": "Create a professional Jobvideo",
+        "reachCandidates": "Reach and convince a lot of candidates",
+        "linkToJobAd": "Link them directly to your job offer Ad",
+        "manageApplicants": "Manage your applicants with our dynamic ATS",
+        "inviteToInterview": "Invite candidates to your time-shifted video interview",
+        "compareCandidates": "Compare candidates and find talents",
+        "flatrateJobvideo": "Flatrate Jobvideo",
+        "flatrateJobcode": "Flatrate Jobcode"
+      },
+      "jobcodePro": {
+        "jobAdPlusPackage": "All job ads + package",
+        "communicationProfile": "Get an AI-generated communication profile of your applicants",
+        "skillsPicture": "Get a clear picture of the skills of your applicants",
+        "fieldOfActivity": "Use the field of activity to better compare candidates",
+        "objectivity": "Increase your objectivity to make even more appropriate decisions",
+        "flatrateAssessment": "Flat rate AI assessment"
+      },
+      "recruitingSearch": {
+        "globalRecruiting": "Global recruiting!",
+        "talentPool": "New talent pool for your recruiting",
+        "competitiveAdvantage": "Advantage over competitors",
+        "matching": "Fast and easy matching",
+        "culturalFit": "Cultural Fit immediately recognizable",
+        "personality": "Personality and language directly apparent",
+        "timeSaving": "Huge time saving",
+        "chat": "Chat directly with candidates",
+        "videoInterview": "Candidates can be invited to a video interview",
+        "recruiterAccess": "Access for all recruiters in your company",
+        "compareCandidates": "Compare candidates better",
+        "jobcode": "+ Jobcode"
+      }
+    },
+    "orderSummary": {
+      "title": "Order Summary",
+      "subscription": "Subscription",
+      "monthlyNet": "monthly net",
+      "yearlyNet": "yearly net",
+      "rebate": "Rebate",
+      "addedTax": "Added tax",
+      "monthlyFee": "monthly fee",
+      "yearlyFee": "yearly fee"
+    }
   }
 }

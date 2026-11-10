@@ -31,7 +31,7 @@
               <div class="text-center">
                 <h1 class="text-xl font-semibold">{{ firstName }} {{ lastName }}</h1>
                 <p class="mx-auto mt-2 w-fit rounded-lg border border-surface-500 px-3 py-1 leading-5">
-                  {{ userType }}
+                  {{ roleLabel }}
                 </p>
               </div>
             </span>
@@ -45,7 +45,7 @@
               activeClass="border-l-4 border-secondary-500 text-secondary-500"
             >
               <a :href="href" v-bind="props.action" @click="navigate">
-                <template v-if="userType === 'Recruiter' && item.label === 'Progressflow'">
+                <template v-if="userType === 'Recruiter' && item.id === 'progressFlow'">
                   <PrimeOverlayBadge :value="recentActivityCount" size="small">
                     <BaseIcon :class="item.icon" class="text-3xl" />
                   </PrimeOverlayBadge>
@@ -79,8 +79,11 @@
 import defaultImg from '/user/default-pic.png'
 
 const { recentActivityCount } = storeToRefs(usePFStore())
+const { t } = useI18n()
 
 type MenuItem = {
+  /** Locale-independent handle (the recruiter menu sets it); match on this, never on `label`. */
+  id?: string
   label: string
   icon: string
   route?: string
@@ -94,4 +97,11 @@ const sidebarProps = defineProps<{
   userType?: string
   profilePic?: string
 }>()
+
+// `userType` is the role value from the auth store ('Candidate' | 'Recruiter'), not display text.
+const roleLabel = computed(() => {
+  if (sidebarProps.userType === 'Recruiter') return t('global.roles.recruiter')
+  if (sidebarProps.userType === 'Candidate') return t('global.roles.candidate')
+  return sidebarProps.userType
+})
 </script>

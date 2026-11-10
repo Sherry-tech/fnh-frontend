@@ -23,20 +23,37 @@
       :style="{ width: '50vw' }"
       :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
     >
-      <h2 class="mb-2 pl-4 text-2xl font-bold">Contact sales</h2>
+      <h2 class="mb-2 pl-4 text-2xl font-bold">{{ $t('recruiter.products.contactSales') }}</h2>
       <form @submit.prevent="sendContactMail" class="space-y-4 p-4">
-        <BaseInput name="name" type="text" v-model="contactName" readonly placeholder="Name" />
-        <BaseInput name="email" type="email" v-model="contactEmail" readonly placeholder="Email" />
         <BaseInput
+          v-model="contactName"
+          name="name"
+          type="text"
+          readonly
+          :placeholder="$t('recruiter.products.namePlaceholder')"
+        />
+        <BaseInput
+          v-model="contactEmail"
+          name="email"
+          type="email"
+          readonly
+          :placeholder="$t('recruiter.products.emailPlaceholder')"
+        />
+        <BaseInput
+          v-model="contactPhone"
           name="telephone"
           type="text"
-          v-model="contactPhone"
-          placeholder="Your landline or mobile phone number"
+          :placeholder="$t('recruiter.products.phonePlaceholder')"
         />
-        <BaseTextarea name="message" v-model="contactMessage" rows="5" placeholder="Your message" />
+        <BaseTextarea
+          v-model="contactMessage"
+          name="message"
+          rows="5"
+          :placeholder="$t('recruiter.products.messagePlaceholder')"
+        />
         <div class="flex justify-end space-x-2">
-          <BaseButton type="button" @click="showContact = false"> Cancel </BaseButton>
-          <BaseButton severity="secondary" type="submit">Send</BaseButton>
+          <BaseButton type="button" @click="showContact = false">{{ $t('global.general.cancel') }}</BaseButton>
+          <BaseButton severity="secondary" type="submit">{{ $t('global.general.send') }}</BaseButton>
         </div>
       </form>
     </BaseDialog>
@@ -58,6 +75,7 @@ const authStore = useAuthStore()
 const recruiterStore = useRecruiterStore()
 const productStore = useProductStore()
 const { showSuccess } = useMetruToast()
+const { t } = useI18n()
 
 const { products } = storeToRefs(productStore)
 const { recruiterInfo } = storeToRefs(recruiterStore)
@@ -146,7 +164,7 @@ const sendContactMail = async () => {
     }
     await authStore.sendMail(payload)
     showContact.value = false
-    showSuccess({ message: 'Your message has been sent successfully.' })
+    showSuccess({ message: t('recruiter.products.messageSent') })
   } catch (error) {
     console.error('Failed to send mail:', error)
   }

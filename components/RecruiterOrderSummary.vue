@@ -9,33 +9,49 @@
       <!-- Order Summary Content -->
       <div class="px-8 py-6">
         <div class="text-center text-2xl font-bold text-primary-500">{{ planName }}</div>
-        <div class="mb-6 text-center text-2xl font-bold text-secondary-500">Order Summary</div>
+        <div class="mb-6 text-center text-2xl font-bold text-secondary-500">
+          {{ $t('recruiter.products.orderSummary.title') }}
+        </div>
         <div class="mb-1 flex items-center justify-between">
           <div class="text-xl font-medium text-secondary-500">{{ planName }}</div>
           <div class="text-xl font-medium text-secondary-500">{{ totalPrice.toFixed(2) }} €</div>
         </div>
-        <div class="mb-4 border-b border-gray-700 pb-1 text-sm text-gray-400">Subscription</div>
+        <div class="mb-4 border-b border-gray-700 pb-1 text-sm text-gray-400">
+          {{ $t('recruiter.products.orderSummary.subscription') }}
+        </div>
         <div class="mb-1 flex justify-between text-gray-700">
-          <span class="text-base">monthly net</span>
+          <span class="text-base">
+            {{
+              isYearly
+                ? $t('recruiter.products.orderSummary.yearlyNet')
+                : $t('recruiter.products.orderSummary.monthlyNet')
+            }}
+          </span>
           <span class="text-base">{{ netPrice.toFixed(2) }} €</span>
         </div>
         <div class="mb-2 flex justify-between text-gray-700">
-          <span class="text-base">Rebate</span>
+          <span class="text-base">{{ $t('recruiter.products.orderSummary.rebate') }}</span>
           <span class="text-base">{{ discount.toFixed(2) }} €</span>
         </div>
         <div class="mb-2 flex justify-between text-gray-700">
-          <span class="text-base">Added tax</span>
+          <span class="text-base">{{ $t('recruiter.products.orderSummary.addedTax') }}</span>
           <span class="text-base">{{ tax.toFixed(2) }} €</span>
         </div>
         <div class="mb-4 flex justify-between text-gray-700">
-          <span class="text-base">monthly fee</span>
+          <span class="text-base">
+            {{
+              isYearly
+                ? $t('recruiter.products.orderSummary.yearlyFee')
+                : $t('recruiter.products.orderSummary.monthlyFee')
+            }}
+          </span>
           <span class="text-base">{{ totalPrice.toFixed(2) }} €</span>
         </div>
 
         <div class="mt-8 flex justify-between">
-          <BaseButton size="small" @click="handleBack"> Back </BaseButton>
+          <BaseButton size="small" @click="handleBack">{{ $t('global.general.back') }}</BaseButton>
           <BaseButton severity="secondary" size="small" @click="startSubscription" :disabled="loading">
-            <span v-if="!loading">BUY</span>
+            <span v-if="!loading">{{ $t('recruiter.products.buy') }}</span>
           </BaseButton>
         </div>
       </div>
@@ -75,6 +91,10 @@ onMounted(() => {
 const planName = computed(() => {
   return selectedPlan.value?.name || 'Jobcode Pro'
 })
+
+// `price` is the amount for the chosen interval (RecruiterProductCard `priceTab`), so a yearly
+// plan must not be labelled as a monthly fee.
+const isYearly = computed(() => selectedPlan.value?.interval === 'yearly')
 
 const handleBack = () => {
   productStore.updateStep('product')

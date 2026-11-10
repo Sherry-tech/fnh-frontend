@@ -31,7 +31,7 @@ const activeStep = computed(() => stepMap[step.value] || 1)
             >
               <i class="pi pi-shop" />
             </span>
-            <span class="text-gray-500"> Product </span>
+            <span class="text-gray-500">{{ $t('recruiter.products.steps.product') }}</span>
           </button>
           <Divider />
         </div>
@@ -50,7 +50,7 @@ const activeStep = computed(() => stepMap[step.value] || 1)
             >
               <i class="pi pi-shopping-cart" />
             </span>
-            <span class="text-gray-500"> Purchase </span>
+            <span class="text-gray-500">{{ $t('recruiter.products.steps.purchase') }}</span>
           </button>
           <Divider />
         </div>
@@ -69,7 +69,7 @@ const activeStep = computed(() => stepMap[step.value] || 1)
             >
               <i class="pi pi-money-bill" />
             </span>
-            <span class="text-gray-500"> Payment </span>
+            <span class="text-gray-500">{{ $t('recruiter.products.steps.payment') }}</span>
           </button>
         </div>
       </BaseStep>

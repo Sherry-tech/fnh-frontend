@@ -44,12 +44,12 @@
               v-if="data.JobCode.length"
               class="pi pi-download cursor-pointer"
               style="font-size: 1rem"
-              v-tooltip.top="'Download QR Code'"
+              v-tooltip.top="t('jobManagement.downloadQRCode')"
               @click="openJobCodeDialog(data)"
             />
             <i
               class="pi pi-users cursor-pointer"
-              v-tooltip.top="'Open candidate Management'"
+              v-tooltip.top="t('jobManagement.openCandidateManagement')"
               @click="navigateToCM(data)"
               style="font-size: 1rem"
             />

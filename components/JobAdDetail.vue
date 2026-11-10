@@ -24,7 +24,7 @@
           class="mb-4 flex items-center gap-2 text-sm text-secondary-500 hover:underline"
           @click="router.push('/jobs')"
         >
-          <i class="pi pi-arrow-left text-xs" />Back to job search
+          <i class="pi pi-arrow-left text-xs" />{{ $t('global.jobAd.backToJobSearch') }}
         </button>
 
         <h1 class="text-2xl font-semibold leading-tight lg:text-3xl">{{ jobAdDetail.jobTitle }}</h1>
@@ -57,12 +57,12 @@
           <BaseButton
             v-if="!isRecruiter"
             icon="pi pi-envelope"
-            :label="hasApplied ? 'Application sent' : $t('global.candidate.sendApplication')"
+            :label="hasApplied ? $t('global.jobAd.applicationSent') : $t('global.candidate.sendApplication')"
             :disabled="hasApplied"
             @click="handleApply"
           />
           <NuxtLink :to="`/jobs?companyName=${companyName}`" class="text-sm text-secondary-500 hover:underline">
-            All jobs of {{ companyName }}
+            {{ $t('global.jobAd.allJobsOf', { company: companyName }) }}
             <i class="pi pi-arrow-up-right text-xs text-secondary-500" />
           </NuxtLink>
         </div>
@@ -122,11 +122,11 @@
 
           <dl class="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm">
             <div v-if="employeeCount" class="flex items-baseline justify-between gap-3">
-              <dt class="text-gray-500">Employees</dt>
+              <dt class="text-gray-500">{{ $t('global.jobAd.employees') }}</dt>
               <dd class="text-right font-medium">{{ employeeCount }}</dd>
             </div>
             <div v-if="openPositions" class="flex items-baseline justify-between gap-3">
-              <dt class="text-gray-500">Open jobs</dt>
+              <dt class="text-gray-500">{{ $t('global.jobAd.openJobs') }}</dt>
               <dd class="text-right font-medium">{{ openPositions }}</dd>
             </div>
           </dl>
@@ -135,7 +135,7 @@
 
       <BaseCard v-if="generalInfo.length">
         <template #content>
-          <p class="mb-4 border-b border-primary-500 pb-2 text-lg font-medium">At a glance</p>
+          <p class="mb-4 border-b border-primary-500 pb-2 text-lg font-medium">{{ $t('global.jobAd.atAGlance') }}</p>
           <dl class="grid grid-cols-2 gap-x-4 gap-y-4">
             <div v-for="info in generalInfo" :key="info.name" class="min-w-0">
               <dt class="text-xs uppercase tracking-wide text-gray-500">{{ info.name }}</dt>
@@ -150,10 +150,8 @@
           <div class="flex items-center gap-4">
             <BaseImage :src="qrCode" preview alt="qr-code" pt:root="block shrink-0" pt:image="h-24 w-24 rounded-md" />
             <div>
-              <p class="font-semibold">Start the job interview</p>
-              <p class="mt-1 text-sm text-gray-500">
-                Scan the job code with the Find &amp; Hire app to begin right away.
-              </p>
+              <p class="font-semibold">{{ $t('global.jobAd.startInterview') }}</p>
+              <p class="mt-1 text-sm text-gray-500">{{ $t('global.jobAd.scanJobCode') }}</p>
             </div>
           </div>
         </template>
@@ -182,6 +180,12 @@ import type { JobAdDetail } from '~/ts/types/job.types'
 import noLogo from '~/assets/images/company/no-logo.png'
 
 const { getJobAdById } = useJobStore()
+const { t, te } = useI18n()
+const { employmentTypes } = useEmploymentTypes()
+const { careerStages } = useCareerStage()
+const { graduationTypes } = useGraduationTypes()
+const { industryList } = useIndustryList()
+const { positionName } = usePositionLevels()
 const loading = ref<boolean>(false)
 const router = useRouter()
 const BFStore = useBusinessProfileStore()
@@ -236,14 +240,28 @@ const hasApplied = computed(
 const salary = computed(() => {
   const amount = jobAdDetail.value?.salary?.trim()
   if (!amount) return ''
-  return jobAdDetail.value?.salaryType ? `${amount} per ${jobAdDetail.value.salaryType}` : amount
+  const period = jobAdDetail.value?.salaryType
+  // 'month' / 'year' are the only values the job ad form offers (RecruiterJobAdInfo `salaryTypes`).
+  if (period === 'month') return t('global.jobAd.salaryPerMonth', { amount })
+  if (period === 'year') return t('global.jobAd.salaryPerYear', { amount })
+  return period ? `${amount} per ${period}` : amount
 })
+
+// The ad stores the canonical (English) dropdown value; show the matching option's label, which is
+// already in the viewer's language. Values that are no option any more (older data, e.g. a
+// lower-case "Professional experienced") still get a direct message lookup, else show as stored.
+const translateValue = (value?: string) => (value && te(value) ? t(value) : value)
+const optionLabel = (options: { label: string; value: string }[], value?: string) =>
+  options.find(option => option.value === value)?.label ?? translateValue(value)
+
+const employmentType = computed(() => optionLabel(employmentTypes.value, jobAdDetail.value?.employmentType))
+const careerStage = computed(() => optionLabel(careerStages.value, jobAdDetail.value?.careerStage))
 
 const highlights = computed(() =>
   [
     { icon: 'pi-map-marker', label: jobAdDetail.value?.jobLocation },
-    { icon: 'pi-calendar-clock', label: jobAdDetail.value?.employmentType },
-    { icon: 'pi-briefcase', label: jobAdDetail.value?.careerStage },
+    { icon: 'pi-calendar-clock', label: employmentType.value },
+    { icon: 'pi-briefcase', label: careerStage.value },
     { icon: 'pi-wallet', label: salary.value },
   ].filter(highlight => !!highlight.label),
 )
@@ -252,19 +270,27 @@ const highlights = computed(() =>
 // placeholders is what made the old grid read as unfinished.
 const generalInfo = computed(() =>
   [
-    { name: 'Employment type', details: jobAdDetail.value?.employmentType },
-    { name: 'Position', details: jobAdDetail.value?.position },
-    { name: 'Career stage', details: jobAdDetail.value?.careerStage },
-    { name: 'Graduation', details: jobAdDetail.value?.graduationType },
+    { name: t('global.jobAd.employmentType'), details: employmentType.value },
+    { name: t('global.jobAd.position'), details: positionName(jobAdDetail.value?.position) },
+    { name: t('global.jobAd.careerStage'), details: careerStage.value },
     {
-      name: 'Field of activity',
+      name: t('global.jobAd.graduation'),
+      details: optionLabel(graduationTypes.value, jobAdDetail.value?.graduationType),
+    },
+    {
+      name: t('global.jobAd.fieldOfActivity'),
+      // Field-of-activity values were saved in whichever language the recruiter used, so only
+      // translate the ones that are message keys.
       details: Array.isArray(jobAdDetail.value?.fieldOfActivity)
-        ? jobAdDetail.value.fieldOfActivity.join(', ')
+        ? jobAdDetail.value.fieldOfActivity.map(translateValue).join(', ')
         : undefined,
     },
-    { name: 'Industry', details: jobAdDetail.value?.businessType?.[0] },
-    { name: 'Location', details: jobAdDetail.value?.jobLocation },
-    { name: 'Salary', details: salary.value },
+    {
+      name: t('global.jobAd.industry'),
+      details: optionLabel(industryList.value, jobAdDetail.value?.businessType?.[0]),
+    },
+    { name: t('global.jobAd.location'), details: jobAdDetail.value?.jobLocation },
+    { name: t('global.jobAd.salary'), details: salary.value },
   ].filter(info => !!info.details?.trim()),
 )
 
@@ -282,12 +308,14 @@ const hasContent = (html?: string) =>
 const contentSections = computed(() =>
   [
     {
-      title: companyName.value ? `About ${companyName.value}` : 'About the company',
+      title: companyName.value
+        ? t('global.jobAd.aboutCompany', { company: companyName.value })
+        : t('global.jobAd.aboutTheCompany'),
       body: ensureRichText(jobAdDetail.value?.presentYourCompany),
     },
-    { title: 'Tasks', body: ensureRichText(jobAdDetail.value?.taskDescription) },
-    { title: 'Qualification', body: ensureRichText(jobAdDetail.value?.requiredQualification) },
-    { title: 'Benefits', body: ensureRichText(jobAdDetail.value?.employeeBenefits) },
+    { title: t('global.jobAd.tasks'), body: ensureRichText(jobAdDetail.value?.taskDescription) },
+    { title: t('global.jobAd.qualification'), body: ensureRichText(jobAdDetail.value?.requiredQualification) },
+    { title: t('global.jobAd.benefits'), body: ensureRichText(jobAdDetail.value?.employeeBenefits) },
   ].filter(section => hasContent(section.body)),
 )
 

@@ -30,6 +30,7 @@ const { recruiterInfo, isCI } = storeToRefs(recStore)
 const pfStrore = usePFStore()
 let intervalId: NodeJS.Timeout
 const { applyCIColor, applyDefaultColor } = useCIStyle()
+const { t } = useI18n()
 
 onBeforeMount(async () => {
   let recInfo: Awaited<ReturnType<typeof recStore.getInfo>>
@@ -62,58 +63,58 @@ onUnmounted(() => {
   if (intervalId) clearInterval(intervalId)
 })
 
+// `id` is the stable handle: the CI filter below and the Sidebar's Progressflow badge match on it,
+// and it is the i18n key of the label (`recruiter.sidebar.<id>`), so translating never breaks either.
 const sidebarProps = ref([
   {
-    label: 'Business Profile',
+    id: 'businessProfile',
     icon: 'prime-building',
     route: '/recruiter/businessProfile/aboutUs',
   },
   {
-    label: 'Job Management',
+    id: 'jobManagement',
     icon: 'prime-list-check',
     route: '/recruiter/jobManagement',
   },
   {
-    label: 'Recruiting Search',
+    id: 'recruitingSearch',
     icon: 'prime-search',
     route: '/recruiter/recruitingSearch/search',
   },
   {
-    label: 'Inbox',
+    id: 'inbox',
     route: '/messages',
     icon: 'prime-comments',
   },
   {
-    label: 'Products',
+    id: 'products',
     icon: 'prime-clone',
     route: '/recruiter/products',
   },
   {
-    label: 'Showroom',
+    id: 'showroom',
     icon: 'prime-database',
     route: '/recruiter/showroom',
   },
   {
-    label: 'Progressflow',
+    id: 'progressFlow',
     icon: 'prime-bell',
     route: '/recruiter/progressFlow',
   },
   {
-    label: 'Email',
+    id: 'email',
     icon: 'prime-envelope',
     route: '/recruiter/emails/list',
   },
 ])
 
 const menuItems = computed(() => {
-  const menu = sidebarProps.value
-  const CIMenu = ['Business Profile', 'Job Management', 'Showroom', 'Progressflow', 'Email']
-  const nonCIMenu = ['Business Profile', 'Recruiting Search', 'Job Management', 'Inbox', 'Products', 'Email']
+  const CIMenu = ['businessProfile', 'jobManagement', 'showroom', 'progressFlow', 'email']
+  const nonCIMenu = ['businessProfile', 'recruitingSearch', 'jobManagement', 'inbox', 'products', 'email']
+  const visible = isCI.value ? CIMenu : nonCIMenu
 
-  if (isCI.value) {
-    return menu.filter(item => CIMenu.includes(item.label))
-  } else {
-    return menu.filter(item => nonCIMenu.includes(item.label))
-  }
+  return sidebarProps.value
+    .filter(item => visible.includes(item.id))
+    .map(item => ({ ...item, label: t(`recruiter.sidebar.${item.id}`) }))
 })
 </script>

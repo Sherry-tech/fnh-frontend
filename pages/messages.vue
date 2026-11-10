@@ -1,6 +1,6 @@
 <template>
   <div>
-    <BaseSection title="Inbox" border>
+    <BaseSection :title="$t('global.inbox.title')" border>
       <div class="grid grid-cols-12 gap-6">
         <!-- LEFT: Chat list -->
         <div class="col-span-12 lg:col-span-4">
@@ -12,7 +12,7 @@
                 :disabled="authStore.isCandidate"
                 @click="openNewMessageDialog"
               >
-                New Message
+                {{ $t('global.inbox.newMessage') }}
               </BaseButton>
             </div>
 
@@ -21,14 +21,14 @@
                 v-model="search"
                 name="browseMessages"
                 type="text"
-                placeholder="Browse Messages"
+                :placeholder="$t('global.inbox.browseMessages')"
                 class="w-full"
                 @input="filterList"
               />
             </div>
 
             <div class="max-h-[560px] overflow-auto border-t border-surface-200">
-              <div v-if="isLoadingList" class="p-4 text-sm text-surface-500">Loading…</div>
+              <div v-if="isLoadingList" class="p-4 text-sm text-surface-500">{{ $t('global.inbox.loading') }}</div>
 
               <div v-else-if="filteredMessages.length" class="divide-y divide-surface-200">
                 <div
@@ -66,7 +66,7 @@
 
               <div v-else class="flex flex-col items-center justify-center gap-3 p-10 text-center">
                 <img class="h-24 w-24 opacity-60" src="/images/default-pic.png" alt="No messages" />
-                <p class="text-sm text-surface-600">You have not received any messages yet</p>
+                <p class="text-sm text-surface-600">{{ $t('global.inbox.noMessages') }}</p>
               </div>
             </div>
           </div>
@@ -88,7 +88,7 @@
                     {{ selectedMessageInfo?.subject || '' }}
                   </p>
                   <p class="text-2xl font-semibold text-surface-900">
-                    {{ selectedMessageInfo?.name || 'Select a chat' }}
+                    {{ selectedMessageInfo?.name || $t('global.inbox.selectChat') }}
                   </p>
                 </div>
               </div>
@@ -109,7 +109,7 @@
                       class="w-full px-4 py-2 text-left text-sm text-surface-700 hover:bg-surface-50"
                       @click="delChatHistory"
                     >
-                      Delete
+                      {{ $t('global.general.delete') }}
                     </button>
                   </div>
                 </div>
@@ -120,10 +120,12 @@
             <!-- messages -->
             <div ref="messagesWrap" class="h-[520px] overflow-auto p-6">
               <div v-if="!selectedMessageInfo" class="grid h-full place-items-center text-surface-500">
-                Select a conversation from the left
+                {{ $t('global.inbox.selectConversation') }}
               </div>
 
-              <div v-else-if="isLoadingHistory" class="grid h-full place-items-center text-surface-500">Loading…</div>
+              <div v-else-if="isLoadingHistory" class="grid h-full place-items-center text-surface-500">
+                {{ $t('global.inbox.loading') }}
+              </div>
 
               <div v-else class="space-y-6">
                 <template v-for="item in timeline" :key="item.key">
@@ -210,7 +212,7 @@
                         type="button"
                         class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-surface-500 hover:bg-surface-200 hover:text-surface-800 disabled:pointer-events-none disabled:opacity-50"
                         :disabled="isSending"
-                        :aria-label="`Remove ${a.file.name}`"
+                        :aria-label="$t('global.inbox.removeAttachment', { name: a.file.name })"
                         @click="removePendingAttachment(a.id)"
                       >
                         <BaseIcon class="text-base ph-x" />
@@ -223,14 +225,18 @@
                     v-model="newChatMessage"
                     class="w-full resize-none rounded-lg bg-transparent p-4 text-sm outline-none"
                     :class="pendingAttachments.length ? 'min-h-[72px]' : 'min-h-[110px]'"
-                    :placeholder="pendingAttachments.length ? 'Add a message (optional)...' : 'Write Message...'"
+                    :placeholder="
+                      pendingAttachments.length
+                        ? $t('global.inbox.addMessageOptional')
+                        : $t('global.inbox.writeMessage')
+                    "
                     :disabled="!selectedMessageInfo || isSending"
                     @keydown.enter.exact.prevent="sendChatMessage"
                   />
                 </div>
 
                 <div class="flex items-center justify-between gap-3">
-                  <p class="text-xs text-surface-400">{{ ATTACHMENT_HINT }}</p>
+                  <p class="text-xs text-surface-400">{{ $t('global.inbox.attachmentHint') }}</p>
                   <div class="flex items-center gap-3">
                     <input ref="attachmentInput" type="file" multiple class="hidden" @change="onAttachmentSelected" />
                     <BaseButton
@@ -239,11 +245,11 @@
                       rounded
                       severity="secondary"
                       :disabled="!selectedMessageInfo || isSending"
-                      aria-label="Attach files"
+                      :aria-label="$t('global.inbox.attachFiles')"
                       @click="selectAttachment"
                     />
                     <BaseButton severity="secondary" :loading="isSending" :disabled="!canSend" @click="sendChatMessage">
-                      Send
+                      {{ $t('global.general.send') }}
                     </BaseButton>
                   </div>
                 </div>
@@ -265,12 +271,12 @@
       <template #container>
         <div class="rounded-xl bg-white">
           <div class="flex items-start justify-between gap-4 border-b border-surface-200 p-6">
-            <h2 class="text-2xl font-semibold text-surface-900">Message</h2>
+            <h2 class="text-2xl font-semibold text-surface-900">{{ $t('global.inbox.message') }}</h2>
             <button
               type="button"
               class="grid h-10 w-10 place-items-center rounded-lg text-secondary-500 hover:bg-secondary-50"
               @click="closeNewMessagePopup"
-              aria-label="Close"
+              :aria-label="$t('global.general.close')"
             >
               <span class="prime text-2xl prime-times" />
             </button>
@@ -283,7 +289,7 @@
                 name="recipient"
                 :options="recipientOptions"
                 option-value="value"
-                placeholder="Select recipient"
+                :placeholder="$t('global.inbox.selectRecipient')"
                 class="w-full"
                 :disabled="isLoadingRecipients"
                 filter
@@ -323,7 +329,7 @@
                       type="button"
                       class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-surface-500 hover:bg-surface-200 hover:text-surface-800 disabled:pointer-events-none disabled:opacity-50"
                       :disabled="isSendingNewMessage"
-                      :aria-label="`Remove ${a.file.name}`"
+                      :aria-label="$t('global.inbox.removeAttachment', { name: a.file.name })"
                       @click="removeNewMessagePendingAttachment(a.id)"
                     >
                       <BaseIcon class="text-base ph-x" />
@@ -334,13 +340,13 @@
                 <textarea
                   v-model="newMessageText"
                   class="min-h-[300px] w-full resize-none rounded-lg bg-transparent p-4 text-sm outline-none"
-                  placeholder="your message text"
+                  :placeholder="$t('global.inbox.messageTextPlaceholder')"
                   :disabled="isSendingNewMessage"
                 />
               </div>
 
               <div class="flex items-center justify-between gap-3">
-                <p class="text-xs text-surface-400">{{ ATTACHMENT_HINT }}</p>
+                <p class="text-xs text-surface-400">{{ $t('global.inbox.attachmentHint') }}</p>
                 <input
                   ref="newMessageAttachmentInput"
                   type="file"
@@ -355,7 +361,7 @@
                   rounded
                   severity="secondary"
                   :disabled="isSendingNewMessage"
-                  aria-label="Attach files"
+                  :aria-label="$t('global.inbox.attachFiles')"
                   @click="newMessageAttachmentInput?.click()"
                 />
               </div>
@@ -363,7 +369,7 @@
 
             <div class="mt-6 flex items-center justify-end gap-4">
               <BaseButton type="button" class="min-w-44" :disabled="isSendingNewMessage" @click="closeNewMessagePopup">
-                Cancel
+                {{ $t('global.general.cancel') }}
               </BaseButton>
               <BaseButton
                 type="submit"
@@ -372,7 +378,7 @@
                 :loading="isSendingNewMessage"
                 :disabled="!canSendNewMessage"
               >
-                Send
+                {{ $t('global.general.send') }}
               </BaseButton>
             </div>
           </form>
@@ -432,6 +438,11 @@ const route = useRoute()
 const router = useRouter()
 const { $dayjs } = useNuxtApp()
 const { confirm } = useConfirm()
+const { t, locale } = useI18n()
+
+// dayjs has no locale loaded in this app, so its `dddd` is always English; Intl names the
+// weekday in the UI language.
+const weekdayName = (date: number | Date) => new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(date)
 
 const defaultProfilePic = '/user/default-pic.png'
 
@@ -466,7 +477,7 @@ const messagesWrap = ref<HTMLElement | null>(null)
 // attachments
 const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024
 const MAX_ATTACHMENTS = 5
-const ATTACHMENT_HINT = 'Max 10 MB per file · up to 5 files · images, PDF, Office docs, text, archives, video, audio'
+// The hint shown under both composers is `global.inbox.attachmentHint` — keep it in step with these limits.
 const attachmentInput = ref<HTMLInputElement | null>(null)
 const messageInput = ref<HTMLTextAreaElement | null>(null)
 const isSending = ref(false)
@@ -528,11 +539,11 @@ const createAttachmentStaging = () => {
     for (const file of files) {
       // An empty file is stored with attachLink '' — the backend then fails to delete that chat group
       if (file.size === 0) {
-        rejected.push(`${file.name} is empty`)
+        rejected.push(t('global.inbox.fileEmpty', { name: file.name }))
         continue
       }
       if (file.size >= MAX_ATTACHMENT_SIZE) {
-        rejected.push(`${file.name} is larger than 10 MB`)
+        rejected.push(t('global.inbox.fileTooLarge', { name: file.name }))
         continue
       }
       const isDuplicate = pendingAttachments.value.some(
@@ -540,12 +551,12 @@ const createAttachmentStaging = () => {
       )
       if (isDuplicate) continue
       if (pendingAttachments.value.length >= MAX_ATTACHMENTS) {
-        rejected.push(`only ${MAX_ATTACHMENTS} files can be attached at once`)
+        rejected.push(t('global.inbox.tooManyFiles', { max: MAX_ATTACHMENTS }))
         break
       }
       addPendingAttachment(file)
     }
-    if (rejected.length) showWarning({ message: `Not attached: ${rejected.join('; ')}` })
+    if (rejected.length) showWarning({ message: t('global.inbox.notAttached', { reasons: rejected.join('; ') }) })
   }
 
   return { pendingAttachments, removePendingAttachment, clearPendingAttachments, stageFiles }
@@ -596,8 +607,8 @@ const formatListDate = (ts: number) => {
   const currentDate = $dayjs().endOf('day')
   const diff = currentDate.diff(messageDate, 'days')
   if (diff < 1) return $dayjs(ts).format('HH:mm')
-  if (diff === 1) return 'Yesterday'
-  if (diff > 1 && diff <= 7) return $dayjs(ts).format('dddd')
+  if (diff === 1) return t('global.inbox.yesterday')
+  if (diff > 1 && diff <= 7) return weekdayName(ts)
   return $dayjs(ts).format('YYYY-MM-DD')
 }
 
@@ -750,7 +761,7 @@ const sendChatMessage = async () => {
 
   // Text only travels over the websocket, so don't start (and half-send) without it
   if (text && !chat.isOpen()) {
-    showWarning({ message: 'Chat connection lost. Please wait a moment and try again.' })
+    showWarning({ message: t('global.inbox.connectionLost') })
     return
   }
 
@@ -777,7 +788,7 @@ const sendChatMessage = async () => {
 
     if (text) {
       if (!chat.isOpen()) {
-        showWarning({ message: 'Chat connection lost. Your message was not sent, please try again.' })
+        showWarning({ message: t('global.inbox.connectionLostNotSent') })
         return
       }
       chat.send({ message: text, isMsg: true, datetime: new Date(), recipients: members })
@@ -904,7 +915,7 @@ const sendNewMessage = async () => {
   const attachments = newMessagePendingAttachments.value.slice()
 
   if (!chat.isOpen()) {
-    showWarning({ message: 'Chat connection lost. Please wait a moment and try again.' })
+    showWarning({ message: t('global.inbox.connectionLost') })
     return
   }
 
@@ -946,8 +957,8 @@ const delChatHistory = async () => {
   if (!roomMembers.value.length) return
   const res = await confirm({
     type: 'confirm',
-    title: 'Delete Chat History?',
-    message: 'Are you sure you want to delete this chat history?',
+    title: t('global.inbox.deleteHistoryTitle'),
+    message: t('global.inbox.deleteHistoryMessage'),
   })
   if (!res.accepted) return
 
@@ -980,11 +991,11 @@ const timeline = computed<TimelineItem[]>(() => {
 
       const label =
         diffDays === 0
-          ? 'Today'
+          ? t('global.inbox.today')
           : diffDays === 1
-            ? 'Yesterday'
+            ? t('global.inbox.yesterday')
             : diffDays > 1 && diffDays <= 7
-              ? `Last ${created.format('dddd')}`
+              ? t('global.inbox.lastWeekday', { day: weekdayName(created.toDate()) })
               : created.format('DD/MM/YYYY')
       items.push({ type: 'day', key: `day-${dayKey}`, label })
       lastDayKey = dayKey
@@ -1039,7 +1050,7 @@ onMounted(async () => {
       })
 
       if (message.username !== authStore.userEmail) {
-        showSuccess({ message: `New message received from ${message.username}` })
+        showSuccess({ message: t('global.inbox.newMessageFrom', { sender: message.username }) })
       }
 
       // refresh list and history

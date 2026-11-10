@@ -15,7 +15,13 @@
           :pt="{ columnTitle: 'font-normal', headerCell: 'bg-white text-secondary-500' }"
         >
           <template #body="{ data }">
-            <BaseInput v-model="data.kpiName" name="test" type="text" pt:root="outline-none border-none" />
+            <BaseInput
+              :modelValue="kpiLabel(data.kpiName)"
+              name="test"
+              type="text"
+              pt:root="outline-none border-none"
+              @update:model-value="data.kpiName = $event"
+            />
             <Loading v-if="isLoading" />
           </template>
         </PrimeColumn>
@@ -118,32 +124,23 @@ const cycleOptions = computed(() => [
   { label: t('weekly'), value: 'weekly' },
 ])
 
-const defaultKPI = ref<Kpi[]>([
-  {
-    kpiName: 'Number of Employees',
+// Every profile is seeded with these three KPIs, stored under these exact English names (typo
+// included — it is what existing profiles hold). The names double as message keys in
+// lang/<code>/businessProfile.json, so `kpiLabel` shows them in the viewer's language while the
+// stored value stays canonical. Anything else in the column is the recruiter's own text.
+const DEFAULT_KPI_NAMES = ['Number of Employees', 'Length of Employement', 'Turnover']
+const kpiLabel = (name: string) => (DEFAULT_KPI_NAMES.includes(name) ? t(name) : name)
+
+const defaultKPI = ref<Kpi[]>(
+  DEFAULT_KPI_NAMES.map((kpiName, index) => ({
+    kpiName,
     kpiValue: '0',
-    slNo: 1,
+    slNo: index + 1,
     kpiCycle: '',
     kpiUse: true,
     published: true,
-  },
-  {
-    kpiName: 'Length of Employement',
-    kpiValue: '0',
-    slNo: 2,
-    kpiCycle: '',
-    kpiUse: true,
-    published: true,
-  },
-  {
-    kpiName: 'Turnover',
-    kpiValue: '0',
-    slNo: 3,
-    kpiCycle: '',
-    kpiUse: true,
-    published: true,
-  },
-])
+  })),
+)
 
 const tableData = ref<Kpi[]>([])
 

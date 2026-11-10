@@ -4,8 +4,8 @@
       v-model="activeTab"
       aria-label="About Us editor mode"
       :items="[
-        { value: 'manual', label: 'Manual Editing', icon: 'prime-pencil' },
-        { value: 'ai', label: 'Generate with AI', icon: 'prime-bolt' },
+        { value: 'manual', label: $t('Manual Editing'), icon: 'prime-pencil' },
+        { value: 'ai', label: $t('Generate with AI'), icon: 'prime-bolt' },
       ]"
     />
   </div>
@@ -27,17 +27,25 @@
           <BaseIcon class="prime mt-1 text-4xl prime-bolt" />
 
           <div>
-            <h2 class="text-2xl font-semibold text-surface-900">AI Description Generator</h2>
-            <p class="mt-1 text-lg text-surface-600">We'll draft a professional "About Us" section for you.</p>
+            <h2 class="text-2xl font-semibold text-surface-900">{{ $t('AI Description Generator') }}</h2>
+            <p class="mt-1 text-lg text-surface-600">
+              {{ $t(`We'll draft a professional "About Us" section for you.`) }}
+            </p>
           </div>
         </div>
 
         <div class="mt-8">
-          <BaseTextarea v-model="aiGenerateText" name="aiGenerateText" placeholder="Enter your business website" />
+          <BaseTextarea
+            v-model="aiGenerateText"
+            name="aiGenerateText"
+            :placeholder="$t('Enter your business website')"
+          />
         </div>
 
         <div class="mt-6">
-          <BaseButton severity="secondary" :loading="isGenerating" @click="generate"> Generate Description </BaseButton>
+          <BaseButton severity="secondary" :loading="isGenerating" @click="generate">
+            {{ $t('Generate Description') }}
+          </BaseButton>
         </div>
       </section>
     </template>

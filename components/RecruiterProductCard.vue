@@ -21,7 +21,9 @@
     </div>
     <div v-else-if="recruiterCount !== 10" class="mb-4 text-center">
       <div class="text-3xl font-bold text-secondary-500">{{ price }} €</div>
-      <div v-if="priceTab === 'yearly'" class="mt-1 text-base text-gray-600">{{ (price / 12).toFixed(2) }} €/month</div>
+      <div v-if="priceTab === 'yearly'" class="mt-1 text-base text-gray-600">
+        {{ $t('recruiter.products.pricePerMonth', { price: (price / 12).toFixed(2) }) }}
+      </div>
     </div>
 
     <!-- Monthly/Yearly Toggle -->
@@ -33,7 +35,7 @@
           :class="priceTab === 'monthly' ? 'bg-secondary-500 text-white' : 'text-secondary'"
           @click="handleTabChange('monthly')"
         >
-          {{ $t('Monthly') }}
+          {{ $t('recruiter.products.monthly') }}
         </div>
         <div
           v-if="planIntervals.includes('yearly')"
@@ -41,7 +43,7 @@
           :class="priceTab === 'yearly' ? 'bg-secondary-500 text-white' : 'text-secondary'"
           @click="handleTabChange('yearly')"
         >
-          {{ $t('Yearly') }}
+          {{ $t('recruiter.products.yearly') }}
         </div>
       </div>
     </div>
@@ -55,8 +57,8 @@
         option-label="label"
         option-value="value"
         :defaultValue="recruiterCount"
-        :placeholder="$t('Select users')"
-        class="!w-[120px]"
+        :placeholder="$t('recruiter.products.selectUsers')"
+        class="!w-[150px]"
       />
     </div>
 
@@ -82,30 +84,29 @@
         v-if="!isPurchased"
         @click="recruiterCount !== 10 ? handleBuy() : contact()"
       >
-        {{ recruiterCount !== 10 ? $t('BUY') : 'Contact sales' }}
+        {{ recruiterCount !== 10 ? $t('recruiter.products.buy') : $t('recruiter.products.contactSales') }}
       </BaseButton>
       <div v-else class="space-y-4">
         <div v-if="purchasedInfo.subscriptionStatus === 'CANCELLED'" class="text-center">
           <div v-if="!loading" class="mb-2 text-sm text-gray-600">
-            {{ $t('Subscription end date:') + ' ' + nextBillingDate }}
+            {{ $t('recruiter.products.subscriptionEndDate') + ' ' + nextBillingDate }}
           </div>
           <div class="font-bold text-gray-800">
-            {{ $t('You have cancelled your subscription.') }}
+            {{ $t('recruiter.products.subscriptionCancelled') }}
           </div>
         </div>
         <div v-else class="text-center">
           <div class="mb-3 text-center text-sm text-gray-700">
             {{
-              $t(
-                'You can cancel your subscription online at any time. However, it will continue until the end of the subscription',
-              )
+              purchasedInfo.intervalType === 'Month'
+                ? $t('recruiter.products.cancelAnytimeMonth')
+                : $t('recruiter.products.cancelAnytimeYear')
             }}
-            {{ purchasedInfo.intervalType === 'Month' ? $t('month') : $t('year') }}.
             <br />
-            {{ $t('If you do not cancel, the subscription will be renewed by default.') }}
+            {{ $t('recruiter.products.autoRenewal') }}
           </div>
           <BaseButton size="small" severity="secondary" @click="endSubscription">
-            {{ $t('UNSUBSCRIBE') }}
+            {{ $t('recruiter.products.unsubscribe') }}
           </BaseButton>
         </div>
       </div>
@@ -171,21 +172,23 @@ watch(recruiterCount, newVal => {
 })
 
 // Computed
+// `userOptions` labels come from utils/mapProducts.ts in English; only the counts are reused here.
 const recruiterOptions = computed(() => [
-  ...props.userOptions,
+  ...props.userOptions.map(option => ({ ...option, label: t('recruiter.products.userCount', option.value) })),
   {
     value: 10,
-    label: t('>10 users'),
+    label: t('recruiter.products.moreThanTenUsers'),
   },
 ])
 
-const purchasedText = computed(() => {
-  return t(
-    `Your ${
-      props.purchasedInfo.intervalType === 'Month' ? 'monthly' : 'yearly'
-    } subscription for ${props.purchasedInfo.maxRecruiter} users`,
-  )
-})
+const purchasedText = computed(() =>
+  t(
+    props.purchasedInfo.intervalType === 'Month'
+      ? 'recruiter.products.monthlySubscriptionFor'
+      : 'recruiter.products.yearlySubscriptionFor',
+    props.purchasedInfo.maxRecruiter,
+  ),
+)
 
 const planIntervals = computed(() => {
   if (recruiterCount.value === 10) return []
@@ -231,7 +234,10 @@ const calculatePrice = () => {
 }
 
 const contact = () => {
-  emit('setMessage', `I would like to buy ${props.heading} for more than ${recruiterCount.value} users.`)
+  emit(
+    'setMessage',
+    t('recruiter.products.contactSalesMessage', { product: props.heading, count: recruiterCount.value }),
+  )
   emit('showContactForm')
 }
 
@@ -252,17 +258,16 @@ const handleBuy = () => {
 
 const endSubscription = async () => {
   const response = await confirm({
-    title: t('Are you sure you want to end your subscription?'),
-    message: `${nextBillingDate.value ? t(`Subscription end date:`) + ' ' + nextBillingDate.value : ''}`,
+    title: t('recruiter.products.endSubscriptionConfirm'),
+    message: `${nextBillingDate.value ? t('recruiter.products.subscriptionEndDate') + ' ' + nextBillingDate.value : ''}`,
   })
 
   if (response.rejected) return
   else {
     await cancelSubscription(props.purchasedInfo.subscriptionId)
     showSuccess({
-      title: 'Subscription canceled',
-      message:
-        "You have cancelled your subscription. We'd like to thank you for using our product to meet your recruiting goals.",
+      title: t('recruiter.products.subscriptionCanceledTitle'),
+      message: t('recruiter.products.subscriptionCanceledMessage'),
     })
     await getInfo()
   }

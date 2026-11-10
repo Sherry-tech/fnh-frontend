@@ -286,10 +286,10 @@ const parseJobContent = (text: string): JobDetails | null => {
   }
 }
 
-const salaryTypes = [
-  { label: 'Month', value: 'month' },
-  { label: 'Year', value: 'year' },
-]
+const salaryTypes = computed(() => [
+  { label: t('jobManagement.JAInfo.month'), value: 'month' },
+  { label: t('jobManagement.JAInfo.year'), value: 'year' },
+])
 
 const validationSchema = yup.object({
   jobTitle: yup.string().required(t('jobManagement.JAInfo.validation.jobTitle')),

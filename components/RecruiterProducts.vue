@@ -32,6 +32,7 @@ const { getSubscriptionDetails, updateSubscription, updatePlans } = productStore
 const loading = ref(false)
 const route = useRoute()
 const { showSuccess } = useMetruToast()
+const { t } = useI18n()
 
 watch(isCI, newVal => {
   console.log('newVal: ', newVal)
@@ -54,7 +55,7 @@ onMounted(async () => {
       })
       // You can replace this with your preferred notification system
       showSuccess({
-        message: 'Subscription successful. Thank you for subscribing!',
+        message: t('recruiter.products.subscriptionSuccess'),
       })
       await getSubscriptionDetails(route.query.subscription_id as string)
       await getInfo()

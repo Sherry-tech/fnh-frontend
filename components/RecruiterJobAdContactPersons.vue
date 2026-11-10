@@ -42,7 +42,13 @@
             tag
           }}</BaseChip>
           <form class="flex items-center" @submit.prevent="addNewTag">
-            <BaseInput v-model="newTag" name="skill" type="text" placeholder="Add tag" class="max-w-52" />
+            <BaseInput
+              v-model="newTag"
+              name="skill"
+              type="text"
+              :placeholder="t('jobManagement.JobAdContact.addTag')"
+              class="max-w-52"
+            />
             <BaseButton type="submit" class="ml-4" severity="secondary">{{ $t('global.buttons.add') }}</BaseButton>
           </form>
         </div>
@@ -51,16 +57,16 @@
           name="internal_reference_number"
           v-model="internalRef"
           :label="t('jobManagement.JobAdContact.internalRef')"
-          placeholder="Enter internal reference number"
+          :placeholder="t('jobManagement.JobAdContact.internalRefPlaceholder')"
         />
       </div>
     </BaseSection>
     <div class="mt-8 flex justify-between">
       <div class="flex gap-2">
-        <BaseButton @click="emit('previous')">Previous</BaseButton>
-        <BaseButton @click="save">Save</BaseButton>
+        <BaseButton @click="emit('previous')">{{ t('jobManagement.JC.previous') }}</BaseButton>
+        <BaseButton @click="save">{{ t('jobManagement.JC.save') }}</BaseButton>
       </div>
-      <BaseButton @click="handleContinue">Continue</BaseButton>
+      <BaseButton @click="handleContinue">{{ t('jobManagement.JAInfo.continue') }}</BaseButton>
     </div>
   </div>
 </template>

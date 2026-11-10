@@ -26,7 +26,7 @@
           <BaseButton
             v-if="!businessProfileInfo?.banner"
             size="small"
-            label="Upload"
+            :label="$t('global.buttons.upload')"
             class="text-base"
             @click="fileInputRef?.click()"
           />
@@ -143,8 +143,8 @@ const uploadDocChange = (e: Event) => {
 const fileToUrl = async (file?: File) => {
   if (!file?.type.includes('image')) {
     showWarning({
-      title: 'Wrong file detected',
-      message: 'Please upload image file',
+      title: t('Wrong file detected'),
+      message: t('Please upload image file'),
     })
     return
   }
@@ -160,9 +160,10 @@ const verifyImageAspectRatio = (url: string): Promise<void> => {
       const aspectRatio = img.width / img.height
       if (img.width < 1300 || aspectRatio < 4) {
         showWarning({
-          title: 'Ratio or size issue',
-          message:
+          title: t('Ratio or size issue'),
+          message: t(
             'Your banner should have a width of around 1335px, and a ratio of about 4. The ratio is the result of banner width divided by your banners height.',
+          ),
         })
         URL.revokeObjectURL(url)
         reject(new Error('Invalid aspect ratio or width'))
@@ -173,8 +174,8 @@ const verifyImageAspectRatio = (url: string): Promise<void> => {
     }
     img.onerror = () => {
       showWarning({
-        title: 'Invalid image',
-        message: 'Could not load the image file.',
+        title: t('Invalid image'),
+        message: t('Could not load the image file.'),
       })
       URL.revokeObjectURL(url)
       reject(new Error('Could not load the image file'))
@@ -216,10 +217,10 @@ const handlePublish = async () => {
   try {
     await updateProfile({ published: !businessProfileInfo.value?.published })
     showSuccess({
-      title: businessProfileInfo.value?.published ? 'Unpublished' : 'Published',
+      title: businessProfileInfo.value?.published ? t('Unpublished') : t('Published'),
       message: businessProfileInfo.value?.published
-        ? 'Profile unpublished successfully'
-        : 'Profile published successfully',
+        ? t('Profile unpublished successfully')
+        : t('Profile published successfully'),
     })
     await getProfile()
   } catch (e) {

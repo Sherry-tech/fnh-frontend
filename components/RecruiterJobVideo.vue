@@ -1,7 +1,7 @@
 <template>
   <div>
     <RecruiterJobAdGallery :images="images" :selectedImages="selectedImages" @selectImage="selectImage" />
-    <BaseSection title="JobAD Thumbnail" class="mb-4" border>
+    <BaseSection :title="t('jobManagement.jobVideo.thumbnailTitle')" class="mb-4" border>
       <!-- Stacks below `sm`: the fixed 288px preview next to the button column
            does not fit a phone-width column. -->
       <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
@@ -10,12 +10,19 @@
           <BaseImage v-else :src="thumbnail || '/images/hiring-jobvideo.png'" pt:image="h-full w-full object-cover" />
         </div>
         <div class="w-full sm:w-auto">
-          <p class="text-sm text-gray-500">Upload picture .png or .jpg max. 2 MB</p>
+          <p class="text-sm text-gray-500">{{ t('jobManagement.jobVideo.thumbnailHint') }}</p>
           <div class="mt-4 flex flex-col gap-4">
-            <BaseButton v-if="!thumbnail" @click="open">Add</BaseButton>
+            <BaseButton v-if="!thumbnail" @click="open">{{ t('global.buttons.add') }}</BaseButton>
             <template v-else>
-              <BaseButton :disabled="thumbnailLoading" @click="open">Change</BaseButton>
-              <BaseButton :disabled="thumbnailLoading" variant="danger" label="Delete" @click="_removeThumbnail" />
+              <BaseButton :disabled="thumbnailLoading" @click="open">{{
+                t('jobManagement.jobVideo.change')
+              }}</BaseButton>
+              <BaseButton
+                :disabled="thumbnailLoading"
+                variant="danger"
+                :label="t('global.general.delete')"
+                @click="_removeThumbnail"
+              />
             </template>
           </div>
         </div>
@@ -25,7 +32,7 @@
       <div v-if="jobVideoDisabled">
         <div class="flex flex-col items-center justify-center">
           <BaseIcon class="h-12 w-12 text-gray-500 prime-briefcase" />
-          <p class="text-lg font-semibold">Jobvideo disabled</p>
+          <p class="text-lg font-semibold">{{ t('jobManagement.jobVideo.disabled') }}</p>
         </div>
       </div>
 
@@ -41,12 +48,20 @@
           <div v-if="!showList">
             <div class="flex flex-col items-start justify-center gap-2">
               <a v-if="selectedVideo" :href="selectedVideo" download target="_blank">
-                <BaseButton label="Download" />
+                <BaseButton :label="t('global.general.download')" />
               </a>
-              <BaseButton @click="showList = true" :label="selectedVideo ? `Change` : 'Add'" />
-              <BaseButton v-if="selectedVideo" @click="handleDelete" severity="secondary" label="Delete" />
+              <BaseButton
+                :label="selectedVideo ? t('jobManagement.jobVideo.change') : t('global.buttons.add')"
+                @click="showList = true"
+              />
+              <BaseButton
+                v-if="selectedVideo"
+                severity="secondary"
+                :label="t('global.general.delete')"
+                @click="handleDelete"
+              />
             </div>
-            <h3 class="my-2 font-semibold">Share Jobvideo</h3>
+            <h3 class="my-2 font-semibold">{{ t('jobManagement.jobVideo.share') }}</h3>
 
             <div class="flex items-center justify-start gap-2">
               <a
@@ -76,7 +91,7 @@
           </div>
           <div v-if="showList">
             <div class="flex items-center justify-between">
-              <p class="text-lg font-semibold">Select a Jobvideo.</p>
+              <p class="text-lg font-semibold">{{ t('jobManagement.jobVideo.selectTitle') }}</p>
               <BaseIcon class="prime cursor-pointer prime-times" @click="showList = false" />
             </div>
             <div class="mt-4 flex flex-col gap-4">
@@ -92,18 +107,18 @@
                   class="h-16 w-24 rounded-lg"
                 />
                 <div class="flex flex-col">
-                  <p class="mb-2 block text-center">{{ video.jobReelTitle || `Job video ${indx + 1}` }}</p>
-                  <BaseButton @click="handleSelect(video.jobReelPath)">Select</BaseButton>
+                  <p class="mb-2 block text-center">
+                    {{ video.jobReelTitle || t('jobManagement.jobVideo.fallbackTitle', { index: indx + 1 }) }}
+                  </p>
+                  <BaseButton @click="handleSelect(video.jobReelPath)">{{ t('global.general.select') }}</BaseButton>
                 </div>
               </div>
             </div>
           </div>
           <div v-if="showList && !jobVideos.length" class="flex flex-col items-center justify-center gap-4 text-center">
             <div>
-              <p class="text-lg font-semibold">No Jobvideo available</p>
-              <p class="text-sm text-gray-500">
-                Please use the Find & Hire Jobvideo App for your job posting to produce Jobvideo
-              </p>
+              <p class="text-lg font-semibold">{{ t('jobManagement.jobVideo.noneAvailable') }}</p>
+              <p class="text-sm text-gray-500">{{ t('jobManagement.jobVideo.useApp') }}</p>
             </div>
           </div>
         </div>
@@ -111,10 +126,10 @@
     </BaseSection>
     <div class="mt-8 flex flex-wrap justify-between gap-4">
       <div class="flex flex-wrap gap-2">
-        <BaseButton @click="emit('previous')">Previous</BaseButton>
-        <BaseButton @click="save">Save</BaseButton>
+        <BaseButton @click="emit('previous')">{{ t('jobManagement.JC.previous') }}</BaseButton>
+        <BaseButton @click="save">{{ t('jobManagement.JC.save') }}</BaseButton>
       </div>
-      <BaseButton @click="handleContinue">Continue</BaseButton>
+      <BaseButton @click="handleContinue">{{ t('jobManagement.JAInfo.continue') }}</BaseButton>
     </div>
   </div>
 </template>
@@ -149,6 +164,7 @@ const jobVideos = computed(() => {
   return props.jobAdDetail.JobReel
 })
 const thumbnail = ref(props.jobAdDetail.thumbNailLink || '')
+const { t } = useI18n()
 const { showError, showWarning } = useMetruToast()
 const { query } = useRoute()
 const thumbnailLoading = ref<boolean>(false)
@@ -192,7 +208,7 @@ const selectImage = (image: string) => {
   } else if (selectedImages.value.length < 4) {
     selectedImages.value.push(image)
   } else {
-    showError({ message: 'You can select a maximum of 4 images.' })
+    showError({ message: t('jobManagement.jobVideo.maxImages') })
   }
 }
 
@@ -240,7 +256,7 @@ onChange(async files => {
     const file = files[0]
     if (file.size > 2 * 1024 * 1024) {
       // You can replace this with a toast notification
-      showWarning({ message: 'File size should not exceed 2MB' })
+      showWarning({ message: t('jobManagement.jobVideo.fileTooLarge') })
       return
     }
     try {

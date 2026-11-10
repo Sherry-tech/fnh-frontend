@@ -20,7 +20,7 @@
           >
             <div class="flex items-center gap-3">
               <i :class="`pi ${item.icon}`"></i>
-              <span>{{ item.title }}</span>
+              <span>{{ t(item.titleKey) }}</span>
             </div>
           </BaseAccordionHeader>
           <BaseAccordionContent pt:content:class="bg-white rounded-b-lg">
@@ -45,16 +45,26 @@
         v-if="disabled"
         class="absolute inset-0 flex items-center justify-center rounded-lg bg-gray-500 bg-opacity-50"
       >
-        <img src="/job/jobcode-deactivated.png" alt="disabled image" />
+        <!-- The caption used to be baked into the PNG, so it could never be translated. -->
+        <div class="flex flex-col items-center gap-6 text-white">
+          <img src="/job/jobcode-deactivated-qr.png" alt="" />
+          <p class="text-2xl font-bold">{{ t('jobManagement.JC.jobcodeDeactivated') }}</p>
+        </div>
       </div>
     </div>
     <div class="mt-8 flex justify-between">
       <div class="flex gap-2">
-        <BaseButton v-if="isConnected || jobAd" @click="emit('previous')">Previous</BaseButton>
-        <BaseButton v-else @click="navigateTo('/recruiter/jobManagement')">Cancel</BaseButton>
+        <BaseButton v-if="isConnected || jobAd" @click="emit('previous')">{{
+          t('jobManagement.JC.previous')
+        }}</BaseButton>
+        <BaseButton v-else @click="navigateTo('/recruiter/jobManagement')">{{
+          t('jobManagement.JC.cancel')
+        }}</BaseButton>
       </div>
-      <BaseButton v-if="isConnected || !isJCActive" @click="handlePreview">Preview</BaseButton>
-      <BaseButton v-else @click="saveJC">Save</BaseButton>
+      <BaseButton v-if="isConnected || !isJCActive" @click="handlePreview">{{
+        t('jobManagement.JC.preview')
+      }}</BaseButton>
+      <BaseButton v-else @click="saveJC">{{ t('jobManagement.JC.save') }}</BaseButton>
     </div>
   </div>
 </template>
@@ -94,9 +104,8 @@ onMounted(async () => {
   }
   if (jobcodeDataByBookingId.value[0]?.activ) {
     const response = await confirm({
-      title: 'Information',
-      message:
-        'Please consider the EU-non-discrimination regulations or your local regulations. Jobcode updates will have an impact on candidates who have already begun the interview process. Are you sure you want to continue?',
+      title: t('global.toasts.information'),
+      message: t('jobManagement.JC.updateWarning'),
     })
     if (response.rejected) router.push('/recruiter/jobManagement')
   }
@@ -148,14 +157,16 @@ const validateJC = async () => {
   if (invalidSections.length) {
     await revealSections(invalidSections)
     showError({
-      message: `Please correct errors in: ${invalidSections.map(i => items[i].title).join(', ')}`,
+      message: t('jobManagement.JC.correctErrorsIn', {
+        sections: invalidSections.map(i => t(items[i].titleKey)).join(', '),
+      }),
     })
     return false
   }
   if (isJCPro.value || route.query.precire === 'true') {
     if (jobCodeQuestions.value.length < 7) {
       await revealSections([SECTION.questions])
-      showError({ message: 'Minimum 7 questions are required to generate an accurate AI analysis.' })
+      showError({ message: t('jobManagement.JC.minQuestions') })
       return false
     }
   }
@@ -194,7 +205,7 @@ const saveWithoutLeaving = async () => {
     isSaving.value = true
     if (!(await validateJC())) return
     await upsertJC()
-    showSuccess({ message: 'Jobcode saved successfully' })
+    showSuccess({ message: t('jobManagement.JC.savedSuccessfully') })
   } catch (e) {
     console.error(e)
   } finally {
@@ -224,7 +235,7 @@ const saveJC = async () => {
     }
     if (!(await validateJC())) return
     await upsertJC()
-    showSuccess({ message: 'Jobcode saved successfully' })
+    showSuccess({ message: t('jobManagement.JC.savedSuccessfully') })
     navigateTo('/recruiter/jobManagement')
   } catch (e) {
     console.error(e)
@@ -236,22 +247,22 @@ const upsertJC = () => upsertJobcode({ bookingId: bookingId.value, companyId: co
 const items = [
   {
     icon: 'pi-info-circle',
-    title: 'General information',
+    titleKey: 'jobManagement.JC.generalInformation',
     content: RecruiterJCGeneralInformation,
   },
   {
     icon: 'pi-cog',
-    title: 'Interview Settings',
+    titleKey: 'jobManagement.JC.interviewSettings',
     content: RecruiterJCSettings,
   },
   {
     icon: 'pi-question-circle',
-    title: 'Questions',
+    titleKey: 'jobManagement.JC.questionsTitle',
     content: RecruiterJCQuestions,
   },
   {
     icon: 'pi-chart-bar',
-    title: 'Results',
+    titleKey: 'jobManagement.JC.results',
     content: RecruiterJCResults,
   },
 ]
