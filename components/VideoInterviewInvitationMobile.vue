@@ -14,8 +14,19 @@
       </div>
     </div>
 
-    <div v-if="videoUrl" class="relative mt-4 h-[min(186px,28dvh)] shrink-0 overflow-hidden rounded-2xl bg-surface-900">
-      <BaseVideoPlayer :video-url="videoUrl" show-play-icon display-as-is />
+    <!-- The frame takes the video's own shape (16:9 until its metadata arrives), so `object-contain` has nothing
+         to letterbox. A fixed height on a phone-wide frame left dark bars down both sides that grew with the
+         screen width. Height-capped for short screens, where the frame narrows (centred) instead. The
+         `loadedmetadata` listener needs `.capture`: media events do not bubble out of BaseVideoPlayer. -->
+    <div
+      v-if="videoUrl"
+      class="relative mt-4 w-full shrink-0 self-center overflow-hidden rounded-2xl bg-surface-900 supports-[not(aspect-ratio:1)]:h-[186px]"
+      :style="videoFrameStyle"
+      @loadedmetadata.capture="onVideoMetadata"
+    >
+      <div class="absolute inset-0">
+        <BaseVideoPlayer :video-url="videoUrl" show-play-icon display-as-is />
+      </div>
     </div>
 
     <h1 v-if="title" class="mt-4 text-[21px] font-bold leading-[27px]">{{ title }}</h1>
@@ -108,6 +119,19 @@ const toggleAppInfo = async () => {
   await nextTick()
   window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
 }
+
+// Same cap as the question card (questions.vue). svh, not dvh: a dvh cap changes as Safari's bars collapse,
+// so a capped frame would resize while the candidate scrolls.
+const VIDEO_MAX_HEIGHT = 'min(250px, 34svh)'
+const videoRatio = ref(16 / 9)
+const onVideoMetadata = (event: Event) => {
+  if (event.target instanceof HTMLVideoElement) videoRatio.value = videoAspectRatio(event.target) ?? videoRatio.value
+}
+const videoFrameStyle = computed(() => ({
+  aspectRatio: String(videoRatio.value),
+  // Engines without svh drop this declaration and keep the full-width class.
+  width: `min(100%, calc(${VIDEO_MAX_HEIGHT} * ${videoRatio.value}))`,
+}))
 
 // Orange fill with a label colour picked for contrast (useCIStyle sets --primary-contrast-color).
 const PRIMARY_BUTTON =

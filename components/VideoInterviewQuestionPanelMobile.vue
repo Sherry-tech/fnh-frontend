@@ -58,8 +58,9 @@ const attemptsLabel = computed(() => {
   return t('videoInterview.question.singleAttempt')
 })
 
-// questions.vue keeps its question timer running even while autoplay is blocked (deliberately, see the
-// needsManualPlay watcher), so the hint says when recording starts instead of letting it surprise anyone.
+// The hint says when recording starts by itself, so it never surprises anyone. While the play button waits
+// for a tap, questions.vue starts nothing on phones (awaitingVideoStart), so secondsUntilAutoStart is
+// undefined and the blocked hint only asks for the tap.
 const hint = computed(() => {
   const time = props.secondsUntilAutoStart === undefined ? undefined : formatClock(props.secondsUntilAutoStart)
   if (props.autoplayBlocked) {

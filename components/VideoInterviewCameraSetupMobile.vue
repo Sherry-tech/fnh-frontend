@@ -196,7 +196,7 @@
           {{ t('videoInterview.cameraSetup.reload') }}
         </button>
       </template>
-      <button v-else type="button" :class="PRIMARY_BUTTON" :disabled="!hasStream" @click="emit('continue')">
+      <button v-else type="button" :class="PRIMARY_BUTTON" :disabled="!hasStream" @click="onContinue">
         {{ t('videoInterview.cameraSetup.continue') }}
       </button>
     </div>
@@ -337,12 +337,17 @@ const reloadPage = () => window.location.reload()
 // --- Speaker test
 const testTone = ref<HTMLAudioElement>()
 const tonePlaying = ref(false)
+const stopTone = () => {
+  const audio = testTone.value
+  if (!audio) return
+  audio.pause()
+  audio.currentTime = 0
+}
 const toggleTone = async () => {
   const audio = testTone.value
   if (!audio) return
   if (!audio.paused) {
-    audio.pause()
-    audio.currentTime = 0
+    stopTone()
     return
   }
   try {
@@ -350,6 +355,13 @@ const toggleTone = async () => {
   } catch {
     tonePlaying.value = false
   }
+}
+
+// cameraSetup.vue only hides this step (v-show keeps the camera alive for "Back"), so nothing unmounts and the
+// 33 s tone would play on over the next screen. Stop it on the tap that leaves.
+const onContinue = () => {
+  stopTone()
+  emit('continue')
 }
 
 // --- Connection

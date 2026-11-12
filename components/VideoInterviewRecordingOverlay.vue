@@ -106,7 +106,9 @@
         <p class="pt-3 text-xl font-black leading-7">
           {{ canRedo ? $t('videoInterview.review.satisfied') : $t('videoInterview.review.done') }}
         </p>
-        <p class="mt-1 text-sm text-white/80">
+        <!-- Not while saving: the countdown has stopped (and been reset to its full length) by then.
+             `invisible` keeps the line's height so the sheet does not jump. -->
+        <p class="mt-1 text-sm text-white/80" :class="{ invisible: saving }">
           {{ $t('videoInterview.review.autoContinue', { time: formatClock(redoSecondsLeft) }) }}
         </p>
         <div class="mt-4 flex flex-col gap-2">

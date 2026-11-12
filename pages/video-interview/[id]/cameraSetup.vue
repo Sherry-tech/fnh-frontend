@@ -38,7 +38,7 @@
               </div>
               <div class="mb-4">
                 <h3 class="mb-2 text-primary-500">{{ $t('videoInterview.desktop.setup.speakers') }}</h3>
-                <VideoInterviewAudioTest />
+                <VideoInterviewAudioTest ref="audioTest" />
               </div>
               <div class="mb-4">
                 <h3 class="mb-2 text-primary-500">{{ $t('videoInterview.desktop.setup.networkQuality') }}</h3>
@@ -69,8 +69,11 @@ import MediaRecorder from '~/components/MediaRecorder.vue'
 
 const optin = ref<InstanceType<typeof VideoInterviewOptin>>()
 const recorder = ref<InstanceType<typeof MediaRecorder>>()
+const audioTest = ref<{ stop: () => void }>()
 
+// The opt-in dialog opens over this page, so stop the speaker test tone here rather than letting it play on.
 const toggleOptin = () => {
+  audioTest.value?.stop()
   optin.value?.toggleOptin()
 }
 

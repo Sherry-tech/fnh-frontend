@@ -45,20 +45,18 @@
               </div>
             </div>
 
-            <div class="col-span-12 overflow-hidden lg:col-span-7" :class="cameraContainerClass">
+            <div
+              class="col-span-12 overflow-hidden lg:col-span-7"
+              :class="cameraContainerClass"
+              :style="cameraContainerStyle"
+            >
               <video
-                v-show="
-                  !recorder?.isRecording &&
-                  currentQuestion &&
-                  !redoCountdown.isRunning.value &&
-                  !answerCountdown.isRunning.value &&
-                  (isLgScreen || hasQuestionVideo)
-                "
+                v-show="questionVideoVisible"
                 ref="questionVideo"
                 class="question-video h-full min-h-96 w-full rounded-xl bg-primary-500"
                 :class="[
                   currentQuestion?.video_path && !mobileQuestionScreen ? 'object-cover' : 'object-contain',
-                  { '!min-h-0 !rounded-none !bg-transparent': mobileQuestionScreen },
+                  { 'absolute inset-0 !min-h-0 !rounded-none !bg-transparent': mobileQuestionScreen },
                 ]"
                 :src="
                   currentQuestion
@@ -74,7 +72,10 @@
                 controlslist="nodownload"
                 @loadedmetadata="onQuestionVideoMetadata"
                 @timeupdate="onQuestionVideoTime"
-                @emptied="questionVideoDuration = undefined"
+                @playing="onQuestionVideoPlaying"
+                @pause="questionVideoPlaying = false"
+                @ended="onQuestionVideoEnded"
+                @emptied="onQuestionVideoEmptied"
                 @contextmenu="
                   e => {
                     e.preventDefault()
@@ -126,7 +127,9 @@
                   <p
                     v-if="!recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value"
                   >
-                    {{ timerFormat(questionTime - questionTimeElapsed) }}
+                    {{
+                      timerFormat(secondsUntilAutoStart ?? Math.max(0, Math.ceil(questionTime - questionTimeElapsed)))
+                    }}
                   </p>
                   <p v-if="recorder?.isRecording && !redoCountdown.isRunning.value && !answerCountdown.isRunning.value">
                     {{ timerFormat(answerTime) }}
@@ -261,7 +264,10 @@
                     </BaseButton>
                   </div>
                   <div v-if="!redoCountdown.isRunning.value">
-                    <BaseButton v-if="!recorder?.isRecording && !answerCountdown.isRunning.value" @click="start()">
+                    <BaseButton
+                      v-if="!recorder?.isRecording && !answerCountdown.isRunning.value && !savingQuestion"
+                      @click="start()"
+                    >
                       {{ $t('videoInterview.desktop.questions.startRecording') }}
                     </BaseButton>
                     <BaseButton
@@ -327,19 +333,87 @@ const stopAllRunningTimers = () => {
   // would override the value startQuestion() read from the jobcode and every recording would
   // count down from ANSWERTIME instead.
   answerTime.value = currentQuestion.value?.questionAnswerTime ?? ANSWERTIME
+  cancelPostVideoWait()
   // console.log(questionTime.value)
 }
 
 const questionTime = ref(QUESTIONTIME)
 const questionTimeElapsed = ref(0)
+// The view time (questionTime) is the recruiter's setting and decides when recording starts on its own. It is
+// measured on a clock that startQuestion back-dates to when the question video started playing, so the
+// tracking call's latency is not added on top of it.
+let questionClockStart = 0
+const viewTimeElapsed = () => (performance.now() - questionClockStart) / 1000
 const questionTimer = createInterval(() => {
-  questionTimeElapsed.value++
-  if (questionTimeElapsed.value === questionTime.value && !answerCountdown.isRunning.value) {
-    stopAllRunningTimers()
-    questionVideo.value?.pause()
-    answerCountdown.start()
-  }
+  questionTimeElapsed.value = viewTimeElapsed()
+  // Once the question video has ended, the 2-s post-video wait decides, not the view time.
+  if (postVideoDeadline.value !== undefined) return
+  if (awaitingVideoStart.value) return
+  // A non-positive view time never auto-starts (as with the old `===` check); `>=` keeps re-checking after a
+  // deferral below.
+  if (!(questionTime.value > 0) || questionTimeElapsed.value < questionTime.value) return
+  if (answerCountdown.isRunning.value || questionVideoStillPlaying()) return
+  beginAnswerCountdown()
 }, OneSecondInterval)
+
+// Per-question video state, reset whenever a question's video is (re)loaded (resetQuestionVideoState).
+// When the question video first started playing; undefined while it has not played (autoplay blocked, loading).
+let questionVideoStartedAt: number | undefined
+// When it ended; undefined until then.
+let questionVideoEndedAt: number | undefined
+const resetQuestionVideoState = () => {
+  questionVideoStartedAt = undefined
+  questionVideoEndedAt = undefined
+}
+
+// When the question video ends (autoplayed or started with the tap-to-play button) and the candidate has not
+// tapped "Record now", the countdown to recording starts this long after the end, whatever is left of the
+// view time.
+const POST_VIDEO_WAIT_MS = 1000
+// performance.now() at which the post-video wait ends; undefined while none is running.
+const postVideoDeadline = ref<number>()
+let postVideoTimeout: ReturnType<typeof setTimeout> | undefined
+const cancelPostVideoWait = () => {
+  clearTimeout(postVideoTimeout)
+  postVideoDeadline.value = undefined
+}
+const startPostVideoWait = (endedAt: number) => {
+  cancelPostVideoWait()
+  const deadline = endedAt + POST_VIDEO_WAIT_MS
+  postVideoDeadline.value = deadline
+  postVideoTimeout = setTimeout(
+    () => {
+      // Until the tracking call is back there is no question timer yet: keep the wait (the hint holds at 0:01);
+      // startQuestion calls afterQuestionVideoEnded again then, and the overdue wait ends at once.
+      if (!questionTimer.isRunning.value && !answerUnderway()) return
+      postVideoDeadline.value = undefined
+      if (!answerUnderway()) beginAnswerCountdown()
+    },
+    Math.max(0, deadline - performance.now()),
+  )
+}
+
+// A question video that loaded slowly can still be playing when the view time is up; stopping it then cut
+// off the end of the question. So the timer waits for it (onQuestionVideoEnded finishes the job), and only
+// cuts it off once it has been paused or has made no progress for VIDEO_STALL_TICKS seconds, so a dead stream
+// cannot hold the interview.
+const VIDEO_STALL_TICKS = 3
+let videoStallTicks = 0
+let lastVideoPosition = -1
+const questionVideoStillPlaying = () => {
+  const el = questionVideo.value
+  if (!el || el.paused || el.ended) return false
+  videoStallTicks = el.currentTime > lastVideoPosition ? 0 : videoStallTicks + 1
+  lastVideoPosition = el.currentTime
+  return videoStallTicks < VIDEO_STALL_TICKS
+}
+
+// The question phase is over: the 5-s countdown, then recording.
+const beginAnswerCountdown = () => {
+  stopAllRunningTimers()
+  questionVideo.value?.pause()
+  answerCountdown.start()
+}
 
 const answerCountdownTime = ref(ANSWERCOUNTDOWNTIME)
 const answerCountdown = createInterval(() => {
@@ -399,7 +473,10 @@ const playQuestionVideo = async () => {
 // the user-gesture chain is broken (answer upload between questions, Low Power Mode).
 // The native start-playback button is covered by an opaque overlay on iOS, so we
 // surface a tap-to-play overlay — the user's tap becomes the gesture that unblocks
-// playback. Timers are untouched here: startQuestion already runs them.
+// playback. While that overlay waits on a phone, recording does not start by itself (awaitingVideoStart).
+// From loading a question's video until this autoplay attempt settles: it is not known yet whether the
+// candidate will have to tap play (on iOS the answer can take the full 3-s wait below).
+const autoplayPending = ref(false)
 watch(
   () => currentQuestion.value?.question_no,
   async questionNo => {
@@ -407,29 +484,49 @@ watch(
     await nextTick()
     const el = questionVideo.value
     if (!el) return
-    // Pick up the new :src and wait until the element has enough data to start —
-    // otherwise play() can resolve while the frame stays frozen on a half-loaded buffer.
-    el.load()
-    await new Promise<void>(resolve => {
-      if (el.readyState >= 2) return resolve()
-      const done = () => {
-        el.removeEventListener('loadeddata', done)
-        resolve()
-      }
-      el.addEventListener('loadeddata', done, { once: true })
-      setTimeout(done, 3000)
-    })
+    autoplayPending.value = true
     try {
-      await el.play()
-      needsManualPlay.value = false
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'NotAllowedError') {
-        needsManualPlay.value = true
-      } else {
-        console.warn('Question video play failed', e)
+      // Pick up the new :src and wait until the element has enough data to start —
+      // otherwise play() can resolve while the frame stays frozen on a half-loaded buffer.
+      resetQuestionVideoState()
+      el.load()
+      await new Promise<void>(resolve => {
+        if (el.readyState >= 2) return resolve()
+        const done = () => {
+          el.removeEventListener('loadeddata', done)
+          resolve()
+        }
+        el.addEventListener('loadeddata', done, { once: true })
+        setTimeout(done, 3000)
+      })
+      // "Record now" may have been tapped while the video was still loading; it would otherwise play, hidden
+      // but audible, over the countdown and into the recording.
+      if (answerUnderway()) return
+      try {
+        await el.play()
+        needsManualPlay.value = false
+      } catch (e) {
+        if (e instanceof DOMException && e.name === 'NotAllowedError') {
+          needsManualPlay.value = true
+        } else {
+          console.warn('Question video play failed', e)
+        }
       }
+    } finally {
+      autoplayPending.value = false
     }
   },
+)
+
+// Phones only: while the question video waits for the candidate to tap play (or it is not known yet whether
+// it will), recording does not start by itself — the candidate plays the video (then POST_VIDEO_WAIT_MS after
+// its end applies) or taps "Record without video". Desktop keeps the view-time auto-start.
+const awaitingVideoStart = computed(
+  () =>
+    !isLgScreen.value &&
+    hasQuestionVideo.value &&
+    !questionVideoPlaying.value &&
+    (needsManualPlay.value || autoplayPending.value),
 )
 
 const initiateRecordingProcess = async () => {
@@ -484,14 +581,35 @@ const startQuestion = async () => {
   await saveInterviewTrackData({ opt: 'redos', questions: questionTracking })
 
   if (!currentQuestion.value) return
-  const { vidDuration, video_path, questionViewTime, questionAnswerTime } = currentQuestion.value
+  recorder.value?.startStream()
+  // "Record now" works while the tracking call is still in flight. A question timer started after that would
+  // expire mid-answer and restart the countdown, and with it the recorder, under the candidate.
+  if (answerUnderway()) return
+  const { vidDuration, questionAnswerTime } = currentQuestion.value
   questionTime.value = vidDuration // If video question then use video duration else use the viewTime.
   answerTime.value = questionAnswerTime
+  videoStallTicks = 0
+  lastVideoPosition = -1
+  // The view time runs from when the question video started playing, not from this call's return (two calls
+  // before the first question): counting from here added the call latency as a frozen last frame. A video
+  // that has not played yet (autoplay blocked, still loading) starts the clock now, as before.
+  const now = performance.now()
+  questionClockStart = Math.min(now, questionVideoStartedAt ?? now)
+  questionTimeElapsed.value = viewTimeElapsed()
   questionTimer.start()
-  recorder.value?.startStream()
+  // The question video can end while the tracking call is still in flight.
+  if (questionVideo.value?.ended) afterQuestionVideoEnded()
 
   // this.$emit('activeQuestion', question_no)
 }
+
+// Countdown, recording, review or saving: this question's answer is already under way.
+const answerUnderway = () =>
+  answerCountdown.isRunning.value ||
+  answerTimer.isRunning.value ||
+  redoCountdown.isRunning.value ||
+  savingQuestion.value ||
+  Boolean(recorder.value?.isRecording)
 
 const continuePreviousAttempt = async () => {
   if (!interviewTrackingData.value) return
@@ -645,27 +763,101 @@ const hasQuestionVideo = computed(() =>
 // backend's questionViewTime (default 30 s, jobcodeStore.setQuestionInfo), which only drives the auto-start.
 const questionVideoTime = ref(0)
 const questionVideoDuration = ref<number>()
+const questionVideoRatio = ref<number>()
 const onQuestionVideoMetadata = (event: Event) => {
-  const { duration } = event.target as HTMLVideoElement
+  const video = event.target as HTMLVideoElement
+  const { duration } = video
   questionVideoDuration.value = Number.isFinite(duration) && duration > 0 ? duration : undefined
   questionVideoTime.value = 0
+  questionVideoRatio.value = videoAspectRatio(video)
 }
 const onQuestionVideoTime = (event: Event) => {
   questionVideoTime.value = (event.target as HTMLVideoElement).currentTime
 }
+// Playing from `playing` until `pause` (which also fires when it ends); buffering keeps it true.
+const questionVideoPlaying = ref(false)
+const onQuestionVideoEmptied = () => {
+  questionVideoDuration.value = undefined
+  questionVideoPlaying.value = false
+}
 
-// questionTimer counts up to vidDuration (questionViewTime), then the 5-s countdown starts recording.
-const secondsUntilAutoStart = computed(() =>
-  questionTime.value > questionTimeElapsed.value ? questionTime.value - questionTimeElapsed.value : undefined,
+const onQuestionVideoPlaying = () => {
+  questionVideoPlaying.value = true
+  questionVideoStartedAt ??= performance.now()
+}
+
+const onQuestionVideoEnded = () => {
+  questionVideoEndedAt = performance.now()
+  afterQuestionVideoEnded()
+}
+
+// Recording's countdown starts POST_VIDEO_WAIT_MS after the end, autoplayed or tap-to-play. Also called by
+// startQuestion when the video ended while its tracking call was in flight (the timer only runs once the call
+// is back), and it finishes the wait for a video that was still playing when the view time ran out
+// (questionVideoStillPlaying).
+const afterQuestionVideoEnded = () => {
+  if (questionVideoEndedAt === undefined || answerUnderway()) return
+  startPostVideoWait(questionVideoEndedAt)
+}
+
+// Refreshes the hint while the post-video wait runs (no other reactive value changes then).
+const postVideoNow = useTimestamp({ interval: 250, controls: false })
+
+// When the countdown to recording begins on its own, for the hint and the desktop timer pill.
+const secondsUntilAutoStart = computed(() => {
+  if (postVideoDeadline.value !== undefined) {
+    // performance.now() and Date.now() differ in origin; postVideoNow only drives re-evaluation.
+    void postVideoNow.value
+    return Math.max(1, Math.ceil((postVideoDeadline.value - performance.now()) / 1000))
+  }
+  // Phone waiting for the play tap: nothing starts by itself (the hint then only asks for the tap).
+  if (awaitingVideoStart.value) return undefined
+  // A playing question video: its end plus the post-video wait.
+  const videoLeft =
+    questionVideoPlaying.value && questionVideoDuration.value
+      ? questionVideoDuration.value - questionVideoTime.value
+      : 0
+  if (videoLeft > 0) return Math.ceil(videoLeft + POST_VIDEO_WAIT_MS / 1000)
+  // Otherwise the view time (a question without a video, or a video that has not played).
+  const left = questionTimer.isRunning.value ? questionTime.value - questionTimeElapsed.value : undefined
+  // Rounded up: "0:00" while a fraction of a second is left would read as stuck.
+  return left !== undefined && left > 0 ? Math.ceil(left) : undefined
+})
+
+// The question video is for the question phase only. `savingQuestion` matters on its own: saveRecording()
+// flips recorder.isRecording off as soon as it starts stopping the recorder, which used to bring the paused
+// question video back, full-screen behind the review sheet, until the upload screen took over.
+const questionVideoVisible = computed(
+  () =>
+    Boolean(currentQuestion.value) &&
+    !recorder.value?.isRecording &&
+    !savingQuestion.value &&
+    !redoCountdown.isRunning.value &&
+    !answerCountdown.isRunning.value &&
+    (isLgScreen.value || hasQuestionVideo.value),
 )
 
 const cameraContainerClass = computed(() => {
   if (mobileRecordingStage.value) return 'fixed inset-0 z-40 bg-black'
-  if (mobileQuestionScreen.value) return 'relative mx-5 h-[min(250px,34dvh)] shrink-0 rounded-2xl bg-surface-900'
+  if (mobileQuestionScreen.value)
+    return 'relative mx-5 max-h-[min(250px,34svh)] shrink-0 rounded-2xl bg-surface-900 supports-[not(aspect-ratio:1)]:h-[200px]'
   return 'relative'
 })
 
+// The mobile card takes the question video's shape (16:9 until its metadata arrives), so object-contain has
+// nothing to letterbox; a fixed height on a phone-wide card left dark bands above and below a 16:9 video.
+// It stays full width because the self-view sits in its corner, so only a video taller than the height
+// cap (portrait) still shows bars, at its sides.
+const cameraContainerStyle = computed(() =>
+  mobileQuestionScreen.value
+    ? { aspectRatio: String((hasQuestionVideo.value && questionVideoRatio.value) || 16 / 9) }
+    : undefined,
+)
+
 const recorderSlotClass = computed(() => {
+  // Full-screen layer: a camera with no frame to show (e.g. once the recorder is stopped to save the answer)
+  // shows black there, not the preview's orange background.
+  if (mobileRecordingStage.value) return 'contents [&_video]:!bg-black'
   if (!mobileQuestionScreen.value) return 'contents'
   const base = 'absolute overflow-hidden [&_video]:!min-h-0 [&_video]:!rounded-none'
   // No question video (text-only question): the live camera fills the card instead.
@@ -751,6 +943,7 @@ const nextQuestion = () => {
 const repeatQuestion = async () => {
   stopAllRunningTimers()
   recorder.value?.stopRecording()
+  resetQuestionVideoState()
   questionVideo.value?.load()
   if (!currentQuestion.value) return
   if (currentQuestion.value?.numberOfRedo > 0) currentQuestion.value.numberOfRedo--
