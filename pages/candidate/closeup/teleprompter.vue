@@ -173,7 +173,6 @@
 </template>
 
 <script setup lang="ts">
-import capitalizeFirstLetter from '~/utils/capatalise'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -287,17 +286,11 @@ const handleChange = (e: { [key: string]: string }) => {
   teleprompterObject.value = { ...teleprompterObject.value, ...e }
 }
 
-const computedFieldOfActivity = computed(() => {
-  const aiField = closeupDetails.value?.evaluatedField || ''
-  if (aiField.includes('/')) {
-    return capitalizeFirstLetter(aiField.split('/')[0].trim())
-  } else if (aiField.includes(' ')) {
-    const words = aiField.split(' ').map(word => capitalizeFirstLetter(word.trim()))
-    return words.join(' ')
-  } else {
-    return capitalizeFirstLetter(aiField)
-  }
-})
+// Key into the static optimal-value table. The field the results were analysed with wins; the
+// live selection is the fallback for closeups saved without one.
+const computedFieldOfActivity = computed(() =>
+  toPrecireCategory(closeupDetails.value?.evaluatedField || field.value),
+)
 
 const mappedEvaluation = computed(() => {
   return closeupDetails.value?.evaluatedResult.length

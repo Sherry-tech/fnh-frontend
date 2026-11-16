@@ -7,7 +7,8 @@
     "serverUnavailable": "The server is currently unavailable. Please try again later.",
     "loggedOut": "Logged out",
     "welcome": "Welcome to Find & Hire",
-    "uploadFailed": "Upload failed"
+    "uploadFailed": "Upload failed",
+    "invalidCredentials": "The username or password is incorrect."
   },
   "error": {
     "noData": "An error occurred while fetching the data."
@@ -32,7 +33,8 @@
     "alpha_spaces": "Only alphabetic characters and spaces are allowed",
     "is_password_equal": "Passwords do not match, Please re-enter",
     "alpha_num": "Only alphanumeric characters are allowed",
-    "no_spaces": "No spaces allowed"
+    "no_spaces": "No spaces allowed",
+    "endPeriod": "Please select end period"
   },
   "buttons": {
     "no": "No",
@@ -48,7 +50,6 @@
     "delete": "Delete",
     "continue": "Continue",
     "share": "Share",
-    "reupload": "Re-upload",
     "reupload": "Re-upload",
     "play": "Play",
     "pause": "Pause",

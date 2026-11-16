@@ -59,7 +59,10 @@ export const useAuthStore = defineStore(
       } catch (error: unknown) {
         if (error instanceof AxiosError) {
           console.error(error?.response?.data)
-          showWarning({ message: error?.response?.data })
+          const data = error?.response?.data
+          // Backend returns this message in English only — translate it client-side
+          const isInvalidCredentials = typeof data === 'string' && /username or password is incorrect/i.test(data)
+          showWarning({ message: isInvalidCredentials ? $i18n.t('global.toasts.invalidCredentials') : data })
           throw error
         }
       }

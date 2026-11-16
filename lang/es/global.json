@@ -12,7 +12,11 @@
 		"error": "Error",
 		"warning": "Advertencia",
 		"information": "Información",
-		"serverUnavailable": "El servidor no está disponible en este momento. Inténtelo de nuevo más tarde."
+		"serverUnavailable": "El servidor no está disponible en este momento. Inténtelo de nuevo más tarde.",
+		"invalidCredentials": "El nombre de usuario o la contraseña son incorrectos."
+	},
+	"yup": {
+		"endPeriod": "Seleccione el período final"
 	},
 	"error": {
 		"noData": "Se ha producido un error al recuperar los datos."

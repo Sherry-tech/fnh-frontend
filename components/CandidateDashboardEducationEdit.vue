@@ -120,7 +120,7 @@ const { handleSubmit, setValues, values, isSubmitting, validate } = useForm({
         .required(),
       dateRange: yup.mixed<Date[]>().when('isPresent', {
         is: false,
-        then: () => yup.tuple([yup.date().required(), yup.date().required('Please select end period')]).required(),
+        then: () => yup.tuple([yup.date().required(), yup.date().required(() => t('global.yup.endPeriod'))]).required(),
         otherwise: schema => schema.optional(),
       }),
       isPresent: yup.boolean().oneOf([true, false]).default(false),

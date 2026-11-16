@@ -7,7 +7,8 @@
     "serverUnavailable": "Der Server ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.",
     "loggedOut": "Abgemeldet",
     "welcome": "Willkommen bei Find & Hire",
-    "uploadFailed": "Upload fehlgeschlagen"
+    "uploadFailed": "Upload fehlgeschlagen",
+    "invalidCredentials": "Benutzername oder Passwort ist falsch."
   },
   "error": {
     "noData": "Beim Abrufen der Daten ist ein Fehler aufgetreten."
@@ -32,7 +33,8 @@
     "no_spaces": "Keine Leerzeichen erlaubt",
     "alpha_num": "Es sind nur alphanumerische Zeichen zulässig",
     "alpha_spaces": "Es sind nur alphabetische Zeichen und Leerzeichen zulässig",
-    "is_password_equal": "Passwörter stimmen nicht überein, bitte erneut eingeben"
+    "is_password_equal": "Passwörter stimmen nicht überein, bitte erneut eingeben",
+    "endPeriod": "Bitte Endzeitraum auswählen"
   },
   "buttons": {
     "no": "Nein",
