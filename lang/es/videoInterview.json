@@ -124,5 +124,43 @@
     "keepOpen": "Mantenga esta página abierta.",
     "next": "A continuación",
     "nextTrim": "Revisar y recortar sus respuestas"
+  },
+  "nextPrompt": {
+    "title": "Respuesta {n} guardada",
+    "body": "A continuación: pregunta {current} de {total}.",
+    "videoHint": " El vídeo de la pregunta empieza en cuanto continúe.",
+    "continue": "Continuar con la pregunta {n}",
+    "preparing": "Preparando la pregunta…"
+  },
+  "desktop": {
+    "questions": {
+      "continue": "Continuar"
+    },
+    "done": {
+      "congratulations": "¡Enhorabuena!",
+      "firstPart": "¡Ha terminado la primera parte de la entrevista!",
+      "pressContinueEdit": "Pulse «Continuar» para empezar a editar sus vídeos.",
+      "preparingTrimming": "Preparando la edición de sus vídeos, espere un momento…",
+      "pleaseWait": "Espere un momento…",
+      "sendToRecruiter": "Ahora enviemos su entrevista al reclutador.",
+      "pressContinueUpload": "Pulse «Continuar» para subir su entrevista.",
+      "stepsLabel": "Progreso de la entrevista",
+      "steps": {
+        "record": "Grabar",
+        "trim": "Recortar",
+        "send": "Enviar"
+      }
+    },
+    "trimming": {
+      "answerToQuestion": "Respuesta a la pregunta {n}",
+      "title": "¡Recorte sus vídeos!",
+      "selected": "Parte de la respuesta que se conserva",
+      "trimStart": "Inicio de la respuesta",
+      "trimEnd": "Final de la respuesta",
+      "seek": "Posición de reproducción",
+      "play": "Reproducir",
+      "pause": "Pausar",
+      "minLength": "Su respuesta debe durar al menos {n} segundos."
+    }
   }
 }

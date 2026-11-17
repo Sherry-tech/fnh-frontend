@@ -1,6 +1,11 @@
 <template>
   <div>
-    <BaseCard class="mx-6 h-fit lg:h-[600px]" pt:body="p-0 h-full" pt:content="p-0 h-full">
+    <BaseCard
+      class="mx-6 h-fit lg:h-[600px]"
+      :class="{ '!mx-0 !rounded-none !bg-transparent !shadow-none': trimmingDone && !isLgScreen }"
+      pt:body="p-0 h-full"
+      pt:content="p-0 h-full"
+    >
       <template #content>
         <div v-auto-animate class="h-full max-h-fit">
           <VideoInterviewTrimmingDone v-if="trimmingDone" />
@@ -59,6 +64,8 @@ const { videosRecorded, jobcodeData } = storeToRefs(useJobcodeStore())
 const currentVideoIndex = ref(0)
 const currentVideo = ref<RecordedVideo>()
 const trimmingDone = ref(false)
+// Phones show the "Congratulations" screen without the white card (it draws its own surfaces).
+const isLgScreen = useMediaQuery('(min-width: 1024px)')
 
 const transformRecordedVideos = () => {
   const createUrl = (file: File) => URL.createObjectURL(file)

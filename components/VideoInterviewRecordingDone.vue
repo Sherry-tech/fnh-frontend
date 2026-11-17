@@ -1,42 +1,85 @@
 <template>
-  <div class="relative min-h-[600px] w-full">
-    <div class="absolute z-20 flex h-full w-full flex-col items-center justify-center px-10 text-center">
-      <h1 class="mb-6 text-4xl font-semibold text-secondary-500 lg:text-7xl">
-        {{ $t('videoInterview.desktop.done.congratulations') }}
-      </h1>
-      <p class="mb-8 text-lg font-medium lg:mb-20 lg:text-2xl">
-        {{ $t('videoInterview.desktop.done.firstPart') }}
-      </p>
-      <p v-if="canGoToTrimming" class="mb-10 text-base font-medium">
-        {{ $t('videoInterview.desktop.done.pressContinueEdit') }}
-      </p>
-      <p v-else class="mb-10 text-base font-medium">
-        {{ $t('videoInterview.desktop.done.preparingTrimming') }}
-      </p>
-
-      <BaseProgressBar class="mb-4 w-full sm:w-1/2" :value="progress" />
-
-      <BaseButton @click="goToTrimming" :disabled="!canGoToTrimming">
-        {{
-          !canGoToTrimming
-            ? $t('videoInterview.desktop.done.pleaseWait')
-            : $t('videoInterview.desktop.questions.continue')
-        }}
-      </BaseButton>
+  <!-- Shown by questions.vue after the last answer while the answers are downloaded for the trimming step. -->
+  <VideoInterviewCelebration
+    next="trim"
+    :title="t('videoInterview.desktop.done.congratulations')"
+    :subtitle="t('videoInterview.desktop.done.firstPart')"
+  >
+    <div v-if="!canGoToTrimming">
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-sm font-bold leading-5">{{ t('videoInterview.desktop.done.preparingTrimming') }}</p>
+        <span class="shrink-0 text-sm font-bold tabular-nums text-secondary-700">{{ percentLabel }}</span>
+      </div>
+      <div
+        class="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-200"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="clampedProgress"
+        :aria-label="t('videoInterview.desktop.done.preparingTrimming')"
+      >
+        <div
+          class="vi-progress-fill h-full rounded-full bg-secondary-500 transition-[width] duration-500 ease-out"
+          :style="{ width: `${clampedProgress}%` }"
+        />
+      </div>
     </div>
-    <img class="absolute -left-56 bottom-0 z-10 lg:left-0" src="/images/done-left.png" alt="Left" />
-    <img class="absolute -right-56 right-0 top-0 z-10 lg:right-0" src="/images/done-right-abstract.png" alt="Right" />
-  </div>
+    <div v-else class="flex items-start gap-3">
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary-50" aria-hidden="true">
+        <BaseIcon class="text-lg text-secondary-600 ph-scissors" />
+      </span>
+      <p class="pt-2 text-sm font-bold leading-5">{{ t('videoInterview.desktop.done.pressContinueEdit') }}</p>
+    </div>
+
+    <BaseButton class="mt-4 h-12 w-full !rounded-xl" :disabled="!canGoToTrimming" @click="goToTrimming">
+      <span class="flex items-center justify-center gap-2 font-semibold">
+        <BaseIcon v-if="!canGoToTrimming" class="animate-spin text-base prime-spinner" />
+        {{ canGoToTrimming ? t('videoInterview.desktop.questions.continue') : t('videoInterview.desktop.done.pleaseWait') }}
+        <BaseIcon v-if="canGoToTrimming" class="text-base ph-arrow-right-bold" />
+      </span>
+    </BaseButton>
+  </VideoInterviewCelebration>
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   progress: number
   canGoToTrimming: boolean
 }>()
+
+const { t, locale } = useI18n()
+
+const clampedProgress = computed(() => Math.max(0, Math.min(100, Math.round(props.progress || 0))))
+const percentLabel = computed(() =>
+  new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 0 }).format(
+    clampedProgress.value / 100,
+  ),
+)
 
 const router = useRouter()
 const goToTrimming = () => {
   router.replace({ name: 'video-interview-id-trimming' })
 }
 </script>
+
+<style scoped>
+/* A light sheen travelling over the bar while the answers download. */
+.vi-progress-fill {
+  background-image: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: vi-sheen 1.6s linear infinite;
+}
+@keyframes vi-sheen {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-progress-fill {
+    animation: none;
+  }
+}
+</style>

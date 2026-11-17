@@ -125,6 +125,13 @@
     "next": "Up next",
     "nextTrim": "Review and trim your answers"
   },
+  "nextPrompt": {
+    "title": "Answer {n} saved",
+    "body": "Next up: question {current} of {total}.",
+    "videoHint": " The question video starts as soon as you continue.",
+    "continue": "Continue to question {n}",
+    "preparing": "Preparing the question…"
+  },
   "desktop": {
     "onboarding": {
       "skip": "Skip",
@@ -196,11 +203,24 @@
       "preparingTrimming": "Preparing the trimming screen, Please wait...",
       "pleaseWait": "Please Wait...",
       "sendToRecruiter": "Now let's send your interview to the recruiter.",
-      "pressContinueUpload": "Press 'Continue' to upload your interview."
+      "pressContinueUpload": "Press 'Continue' to upload your interview.",
+      "stepsLabel": "Interview progress",
+      "steps": {
+        "record": "Record",
+        "trim": "Trim",
+        "send": "Send"
+      }
     },
     "trimming": {
       "answerToQuestion": "Answer to question {n}",
-      "title": "Trim your videos!"
+      "title": "Trim your videos!",
+      "selected": "Kept part of the answer",
+      "trimStart": "Start of the answer",
+      "trimEnd": "End of the answer",
+      "seek": "Playback position",
+      "play": "Play",
+      "pause": "Pause",
+      "minLength": "Your answer has to be at least {n} seconds long."
     },
     "completed": {
       "sentTo": "Your interview has been uploaded and sent to <br /><b>{company}</b>",

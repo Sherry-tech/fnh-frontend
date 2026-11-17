@@ -125,6 +125,13 @@
     "next": "Als Nächstes",
     "nextTrim": "Antworten prüfen und zuschneiden"
   },
+  "nextPrompt": {
+    "title": "Antwort {n} gespeichert",
+    "body": "Als Nächstes: Frage {current} von {total}.",
+    "videoHint": " Das Fragevideo startet, sobald Sie fortfahren.",
+    "continue": "Weiter zu Frage {n}",
+    "preparing": "Frage wird vorbereitet …"
+  },
   "desktop": {
     "onboarding": {
       "skip": "Überspringen",
@@ -196,11 +203,24 @@
       "preparingTrimming": "Die Videobearbeitung wird vorbereitet, bitte warten ...",
       "pleaseWait": "Bitte warten ...",
       "sendToRecruiter": "Jetzt senden wir Ihr Interview an den Recruiter.",
-      "pressContinueUpload": "Klicken Sie auf „Weiter“, um Ihr Interview hochzuladen."
+      "pressContinueUpload": "Klicken Sie auf „Weiter“, um Ihr Interview hochzuladen.",
+      "stepsLabel": "Fortschritt im Interview",
+      "steps": {
+        "record": "Aufnehmen",
+        "trim": "Zuschneiden",
+        "send": "Senden"
+      }
     },
     "trimming": {
       "answerToQuestion": "Antwort auf Frage {n}",
-      "title": "Schneiden Sie Ihre Videos zu!"
+      "title": "Schneiden Sie Ihre Videos zu!",
+      "selected": "Behaltener Teil der Antwort",
+      "trimStart": "Anfang der Antwort",
+      "trimEnd": "Ende der Antwort",
+      "seek": "Wiedergabeposition",
+      "play": "Abspielen",
+      "pause": "Pausieren",
+      "minLength": "Ihre Antwort muss mindestens {n} Sekunden lang sein."
     },
     "completed": {
       "sentTo": "Ihr Interview wurde hochgeladen und gesendet an <br /><b>{company}</b>",

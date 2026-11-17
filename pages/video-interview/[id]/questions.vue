@@ -58,6 +58,7 @@
                   currentQuestion?.video_path && !mobileQuestionScreen ? 'object-cover' : 'object-contain',
                   { 'absolute inset-0 !min-h-0 !rounded-none !bg-transparent': mobileQuestionScreen },
                 ]"
+                :autoplay="!nextQuestionPrompt"
                 :src="
                   currentQuestion
                     ? currentQuestion.video_path
@@ -66,7 +67,6 @@
                     : ''
                 "
                 preload="metadata"
-                autoplay
                 disablepictureinpicture
                 playsinline
                 controlslist="nodownload"
@@ -286,6 +286,16 @@
       </template>
     </BaseCard>
     <VideoInterviewOption ref="optin" />
+    <VideoInterviewNextQuestionPrompt
+      :visible="Boolean(nextQuestionPrompt && currentQuestion)"
+      :answer-number="currentQuestionIndex"
+      :question-number="currentQuestionIndex + 1"
+      :question-count="questions?.length ?? 0"
+      :answer-time="currentQuestion?.questionAnswerTime ?? ANSWERTIME"
+      :has-video="hasQuestionVideo"
+      :preparing="nextQuestionPrompt === 'preparing'"
+      @continue="continueToNextQuestion"
+    />
   </div>
 </template>
 
@@ -454,6 +464,33 @@ const answerTimer = createInterval(() => {
 }, OneSecondInterval)
 
 const needsManualPlay = ref(false)
+
+// Between questions (after an answer is saved, before the next question starts). The answer upload removes the
+// question grid, so the next question gets a brand-new <video> whose play() would run seconds after the last tap;
+// iOS WebKit rejects that (needsManualPlay). Instead the next question is put on screen with its video loaded but
+// not playing, behind VideoInterviewNextQuestionPrompt, and its Continue tap plays it. 'preparing' while
+// startQuestion's tracking call (the answer's new upload link) is in flight, 'ready' once it is back.
+const nextQuestionPrompt = ref<'preparing' | 'ready'>()
+
+// Continue on the between-questions prompt.
+const continueToNextQuestion = () => {
+  if (nextQuestionPrompt.value !== 'ready') return
+  nextQuestionPrompt.value = undefined
+  const el = questionVideo.value
+  if (el && hasQuestionVideo.value) {
+    // play() has to be called synchronously inside the tap for iOS to count it as the user's gesture —
+    // no await before this line. If the device still refuses (e.g. Low Power Mode), the existing tap-to-play
+    // button takes over, as before.
+    el.play()
+      .then(() => (needsManualPlay.value = false))
+      .catch(e => {
+        if (e instanceof DOMException && e.name === 'NotAllowedError') needsManualPlay.value = true
+        else console.warn('Question video play failed', e)
+      })
+  }
+  beginQuestionPhase()
+}
+
 // iOS still paints its native start-playback glyph despite the .question-video CSS, and it shows
 // through a translucent overlay (double play button) — so on iOS the overlay is fully opaque.
 const isIosDevice = detectPlatform() === 'iOS'
@@ -502,6 +539,9 @@ watch(
       // "Record now" may have been tapped while the video was still loading; it would otherwise play, hidden
       // but audible, over the countdown and into the recording.
       if (answerUnderway()) return
+      // Between questions the prompt's Continue tap plays the video (continueToNextQuestion). Playing it here
+      // would start the question behind the prompt where autoplay is allowed, and is blocked on iOS anyway.
+      if (nextQuestionPrompt.value) return
       try {
         await el.play()
         needsManualPlay.value = false
@@ -582,6 +622,20 @@ const startQuestion = async () => {
 
   if (!currentQuestion.value) return
   recorder.value?.startStream()
+  // Between questions the question phase starts with the prompt's Continue tap, not here.
+  if (nextQuestionPrompt.value) {
+    // Only for the desktop timer pill behind the prompt; beginQuestionPhase sets it again.
+    questionTime.value = currentQuestion.value.vidDuration
+    nextQuestionPrompt.value = 'ready'
+    return
+  }
+  beginQuestionPhase()
+}
+
+// The question phase proper: view-time clock and auto-start. Runs once the question's tracking call is back
+// (startQuestion), or with the Continue tap of the between-questions prompt (continueToNextQuestion).
+const beginQuestionPhase = () => {
+  if (!currentQuestion.value) return
   // "Record now" works while the tracking call is still in flight. A question timer started after that would
   // expire mid-answer and restart the countdown, and with it the recorder, under the candidate.
   if (answerUnderway()) return
@@ -625,7 +679,7 @@ const continuePreviousAttempt = async () => {
   }
 }
 
-const downloadAnswer = async (url: string) => {
+const downloadAnswer = async (url: string, onProgress?: (fraction: number) => void) => {
   return await axios.get(url, {
     headers: {
       'Content-Type': 'video/mp4',
@@ -638,12 +692,7 @@ const downloadAnswer = async (url: string) => {
     //   return data
     // },
     onDownloadProgress: function (progressEvent: AxiosProgressEvent) {
-      if (questions.value && progressEvent.total) {
-        answerDownloadProgress.value += Math.round(
-          (progressEvent.loaded / progressEvent.total) * (100 / questions.value?.length),
-        )
-        if (answerDownloadProgress.value > 100) answerDownloadProgress.value = 100
-      }
+      if (progressEvent.total) onProgress?.(progressEvent.loaded / progressEvent.total)
     },
   })
 }
@@ -651,9 +700,18 @@ const downloadAnswer = async (url: string) => {
 const downloadAllAnswerVideos = async () => {
   const uploadedQuestions = interviewTrackingData.value.questionTrackRA.filter(question => question.uploaded)
   isRecordingDone.value = true
+  // Overall progress = average of each answer's download fraction. (It used to add every progress event's
+  // cumulative ratio, so the bar hit 100 % after a few events while the downloads were still running.)
+  const fractions = uploadedQuestions.map(() => 0)
+  const reportProgress = (index: number, fraction: number) => {
+    fractions[index] = Math.min(1, fraction)
+    const total = fractions.reduce((sum, value) => sum + value, 0)
+    answerDownloadProgress.value = Math.round((total / Math.max(1, fractions.length)) * 100)
+  }
   //Download all answer videos before moving to trimming screen.
-  const questionsToBeDownloaded = uploadedQuestions.map(async question => {
-    const blob = (await downloadAnswer(question.accessLink)).data
+  const questionsToBeDownloaded = uploadedQuestions.map(async (question, index) => {
+    const blob = (await downloadAnswer(question.accessLink, fraction => reportProgress(index, fraction))).data
+    reportProgress(index, 1)
     return { blob: blob, questionNo: question.questionNo }
   })
 
@@ -746,8 +804,9 @@ const mobileRecordingStage = computed<'countdown' | 'recording' | 'review' | und
 // VideoInterviewQuestionPanelMobile shows the question text, answer time, attempts and the record button.
 // The card itself also carries the tap-to-play button when the device blocks autoplay.
 const mobileGrid = computed(() => !isLgScreen.value && !answerUploading.value && !isRecordingDone.value)
-// Phones drop the white card for the question grid and the upload screen (09); the "done" screen keeps it.
-const mobileBareCard = computed(() => !isLgScreen.value && !isRecordingDone.value)
+// Phones drop the white card for every step here (question grid, upload screen 09, "done" screen): each
+// mobile screen draws its own surfaces.
+const mobileBareCard = computed(() => !isLgScreen.value)
 // "Als Nächstes" on the mobile upload screen; undefined after the last answer (trimming comes next).
 const nextQuestionInfo = computed(() => {
   const next = questions.value?.[currentQuestionIndex.value + 1]
@@ -934,6 +993,10 @@ const nextQuestion = () => {
   answerVideoUploadProgress.value = 0
   currentQuestionIndex.value = currentQuestionIndex.value + 1
   if (currentQuestionIndex.value !== questions.value?.length) {
+    // Set before startQuestion swaps the question in, so the new video renders without autoplay. The previous
+    // question's tap-to-play state must not carry over; the Continue tap decides it afresh.
+    nextQuestionPrompt.value = 'preparing'
+    needsManualPlay.value = false
     startQuestion()
   } else {
     downloadAllAnswerVideos()
