@@ -61,12 +61,14 @@
         />
       </div>
     </BaseSection>
-    <div class="mt-8 flex justify-between">
+    <div class="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-between">
       <div class="flex gap-2">
-        <BaseButton @click="emit('previous')">{{ t('jobManagement.JC.previous') }}</BaseButton>
-        <BaseButton @click="save">{{ t('jobManagement.JC.save') }}</BaseButton>
+        <BaseButton class="flex-1 sm:flex-none" @click="emit('previous')">{{
+          t('jobManagement.JC.previous')
+        }}</BaseButton>
+        <BaseButton class="flex-1 sm:flex-none" @click="save">{{ t('jobManagement.JC.save') }}</BaseButton>
       </div>
-      <BaseButton @click="handleContinue">{{ t('jobManagement.JAInfo.continue') }}</BaseButton>
+      <BaseButton class="w-full sm:w-auto" @click="handleContinue">{{ t('jobManagement.JAInfo.continue') }}</BaseButton>
     </div>
   </div>
 </template>

@@ -102,17 +102,17 @@
               />
 
               <div
-                v-if="mobileQuestionScreen && hasQuestionVideo && !needsManualPlay && questionVideoDuration"
+                v-if="mobileQuestionScreen && hasQuestionVideo && !needsManualPlay && questionProgress"
                 class="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex items-center gap-2.5 rounded-full bg-black/60 px-2.5 py-1.5 text-white"
                 aria-hidden="true"
               >
                 <span class="text-xs font-bold tabular-nums">
-                  {{ formatClock(questionVideoTime) }} / {{ formatClock(questionVideoDuration) }}
+                  {{ formatClock(questionProgress.time) }} / {{ formatClock(questionProgress.total) }}
                 </span>
                 <span class="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
                   <span
                     class="block h-full bg-white transition-[width] duration-300 ease-linear"
-                    :style="{ width: `${Math.min(100, (questionVideoTime / questionVideoDuration) * 100)}%` }"
+                    :style="{ width: `${Math.min(100, (questionProgress.time / questionProgress.total) * 100)}%` }"
                   />
                 </span>
               </div>
@@ -191,8 +191,8 @@
                     <BaseIcon class="ml-0.5 text-xl text-gray-950 ph-play-fill" />
                   </span>
                   <span class="text-base font-bold">{{ $t('videoInterview.question.playQuestion') }}</span>
-                  <span v-if="questionVideoDuration" class="-mt-2 text-[13px] text-white/80">
-                    {{ $t('videoInterview.question.videoLength', { time: formatClock(questionVideoDuration) }) }}
+                  <span v-if="questionProgress" class="-mt-2 text-[13px] text-white/80">
+                    {{ $t('videoInterview.question.videoLength', { time: formatClock(questionProgress.total) }) }}
                   </span>
                 </template>
               </button>
@@ -362,7 +362,8 @@ const questionTimer = createInterval(() => {
   // A non-positive view time never auto-starts (as with the old `===` check); `>=` keeps re-checking after a
   // deferral below.
   if (!(questionTime.value > 0) || questionTimeElapsed.value < questionTime.value) return
-  if (answerCountdown.isRunning.value || questionVideoStillPlaying()) return
+  // A text-only question follows the view time exactly; only a recruiter's own video is waited for.
+  if (answerCountdown.isRunning.value || (!isTextOnlyQuestion.value && questionVideoStillPlaying())) return
   beginAnswerCountdown()
 }, OneSecondInterval)
 
@@ -818,8 +819,15 @@ const mobileQuestionScreen = computed(
 const hasQuestionVideo = computed(() =>
   Boolean(currentQuestion.value?.video_path || currentQuestion.value?.question_text_path),
 )
-// Real length and position of the question video, for the mobile card. Not `vidDuration`: that is the
-// backend's questionViewTime (default 30 s, jobcodeStore.setQuestionInfo), which only drives the auto-start.
+// No recruiter video: the backend's text video (question_text_path) only renders the question text, and its
+// file is a few seconds long. How long such a question is shown is the recruiter's view time (vidDuration),
+// so its end does not start recording, and the mobile card shows the view time instead of the file length.
+const isTextOnlyQuestion = computed(() =>
+  Boolean(currentQuestion.value && !currentQuestion.value.video_path && currentQuestion.value.question_text_path),
+)
+// Real length and position of the question video, for the mobile card of a recruiter's video. Not
+// `vidDuration`: that is the backend's questionViewTime (default 30 s, jobcodeStore.setQuestionInfo), which
+// drives the auto-start, and is what a text-only question shows instead (questionProgress).
 const questionVideoTime = ref(0)
 const questionVideoDuration = ref<number>()
 const questionVideoRatio = ref<number>()
@@ -830,6 +838,20 @@ const onQuestionVideoMetadata = (event: Event) => {
   questionVideoTime.value = 0
   questionVideoRatio.value = videoAspectRatio(video)
 }
+// Position and length on the mobile card's progress bar (and the tap-to-play length): the real video for a
+// recruiter's video, the view-time clock for a text-only question. Undefined while the length is not known.
+const questionProgress = computed(() => {
+  if (isTextOnlyQuestion.value) {
+    const total = currentQuestion.value?.vidDuration
+    if (!total || total <= 0) return undefined
+    // The clock only runs during the question phase (questionTimer); floored so the bar never reads the full
+    // length while a fraction of a second is still left.
+    const time = questionTimer.isRunning.value ? Math.min(Math.floor(questionTimeElapsed.value), total) : 0
+    return { time, total }
+  }
+  const total = questionVideoDuration.value
+  return total ? { time: questionVideoTime.value, total } : undefined
+})
 const onQuestionVideoTime = (event: Event) => {
   questionVideoTime.value = (event.target as HTMLVideoElement).currentTime
 }
@@ -842,10 +864,26 @@ const onQuestionVideoEmptied = () => {
 
 const onQuestionVideoPlaying = () => {
   questionVideoPlaying.value = true
+  const firstPlay = questionVideoStartedAt === undefined
   questionVideoStartedAt ??= performance.now()
+  // Phones hold the auto-start while a question's video waits for the play tap (awaitingVideoStart), but the
+  // view-time clock keeps running. For a text-only question the view time is all the candidate gets to read
+  // it, so a first play after the question phase began starts that clock afresh instead of cutting it short.
+  if (
+    firstPlay &&
+    isTextOnlyQuestion.value &&
+    !isLgScreen.value &&
+    questionTimer.isRunning.value &&
+    !answerUnderway()
+  ) {
+    questionClockStart = questionVideoStartedAt
+    questionTimeElapsed.value = 0
+  }
 }
 
 const onQuestionVideoEnded = () => {
+  // A text-only question stays on the text's last frame until its view time is up (questionTimer).
+  if (isTextOnlyQuestion.value) return
   questionVideoEndedAt = performance.now()
   afterQuestionVideoEnded()
 }
@@ -873,11 +911,11 @@ const secondsUntilAutoStart = computed(() => {
   if (awaitingVideoStart.value) return undefined
   // A playing question video: its end plus the post-video wait.
   const videoLeft =
-    questionVideoPlaying.value && questionVideoDuration.value
+    !isTextOnlyQuestion.value && questionVideoPlaying.value && questionVideoDuration.value
       ? questionVideoDuration.value - questionVideoTime.value
       : 0
   if (videoLeft > 0) return Math.ceil(videoLeft + POST_VIDEO_WAIT_MS / 1000)
-  // Otherwise the view time (a question without a video, or a video that has not played).
+  // Otherwise the view time (a text-only question, a question without a video, or a video that has not played).
   const left = questionTimer.isRunning.value ? questionTime.value - questionTimeElapsed.value : undefined
   // Rounded up: "0:00" while a fraction of a second is left would read as stuck.
   return left !== undefined && left > 0 ? Math.ceil(left) : undefined
