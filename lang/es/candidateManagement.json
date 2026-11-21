@@ -1,4 +1,10 @@
 {
+  "statusUpdatedNotified": "Estado actualizado y se notificó al candidato por correo electrónico",
+  "statusConfirmTitle": "¿Cambiar el estado a \"{status}\"?",
+  "statusConfirmMessage": "¿Desea informar también al candidato sobre este estado por correo electrónico?",
+  "statusCancel": "Cancelar",
+  "statusUpdateOnly": "Solo actualizar",
+  "statusUpdateAndNotify": "Actualizar y notificar",
   "skills": "Habilidades",
   "aiEvaluate": "Evaluar con IA",
   "aiEvaluation": "Evaluación de IA",

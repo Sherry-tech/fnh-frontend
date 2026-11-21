@@ -421,6 +421,15 @@ export type CandidateStatus = {
   status_id: number
 }
 
+// POST v2/candidatemanagement/setstatus. `notifyCandidate` opts in to the
+// status-change email (backend sends only for status 1-4 and when it changed).
+export type SetStatusPayload = {
+  bookingId: string | number
+  canStatus: number
+  candidateEmail: string
+  notifyCandidate?: boolean
+}
+
 export type SharedCandidateDetail = {
   // Key can be any string (represents the index in JSON)
   canSkill: CandidateSkill[]

@@ -233,6 +233,7 @@
 import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { CandidateEvaluation } from '~/ts/types/jobcode.types'
+import type { ConfirmResponse } from '~/ts/types/general.types'
 
 const props = defineProps<{
   candidateDetails: Partial<CandidateDetailsResponse> & Record<string, any>
@@ -488,19 +489,48 @@ const handleSave = async () => {
   }
 }
 
+// Statuses that can email the candidate (In Review, Interview, Accepted, Denied).
+// Must match the backend's list (Backend/candidateManagement status-mail template).
+const NOTIFY_STATUS_IDS = [1, 2, 3, 4]
+
 async function selectStatus(status: (typeof statusExtended.value)[0]) {
+  showPopover.value = false
+  if (status.status_id === candidate.value.appliedListItem?.canStatus) return
+
+  let notifyCandidate = false
+  if (NOTIFY_STATUS_IDS.includes(status.status_id)) {
+    type StatusChoice = 'updateOnly' | 'updateAndNotify'
+    const response = (await confirm({
+      type: 'info',
+      title: t('candidateManagement.statusConfirmTitle', { status: status.en_status }),
+      message: t('candidateManagement.statusConfirmMessage'),
+      buttons: [
+        { label: t('candidateManagement.statusCancel'), severity: 'secondary', responseType: 'rejected' },
+        { label: t('candidateManagement.statusUpdateOnly'), severity: 'secondary', responseType: 'updateOnly' },
+        { label: t('candidateManagement.statusUpdateAndNotify'), severity: 'primary', responseType: 'updateAndNotify' },
+      ],
+    })) as ConfirmResponse<StatusChoice>
+    if (!response.updateOnly && !response.updateAndNotify) return
+    notifyCandidate = !!response.updateAndNotify
+  }
+
+  const previousText = badgeText.value
+  const previousBg = badgeBgColor.value
+  setStatus(status)
   try {
-    badgeText.value = status.en_status
-    badgeBgColor.value = status.bg
-    showPopover.value = false
     await candidateManagementStore.setStatus({
       bookingId: props.bookingId,
       canStatus: status.status_id,
-      candidateEmail: candidate.value.userEmail,
+      candidateEmail: candidate.value.userEmail!,
+      notifyCandidate,
     })
     candidateManagementStore.updateStatus(candidate.value.userEmail!, status.status_id)
-    showSuccess({ message: t('candidateManagement.statusUpdated') })
+    showSuccess({
+      message: t(notifyCandidate ? 'candidateManagement.statusUpdatedNotified' : 'candidateManagement.statusUpdated'),
+    })
   } catch (e) {
+    badgeText.value = previousText
+    badgeBgColor.value = previousBg
     console.error(e)
   }
 }

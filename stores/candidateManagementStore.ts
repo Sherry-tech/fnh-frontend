@@ -11,6 +11,7 @@ import type {
   CommentPayload,
   UpdateCommentPayload,
   CandidateStatus,
+  SetStatusPayload,
   InviteList,
   InviteListCandidate,
   CompanyCandidateProfile, // <-- add import
@@ -524,7 +525,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
-  const setStatus = async (data: any) => {
+  const setStatus = async (data: SetStatusPayload) => {
     try {
       const response = await candidateManagement.setStatus(data)
       return response

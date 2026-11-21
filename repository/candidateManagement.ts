@@ -1,6 +1,7 @@
 import type {
   BookingComment,
   CommentPayload,
+  SetStatusPayload,
   SharedCandidatesResponse,
   UpdateCommentPayload,
 } from '~/ts/types/candidateManagement.types'
@@ -71,7 +72,7 @@ export const candidateManagementRepository = ({ $apiV2, $apiV1 } = useNuxtApp())
       url: '/candidatemanagement/statuslist',
     })
   },
-  setStatus(data: any) {
+  setStatus(data: SetStatusPayload) {
     return $apiV2({
       method: 'POST',
       url: '/candidatemanagement/setstatus',
