@@ -227,6 +227,13 @@
     </div>
   </BaseDialog>
   <RecruiterCMShare :visible="shareCandidate" @close="shareCandidate = false" />
+  <RecruiterStatusMailDialog
+    :visible="mailReview !== null"
+    :statusLabel="mailReview?.statusLabel ?? ''"
+    :request="mailReview?.request ?? null"
+    @send="finishMailReview"
+    @cancel="finishMailReview(null)"
+  />
 </template>
 
 <script setup lang="ts">
@@ -234,6 +241,7 @@ import type { CandidateDetailsResponse } from '~/ts/types/candidate.types'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { CandidateEvaluation } from '~/ts/types/jobcode.types'
 import type { ConfirmResponse } from '~/ts/types/general.types'
+import type { StatusMailChoice, StatusMailPreviewPayload } from '~/ts/types/candidateManagement.types'
 
 const props = defineProps<{
   candidateDetails: Partial<CandidateDetailsResponse> & Record<string, any>
@@ -493,11 +501,37 @@ const handleSave = async () => {
 // Must match the backend's list (Backend/candidateManagement status-mail template).
 const NOTIFY_STATUS_IDS = [1, 2, 3, 4]
 
+// The status-mail review dialog: open while `mailReview` is set; `finishMailReview`
+// settles the promise `reviewStatusMail` returned (null = cancelled).
+const mailReview = ref<{
+  statusLabel: string
+  request: StatusMailPreviewPayload
+  resolve: (mail: StatusMailChoice | null) => void
+} | null>(null)
+
+function reviewStatusMail(statusLabel: string, request: StatusMailPreviewPayload) {
+  mailReview.value?.resolve(null)
+  return new Promise<StatusMailChoice | null>(resolve => {
+    mailReview.value = { statusLabel, request, resolve }
+  })
+}
+
+function finishMailReview(mail: StatusMailChoice | null) {
+  const review = mailReview.value
+  mailReview.value = null
+  review?.resolve(mail)
+}
+
 async function selectStatus(status: (typeof statusExtended.value)[0]) {
   showPopover.value = false
   if (status.status_id === candidate.value.appliedListItem?.canStatus) return
 
-  let notifyCandidate = false
+  const target = {
+    bookingId: props.bookingId,
+    canStatus: status.status_id,
+    candidateEmail: candidate.value.userEmail!,
+  }
+  let mail: StatusMailChoice | null = null
   if (NOTIFY_STATUS_IDS.includes(status.status_id)) {
     type StatusChoice = 'updateOnly' | 'updateAndNotify'
     const response = (await confirm({
@@ -511,7 +545,11 @@ async function selectStatus(status: (typeof statusExtended.value)[0]) {
       ],
     })) as ConfirmResponse<StatusChoice>
     if (!response.updateOnly && !response.updateAndNotify) return
-    notifyCandidate = !!response.updateAndNotify
+    if (response.updateAndNotify) {
+      // The recruiter reviews (and may edit) the email first; cancelling changes nothing.
+      mail = await reviewStatusMail(status.en_status, target)
+      if (!mail) return
+    }
   }
 
   const previousText = badgeText.value
@@ -519,14 +557,13 @@ async function selectStatus(status: (typeof statusExtended.value)[0]) {
   setStatus(status)
   try {
     await candidateManagementStore.setStatus({
-      bookingId: props.bookingId,
-      canStatus: status.status_id,
-      candidateEmail: candidate.value.userEmail!,
-      notifyCandidate,
+      ...target,
+      notifyCandidate: !!mail,
+      ...(mail && { mailSubject: mail.subject, mailBody: mail.body, mailLanguage: mail.language }),
     })
     candidateManagementStore.updateStatus(candidate.value.userEmail!, status.status_id)
     showSuccess({
-      message: t(notifyCandidate ? 'candidateManagement.statusUpdatedNotified' : 'candidateManagement.statusUpdated'),
+      message: t(mail ? 'candidateManagement.statusUpdatedNotified' : 'candidateManagement.statusUpdated'),
     })
   } catch (e) {
     badgeText.value = previousText

@@ -423,12 +423,52 @@ export type CandidateStatus = {
 
 // POST v2/candidatemanagement/setstatus. `notifyCandidate` opts in to the
 // status-change email (backend sends only for status 1-4 and when it changed).
+// `mailSubject`/`mailBody`/`mailLanguage` (all three or none) send the recruiter's
+// reviewed text instead of the backend template; ignored without `notifyCandidate`.
 export type SetStatusPayload = {
   bookingId: string | number
   canStatus: number
   candidateEmail: string
   notifyCandidate?: boolean
+  mailSubject?: string
+  mailBody?: string
+  mailLanguage?: StatusMailLanguage
 }
+
+export type StatusMailLanguage = 'en' | 'de'
+
+// Plain text: greeting, paragraphs and sign-off separated by blank lines.
+// The backend adds the company logo and the privacy/imprint footer.
+export type StatusMailDraft = {
+  subject: string
+  body: string
+}
+
+// What the recruiter chose to send from the review dialog.
+export type StatusMailChoice = StatusMailDraft & { language: StatusMailLanguage }
+
+// POST v2/candidatemanagement/statusmail/preview
+export type StatusMailPreviewPayload = {
+  bookingId: string | number
+  canStatus: number
+  candidateEmail: string
+}
+
+export type StatusMailPreview = {
+  // Language of the candidate's video interview (what the template mail would use).
+  language: StatusMailLanguage
+  drafts: Record<StatusMailLanguage, StatusMailDraft>
+  to: string
+  fromName: string | null
+  fromEmail: string
+  replyTo: string | null
+  // Company recruiters who get a hidden copy.
+  bccCount: number
+}
+
+// Limits the backend enforces on an edited mail (characters, after trimming).
+export const STATUS_MAIL_MAX_SUBJECT = 200
+export const STATUS_MAIL_MAX_BODY = 10_000
 
 export type SharedCandidateDetail = {
   // Key can be any string (represents the index in JSON)

@@ -12,6 +12,8 @@ import type {
   UpdateCommentPayload,
   CandidateStatus,
   SetStatusPayload,
+  StatusMailPreview,
+  StatusMailPreviewPayload,
   InviteList,
   InviteListCandidate,
   CompanyCandidateProfile, // <-- add import
@@ -525,6 +527,21 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     }
   }
 
+  // Throws on failure (after a warning toast) so the caller can show its own error state.
+  const getStatusMailPreview = async (data: StatusMailPreviewPayload): Promise<StatusMailPreview> => {
+    try {
+      const response = await candidateManagement.getStatusMailPreview(data)
+      return response.data
+    } catch (e) {
+      if (isAxiosError(e)) {
+        const message = e?.response?.data
+        console.error(message)
+        showWarning({ message })
+      }
+      throw e
+    }
+  }
+
   const setStatus = async (data: SetStatusPayload) => {
     try {
       const response = await candidateManagement.setStatus(data)
@@ -690,6 +707,7 @@ export const useCandidateManagementStore = defineStore('candidateManagementStore
     candidateStatuses,
     fetchCandidateStatuses,
     setStatus,
+    getStatusMailPreview,
     getCompanyCandidates,
     companyCandidates,
     aiScoreMap,

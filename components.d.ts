@@ -40,6 +40,7 @@ declare module 'vue' {
     PrimeRadioButton: typeof import('primevue/radiobutton')['default']
     PrimeRating: typeof import('primevue/rating')['default']
     PrimeSelect: typeof import('primevue/select')['default']
+    PrimeSelectButton: typeof import('primevue/selectbutton')['default']
     PrimeSkeleton: typeof import('primevue/skeleton')['default']
     PrimeSlider: typeof import('primevue/slider')['default']
     PrimeStepList: typeof import('primevue/steplist')['default']

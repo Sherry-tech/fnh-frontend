@@ -3,6 +3,8 @@ import type {
   CommentPayload,
   SetStatusPayload,
   SharedCandidatesResponse,
+  StatusMailPreview,
+  StatusMailPreviewPayload,
   UpdateCommentPayload,
 } from '~/ts/types/candidateManagement.types'
 
@@ -70,6 +72,14 @@ export const candidateManagementRepository = ({ $apiV2, $apiV1 } = useNuxtApp())
     return $apiV2({
       method: 'GET',
       url: '/candidatemanagement/statuslist',
+    })
+  },
+  // The status-change email as the backend would send it, for the recruiter to review/edit.
+  getStatusMailPreview(data: StatusMailPreviewPayload) {
+    return $apiV2<StatusMailPreview>({
+      method: 'POST',
+      url: '/candidatemanagement/statusmail/preview',
+      data,
     })
   },
   setStatus(data: SetStatusPayload) {
